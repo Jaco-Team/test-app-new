@@ -2,6 +2,14 @@
 import { NextResponse } from 'next/server';
 import { normalizeCity } from '@/utils/normalizeCity';
 import { savedCityPath } from '@/utils/savedCity';
+import {
+  RECOMMENDATION_EXPERIMENT,
+  RECOMMENDATION_EXPERIMENT_COOKIE,
+  RECOMMENDATION_MODE_COOKIE,
+  isRecommendationFeatureEnabled,
+  recommendationExperimentTag,
+} from '@/utils/recommendations';
+import { readServerRecommendationMode } from '@/utils/serverRecommendationMode';
 
 function isLowerCase(str) {
   return str === str.toLowerCase();
@@ -352,6 +360,35 @@ export async function proxy(request) {
   //   return NextResponse.redirect(lowerUrl, 301)
   // }
 
+  // CORS (если нужен) — '*' нельзя с credentials=true
+  response.headers.set('Access-Control-Allow-Credentials', 'true');
+  response.headers.set('Access-Control-Allow-Origin', '*');
+  response.headers.set(
+    'Access-Control-Allow-Methods',
+    'GET,DELETE,PATCH,POST,PUT'
+  );
+  response.headers.set(
+    'Access-Control-Allow-Headers',
+    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+  );
+
+  const now = Date.now();
+  const THIRTY_MIN = 30 * 60 * 1000;
+  const currentSid = request.cookies.get('sid')?.value;
+  const sidTs = Number(request.cookies.get('sid_ts')?.value || 0);
+  const hasActiveSession = !!currentSid && sidTs > 0 && now - sidTs <= THIRTY_MIN;
+  const sessionCookie = { path: '/', maxAge: 30 * 60, sameSite: 'Lax', secure: true };
+  if (!isPageView) {
+    // Реальный переход Pages Router продлевает существующий визит. Предзагрузка
+    // не назначает группу и не создаёт sid без записанного посещения страницы.
+    if (hasActiveSession && !request.headers.has('next-router-prefetch')
+        && request.headers.get('purpose') !== 'prefetch') {
+      response.cookies.set('sid', currentSid, { ...sessionCookie, httpOnly: false });
+      response.cookies.set('sid_ts', String(now), { ...sessionCookie, httpOnly: true });
+    }
+    return response;
+  }
+
   // ---------------------- ТРЕКИНГ СЕССИЙ (визитов) ----------------------
   // vid — посетитель на 1 год. Не httpOnly: фронт передаёт vid/sid с заказом и
   // как distinct id в Umami (utils/umami.js); это случайный id, не секрет.
@@ -370,51 +407,54 @@ export async function proxy(request) {
     });
   }
 
-  // sid — сессия (30 минут простоя)
-  const now = Date.now();
-  const THIRTY_MIN = 30 * 60 * 1000;
+  const savedMode = await readServerRecommendationMode();
+  let mode = savedMode;
+  if (mode === null) {
+    mode = 'off';
+    if (isRecommendationFeatureEnabled()) {
+      mode = process.env.SITE_RECOMMENDATIONS_EXPERIMENT === RECOMMENDATION_EXPERIMENT ? 'experiment' : 'always';
+    }
+  }
+  const experimentTag = mode === 'experiment' ? recommendationExperimentTag(vid) : null;
+  const previousMode = request.cookies.get(RECOMMENDATION_MODE_COOKIE)?.value;
+  const previousTag = request.cookies.get(RECOMMENDATION_EXPERIMENT_COOKIE)?.value;
+  if (previousMode !== mode) {
+    response.cookies.set(RECOMMENDATION_MODE_COOKIE, mode, {
+      path: '/', sameSite: 'lax', secure: true, httpOnly: false,
+    });
+  }
+  if (experimentTag && previousTag !== experimentTag) {
+    response.cookies.set(RECOMMENDATION_EXPERIMENT_COOKIE, experimentTag, {
+      path: '/',
+      sameSite: 'lax',
+      secure: true,
+      httpOnly: false,
+    });
+  } else if (!experimentTag && previousTag) {
+    response.cookies.delete(RECOMMENDATION_EXPERIMENT_COOKIE);
+  }
 
-  let sid = request.cookies.get('sid')?.value;
-  let sidTs = Number(request.cookies.get('sid_ts')?.value || 0);
+  let sid = currentSid;
   let isNewSession = false;
 
-  if (!sid || !sidTs || now - sidTs > THIRTY_MIN) {
+  // visits хранит группу при создании sid. Для смены когорты нужна отдельная запись:
+  // прошлые заказы сохраняют прежнюю связь point_id + order_id → vid + sid.
+  const changedCohort = (previousTag || null) !== experimentTag
+    || (mode === 'experiment' && !previousMode);
+  if (!hasActiveSession || changedCohort) {
     sid = crypto.randomUUID();
     isNewSession = true;
-    // первая посадочная в рамках сессии
-    if (isPageView) {
-      response.cookies.set(
-        'sid_lp',
-        nextUrl.pathname + (nextUrl.search || ''),
-        {
-          path: '/',
-          maxAge: 60 * 30,
-          httpOnly: true,
-          sameSite: 'Lax',
-          secure: true,
-        }
-      );
-    }
+    response.cookies.set('sid_lp', nextUrl.pathname + (nextUrl.search || ''), {
+      ...sessionCookie, httpOnly: true,
+    });
   }
 
   // обновляем "последнюю активность" и сам sid (скользящее окно)
-  response.cookies.set('sid', sid, {
-    path: '/',
-    maxAge: 60 * 30,
-    httpOnly: false,
-    sameSite: 'Lax',
-    secure: true,
-  });
-  response.cookies.set('sid_ts', String(now), {
-    path: '/',
-    maxAge: 60 * 30,
-    httpOnly: true,
-    sameSite: 'Lax',
-    secure: true,
-  });
+  response.cookies.set('sid', sid, { ...sessionCookie, httpOnly: false });
+  response.cookies.set('sid_ts', String(now), { ...sessionCookie, httpOnly: true });
 
   // --- если новая сессия — отправляем визит на Laravel ---
-  if (isNewSession && isPageView) {
+  if (isNewSession) {
     // собираем utm/кликиды
     const utm = {};
     [
@@ -432,6 +472,8 @@ export async function proxy(request) {
 
     const ref = request.headers.get('referer') || '';
     const src = classifySource({ url: nextUrl, ref, utm });
+    // В JSON визита сохраняем серверное назначение группы вместе с метками посадки.
+    if (experimentTag) utm[RECOMMENDATION_EXPERIMENT_COOKIE] = experimentTag;
 
     const payload = {
       vid,
@@ -481,18 +523,6 @@ export async function proxy(request) {
     }
   }
   // ---------------------------------------------------------------------
-
-  // CORS (если нужен) — '*' нельзя с credentials=true
-  response.headers.set('Access-Control-Allow-Credentials', 'true');
-  response.headers.set('Access-Control-Allow-Origin', '*');
-  response.headers.set(
-    'Access-Control-Allow-Methods',
-    'GET,DELETE,PATCH,POST,PUT'
-  );
-  response.headers.set(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-  );
 
   return response;
 }

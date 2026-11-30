@@ -2,7 +2,8 @@ import React, { useRef } from 'react';
 import CdnPicture from '@/components/CdnPicture';
 
 import { getItemImageSrcSet, getItemImageUrl } from '@/utils/itemImage';
-import { isRecommendationsEnabled } from '@/utils/recommendations';
+import { getRecommendationLimit, isRecommendationsEnabled } from '@/utils/recommendations';
+import useRecommendationView from './useRecommendationView';
 
 function getRecommendationImageSrcSet(imageName, format) {
   return getItemImageSrcSet(imageName, format, 'thumbnail');
@@ -10,10 +11,11 @@ function getRecommendationImageSrcSet(imageName, format) {
 
 export default function RecommendationMobileList({
   recommendations = [],
-  limit = 3,
+  limit = getRecommendationLimit(),
   title = 'С этим блюдом заказывают',
   variant = 'product',
   requiresRecommendationsEnabled = true,
+  recUuid,
   onSelect,
   onOpen,
   onAdd,
@@ -34,11 +36,15 @@ export default function RecommendationMobileList({
   const list = Array.isArray(recommendations)
     ? recommendations.slice(0, limit)
     : [];
+  const enabled = !requiresRecommendationsEnabled || isRecommendationsEnabled();
+  const listRef = useRecommendationView({
+    recUuid: enabled && requiresRecommendationsEnabled ? recUuid : null,
+    surface: variant === 'cart' ? 'cart_upsell' : 'item_page',
+    recommendations,
+    limit,
+  });
 
-  if (
-    (requiresRecommendationsEnabled && !isRecommendationsEnabled()) ||
-    !list.length
-  ) {
+  if (!enabled || !list.length) {
     return null;
   }
 
@@ -220,6 +226,7 @@ export default function RecommendationMobileList({
 
       <div
         className="RecommendationModalCardMobileList"
+        ref={listRef}
         onPointerDown={handleListPointerDown}
         onPointerMove={handleListPointerMove}
         onPointerUp={handleListPointerUp}
