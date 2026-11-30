@@ -387,13 +387,17 @@ const activeBanners = (banners) =>
       clean(banner?.title)
   );
 
+export function promotionPath(slug) {
+  return `/akcii/${encodeURIComponent(clean(slug).toLowerCase())}`;
+}
+
 export function promotionListSchema(city, banners) {
   if (!CITY_NAMES[city]) return null;
   const itemListElement = activeBanners(banners).map((banner, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     name: plainText(banner.title),
-    url: cityUrl(city, `/akcii/${encodeURIComponent(banner.link)}`),
+    url: cityUrl(city, promotionPath(banner.link)),
   }));
   if (!itemListElement.length) return null;
   return {
@@ -416,7 +420,7 @@ export function promotionSchema(city, banner, noindex = false) {
   )
     return null;
 
-  const pageUrl = cityUrl(city, `/akcii/${encodeURIComponent(banner.link)}`);
+  const pageUrl = cityUrl(city, promotionPath(banner.link));
   const description = plainText(banner.text);
   if (!description) return null;
   // Конкурс проходит во ВКонтакте без очной площадки. Даты баннера не описывают

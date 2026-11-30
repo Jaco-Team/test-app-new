@@ -7,6 +7,7 @@ import Footer from '@/components/footer.js';
 import StructuredData from '@/components/structuredData';
 import {
   breadcrumbSchema,
+  promotionPath,
   promotionSchema,
   schemaGraph,
 } from '@/utils/structuredData';
@@ -228,7 +229,7 @@ export async function getServerSideProps({ req, res, query }) {
           { name: 'Акции', path: '/akcii' },
           {
             name: json.banner?.title,
-            path: `/akcii/${encodeURIComponent(json.banner?.link ?? actName)}`,
+            path: promotionPath(json.banner.link),
           },
         ])
       )

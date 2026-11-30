@@ -7,6 +7,7 @@ import {
   menuSchema,
   organizationSchema,
   promotionListSchema,
+  promotionPath,
   promotionSchema,
   restaurantSchema,
   serializeStructuredData,
@@ -75,6 +76,27 @@ describe('разметка страниц Жако', () => {
     expect(offer.price).toBeUndefined();
     expect(offer.validThrough).toBe('2026-12-31');
     expect(promotionSchema('samara', banners[0], true)).toBeNull();
+  });
+
+  it.each(['samara', 'togliatti'])('использует канонический адрес в разметке акций %s', (city) => {
+    const banner = {
+      link: '  MaMbO  ',
+      title: 'Промокод MAMBO',
+      text: 'Введите MAMBO',
+      is_active: 1,
+      is_active_actii: 1,
+    };
+    const expected = `https://jacofood.ru/${city}/akcii/mambo`;
+    expect(promotionListSchema(city, [banner]).itemListElement[0]).toMatchObject({
+      name: banner.title, url: expected,
+    });
+    expect(promotionSchema(city, banner)).toMatchObject({
+      name: banner.title, description: banner.text, url: expected, '@id': `${expected}#offer`,
+    });
+  });
+
+  it('кодирует slug как один сегмент URL после нормализации регистра', () => {
+    expect(promotionPath(' SALE/25 ')).toBe('/akcii/sale%2F25');
   });
 
   it.each(['samara', 'togliatti'])('не выдаёт онлайн-конкурс %s за очное мероприятие', (city) => {
