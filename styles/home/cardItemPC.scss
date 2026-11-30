@@ -1,5 +1,27 @@
 @use '../settings' as *;
 
+@mixin desktop-price-button {
+  @include desktop-up {
+    &.MuiButton-outlined:not(:disabled) {
+      background-color: #f2f2f2;
+      color: #333 !important;
+      border: 0;
+      border-radius: 999px;
+      font-size: max(14px, calc(22 / 1920 * 100vw)) !important;
+
+      &:hover,
+      &:active {
+        background-color: #eaeaea;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #333;
+        outline-offset: 2px;
+      }
+    }
+  }
+}
+
 .modalCardItemPC {
   & .modalDialogContent {
     padding: 0;
@@ -486,7 +508,7 @@
       overflow-y: auto;
       display: block;
 
-      margin-bottom: calc(#{$MyScale80} + 1.444045vw);
+      margin-bottom: calc($cart-action-height + 1.444045vw);
       box-sizing: border-box;
       padding-right: 1.0830324909747vw;
 
@@ -619,71 +641,58 @@
       position: absolute;
       bottom: 0;
 
-      & > button {
-        border: $MyScale3 solid rgba(0, 0, 0, 0.2);
+      & > button,
+      & > div {
+        box-sizing: border-box;
         width: $MyScale400;
-        border-radius: 1.62455vw;
-        color: rgba(0, 0, 0, 0.6) !important;
-        height: $MyScale80;
-        padding: 0;
+        height: $cart-action-height;
+        border-radius: 999px;
+      }
 
+      & > button {
+        padding: 0;
         @include font30_400();
         display: flex;
         align-items: center;
         justify-content: center;
         white-space: nowrap;
+        @include desktop-price-button;
 
-        &:hover {
-          background-color: #f2f2f2;
-          border: $MyScale2 solid #cccccc;
-        }
-        &:target {
-          background-color: #f2f2f2;
-          border: $MyScale2 solid #cccccc;
-        }
-        &:active {
-          background-color: #f2f2f2;
-          border: $MyScale2 solid #cccccc;
+        @include tablet-only {
+          &.MuiButton-outlined:not(:disabled) {
+            color: rgba(0, 0, 0, 0.6);
+            border: $MyScale3 solid rgba(0, 0, 0, 0.2);
+            &:hover,
+            &:active {
+              background-color: #f2f2f2;
+            }
+          }
         }
       }
 
       & > div {
-        width: $MyScale394;
-        border-radius: 1.62455vw;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        height: $MyScale74;
-        border: $MyScale3 solid rgba(0, 0, 0, 0.2);
+        border: max(1px, calc(2 / 1920 * 100vw)) solid #ccc;
+        padding: max(3px, calc(6 / 1920 * 100vw));
 
-        & > .minus {
-          padding: 0;
-          margin-left: 0.2888088vw;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          border: none;
-          background-color: #e6e6e6;
-          mix-blend-mode: multiply;
-          @include font50_300();
-          width: 2.1661vw;
-          height: 2.1661vw;
-          border-radius: 1.444045vw;
-        }
+        & > .minus,
         & > .plus {
           padding: 0;
-          margin-right: 0.2888088vw;
           display: flex;
           justify-content: center;
-          align-content: center;
           align-items: center;
           border: none;
-          background-color: #e6e6e6;
-          mix-blend-mode: multiply;
-          @include font50_300();
-          width: 2.1661vw;
-          height: 2.1661vw;
-          border-radius: 1.444045vw;
+          background-color: #e5e5e5;
+          color: #333;
+          font: inherit;
+          font-size: max(20px, calc(24 / 1920 * 100vw));
+          line-height: 1;
+          height: 100%;
+          aspect-ratio: 1;
+          border-radius: 50%;
+          cursor: pointer;
         }
         & > span {
           display: flex;
@@ -1209,7 +1218,7 @@
       }
 
       & .desc {
-        margin-bottom: calc(#{tablet-vw(80)} + #{tablet-vw(40)});
+        margin-bottom: calc($cart-action-height + tablet-vw(40));
         padding-right: tablet-vw(30);
 
         &::-webkit-scrollbar {
@@ -1333,31 +1342,9 @@
       }
 
       .containerBTN {
-        & > button {
-          width: tablet-vw(400);
-          border-radius: tablet-vw(45);
-          height: tablet-vw(80);
-          line-height: tablet-vw(90);
-        }
-
+        & > button,
         & > div {
-          width: tablet-vw(394);
-          border-radius: tablet-vw(45);
-          height: tablet-vw(74);
-
-          & > .minus {
-            margin-left: tablet-vw(8);
-            width: tablet-vw(60);
-            height: tablet-vw(60);
-            border-radius: tablet-vw(40);
-          }
-
-          & > .plus {
-            margin-right: tablet-vw(8);
-            width: tablet-vw(60);
-            height: tablet-vw(60);
-            border-radius: tablet-vw(40);
-          }
+          width: tablet-vw(400);
         }
       }
     }
@@ -1659,14 +1646,7 @@
           justify-content: center;
           white-space: nowrap;
 
-          &:not(.MuiButton-contained) {
-            background-color: rgba(0, 0, 0, 0.05);
-            color: rgba(0, 0, 0, 0.8) !important;
-          }
-
-          &:not(.MuiButton-contained):hover {
-            background-color: rgba(0, 0, 0, 0.07) !important;
-          }
+          @include desktop-price-button;
         }
         & > div {
           width: 100%;

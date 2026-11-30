@@ -278,7 +278,7 @@ export default function ModalCardItemMobile() {
         : [];
   const getWeight = (item) => item?.weight ?? openItem?.weight;
   const recommendations = Array.isArray(openItem?.recommendations)
-    ? openItem.recommendations.slice(0, 3)
+    ? openItem.recommendations
     : [];
   const recommendationRecUuid = openItem?.rec_uuid || '';
 
@@ -558,7 +558,7 @@ export default function ModalCardItemMobile() {
               {count > 0 ? (
                 <RecommendationMobileList
                   recommendations={recommendations}
-                  limit={3}
+                  recUuid={recommendationRecUuid}
                   onOpen={openRecommendationItem}
                   onAdd={addRecommendationItem}
                   onRemove={removeRecommendationItem}

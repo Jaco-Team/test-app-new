@@ -22,6 +22,7 @@ import MoneyIcon from '@mui/icons-material/Money';
 import MyTextInput from '@/ui/MyTextInput';
 import CartItemMobile from '@/modules/cart/cartItemsMobile';
 import RecommendationMobileList from '@/modules/recommendations/recommendationMobileList';
+import { selectRecommendationPointId } from '@/utils/recommendations';
 import { notifyRecommendationAdded } from '@/utils/recommendationFeedback';
 import {
   getCartExtraGroups,
@@ -190,6 +191,7 @@ export default function FormOrder({ cityName }) {
     openMailForm,
     getCartRecommendations,
     cartUpdatedAt,
+    recommendationPointId,
     cartRecommendations,
     cartRecommendationsRecUuid,
     addRecommendationToCart,
@@ -241,7 +243,8 @@ export default function FormOrder({ cityName }) {
     state.openMailForm,
     state.getCartRecommendations,
     state.cartUpdatedAt,
-    state.cartRecommendations,
+    selectRecommendationPointId(state),
+    state.cartRecommendationsPointId === selectRecommendationPointId(state) ? state.cartRecommendations : null,
     state.cartRecommendationsRecUuid,
     state.addRecommendationToCart,
     state.trackRecommendationAction,
@@ -325,7 +328,7 @@ export default function FormOrder({ cityName }) {
     }
 
     getCartRecommendations(thisCity);
-  }, [thisCity, cartRecommendationKey, getCartRecommendations]);
+  }, [thisCity, recommendationPointId, cartRecommendationKey, getCartRecommendations, isMobileOrder]);
 
   const addCartRecommendation = (recommendation, event, position) => {
     addRecommendationToCart?.(recommendation, {
@@ -1166,7 +1169,7 @@ export default function FormOrder({ cityName }) {
 
           <RecommendationMobileList
             recommendations={visibleCartRecommendations}
-            limit={5}
+            recUuid={cartRecommendationsRecUuid}
             title="Подобрали для вас"
             variant="cart"
             onOpen={openCartRecommendation}

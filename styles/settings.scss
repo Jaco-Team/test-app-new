@@ -251,6 +251,10 @@ $tablet-base-width: 2200;
   @return tablet-vw($px);
 }
 
+// В открытой карточке и корзине 66 px при ширине ПК 1920 и телефона 360.
+$cart-action-height: max(44px, math.div(66, 1920) * 100vw);
+$cart-action-mobile-height: min(72px, math.div(66, 360) * 100vw);
+
 // Горизонтальные поля главной на планшете (ПК-номинал 125px; уменьшение ~60% → 40%)
 $tablet-home-gutter-px: 50;
 

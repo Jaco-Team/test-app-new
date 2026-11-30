@@ -9,6 +9,7 @@ import {
 
 import RowPC from './rowPC';
 import RecommendationMobileList from '@/modules/recommendations/recommendationMobileList';
+import { selectRecommendationPointId } from '@/utils/recommendations';
 import { notifyRecommendationAdded } from '@/utils/recommendationFeedback';
 import { getCartExtraGroups, getExtraCount, getExtraItemId } from '@/utils/cartExtras';
 
@@ -21,6 +22,7 @@ export default function TablePC() {
     checkPromo,
     cartUpdatedAt,
     getCartRecommendations,
+    recommendationPointId,
     cartRecommendations,
     cartRecommendationsRecUuid,
     addRecommendationToCart,
@@ -33,7 +35,8 @@ export default function TablePC() {
     state.checkPromo,
     state.cartUpdatedAt,
     state.getCartRecommendations,
-    state.cartRecommendations,
+    selectRecommendationPointId(state),
+    state.cartRecommendationsPointId === selectRecommendationPointId(state) ? state.cartRecommendations : null,
     state.cartRecommendationsRecUuid,
     state.addRecommendationToCart,
     state.trackRecommendationAction,
@@ -112,7 +115,7 @@ export default function TablePC() {
     }
 
     getCartRecommendations(thisCity);
-  }, [openBasket, thisCity, cartRecommendationKey, getCartRecommendations]);
+  }, [openBasket, thisCity, recommendationPointId, cartRecommendationKey, getCartRecommendations]);
 
   const addCartRecommendation = (recommendation, event, position) => {
     addRecommendationToCart?.(recommendation, {
@@ -213,7 +216,7 @@ export default function TablePC() {
         <div className="basketRecommendations">
           <RecommendationMobileList
             recommendations={visibleCartRecommendations}
-            limit={5}
+            recUuid={cartRecommendationsRecUuid}
             title="Подобрали для вас"
             variant="cart"
             onOpen={openCartRecommendation}

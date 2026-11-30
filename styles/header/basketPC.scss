@@ -368,10 +368,10 @@
     margin-bottom: 6.1371841155235vw;
     & button {
       text-transform: lowercase;
-      height: 2.8880866425993vw;
+      height: $cart-action-height;
       width: 20.216606498195vw;
       background-color: #dd1a32;
-      border-radius: 1.4440433212996vw;
+      border-radius: 999px;
       padding: 0;
       cursor: pointer;
       & span {
@@ -866,9 +866,7 @@
       margin-bottom: tablet-vw(170);
 
       & button {
-        height: tablet-vw(80);
         width: tablet-vw(560);
-        border-radius: tablet-vw(40);
       }
     }
   }

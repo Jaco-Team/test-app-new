@@ -1,6 +1,7 @@
 import { useCitiesStore } from '@/components/store.js';
 import { getLocalStorageItem, setLocalStorageItem } from './browserStorage';
 import { trackUmami } from './umami';
+import { validRecommendationExperiment } from './recommendations';
 
 const MAIN_COUNTER_ID = 47085879;
 const CITY_COUNTER_ID_BY_CITY = {
@@ -290,6 +291,7 @@ export function buildPurchasePayload({ order, items, goalParams = {} }) {
 
   return {
     orderId: orderId || null,
+    recommendationExperiment: validRecommendationExperiment(order?.recommendationExperiment),
     goalParams: {
       ...(isObj(goalParams) ? goalParams : {}),
       ...(orderId ? { id: orderId, order_id: orderId } : {}),
@@ -310,7 +312,7 @@ export function buildPurchasePayload({ order, items, goalParams = {} }) {
   };
 }
 
-export function trackPurchase({ orderId, goalParams, ecommerceData }) {
+export function trackPurchase({ orderId, goalParams, ecommerceData, recommendationExperiment }) {
   if (typeof window === 'undefined') return false;
 
   const normalizedOrderId = normalizeId(
@@ -354,7 +356,7 @@ export function trackPurchase({ orderId, goalParams, ecommerceData }) {
     writePurchaseState(normalizedOrderId, 'pending');
   }
 
-  trackUmami('purchase', finalGoalParams);
+  trackUmami('purchase', { ...finalGoalParams, ...validRecommendationExperiment(recommendationExperiment) });
 
   let finalized = false;
   const finalize = () => {

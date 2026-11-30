@@ -648,7 +648,7 @@
 
       & .blockShadowModalCardItem {
         z-index: 50;
-        bottom: $MyScale360_mobile;
+        bottom: calc(#{$MyScale200_mobile} + #{$cart-action-mobile-height});
         width: $MyScale1010_mobile;
         min-height: $MyScale100_mobile;
         position: absolute;
@@ -669,27 +669,30 @@
         justify-content: center;
         width: 100%;
 
-        & > button {
+        & > button,
+        & > div {
+          box-sizing: border-box;
           margin-bottom: $MyScale200_mobile;
           width: $MyScale800_mobile;
-          height: $MyScale160_mobile;
+          height: $cart-action-mobile-height;
+          border-radius: 999px;
+        }
+
+        & > button {
           border: none;
-          border-radius: $MyScale80_mobile;
           padding: 0;
           @include font60_400();
           display: flex;
           align-items: center;
           justify-content: center;
           white-space: nowrap;
-          background: rgba(0, 0, 0, 0.05);
+          &.MuiButton-outlined {
+            background: rgba(0, 0, 0, 0.05);
+          }
         }
 
         & > div {
-          margin-bottom: $MyScale200_mobile;
-          width: $MyScale794_mobile;
-          height: $MyScale154_mobile;
           border: $MyScale3_mobile solid rgba(0, 0, 0, 0.2);
-          border-radius: $MyScale80_mobile;
           display: flex;
           justify-content: space-between;
           align-items: center;

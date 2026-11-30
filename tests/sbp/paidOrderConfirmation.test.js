@@ -24,6 +24,13 @@ beforeEach(() => {
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('подтверждение оплаты на сервере', () => {
+  it('сохраняет группу оформленного заказа до отложенного подтверждения', () => {
+    const h = harness();
+    const experiment = { experiment: 'recommendations_v1', variant: 'treatment' };
+    h.actions.registerPaidOrder({ ...order, recommendationExperiment: experiment }, h.session.token);
+    vi.stubGlobal('document', { cookie: 'jaco_rec_mode=off' });
+    expect(readPendingPaidOrder(h.session.token).recommendationExperiment).toEqual(experiment);
+  });
   it('не считает success виджета подтверждением, опрашивает раз в 3 секунды', async () => {
     const h = harness();
     h.actions.registerPaidOrder(order, h.session.token, { order: { order_id: order.orderId } });

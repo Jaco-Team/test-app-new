@@ -79,7 +79,7 @@ function installUmamiBeforeSend(name) {
 
 export const umamiBeforeSendScript = `(${installUmamiBeforeSend.toString()})(${JSON.stringify(UMAMI_BEFORE_SEND)});`;
 
-function readCookie(name) {
+export function readCookie(name) {
   if (typeof document === 'undefined') return '';
   try {
     const cookie = typeof document.cookie === 'string' ? document.cookie : '';

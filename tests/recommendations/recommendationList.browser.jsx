@@ -15,6 +15,7 @@ import '../../styles/recommendationLayout.scss';
 const names = [
   'Фирменный острый соус с копчёной паприкой и чесноком',
   'Картофель фри', 'Васаби', 'Соевый соус', 'Имбирь', 'Морс', 'Сырный соус', 'Чесночный соус',
+  'Лимонад', 'Чизкейк',
 ];
 const items = names.map((name, index) => ({ id: 900 + index, item_id: 900 + index, name, one_price: 30 + index, img_app: '', weight: 100, count_part: '1' }));
 const opened = vi.fn();
@@ -24,7 +25,7 @@ let root;
 let host;
 let baseStyle;
 
-function Fixture({ variant = 'product', recommendations = items, limit = 8, requiresRecommendationsEnabled = true, initial = {}, title }) {
+function Fixture({ variant = 'product', recommendations = items, limit, requiresRecommendationsEnabled = true, initial = {}, title }) {
   const [counts, setCounts] = useState(initial);
   return <RecommendationMobileList
     variant={variant}
@@ -110,13 +111,17 @@ describe('реальная лента рекомендаций', () => {
     await render({ recommendations: { st: false } });
     expect(host.textContent).toBe('');
   });
-  it('сохраняет порядок выдачи и согласованный лимит', async () => {
-    await render({ limit: 3 });
-    expect(cards()).toHaveLength(3);
-    expect(cards().map(card => card.querySelector('.RecommendationModalCardMobileName').textContent)).toEqual(names.slice(0, 3));
+  it.each([[667, 6], [668, 8], [1440, 8]])('при ширине %i px показывает первые %i рекомендаций', async (width, limit) => {
+    await page.viewport(width, 900);
+    for (const variant of ['product', 'cart']) {
+      await render({ variant });
+      expect(cards().map(card => card.querySelector('.RecommendationModalCardMobileName').textContent)).toEqual(names.slice(0, limit));
+    }
   });
   it('соусы используют cart-вариант и собственный заголовок независимо от флага рекомендаций', async () => {
-    await render({ variant: 'cart', requiresRecommendationsEnabled: false, title: 'Добавим соусы и приправы?', initial: { 900: 2 } });
+    await page.viewport(360, 800);
+    await render({ variant: 'cart', limit: items.length, requiresRecommendationsEnabled: false, title: 'Добавим соусы и приправы?', initial: { 900: 2 } });
+    expect(cards()).toHaveLength(items.length);
     expect(host.querySelector('[data-recommendation-variant]').dataset.recommendationVariant).toBe('cart');
     expect(host.textContent).toContain('Добавим соусы и приправы?');
     expect(cards()[0].classList.contains('RecommendationModalCardMobileItemSelected')).toBe(true);
@@ -156,11 +161,10 @@ describe.each([320, 360, 375, 667, 768, 1440, 1920])('геометрия и чи
     const image = card.querySelector('.RecommendationModalCardMobileImage').getBoundingClientRect();
     const button = price(card).getBoundingClientRect();
     const name = card.querySelector('.RecommendationModalCardMobileName').getBoundingClientRect();
+    const mobile = width <= 667;
     const tablet = width >= 668 && width <= 990;
-    expect(bounds.width).toBeGreaterThanOrEqual(134);
-    expect(bounds.width).toBeLessThanOrEqual(tablet ? 146 : 142);
-    expect(bounds.height).toBeGreaterThanOrEqual(200);
-    expect(bounds.height).toBeLessThanOrEqual(220);
+    expect(bounds.width).toBe(mobile ? 135 : tablet ? 144 : 140);
+    expect(bounds.height).toBe(mobile ? 205 : tablet ? 215 : 209);
     expect(image.width).toBeGreaterThanOrEqual(110);
     expect(image.width).toBeLessThanOrEqual(118);
     expect(Math.abs(button.height - 38)).toBeLessThanOrEqual(1);
@@ -171,7 +175,9 @@ describe.each([320, 360, 375, 667, 768, 1440, 1920])('геометрия и чи
     expect(getComputedStyle(card).borderTopColor).toBe('rgb(229, 229, 229)');
     expect(getComputedStyle(card.querySelector('.RecommendationModalCardMobileName')).fontWeight).toBe('500');
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-    const textNodes = [...host.querySelectorAll('.RecommendationModalCardMobileTitle, .RecommendationModalCardMobileName, .RecommendationModalCardMobileName span, .RecommendationModalCardMobilePrice')];
+    const nameFont = getComputedStyle(card.querySelector('.RecommendationModalCardMobileName span')).fontSize;
+    expect(nameFont).toBe(mobile ? '12px' : tablet ? '14px' : '15px');
+    const textNodes = [...host.querySelectorAll('.RecommendationModalCardMobileTitle, .RecommendationModalCardMobilePrice')];
     for (const node of textNodes) {
       expect(parseFloat(getComputedStyle(node).fontSize)).toBeGreaterThanOrEqual(13);
     }
@@ -209,8 +215,8 @@ describe.each([375, 768, 1440])('соседство с реальными legacy
       await render({ variant });
       const card = cards()[0];
       const font = parseFloat(getComputedStyle(card.querySelector('.RecommendationModalCardMobileName span')).fontSize);
-      expect(font).toBeGreaterThanOrEqual(13);
-      const expectedWidth = width <= 667 ? 136 : width <= 990 ? 144 : 140;
+      expect(font).toBe(width <= 667 ? 12 : width <= 990 ? 14 : 15);
+      const expectedWidth = width <= 667 ? 135 : width <= 990 ? 144 : 140;
       expect(Math.abs(card.getBoundingClientRect().width - expectedWidth)).toBeLessThanOrEqual(1);
       expect(Math.abs(price(card).getBoundingClientRect().height - 38)).toBeLessThanOrEqual(1);
       expect(getComputedStyle(rail()).overflowX).toMatch(/auto|scroll/);

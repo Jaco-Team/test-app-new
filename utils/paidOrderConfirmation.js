@@ -1,3 +1,4 @@
+import { validRecommendationExperiment } from './recommendations.js';
 import SHA256 from 'crypto-js/sha256';
 import { getSessionStorageJson, setSessionStorageItem, removeSessionStorageItem } from '@/utils/browserStorage';
 
@@ -20,6 +21,7 @@ export function savePendingPaidOrder(value) {
     cartKey: typeof value?.cartKey === 'string' && /^[a-f0-9]{64}$/.test(value.cartKey) ? value.cartKey : '',
     ownerKey: typeof value?.ownerKey === 'string' && /^[a-f0-9]{64}$/.test(value.ownerKey) ? value.ownerKey : '',
     trackPurchase: value?.trackPurchase !== false,
+    recommendationExperiment: validRecommendationExperiment(value?.recommendationExperiment),
   };
   if (!Number.isSafeInteger(pending.orderId) || pending.orderId <= 0 ||
       !Number.isSafeInteger(pending.pointId) || pending.pointId <= 0 ||
