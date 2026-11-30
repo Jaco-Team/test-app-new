@@ -648,7 +648,7 @@
 
       & .blockShadowModalCardItem {
         z-index: 50;
-        bottom: calc(#{$MyScale200_mobile} + #{$cart-action-mobile-height});
+        bottom: $MyScale200_mobile + $MyScale160_mobile;
         width: $MyScale1010_mobile;
         min-height: $MyScale100_mobile;
         position: absolute;
@@ -674,7 +674,7 @@
           box-sizing: border-box;
           margin-bottom: $MyScale200_mobile;
           width: $MyScale800_mobile;
-          height: $cart-action-mobile-height;
+          height: $MyScale160_mobile;
           border-radius: 999px;
         }
 
@@ -698,32 +698,26 @@
           align-items: center;
           background-color: #ffff;
 
-          & > .minus {
-            padding: 0;
-            margin-left: $MyScale20_mobile;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: rgba(0, 0, 0, 0.07);
-            border: none;
-            @include font75_400();
-            width: $MyScale120_mobile;
-            height: $MyScale120_mobile;
-            border-radius: $MyScale120_mobile;
-          }
+          & > .minus,
           & > .plus {
             padding: 0;
-            margin-right: $MyScale20_mobile;
             display: flex;
             justify-content: center;
-            align-content: center;
             align-items: center;
             background-color: rgba(0, 0, 0, 0.07);
             border: none;
+            width: $MyScale130_mobile;
+            height: $MyScale130_mobile;
+            border-radius: 50%;
+          }
+
+          & > .minus {
+            margin-left: $MyScale13_mobile;
+            @include font75_400();
+          }
+          & > .plus {
+            margin-right: $MyScale13_mobile;
             @include font100_300();
-            width: $MyScale120_mobile;
-            height: $MyScale120_mobile;
-            border-radius: $MyScale120_mobile;
           }
 
           & > span {
