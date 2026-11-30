@@ -1,3 +1,4 @@
+import { setPageCacheHeaders } from '@/utils/pageCache';
 import { loadHeaderCategories } from '@/utils/serverHeaderCategories';
 import React, { useEffect } from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -112,10 +113,7 @@ export default function Account(props) {
 }
 
 export async function getServerSideProps({ req, res, query }) {
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  setPageCacheHeaders(req, res);
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader(
     'Access-Control-Allow-Headers',

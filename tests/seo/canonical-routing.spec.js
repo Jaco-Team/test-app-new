@@ -39,13 +39,13 @@ test.describe('SEO routing and canonical URLs', () => {
 
     const notice = page.getByTestId('cookie-notice');
     await expect(notice).toBeVisible();
-    await expect(notice).toContainText('Яндекс.Метрика');
+    await expect(notice).toContainText('Яндекс Метрику');
 
-    await notice.getByRole('button', { name: 'Согласен' }).click();
+    await notice.getByRole('button', { name: 'Принять все' }).click();
     await expect(notice).toHaveCount(0);
     await expect
-      .poll(() => page.evaluate(() => localStorage.getItem('setCookie')))
-      .toBe('true');
+      .poll(() => page.context().cookies().then((cookies) => cookies.some((cookie) => cookie.name === 'jaco_cookie_choice')))
+      .toBe(true);
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.getByTestId('cookie-notice')).toHaveCount(0);

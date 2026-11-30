@@ -12,7 +12,7 @@ import Grid from '@mui/material/Grid';
 import { Navigation, Pagination, A11y, EffectCreative, Autoplay } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 
-import { reachGoal } from '@/utils/metrika';
+import { trackCommerce, reachGoal } from '@/utils/metrika';
 
 import { ArrowIcon, NextIcon } from '@/ui/Icons.js';
 
@@ -706,7 +706,7 @@ export default function BannersPC() {
       swiper.autoplay?.stop?.();
       setActiveBanner(true, item, swiper);
 
-      ymDataLayer.push({
+      trackCommerce({
         ecommerce: {
           promoClick: {
             promotions: [

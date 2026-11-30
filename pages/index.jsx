@@ -1,3 +1,4 @@
+import { setPageCacheHeaders } from '@/utils/pageCache';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -15,7 +16,6 @@ import {
 } from '@/utils/structuredData';
 import { roboto } from '@/ui/Font';
 import {
-  getLocalStorageItem,
   getLocalStorageJson,
   setLocalStorageItem,
 } from '@/utils/browserStorage';
@@ -91,15 +91,10 @@ export default function CitySelectionPage({
   const router = useRouter();
   const redirectAttemptedRef = useRef(false);
   const [urlSuffix, setUrlSuffix] = useState(initialSearch);
-  const [showCookieNotice, setShowCookieNotice] = useState(false);
   const title = getPageField(page, 'title');
   const description = getPageField(page, 'description');
   const heading = getPageField(page, 'page_h');
   const content = getPageField(page, 'content');
-
-  useEffect(() => {
-    setShowCookieNotice(!getLocalStorageItem('setCookie'));
-  }, []);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -124,11 +119,6 @@ export default function CitySelectionPage({
     void redirect();
   }, [router.isReady, router.asPath, router.replace]);
 
-  const acceptCookies = () => {
-    setLocalStorageItem('setCookie', true);
-    setShowCookieNotice(false);
-  };
-
   const selectCity = (city) => {
     reachGoalMain(city.goal);
     saveCity(city);
@@ -139,11 +129,7 @@ export default function CitySelectionPage({
       <Meta title={title} description={description} canonicalPath="/" />
       <StructuredData data={schema} />
 
-      <main
-        className={`${styles.page} ${
-          showCookieNotice ? styles.pageWithCookieNotice : ''
-        } ${roboto.variable}`}
-      >
+      <main className={`${styles.page} ${roboto.variable}`}>
         <section
           className={styles.panel}
           aria-labelledby="city-selection-title"
@@ -187,36 +173,14 @@ export default function CitySelectionPage({
           </nav>
         </section>
       </main>
-
-      {showCookieNotice ? (
-        <aside
-          className={`${styles.cookieNotice} ${roboto.variable}`}
-          aria-label="Информация об использовании cookie"
-          data-testid="cookie-notice"
-        >
-          <p>
-            Мы <Link href="/togliatti/politika-legal">используем</Link> файлы
-            «Cookie» и метрическую систему «Яндекс.Метрика» для сбора и анализа
-            информации о производительности и использовании сайта. Продолжая
-            пользоваться сайтом, вы соглашаетесь на размещение файлов «Cookie» и
-            обработку данных метрических систем.
-          </p>
-          <button type="button" onClick={acceptCookies}>
-            Согласен
-          </button>
-        </aside>
-      ) : null}
     </>
   );
 }
 
-export async function getServerSideProps({ res, resolvedUrl = '/' }) {
+export async function getServerSideProps({ req, res, resolvedUrl = '/' }) {
   const queryStart = resolvedUrl.indexOf('?');
   const initialSearch = queryStart === -1 ? '' : resolvedUrl.slice(queryStart);
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  setPageCacheHeaders(req, res);
 
   const [data, footer] = await Promise.all([
     api('home', { type: 'get_page_info', city_id: -1, page: '/' }),

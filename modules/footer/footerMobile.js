@@ -26,13 +26,9 @@ function tw(px) {
 }
 
 import { reachGoal } from '@/utils/metrika';
-import {
-  getLocalStorageItem,
-  setLocalStorageItem,
-} from '@/utils/browserStorage';
+import { CookieSettingsButton } from '@/components/CookieConsent';
 
 export default function FooterMobile({ cityName, active_page, links }) {
-  const [cookie, setCookie] = useState(true);
   const [showArrow, setShowArrow] = useState(false);
 
   const [itemsCount, itemsOffDops, dopListCart, checkPromo, allPrice] =
@@ -83,19 +79,9 @@ export default function FooterMobile({ cityName, active_page, links }) {
   const scrollUp = () =>
     window.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
 
-  const acceptCookie = () => {
-    setLocalStorageItem('setCookie', true);
-    setCookie(true);
-  };
-
   useEffect(() => {
     window.addEventListener('scroll', handlerArrow);
     return () => window.removeEventListener('scroll', handlerArrow);
-  }, []);
-
-  useEffect(() => {
-    const savedCookie = getLocalStorageItem('setCookie');
-    if (!savedCookie?.length) setCookie(false);
   }, []);
 
   let price1 = itemsOffDops.reduce(
@@ -124,7 +110,7 @@ export default function FooterMobile({ cityName, active_page, links }) {
 
   const stickyBarStyle = isTabletLayout
     ? {
-        bottom: cookie ? tw(60) : tw(814),
+        bottom: `calc(${tw(60)} + var(--cookie-banner-inset, 0px))`,
         marginTop:
           active_page === 'home' && isOpenFilter
             ? transition_menu_mobile
@@ -133,7 +119,7 @@ export default function FooterMobile({ cityName, active_page, links }) {
               : undefined,
       }
     : {
-        bottom: cookie ? '3.4188034188034vw' : '37.094017094017vw',
+        bottom: 'calc(3.4188034188034vw + var(--cookie-banner-inset, 0px))',
         width:
           itemsCount && active_page === 'home'
             ? '64.529914529915vw'
@@ -214,13 +200,13 @@ export default function FooterMobile({ cityName, active_page, links }) {
       <footer
         className="footerMobile"
         style={{
-          minHeight: cookie ? '128.20512820513vw' : '165.29914529915vw',
+          minHeight: '128.20512820513vw',
         }}
       >
         <div
           className="ContainerMobileFooter"
           ref={(node) => {
-            if (node && cookie) {
+            if (node) {
               node.style.setProperty(
                 'margin-bottom',
                 '13.675213675214vw',
@@ -289,6 +275,7 @@ export default function FooterMobile({ cityName, active_page, links }) {
               <Link href={'/' + cityName + '/legal'}>
                 Согласие на обработку персональных данных
               </Link>
+              <CookieSettingsButton />
               <Link href={'/' + cityName + '/politika-legal'}>
                 Политика в отношении обработки метрических данных
               </Link>
@@ -337,33 +324,6 @@ export default function FooterMobile({ cityName, active_page, links }) {
             </Typography>
           </div>
         </div>
-
-        {cookie ? null : (
-          <div className="FooterLegalMobile">
-            <div className="containerLegalMobile">
-              <div className="line"></div>
-              <div className="text">
-                <p>
-                  Мы{' '}
-                  <Link
-                    className="link"
-                    href={'/' + cityName + '/politika-legal'}
-                  >
-                    используем
-                  </Link>{' '}
-                  файлы «Cookie» и метрическую систему «Яндекс.Метрика» для
-                  сбора и анализа информации о производительности и
-                  использовании сайта. Продолжая пользоваться сайтом, вы
-                  соглашаетесь на размещение файлов «Cookie» и обработку данных
-                  метрических систем.
-                </p>
-              </div>
-              <div className="buttonAccept" onClick={acceptCookie}>
-                <span>Согласен</span>
-              </div>
-            </div>
-          </div>
-        )}
       </footer>
 
       <ModalOrderMobile />

@@ -16,7 +16,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 
 import MyTextInput from '@/ui/MyTextInput.js';
-import { SwitchIOS as MySwitch } from '@/ui/MySwitch.js';
+import MailingConsent from './MailingConsent';
 // import MySelect from '@/ui/MySelect.js';
 
 import { CloseIconMin, ProfileIconNew } from '@/ui/Icons.js';
@@ -119,7 +119,6 @@ export default function ProfilePC({ page, this_module, city }) {
     },
   });
 
-  const [isSpam, setIsSpam] = useState(0);
 
   const [user_d, setUser_d] = useState('');
   const [user_m, setUser_m] = useState('');
@@ -178,7 +177,6 @@ export default function ProfilePC({ page, this_module, city }) {
     setValue('login', userInfo?.login);
     setValue('mail', userInfo?.mail);
 
-    setIsSpam(userInfo?.spam);
     setUser_d(userInfo?.date_bir_d);
     setUser_m(userInfo?.date_bir_m);
 
@@ -195,16 +193,6 @@ export default function ProfilePC({ page, this_module, city }) {
     userInfo.mail = userData?.mail;
 
     setUser(userInfo);
-
-    updateUser(this_module, city, token);
-  }
-
-  function changeOtherData(type, data, userInfo) {
-    userInfo[[type]] = data === true ? 1 : 0;
-
-    setUser(userInfo);
-
-    setIsSpam(data === true ? 1 : 0);
 
     updateUser(this_module, city, token);
   }
@@ -279,11 +267,11 @@ export default function ProfilePC({ page, this_module, city }) {
         </Grid>
 
         <Grid size={12} className="main_data">
-          <div>
+          <div className="profileAvatar">
             <span>{shortName ? shortName : <ProfileIconNew />}</span>
           </div>
-          <div>
-            <div style={{ marginTop: '0.1vw' }}>
+          <div className="profileContacts">
+            <div>
               <Controller
                 control={control}
                 render={({ field: { onChange, onBlur, value } }) => (
@@ -297,21 +285,7 @@ export default function ProfilePC({ page, this_module, city }) {
                 name="name"
               />
             </div>
-            {/* <div style={{ marginTop: '0.1vw' }}>
-              <Controller
-                control={control}
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <MyTextInput
-                    placeholder="Фамилия"
-                    onBlur={ () => saveMainData(userInfo) }
-                    func={onChange}
-                    value={value}
-                  />
-                )}
-                name="fam"
-              />
-            </div> */}
-            <div style={{ marginTop: '-1.2vw' }}>
+            <div>
               <Controller
                 control={control}
                 render={({ field: { onChange, onBlur, value } }) => (
@@ -326,7 +300,7 @@ export default function ProfilePC({ page, this_module, city }) {
                 name="login"
               />
             </div>
-            <div style={{ marginTop: '-1.2vw' }}>
+            <div>
               <Controller
                 control={control}
                 render={({ field: { onChange, onBlur, value } }) => (
@@ -341,120 +315,96 @@ export default function ProfilePC({ page, this_module, city }) {
               />
             </div>
           </div>
-        </Grid>
-
-        <Grid size={12} className="check_data">
-          <div>
-            <div>
-              <span>Хочу получать рассылки с акциями и скидками</span>
-              <MySwitch
-                checked={parseInt(isSpam) == 1 ? true : false}
-                onClick={(event) => {
-                  changeOtherData('spam', event.target.checked, userInfo);
-                }}
-              />
-            </div>
-            <div style={{ display: 'none' }}>
-              <span>Хочу получать цифровые чеки на электронную почту</span>
-              <MySwitch />
-            </div>
-          </div>
+          <MailingConsent key={token} city={city} token={token} />
         </Grid>
 
         <Grid size={12} className="date_data">
-          <div>
-            <div>
-              <span>Подарим промокод на бесплатный ролл ко дню рождения.</span>
-            </div>
-          </div>
-          <div>
-            <div>
-              <span>Дата вашего рождения</span>
-            </div>
-            <div>
-              <LocalizationProvider
-                dateAdapter={AdapterDateFns}
-                adapterLocale={ru}
-                localeText={{
-                  cancelButtonLabel: 'Отмена',
-                  okButtonLabel: 'Выбрать',
-                  todayButtonLabel: 'Сегодня',
-                  datePickerToolbarTitle: 'Выбрать дату',
+          <div className="birthdayField">
+            <label htmlFor="profile-birthday">Дата вашего рождения</label>
+            <LocalizationProvider
+              dateAdapter={AdapterDateFns}
+              adapterLocale={ru}
+              localeText={{
+                cancelButtonLabel: 'Отмена',
+                okButtonLabel: 'Выбрать',
+                todayButtonLabel: 'Сегодня',
+                datePickerToolbarTitle: 'Выбрать дату',
+              }}
+            >
+              <MobileDatePicker
+                value={date}
+                onChange={(newValue) => setDate(newValue)}
+                format="d MMMM yyyy"
+                minDate={minDate}
+                maxDate={maxDate}
+                disabled={userInfo?.date_bir_full ? true : false}
+                onAccept={(newValue) => setUserDate(newValue, userInfo)}
+                //showToolbar         // Включаем верхнюю панель
+                //toolbarFormat="d MMMM yyyy"
+                slots={{
+                  actionBar: CustomActionBar,
                 }}
-              >
-                <MobileDatePicker
-                  value={date}
-                  onChange={(newValue) => setDate(newValue)}
-                  format="d MMMM yyyy"
-                  minDate={minDate}
-                  maxDate={maxDate}
-                  disabled={userInfo?.date_bir_full ? true : false}
-                  onAccept={(newValue) => setUserDate(newValue, userInfo)}
-                  //showToolbar         // Включаем верхнюю панель
-                  //toolbarFormat="d MMMM yyyy"
-                  slots={{
-                    actionBar: CustomActionBar,
-                  }}
-                  views={['year', 'month', 'day']}
-                  slotProps={{
-                    field: { shouldRespectLeadingZeros: true },
-                    actionBar: {
-                      actions: ['cancel', 'accept'],
-                    },
-                    toolbar: {
-                      toolbarFormat: 'd MMMM yyyy',
-                      //toolbarPlaceholder: '??',
-                      sx: {
-                        '& span': {
-                          textAlign: 'center',
-                          width: '100%',
-                        },
-                        '& h4': {
-                          textAlign: 'center',
-                          width: '100%',
-                        },
+                views={['year', 'month', 'day']}
+                slotProps={{
+                  field: { shouldRespectLeadingZeros: true },
+                  actionBar: {
+                    actions: ['cancel', 'accept'],
+                  },
+                  toolbar: {
+                    toolbarFormat: 'd MMMM yyyy',
+                    //toolbarPlaceholder: '??',
+                    sx: {
+                      '& span': {
+                        textAlign: 'center',
+                        width: '100%',
+                      },
+                      '& h4': {
+                        textAlign: 'center',
+                        width: '100%',
                       },
                     },
-                    mobilePaper: {
-                      sx: {
-                        borderRadius: '1.4880866426vw', // задаём нужный radius
-                        width: '20vw', // Ширина
+                  },
+                  mobilePaper: {
+                    sx: {
+                      borderRadius: '1.4880866426vw', // задаём нужный radius
+                      width: '20vw', // Ширина
+                    },
+                  },
+                  textField: {
+                    id: 'profile-birthday',
+                    placeholder: 'Выберите дату', // Добавляем placeholder
+                    sx: {
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderWidth: '0.1083032491vw', // Толстый бордер
+                          borderColor: 'rgba(0, 0, 0, 0.23)', // Цвет бордера
+                        },
+                        borderRadius: '100px', // Скругление
                       },
                     },
-                    textField: {
-                      placeholder: 'Выберите дату', // Добавляем placeholder
-                      sx: {
-                        '& .MuiOutlinedInput-root': {
-                          '& fieldset': {
-                            borderWidth: '0.1083032491vw', // Толстый бордер
-                            borderColor: 'rgba(0, 0, 0, 0.23)', // Цвет бордера
-                          },
-                          borderRadius: '100px', // Скругление
-                        },
+                  },
+                  day: {
+                    sx: {
+                      // Стили для выбранного дня
+                      '&.Mui-selected': {
+                        backgroundColor: '#cc0033',
+                        color: '#fff', // цвет текста
+                      },
+                      // При желании можно задать стили при наведении на выбранный день
+                      '&.Mui-selected:hover': {
+                        backgroundColor: '#cc0033',
                       },
                     },
-                    day: {
-                      sx: {
-                        // Стили для выбранного дня
-                        '&.Mui-selected': {
-                          backgroundColor: '#cc0033',
-                          color: '#fff', // цвет текста
-                        },
-                        // При желании можно задать стили при наведении на выбранный день
-                        '&.Mui-selected:hover': {
-                          backgroundColor: '#cc0033',
-                        },
-                      },
-                    },
-                  }}
-                />
-              </LocalizationProvider>
-            </div>
+                  },
+                }}
+              />
+            </LocalizationProvider>
 
-            <div>
+            <div className="birthdayHint">
               Дату рождения можно выбрать только один раз. Будьте внимательны,
               так как изменить её позже не получится.
             </div>
+            <div className="birthdayGift">Подарим промокод на бесплатный ролл ко дню рождения.</div>
           </div>
         </Grid>
 

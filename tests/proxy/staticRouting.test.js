@@ -3,11 +3,15 @@ import { NextRequest } from 'next/server';
 import { unstable_doesMiddlewareMatch as doesProxyMatch } from 'next/experimental/testing/server';
 import { config, proxy } from '../../proxy.js';
 
+import { CONSENT_COOKIE, serializeCookieConsent } from '../../utils/cookieConsentRecord';
+import { setPageCacheHeaders } from '../../utils/pageCache';
+
 const fetchMock = vi.fn();
 
-function pageRequest(path) {
+function pageRequest(path, choice) {
   return new NextRequest(`https://jacofood.ru${path}`, {
     headers: {
+      ...(choice ? { cookie: CONSENT_COOKIE + '=' + serializeCookieConsent(choice) } : {}),
       host: 'jacofood.ru',
       'x-forwarded-proto': 'https',
       accept: 'text/html',
@@ -83,7 +87,7 @@ describe('страницы городов и уборки', () => {
   ])('сохраняет обработку страницы %s и учёт визита', async (path) => {
     expect(doesProxyMatch({ config, nextConfig: {}, url: path })).toBe(true);
 
-    const response = await proxy(pageRequest(path));
+    const response = await proxy(pageRequest(path, { analytics: true, advertising: false }));
 
     expect(response.headers.get('x-middleware-next')).toBe('1');
     expect(response.headers.has('location')).toBe(false);
@@ -100,7 +104,7 @@ describe('страницы городов и уборки', () => {
 
   it('переиздаёт прежний vid для JS, сохраняя UUID и ограничения cookie', async () => {
     const vid = '6f1c2b3a-1111-4222-8333-944455556666';
-    const request = pageRequest('/samara');
+    const request = pageRequest('/samara', { analytics: true, advertising: false });
     request.cookies.set('vid', vid);
 
     const response = await proxy(request);
@@ -120,7 +124,7 @@ describe('страницы городов и уборки', () => {
 
   it('оставляет старые category и UTM-параметры', async () => {
     const response = await proxy(
-      pageRequest('/samara?category=firmennye-rolly&utm_source=vk')
+      pageRequest('/samara?category=firmennye-rolly&utm_source=vk', { analytics: true, advertising: false })
     );
 
     expect(response.headers.has('location')).toBe(false);
@@ -159,5 +163,43 @@ describe('страницы городов и уборки', () => {
       'https://jacofood.ru/togliatti/menu/rolly'
     );
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('согласие на серверный учёт визита', () => {
+  it('общий кеш различает браузеры с cookies, персональные ответы не сохраняются', () => {
+    const headers = new Headers({ Vary: 'Accept-Encoding' });
+    const res = { setHeader: (key, value) => headers.set(key, value), getHeader: key => headers.get(key) };
+    setPageCacheHeaders({ cookies: {} }, res);
+    expect(headers.get('Vary')).toBe('Accept-Encoding, Cookie');
+    expect(headers.get('Cache-Control')).toContain('public');
+    for (const name of [CONSENT_COOKIE, 'sid_ts', 'isSpecialUser']) {
+      setPageCacheHeaders({ cookies: { [name]: 'test' } }, res);
+      expect(headers.get('Cache-Control')).toBe('private, no-store');
+    }
+    expect(headers.get('Vary')).toBe('Accept-Encoding, Cookie');
+  });
+  it.each([undefined, { analytics: false, advertising: false }, { analytics: false, advertising: true }])(
+    'блокирует учёт до разрешения аналитики', async (choice) => {
+      const response = await proxy(pageRequest('/samara', choice));
+      expect(response.cookies.getAll()).toEqual([]);
+      expect(response.headers.get('Vary')).toContain('Cookie');
+      expect(fetchMock).not.toHaveBeenCalled();
+    }
+  );
+  it('удаляет старые идентификаторы без записи выбора', async () => {
+    const request = pageRequest('/samara');
+    request.cookies.set('sid_ts', '123');
+    const response = await proxy(request);
+    expect(response.cookies.get('sid_ts').value).toBe('');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it('исключает токены и рекламные идентификаторы при согласии только на аналитику', async () => {
+    const request = pageRequest('/samara?token=private&gclid=abc&utm_source=vk', { analytics: true, advertising: false });
+    await proxy(request);
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.landing_path).toBe('/samara?utm_source=vk');
+    expect(body.utm).toEqual({ utm_source: 'vk' });
   });
 });

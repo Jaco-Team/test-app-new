@@ -1,5 +1,6 @@
+import { CONSENT_COOKIE, serializeCookieConsent } from '../../utils/cookieConsentRecord';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-const sdk = vi.hoisted(() => ({ init: vi.fn(), captureRouterTransitionStart: vi.fn() }));
+const sdk = vi.hoisted(() => ({ init: vi.fn(), getCurrentScope: () => ({ clearBreadcrumbs() {} }), getIsolationScope: () => ({ clearBreadcrumbs() {} }), captureRouterTransitionStart: vi.fn() }));
 vi.mock('@sentry/nextjs', () => sdk);
 const dsn = `https://${'a'.repeat(32)}@sentry.jacochef.ru/4`;
 const runtimes = [
@@ -7,8 +8,11 @@ const runtimes = [
   ['nodejs', () => import('../../sentry.server.config.js')],
   ['edge', () => import('../../sentry.edge.config.js')],
 ];
-beforeEach(() => { vi.resetModules(); sdk.init.mockClear(); vi.stubEnv('NODE_ENV', 'production'); vi.stubEnv('SENTRY_DSN', ''); vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', dsn); });
-afterEach(() => vi.unstubAllEnvs());
+beforeEach(() => {
+  vi.stubGlobal('window', { location: { origin: 'https://jacofood.ru', href: 'https://jacofood.ru/samara' }, addEventListener: vi.fn() });
+  vi.stubGlobal('document', { addEventListener: vi.fn(), cookie: CONSENT_COOKIE + '=' + serializeCookieConsent({ analytics: true, advertising: false }) });
+  vi.resetModules(); sdk.init.mockClear(); vi.stubEnv('NODE_ENV', 'production'); vi.stubEnv('SENTRY_DSN', ''); vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', dsn); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 describe.each(runtimes)('SDK %s', (name, load) => {
   it('отправляет все ошибки и 10% трассировок в правильный проект', async () => {
     await load(); const options=sdk.init.mock.calls[0][0];
@@ -28,4 +32,10 @@ describe.each(runtimes)('SDK %s', (name, load) => {
     vi.stubEnv(name === 'browser' ? 'NEXT_PUBLIC_SENTRY_ENABLED' : 'SENTRY_ENABLED', 'false');
     await load(); expect(sdk.init.mock.calls[0][0].enabled).toBe(false);
   });
+});
+
+it('клиентский SDK ждёт аналитического согласия', async () => {
+  document.cookie = '';
+  await import('../../instrumentation-client.js');
+  expect(sdk.init).not.toHaveBeenCalled();
 });

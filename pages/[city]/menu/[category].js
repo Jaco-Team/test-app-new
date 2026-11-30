@@ -1,3 +1,4 @@
+import { setPageCacheHeaders } from '@/utils/pageCache';
 import React, { useEffect } from 'react';
 
 import dynamic from 'next/dynamic';
@@ -164,14 +165,11 @@ export default function Home(props) {
   );
 }
 
-export async function getServerSideProps({ res, params, query }) {
+export async function getServerSideProps({ req, res, params, query }) {
   const route = catalogRoute((params || query)?.city, (params || query)?.category);
   if (!route) return { notFound: true };
   const { city, category } = route;
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  setPageCacheHeaders(req, res);
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader(
     'Access-Control-Allow-Headers',

@@ -1,3 +1,5 @@
+import { isConsentAllowed, queueConsentEvent } from '@/utils/cookieConsent';
+import { requireMetricaConsent, MAIN_COUNTER, trackingOnPage } from '@/utils/trackingRuntime';
 import { createWithEqualityFn } from 'zustand/traditional';
 import { shallow } from 'zustand/shallow';
 import { persist, createJSONStorage } from 'zustand/middleware';
@@ -34,6 +36,7 @@ import {
   setUserIdAll,
   buildPurchasePayload,
   trackPurchase,
+  trackCommerce,
 } from '@/utils/metrika';
 import {
   createPaidOrderConfirmation,
@@ -41,12 +44,12 @@ import {
 } from '@/utils/paidOrderConfirmation';
 import { createOrderHistoryActions } from '@/utils/orderHistory';
 import { getVisitIds } from '@/utils/umami';
+import { confirmedMailingConsent } from '@/utils/mailingConsent';
 import { isRecommendationsEnabled } from '@/utils/recommendations';
 import { notifyRecommendationAdded } from '@/utils/recommendationFeedback';
 import {
   getLocalStorageItem,
   getLocalStorageJson,
-  getSessionStorageItem,
   removeLocalStorageItem,
   removeSessionStorageItem,
   setLocalStorageItem,
@@ -140,6 +143,7 @@ function shouldReportMissingStreetMapCenter(streetId) {
 }
 
 function syncSentryUser(user, city = null) {
+  if (!isConsentAllowed('analytics') || !trackingOnPage()) return;
   if (!user?.id) {
     Sentry.setUser(null);
     Sentry.setTag('auth_state', 'guest');
@@ -165,11 +169,6 @@ function syncSentryUser(user, city = null) {
 
   Sentry.setContext('account', {
     authState: 'authorized',
-    hasEmail: Boolean(user.mail),
-    hasBirthday: Boolean(
-      user.date_bir_full || (user.date_bir_d && user.date_bir_m)
-    ),
-    marketingOptIn: Number(user.spam) === 1,
   });
 }
 
@@ -564,7 +563,7 @@ function normalizeCartRecommendationsResponse(response = {}) {
 }
 
 async function fetchRecommendations({ city, itemId = 0, surface, limit } = {}) {
-  if (!isRecommendationsEnabled()) {
+  if (!isRecommendationsEnabled() || !isConsentAllowed('analytics') || !trackingOnPage()) {
     return getEmptyRecommendationsResponse();
   }
 
@@ -610,27 +609,18 @@ function sendRecommendationAction({
     return Promise.resolve(null);
   }
 
-  const data = {
-    type: 'save_user_actions_rec',
-    uuid: recUuid,
-    user_id: useHeaderStoreNew.getState().token,
-    action,
-    surface,
-    platform: 'site',
-    point_id: getRecommendationPointId(),
-    city_id: getRecommendationCityId(city),
-    item_id: itemId,
-    position: Number(position) || 0,
-    __disableRetry: true,
-  };
-
-  return api('profile', data)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return null;
-    });
+  const pointId = getRecommendationPointId();
+  const cityId = getRecommendationCityId(city);
+  if (trackingOnPage() && isConsentAllowed('analytics')) {
+    // UUID выдаётся только после разрешённого запроса рекомендаций.
+    return api('profile', {
+      type: 'save_user_actions_rec', uuid: recUuid,
+      user_id: useHeaderStoreNew.getState().token, action, surface, platform: 'site',
+      point_id: pointId, city_id: cityId, item_id: itemId,
+      position: Number(position) || 0, __disableRetry: true,
+    }).catch(() => null);
+  }
+  return Promise.resolve(null);
 }
 
 const hotStores =
@@ -929,7 +919,7 @@ export const useHeaderStoreNew = reuseHotStore(
         login = login.split('-').join('');
         login = login.split('_').join('');
 
-        const isSpecialUser = Cookies.get('isSpecialUser');
+        const isSpecialUser = isConsentAllowed('advertising') && Cookies.get('isSpecialUser');
 
         let data = {
           type: 'check_profile',
@@ -1053,34 +1043,6 @@ export const useHeaderStoreNew = reuseHotStore(
 
       checkToken: async () => {
         if (typeof window !== 'undefined') {
-          const token_session = getLocalStorageItem('token_tmp');
-
-          if (token_session && token_session.length > 0) {
-            const this_date = get().formatDate(new Date());
-
-            const [session_, token_, date] = token_session.split('_');
-
-            if (this_date !== date) {
-              const ses_token =
-                'session_' +
-                Math.random().toString(36).substr(2, 16) +
-                '_' +
-                this_date;
-
-              setLocalStorageItem('token_tmp', ses_token);
-            }
-          } else {
-            const date = get().formatDate(new Date());
-
-            const ses_token =
-              'session_' +
-              Math.random().toString(36).substr(2, 16) +
-              '_' +
-              date;
-
-            setLocalStorageItem('token_tmp', ses_token);
-          }
-
           const token = getLocalStorageItem('token');
 
           if (token && token.length > 0) {
@@ -1150,20 +1112,6 @@ export const useHeaderStoreNew = reuseHotStore(
         }
       },
 
-      formatDate(date) {
-        var dd = date.getDate();
-        if (dd < 10) dd = '0' + dd;
-
-        var mm = date.getMonth() + 1;
-        if (mm < 10) mm = '0' + mm;
-
-        var yy = date.getFullYear();
-
-        return yy + '-' + mm + '-' + dd;
-
-        return dd + '.' + mm + '.' + yy;
-      },
-
       // защита
       // создание нового аккаунта или получения смс кода для действующего аккаунта
       createProfile: async (token, deliveryChannel) => {
@@ -1183,7 +1131,7 @@ export const useHeaderStoreNew = reuseHotStore(
         login = login.split('-').join('');
         login = login.split('_').join('');
 
-        const isSpecialUser = Cookies.get('isSpecialUser');
+        const isSpecialUser = isConsentAllowed('advertising') && Cookies.get('isSpecialUser');
 
         let data = {
           type: 'create_profile',
@@ -1422,7 +1370,7 @@ export const useHeaderStoreNew = reuseHotStore(
           ...(get().authIntent === 'register' ? { intent: 'register' } : {}),
         };
 
-        if (Cookies.get('isSpecialUser')) {
+        if (isConsentAllowed('advertising') && Cookies.get('isSpecialUser')) {
           data.isSpecialUser = true;
         }
 
@@ -1478,7 +1426,7 @@ export const useHeaderStoreNew = reuseHotStore(
       },
 
       yandexAuthCheck: async (code) => {
-        const isSpecialUser = Cookies.get('isSpecialUser');
+        const isSpecialUser = isConsentAllowed('advertising') && Cookies.get('isSpecialUser');
 
         let data = {
           type: 'checkAuthYandex',
@@ -1721,68 +1669,56 @@ export const useCartStore = reuseHotStore(
             .getCountPromos_Orders(pending.city, { force: true });
           // Повторный возврат/новая вкладка не доказывают новую покупку для аналитики.
           if (pending.trackPurchase === false) return;
-          // После перезагрузки состав заново читается с сервера, а не из хранилища браузера.
+          // Статус подтверждён независимо от трекеров. Запрашиваем расширенный
+          // состав для аналитики только при действующем разрешении.
           let details = check;
-          if (!details?.order) {
+          if (!details?.order && isConsentAllowed('analytics')) {
             try {
               const response = await api('zakazy', {
-                type: 'get_order',
-                city_id: pending.city,
-                user_id: token,
-                point_id: pending.pointId,
-                order_id: pending.orderId,
+                type: 'get_order', city_id: pending.city, user_id: token,
+                point_id: pending.pointId, order_id: pending.orderId, __disableRetry: true,
               });
-              if (response?.order)
-                details = {
-                  order: { ...response.order, order_id: pending.orderId },
-                  items: response.order_items || response.items_order || [],
-                };
+              if (response?.order) {
+                details = { order: { ...response.order, order_id: pending.orderId },
+                  items: response.order_items || response.items_order || [] };
+              }
             } catch {}
           }
           if (!stillCurrent()) return;
-          const analyticsKey = `jaco_confirmed_purchase_${pending.pointId}_${pending.orderId}`;
-          if (!getSessionStorageItem(analyticsKey) && details?.order) {
-            setSessionStorageItem(analyticsKey, '1');
-            if (pending.method === 'online')
-              void useProfileStore
-                .getState()
-                .saveUserActions(
-                  'true_pay_online_order',
-                  '',
-                  details.order.sum_order
-                )
-                .catch(() => {});
-            const typeOrder =
-              Number(details.order.type_order_ ?? details.order.type_order) ===
-              2
-                ? 'pic'
-                : 'dev';
-            const params = {
-              city: pending.city === 'samara' ? 'Самара' : 'Тольятти',
-              type_pay: pending.method === 'sbp' ? 'СБП' : 'Картой на сайте',
-              typeOrder: typeOrder === 'pic' ? 'Самовывоз' : 'Доставка',
-            };
-            try {
-              reachGoal('pay_order', params);
-              reachGoal(`pay_order_${typeOrder}_${pending.method}`, params);
-              trackPurchase(
-                buildPurchasePayload({
-                  order: details.order,
-                  items: (details.items || []).map((item) => ({
-                    id: item.item_id ?? item.id,
-                    name: item.name,
-                    price: item.price,
-                    category: item.cat_name,
-                    quantity: item.count,
-                  })),
-                  goalParams: params,
-                })
-              );
-              if (typeof window?.tgp === 'function')
-                window.tgp('event', 'HbWMUPHc-UVXQB2SU');
-            } catch {
-              /* Аналитика не влияет на подтверждение заказа. */
-            }
+          if (!details?.order) details = { order: { order_id: pending.orderId }, items: [] };
+          if (pending.method === 'online')
+            void useProfileStore
+              .getState()
+              .saveUserActions(
+                'true_pay_online_order',
+                '',
+                details.order.sum_order
+              )
+              .catch(() => {});
+          const typeOrder = { 1: 'dev', 2: 'pic' }[details.order.type_order_ ?? details.order.type_order];
+          const params = {
+            city: pending.city === 'samara' ? 'Самара' : 'Тольятти',
+            type_pay: pending.method === 'sbp' ? 'СБП' : 'Картой на сайте',
+            ...(typeOrder ? { typeOrder: typeOrder === 'pic' ? 'Самовывоз' : 'Доставка' } : {}),
+          };
+          try {
+            reachGoal('pay_order', params);
+            if (typeOrder) reachGoal(`pay_order_${typeOrder}_${pending.method}`, params);
+            trackPurchase(
+              buildPurchasePayload({
+                order: details.order,
+                items: (details.items || []).map((item) => ({
+                  id: item.item_id ?? item.id,
+                  name: item.name,
+                  price: item.price,
+                  category: item.cat_name,
+                  quantity: item.count,
+                })),
+                goalParams: params,
+              })
+            );
+          } catch {
+            /* Аналитика не влияет на подтверждение заказа. */
           }
         },
       }),
@@ -1978,7 +1914,7 @@ export const useCartStore = reuseHotStore(
       getCartRecommendations: async (city) => {
         const cartItems = getCartJsonForRecommendations();
 
-        if (!isRecommendationsEnabled() || !cartItems.length) {
+        if (!isRecommendationsEnabled() || !isConsentAllowed('analytics') || !trackingOnPage() || !cartItems.length) {
           resetCartRecommendationsDedupe();
           set({
             cartRecommendations: [],
@@ -3156,7 +3092,7 @@ export const useCartStore = reuseHotStore(
 
         let sdacha = get().sdacha;
 
-        let ytoken = useHeaderStoreNew.getState().YToken;
+        const ytoken = isConsentAllowed(requireMetricaConsent(MAIN_COUNTER)) ? useHeaderStoreNew.getState().YToken : '';
 
         //sdacha = get().clearDataSdacha(sdacha);
 
@@ -5885,6 +5821,7 @@ export const useProfileStore = reuseHotStore(
         promoListOld: [],
         orderList: [],
         userInfo: {},
+        mailingPreference: null,
         modalOrder: {},
         openModal: false,
         openModalDelete: false,
@@ -6271,6 +6208,9 @@ export const useProfileStore = reuseHotStore(
         }),
         getUserInfo: async (this_module, city, userID) => {
           if (userID && userID?.length > 0) {
+            if (get().mailingPreference?.token !== userID) {
+              set({ mailingPreference: { token: userID, value: null } });
+            }
             let data = {
               type: 'get_my_info',
               city_id: city,
@@ -6279,16 +6219,16 @@ export const useProfileStore = reuseHotStore(
 
             let json = await api(this_module, data);
 
+            if (useHeaderStoreNew.getState().token !== userID) return;
+            const current = get().mailingPreference;
+            const value = confirmedMailingConsent(current?.value, json?.user?.mailing_consent);
+            set({ mailingPreference: {
+              token: userID, value,
+              error: value ? '' : 'Не удалось загрузить настройку рассылок.',
+            } });
+            if (!json?.user) return;
+
             const uid = json?.user?.id;
-
-            if (uid) {
-              window.dataLayer = window.dataLayer || [];
-              window.dataLayer.push({ event: 'userId', user_id: String(uid) });
-              // console.log('[dataLayer] userId pushed:', uid);
-
-              // добавить id клиента для всех счётчиков
-              setUserIdAll(uid);
-            }
 
             syncSentryUser(json?.user, city);
 
@@ -6303,7 +6243,22 @@ export const useProfileStore = reuseHotStore(
               securityNotice: json?.security_notice ?? null,
               securityNoticeUserId: uid ?? null,
             });
+            if (uid) setUserIdAll(uid);
           }
+        },
+
+        saveMailingPreference: async (city, token, enabled, choice) => {
+          const response = await api('profile', {
+            type: 'set_mailing_consent', city_id: city, user_id: token,
+            enabled: enabled ? 1 : 0, revision: choice.revision, document_version: choice.document_version,
+          });
+          if (useHeaderStoreNew.getState().token !== token) return { st: false };
+          const value = confirmedMailingConsent(get().mailingPreference?.value, response?.mailing_consent);
+          set({ mailingPreference: { token, value } });
+          if (response?.st === true && (!response.mailing_consent || value?.enabled !== enabled)) {
+            return { st: false, text: 'Настройка успела измениться. Проверьте текущий выбор.' };
+          }
+          return response;
         },
 
         getCountPromos_Orders: (city, { force = false } = {}) => {
@@ -6360,11 +6315,12 @@ export const useProfileStore = reuseHotStore(
         },
 
         updateUser: async (this_module, city, userToken) => {
+          const { spam, mailing_consent, ...profileFields } = get().userInfo || {};
           let data = {
             type: 'update_user',
             city_id: city,
             user_id: userToken,
-            user: JSON.stringify(get().userInfo),
+            user: JSON.stringify(profileFields),
           };
 
           let json = await api(this_module, data);
@@ -7030,49 +6986,20 @@ export const useProfileStore = reuseHotStore(
             });
           }
 
-          const token_tmp =
-            (await useHeaderStoreNew.getState().token_tmp) ?? '';
-
-          const normalizeActionData = (value) => {
-            if (value === null || typeof value === 'undefined') {
-              return '';
-            }
-
-            let rawValue = '';
-
-            if (typeof value === 'string') {
-              rawValue = value;
-            } else {
-              try {
-                rawValue = JSON.stringify(value);
-              } catch {
-                rawValue = String(value);
-              }
-            }
-
-            const normalized = rawValue.replace(/\s+/g, ' ').trim();
-
-            if (normalized.length === 0) {
-              return '';
-            }
-
-            if (/[<>"'{}\[\]\n\r\t]/.test(normalized)) {
-              return `enc:${encodeURIComponent(normalized).slice(0, 472)}`;
-            }
-
-            return normalized.slice(0, 480);
-          };
-
-          let data = {
-            type: 'save_user_actions',
-            user_id: useHeaderStoreNew.getState().token,
-            user_token: token_tmp ?? '',
-            city_id: city,
-            event: event,
-            data: normalizeActionData(param),
-          };
-
-          let json = await api('profile', data);
+          if (!trackingOnPage()) return;
+          const publicItemId = Number(item_id) || 0;
+          const allowedAtEvent = isConsentAllowed('analytics');
+          // Пользовательский поиск, промокоды и диагностические URL в очередь не попадают.
+          const safeParam = ['plus_item', 'minus_item', 'open_item_home'].includes(event)
+            ? String(publicItemId || '') : '';
+          queueConsentEvent('analytics', () => {
+            const profile = useHeaderStoreNew.getState();
+            void api('profile', {
+              type: 'save_user_actions',
+              user_id: allowedAtEvent && profile.isAuth === 'auth' ? profile.token : '',
+              user_token: '', city_id: city, event, data: safeParam, __disableRetry: true,
+            });
+          }, 'site-user-actions');
         },
       }),
       {
@@ -7930,7 +7857,7 @@ export const useHomeStore = reuseHotStore(
 
       // получение данных выбранного товара
       getItem: async (this_module, city, item_id, type, options = {}) => {
-        const recommendationsEnabled = isRecommendationsEnabled();
+        const recommendationsEnabled = isRecommendationsEnabled() && isConsentAllowed('analytics') && trackingOnPage();
         const cartItemIds = recommendationsEnabled
           ? getCartItemIdsForRecommendations()
           : [];
@@ -8012,7 +7939,7 @@ export const useHomeStore = reuseHotStore(
           .getState()
           .saveUserActions('open_item_home', json?.name, json?.price, item_id);
 
-        ymDataLayer.push({
+        trackCommerce({
           ecommerce: {
             currencyCode: 'RUB',
             detail: {

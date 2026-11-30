@@ -7,6 +7,8 @@ const baseURL =
 
 export default defineConfig({
   testDir: './tests',
+  // Сценариям согласий нужны изолированные тестовые API и счётчики.
+  testIgnore: '**/cookies/**',
   timeout: 45_000,
   expect: {
     timeout: 10_000,

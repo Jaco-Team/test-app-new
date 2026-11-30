@@ -1,0 +1,87 @@
+@use "../../../styles/settings" as *;
+
+.preference {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 16px;
+  box-sizing: border-box;
+  padding-top: clamp(14px, 1.2vw, 24px);
+  border-top: 1px solid #dedede;
+  color: #333;
+  font-size: clamp(13px, 0.95vw, 16px);
+  line-height: 1.4;
+
+  [role='status'], [role='alert'], button { grid-column: 1 / -1; }
+  [role='alert'] { color: #9f1033; }
+
+  a, button {
+    justify-self: start;
+    color: #595959;
+    text-decoration: underline;
+    text-underline-offset: 0.17em;
+
+    &:hover { color: $colorMain; }
+    &:focus-visible { outline: 2px solid $colorMain; outline-offset: 3px; }
+  }
+
+  button {
+    border: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+.copy {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+
+  label {
+    font-size: clamp(14px, #{$MyScale30}, 20px);
+    font-weight: 500;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+}
+
+.preference .toggle {
+  width: 44px;
+  height: 44px;
+  padding: 10px 0;
+  align-self: center;
+
+  :global(.MuiSwitch-track) {
+    border-radius: 999px;
+    background: #757575;
+    opacity: 1;
+  }
+  :global(.MuiSwitch-switchBase) {
+    padding: 13px 3px;
+    color: #fff;
+
+    &:global(.Mui-checked) {
+      transform: translateX(20px);
+      color: #fff;
+
+      + :global(.MuiSwitch-track) { background: $colorMain; opacity: 1; }
+    }
+    &:global(.Mui-disabled) + :global(.MuiSwitch-track) { opacity: 0.45; }
+  }
+  :global(.MuiSwitch-thumb) { width: 18px; height: 18px; box-shadow: none; }
+
+  &:has(input:focus-visible) { outline: 2px solid $colorMain; outline-offset: 2px; }
+}
+
+@include mobile-only {
+  .preference {
+    width: $MyScale920_mobile;
+    border: 0;
+    padding: 16px $MyScale17_mobile 0 $MyScale40_mobile;
+    column-gap: 12px;
+  }
+  .copy label { font-size: clamp(15px, #{$MyScale40_mobile}, 18px); }
+  .preference .toggle { align-self: start; }
+}

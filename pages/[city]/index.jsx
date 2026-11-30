@@ -1,3 +1,4 @@
+import { setPageCacheHeaders } from '@/utils/pageCache';
 import React, { useEffect, useRef } from 'react';
 
 import { useRouter } from 'next/router';
@@ -173,10 +174,7 @@ export default function Home(props) {
 }
 
 export async function getServerSideProps({ req, res, query }) {
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  setPageCacheHeaders(req, res);
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader(
     'Access-Control-Allow-Headers',

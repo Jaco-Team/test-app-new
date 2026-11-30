@@ -99,10 +99,11 @@ import { useRouter } from 'next/router';
 import Script from 'next/script';
 import {
   MetricaExperimentsContext,
-  MetricaExperimentsProvider,
+  useExperiments,
 } from 'yandex-metrica-ab-react';
 
 import Header from '@/components/header';
+import CookieConsent from '@/components/CookieConsent';
 import RecommendationToast from '@/modules/recommendations/recommendationToast';
 import { useProfileStore } from '@/components/store';
 import {
@@ -112,6 +113,9 @@ import {
   isRecoverableNavigationError,
   maybeReloadAfterChunkError,
 } from '@/utils/clientMonitoring';
+import { getCookieConsent, subscribeCookieConsent } from '@/utils/cookieConsent';
+import { installUmamiBeforeSend } from '@/utils/umami';
+import { installPrivateRouteGuard, markTrackingSdk, syncTrackingRuntime, trackingOnPage } from '@/utils/trackingRuntime';
 import { hitAll, reachGoal } from '@/utils/metrika';
 
 const INTERNET_ISSUE_CUSTOM_EVENT = 'internet_issue';
@@ -195,135 +199,44 @@ const theme = createTheme({
   },
 });
 
-function ClientMetricaProvider({ children }) {
-  const [mounted, setMounted] = useState(false);
-
+function TrackingRuntime() {
+  const router = useRouter();
+  useEffect(() => installPrivateRouteGuard(router), [router.events]);
   useEffect(() => {
-    setMounted(true);
+    installUmamiBeforeSend();
+    syncTrackingRuntime();
+    return subscribeCookieConsent(syncTrackingRuntime);
   }, []);
+  return null;
+}
 
-  if (!mounted) {
-    return (
-      <MetricaExperimentsContext.Provider value={{ flags: {}, ready: false }}>
-        {children}
-      </MetricaExperimentsContext.Provider>
-    );
-  }
+// Провайдер экспериментов сам загружает SDK при монтировании. Подключаем его
+// отдельно от дерева приложения, чтобы смена разрешений не перемонтировала корзину.
+function ExperimentBridge({ onChange }) {
+  useEffect(() => { markTrackingSdk(['analytics', 'advertising']); }, []);
+  const value = useExperiments({ clientId: 'metrika.47085879' });
+  useEffect(() => { onChange(value); }, [value, onChange]);
+  return null;
+}
 
+const emptyExperiments = { flags: {}, ready: false };
+
+function ClientMetricaProvider({ children }) {
+  const [enabled, setEnabled] = useState(false);
+  const [value, setValue] = useState(emptyExperiments);
+  useEffect(() => {
+    const sync = () => {
+      const consent = getCookieConsent();
+      setEnabled(Boolean(consent?.analytics && consent.advertising && trackingOnPage()));
+    };
+    sync();
+    return subscribeCookieConsent(sync);
+  }, []);
   return (
-    <MetricaExperimentsProvider clientId="metrika.47085879">
+    <MetricaExperimentsContext.Provider value={enabled ? value : emptyExperiments}>
+      {enabled ? <ExperimentBridge onChange={setValue} /> : null}
       {children}
-    </MetricaExperimentsProvider>
-  );
-}
-
-function MetricaTLT() {
-  return (
-    <>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            var _tmr = window._tmr || (window._tmr = []);
-            _tmr.push({id: "3321706", type: "pageView", start: (new Date()).getTime()});
-            (function (d, w, id) {
-              if (d.getElementById(id)) return;
-              var ts = d.createElement("script"); ts.type = "text/javascript"; ts.async = true; ts.id = id;
-              ts.src = "https://top-fwz1.mail.ru/js/code.js";
-              var f = function () {var s = d.getElementsByTagName("script")[0]; s.parentNode.insertBefore(ts, s);};
-              if (w.opera == "[object Opera]") { d.addEventListener("DOMContentLoaded", f, false); } else { f(); }
-            })(document, window, "tmr-code");
-          `,
-        }}
-      />
-    </>
-  );
-}
-
-function MetricaTLT2() {
-  return (
-    <>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            var _tmr = window._tmr || (window._tmr = []);
-            _tmr.push({id: "3637103", type: "pageView", start: (new Date()).getTime()});
-            (function (d, w, id) {
-              if (d.getElementById(id)) return;
-              var ts = d.createElement("script"); ts.type = "text/javascript"; ts.async = true; ts.id = id;
-              ts.src = "https://top-fwz1.mail.ru/js/code.js";
-              var f = function () {var s = d.getElementsByTagName("script")[0]; s.parentNode.insertBefore(ts, s);};
-              if (w.opera == "[object Opera]") { d.addEventListener("DOMContentLoaded", f, false); } else { f(); }
-            })(document, window, "tmr-code");
-          `,
-        }}
-      />
-    </>
-  );
-}
-
-function MetricaTLT3() {
-  return (
-    <>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            var _tmr = window._tmr || (window._tmr = []);
-            _tmr.push({id: "3646239", type: "pageView", start: (new Date()).getTime()});
-            (function (d, w, id) {
-              if (d.getElementById(id)) return;
-              var ts = d.createElement("script"); ts.type = "text/javascript"; ts.async = true; ts.id = id;
-              ts.src = "https://top-fwz1.mail.ru/js/code.js";
-              var f = function () {var s = d.getElementsByTagName("script")[0]; s.parentNode.insertBefore(ts, s);};
-              if (w.opera == "[object Opera]") { d.addEventListener("DOMContentLoaded", f, false); } else { f(); }
-            })(document, window, "tmr-code");
-          `,
-        }}
-      />
-    </>
-  );
-}
-
-function MetricaSMR() {
-  return (
-    <>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            var _tmr = window._tmr || (window._tmr = []);
-            _tmr.push({id: "3588691", type: "pageView", start: (new Date()).getTime()});
-            (function (d, w, id) {
-              if (d.getElementById(id)) return;
-              var ts = d.createElement("script"); ts.type = "text/javascript"; ts.async = true; ts.id = id;
-              ts.src = "https://top-fwz1.mail.ru/js/code.js";
-              var f = function () {var s = d.getElementsByTagName("script")[0]; s.parentNode.insertBefore(ts, s);};
-              if (w.opera == "[object Opera]") { d.addEventListener("DOMContentLoaded", f, false); } else { f(); }
-            })(document, window, "tmr-code");
-          `,
-        }}
-      />
-    </>
-  );
-}
-
-function MetricaSMR2() {
-  return (
-    <>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
-            var _tmr = window._tmr || (window._tmr = []);
-            _tmr.push({id: "3621394", type: "pageView", start: (new Date()).getTime()});
-            (function (d, w, id) {
-              if (d.getElementById(id)) return;
-              var ts = d.createElement("script"); ts.type = "text/javascript"; ts.async = true; ts.id = id;
-              ts.src = "https://top-fwz1.mail.ru/js/code.js";
-              var f = function () {var s = d.getElementsByTagName("script")[0]; s.parentNode.insertBefore(ts, s);};
-              if (w.opera == "[object Opera]") { d.addEventListener("DOMContentLoaded", f, false); } else { f(); }
-            })(document, window, "tmr-code");
-          `,
-        }}
-      />
-    </>
+    </MetricaExperimentsContext.Provider>
   );
 }
 
@@ -414,9 +327,7 @@ export default function MyApp({ Component, pageProps }) {
   const previousPageUrlRef = useRef('');
   const internetIssueTrackerRef = useRef({});
   const city = pageProps?.data1?.city;
-  const cityCounterId =
-    city === 'samara' ? 100325084 : city === 'togliatti' ? 100601350 : null;
-  const isOnlyPayPage = city === 'only-pay-page';
+  const isOnlyPayPage = router.pathname === '/[city]/only_pay_page' || city === 'only-pay-page';
   const yandexMapsSuggestKey = process.env.NEXT_PUBLIC_YANDEX_TOKEN_SUGGEST;
   const yandexMapsScriptSrc = `https://api-maps.yandex.ru/2.1/?apikey=${encodeURIComponent(
     process.env.NEXT_PUBLIC_YANDEX_TOKEN_MAP || ''
@@ -459,25 +370,16 @@ export default function MyApp({ Component, pageProps }) {
     }
 
     const initialUrl = window.location.href;
-    previousPageUrlRef.current = initialUrl;
-
-    hitAll(initialUrl, {
-      title: document.title,
-      referer: document.referrer || undefined,
-    });
+    if (previousPageUrlRef.current !== initialUrl) {
+      hitAll(initialUrl, { referer: document.referrer });
+      previousPageUrlRef.current = initialUrl;
+    }
 
     const handleRouteChangeComplete = (url) => {
       const nextUrl = new URL(url, window.location.origin).toString();
-      const referer =
-        previousPageUrlRef.current || document.referrer || undefined;
-
-      window.setTimeout(() => {
-        hitAll(nextUrl, {
-          title: document.title,
-          referer,
-        });
-      }, 0);
-
+      if (nextUrl === previousPageUrlRef.current) return;
+      syncTrackingRuntime();
+      hitAll(nextUrl, { referer: previousPageUrlRef.current || document.referrer });
       previousPageUrlRef.current = nextUrl;
     };
 
@@ -529,90 +431,6 @@ export default function MyApp({ Component, pageProps }) {
     </ClientMetricaProvider>
   ) : (
     <>
-      <Script
-        id="varioqub"
-        strategy="beforeInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            (function(v,a,r,i,o,q,u,b){
-              v[o]=v[o]||function(){(v[o].a=v[o].a||[]).push(arguments)};
-              q=a.createElement(r);
-              q.async=true;
-              q.src=i;
-              u=a.getElementsByTagName(r)[0];
-              u && u.parentNode && u.parentNode.insertBefore(q,u);
-              q.addEventListener('error', function(){
-                function fn(args){
-                  b=args[args.length - 1];
-                  if(typeof b === 'function'){
-                    b({ flags: {} });
-                  }
-                }
-                (v[o].a || []).forEach(fn);
-                v[o] = function(){
-                  fn(arguments);
-                };
-              });
-            })(window, document, 'script', 'https://abt.s3.yandex.net/expjs/latest/exp.js', 'ymab');
-          `,
-        }}
-      />
-
-      {/* YM init (после интерактива) */}
-      <Script id="ym-init" strategy="afterInteractive">
-        {`
-          (function(m,e,t,r,i,k,a){
-            m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-            m[i].l=1*new Date();
-            for (var j=0;j<document.scripts.length;j++){ if(document.scripts[j].src===r){ return; } }
-            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a);
-          })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
-
-          ym(47085879, 'init', {
-            clickmap:true,
-            trackLinks:true,
-            accurateTrackBounce:true,
-            webvisor:true,
-            defer:true,
-            ecommerce:"dataLayer"
-          });
-
-          ${
-            cityCounterId
-              ? `
-            ym(${cityCounterId}, 'init', {
-              clickmap:true,
-              trackLinks:true,
-              accurateTrackBounce:true,
-              defer:true,
-              ecommerce:"dataLayer"
-            });
-          `
-              : ''
-          }
-        `}
-      </Script>
-
-      {/* Очередь событий готова сразу; внешний пиксель не задерживает загрузку страницы. */}
-      <Script id="telegram-pixel" strategy="afterInteractive">
-        {`
-          (function(t,g){
-            t[g] || (
-              g = t[g] = function() {
-                g.run ? g.run.apply(g, arguments) : g.queue.push(arguments);
-              },
-              g.queue = []
-            );
-          })(window, 'tgp');
-          tgp('init', 'HbWMUPHc');
-        `}
-      </Script>
-      <Script
-        id="telegram-pixel-sdk"
-        src="https://telegram.org/js/pixel.js"
-        strategy="lazyOnload"
-      />
-
       {/* карты */}
       <Script
         id="ymaps"
@@ -629,14 +447,6 @@ export default function MyApp({ Component, pageProps }) {
           }
         }}
       />
-
-      {/* Top.Mail по городу */}
-      {city === 'togliatti' ? <MetricaTLT /> : null}
-      {city === 'togliatti' ? <MetricaTLT2 /> : null}
-      {city === 'togliatti' ? <MetricaTLT3 /> : null}
-
-      {city === 'samara' ? <MetricaSMR /> : null}
-      {city === 'samara' ? <MetricaSMR2 /> : null}
 
       {/* Header */}
       {!pageProps ||
@@ -663,6 +473,7 @@ export default function MyApp({ Component, pageProps }) {
 
   return (
     <ThemeProvider theme={theme}>
+      <TrackingRuntime />
       <Sentry.ErrorBoundary
         fallback={({ resetError }) => (
           <AppErrorFallback city={city} resetError={resetError} />
@@ -677,7 +488,12 @@ export default function MyApp({ Component, pageProps }) {
           );
         }}
       >
-        {appContent}
+        <CookieConsent
+          city={router.query.city}
+          standaloneFooter={!router.pathname.startsWith('/[city]') || isOnlyPayPage}
+        >
+          {appContent}
+        </CookieConsent>
       </Sentry.ErrorBoundary>
     </ThemeProvider>
   );

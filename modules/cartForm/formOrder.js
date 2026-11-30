@@ -762,7 +762,6 @@ export default function FormOrder({ cityName }) {
           'pay_order_' + confirmedTypeOrder + '_' + confirmedPayment?.id,
           ym_data
         );
-        tgp('event', 'HbWMUPHc-UVXQB2SU');
 
         const items = (confirmedOrder?.items ?? []).map((item, index) => ({
           id: item?.id ?? 0,

@@ -11,7 +11,7 @@ import {
 
 import { useLongPress } from 'use-long-press';
 
-import { reachGoalSplit } from '@/utils/metrika';
+import { trackCommerce, reachGoalSplit } from '@/utils/metrika';
 import { getItemImageUrl } from '@/utils/itemImage';
 
 function findById(array, targetId) {
@@ -71,7 +71,7 @@ export default memo(function CartItemMobile({ item, count, last }) {
       minus(item?.item_id);
       reachGoalSplit('remove_from_cart', metrica_param, metrica_param_min);
 
-      ymDataLayer.push({
+      trackCommerce({
         ecommerce: {
           currencyCode: 'RUB',
           remove: {
@@ -111,7 +111,7 @@ export default memo(function CartItemMobile({ item, count, last }) {
     minus(item?.item_id, 'zero');
     reachGoalSplit('remove_from_cart', metrica_param, metrica_param_min);
 
-    ymDataLayer.push({
+    trackCommerce({
       ecommerce: {
         currencyCode: 'RUB',
         remove: {
@@ -152,7 +152,7 @@ export default memo(function CartItemMobile({ item, count, last }) {
     plus(item?.item_id);
     reachGoalSplit('add_to_cart', metrica_param, metrica_param_min);
 
-    ymDataLayer.push({
+    trackCommerce({
       ecommerce: {
         currencyCode: 'RUB',
         add: {

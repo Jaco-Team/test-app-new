@@ -74,9 +74,6 @@ function useYandexMetrika(city) {
           });
         }
 
-        if (city === 'togliatti') {
-          vkTmrReachGoal('zakaz_oplata', { city });
-        }
 
         break;
       }

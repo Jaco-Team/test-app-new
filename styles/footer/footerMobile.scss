@@ -59,7 +59,7 @@
           margin-bottom: $MyScale40_mobile;
         }
 
-        & a {
+        & a, & button[data-cookie-settings-trigger] {
           @include font35_400();
           text-decoration: none;
           color: rgba(82, 82, 82, 1);
@@ -79,69 +79,6 @@
     }
   }
 
-  & .FooterLegalMobile {
-    height: $MyScale600_mobile;
-    width: 100%;
-    background: #ffffff;
-    box-shadow: 0vw -0.36101083032491vw 1.8050541516245vw 0px rgba(0, 0, 0, 0.05);
-    border-radius: $MyScale40_mobile $MyScale40_mobile 0 0;
-    position: fixed;
-    bottom: 0;
-    transition: all 0.5s ease 0s;
-    z-index: 5;
-
-    & .containerLegalMobile {
-      display: flex;
-      flex-direction: column;
-      height: $MyScale600_mobile;
-      align-items: center;
-      margin: $MyScale50_mobile 8.5470085470085vw $MyScale40_mobile
-        8.5470085470085vw !important;
-
-      & .line {
-        height: 0.76923076923077vw;
-        width: 12.820512820513vw;
-        background: #fff;
-        border-radius: 0.42735042735043vw;
-        margin-bottom: $MyScale70_mobile;
-      }
-
-      & .text {
-        width: 100%;
-        height: $MyScale200_mobile;
-        @include font35_400();
-        position: relative;
-        margin-bottom: $MyScale70_mobile;
-        p {
-          margin: 0;
-          position: absolute;
-          top: 50%;
-          transform: translate(0, -50%);
-          text-align: center;
-          & .link {
-            text-decoration: underline;
-            color: rgba(221, 26, 50, 1);
-          }
-        }
-      }
-
-      & .buttonAccept {
-        width: 37.606837606838vw;
-        height: 6.8376068376068vw;
-        background: rgba(221, 26, 50, 1);
-        border-radius: 1.7094017094017vw;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        cursor: pointer;
-        & span {
-          @include font35_400();
-          color: #ffffff !important;
-          cursor: pointer;
-        }
-      }
-    }
-  }
 }
 
 .containerArrowBasket {

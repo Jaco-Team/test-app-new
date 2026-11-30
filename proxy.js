@@ -1,5 +1,6 @@
 // proxy.js
 import { NextResponse } from 'next/server';
+import { CONSENT_COOKIE, VISIT_COOKIES, parseCookieConsent } from './utils/cookieConsentRecord';
 import { normalizeCity } from '@/utils/normalizeCity';
 import { savedCityPath } from '@/utils/savedCity';
 
@@ -322,10 +323,33 @@ export async function proxy(request) {
   // === КОНЕЦ ЕДИНОГО РЕДИРЕКТА ===
 
   const response = NextResponse.next();
+  if (isPageView) response.headers.set('Vary', 'Cookie');
+
+  // CORS (если нужен) — '*' нельзя с credentials=true
+  response.headers.set('Access-Control-Allow-Credentials', 'true');
+  response.headers.set('Access-Control-Allow-Origin', '*');
+  response.headers.set(
+    'Access-Control-Allow-Methods',
+    'GET,DELETE,PATCH,POST,PUT'
+  );
+  response.headers.set(
+    'Access-Control-Allow-Headers',
+    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
+  );
+
+  const consent = parseCookieConsent(request.cookies.get(CONSENT_COOKIE)?.value);
+  const disallowed = [];
+  if (!consent?.analytics) disallowed.push(...VISIT_COOKIES);
+  if (!consent?.advertising) disallowed.push('isSpecialUser');
+  for (const name of disallowed) {
+    if (request.cookies.has(name)) response.cookies.delete(name);
+  }
+  if (response.cookies.getAll().length) response.headers.set('Cache-Control', 'private, no-store');
 
   // --- Спец-кука по UTM ---
   const utmParam = nextUrl.searchParams.get('utm');
-  if (utmParam === 'promo123') {
+  if (isPageView && consent?.advertising && utmParam === 'promo123') {
+    response.headers.set('Cache-Control', 'private, no-store');
     response.cookies.set('isSpecialUser', utmParam, {
       maxAge: 60 * 60 * 24 * 30,
       path: '/',
@@ -334,23 +358,16 @@ export async function proxy(request) {
     });
   }
 
-  // --- Чистим "мусорные" query --- уже сделали выше в едином блок
-  // const qs = nextUrl.search
-  // if (qs.includes('?text') || qs.includes('?showItem') || qs.includes('?act_')) {
-  //   const newUrl = nextUrl.clone()
-  //   newUrl.searchParams.delete('text')
-  //   newUrl.searchParams.delete('showItem')
-  //   for (const key of newUrl.searchParams.keys()) if (key.startsWith('act_')) newUrl.searchParams.delete(key)
-  //   return NextResponse.redirect(newUrl, 301)
-  // }
-
-  // --- Приводим path к lower-case --- уже сделали выше в едином блок
-  // const { pathname } = nextUrl
-  // if (!isLowerCase(pathname) && !pathname.includes('.')) {
-  //   const lowerUrl = nextUrl.clone()
-  //   lowerUrl.pathname = pathname.toLowerCase()
-  //   return NextResponse.redirect(lowerUrl, 301)
-  // }
+  if (!consent?.analytics || !isPageView ||
+      /^\/(?:feedback|yaauth)(?:\/|$)/i.test(nextUrl.pathname) ||
+      /\/only_pay_page\/?$/.test(nextUrl.pathname)) return response;
+  response.headers.set('Cache-Control', 'private, no-store');
+  const landing = new URL(nextUrl.href);
+  for (const key of Array.from(landing.searchParams.keys())) {
+    if (!['category', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
+          ...(consent.advertising ? ['gclid', 'yclid'] : [])].includes(key)) landing.searchParams.delete(key);
+  }
+  const landingPath = landing.pathname + landing.search;
 
   // ---------------------- ТРЕКИНГ СЕССИЙ (визитов) ----------------------
   // vid — посетитель на 1 год. Не httpOnly: фронт передаёт vid/sid с заказом и
@@ -385,7 +402,7 @@ export async function proxy(request) {
     if (isPageView) {
       response.cookies.set(
         'sid_lp',
-        nextUrl.pathname + (nextUrl.search || ''),
+        landingPath,
         {
           path: '/',
           maxAge: 60 * 30,
@@ -426,18 +443,19 @@ export async function proxy(request) {
       'gclid',
       'yclid',
     ].forEach((k) => {
-      const v = nextUrl.searchParams.get(k);
+      const v = landing.searchParams.get(k);
       if (v) utm[k] = v;
     });
 
-    const ref = request.headers.get('referer') || '';
+    let ref = '';
+    try { ref = new URL(request.headers.get('referer')).origin; } catch {}
     const src = classifySource({ url: nextUrl, ref, utm });
 
     const payload = {
       vid,
       sid,
       started_at: new Date().toISOString(), // UTC
-      landing_path: nextUrl.pathname + (nextUrl.search || ''),
+      landing_path: landingPath,
       referrer: ref || null,
       source: src.source,
       medium: src.medium,
@@ -481,18 +499,6 @@ export async function proxy(request) {
     }
   }
   // ---------------------------------------------------------------------
-
-  // CORS (если нужен) — '*' нельзя с credentials=true
-  response.headers.set('Access-Control-Allow-Credentials', 'true');
-  response.headers.set('Access-Control-Allow-Origin', '*');
-  response.headers.set(
-    'Access-Control-Allow-Methods',
-    'GET,DELETE,PATCH,POST,PUT'
-  );
-  response.headers.set(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-  );
 
   return response;
 }

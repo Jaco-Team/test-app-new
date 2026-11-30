@@ -191,9 +191,8 @@ export default function Create({ city, isMobileAuth = false }) {
           />
           <span>
             Я даю <Link href={'/' + city + '/legal'}>согласие</Link> на
-            обработку персональных данных в соответствии с Политикой, а также
-            согласие на рекламную рассылку, от которой можно отказаться в любой
-            момент
+            обработку персональных данных в соответствии с{' '}
+            <Link href={'/' + city + '/politika-konfidencialnosti'}>Политикой конфиденциальности</Link>
           </span>
         </label>
         <label className="authConsent">
@@ -204,7 +203,7 @@ export default function Create({ city, isMobileAuth = false }) {
           />
           <span>
             Я принимаю условия{' '}
-            <Link href={'/' + city + '/politika-konfidencialnosti'}>
+            <Link href={'/' + city + '/publichnaya-oferta'}>
               оферты
             </Link>
           </span>

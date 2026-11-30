@@ -11,7 +11,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
-import { reachGoal } from '@/utils/metrika';
+import { trackCommerce, reachGoal } from '@/utils/metrika';
 
 const getValidBannerMediaKey = (item) => {
   const raw = String(item?.img ?? "").trim();
@@ -399,7 +399,7 @@ export default function BannersMobile() {
 
     setActiveBanner(true, item, swiper)
 
-    ymDataLayer.push({
+    trackCommerce({
       "ecommerce": {
         "promoClick": {
           "promotions": [

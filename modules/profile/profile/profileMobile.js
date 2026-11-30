@@ -11,7 +11,7 @@ import { useForm, Controller } from 'react-hook-form';
 import Box from '@mui/material/Box';
 
 import MyTextInput from '@/ui/MyTextInput';
-import { SwitchContactsMobile as MySwitch } from '@/ui/MySwitch.js';
+import MailingConsent from './MailingConsent';
 import { ArrowLeftMobile, EditPencilMobile, LockMobile } from '@/ui/Icons.js';
 
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -77,7 +77,6 @@ export default function ProfileMobile({ city, this_module }) {
   const [date, setDate] = useState();
 
   //const [userDate, setUserDate] = useState('');
-  const [isSpam, setIsSpam] = useState(0);
 
   const [setActiveProfileModal, setUser, userInfo, getUserInfo, updateUser] =
     useProfileStore((state) => [
@@ -114,7 +113,6 @@ export default function ProfileMobile({ city, this_module }) {
     setValue('name', userInfo?.name ?? '');
     // setValue('fam', userInfo?.fam ?? '');
     setValue('mail', userInfo?.mail ?? '');
-    setIsSpam(userInfo?.spam);
     //setUserDate( userInfo?.date_bir?.length ? userInfo?.date_bir.toLowerCase() : '');
 
     if (userInfo?.date_bir_full) {
@@ -136,16 +134,6 @@ export default function ProfileMobile({ city, this_module }) {
     userInfo.mail = userData?.mail;
 
     setUser(userInfo);
-
-    updateUser(this_module, city, token);
-  }
-
-  function changeOtherData(type, data) {
-    userInfo[[type]] = data === true ? 1 : 0;
-
-    setUser(userInfo);
-
-    setIsSpam(data === true ? 1 : 0);
 
     updateUser(this_module, city, token);
   }
@@ -354,25 +342,7 @@ export default function ProfileMobile({ city, this_module }) {
           />
           <EditPencilMobile />
         </div>
-        <div className="dataItem profileMain">
-          <span
-            className="itemSwitch"
-            style={{
-              color:
-                parseInt(userInfo?.spam) === 1
-                  ? 'rgba(0, 0, 0, 0.80)'
-                  : 'rgba(0, 0, 0, 0.40)',
-            }}
-          >
-            Хочу получать рассылки с акциями, скидками и подарками
-          </span>
-          <MySwitch
-            checked={parseInt(isSpam) == 1 ? true : false}
-            onClick={(event) => {
-              changeOtherData('spam', event.target.checked);
-            }}
-          />
-        </div>
+        <MailingConsent key={token} city={city} token={token} />
       </div>
 
       <ProfileModalMobile

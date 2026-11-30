@@ -9,7 +9,7 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 
-import { reachGoalSplit, reachGoal } from '@/utils/metrika';
+import { trackCommerce, reachGoalSplit, reachGoal } from '@/utils/metrika';
 import { hasItemImage } from '@/utils/itemImage';
 
 const getValidBannerMediaKey = (banner) => {
@@ -88,7 +88,7 @@ function CartItemPromo({ item, data_key, promo, typePromo, isAuth, bannerTitle }
     this_plus(thisItem?.id, thisItem?.cat_id); 
     reachGoalSplit('add_to_cart', metrica_param, metrica_param_min);
 
-    ymDataLayer.push({
+    trackCommerce({
       "ecommerce": {
         "currencyCode": "RUB",    
         "add": {
@@ -133,7 +133,7 @@ function CartItemPromo({ item, data_key, promo, typePromo, isAuth, bannerTitle }
 
     reachGoalSplit('remove_from_cart', metrica_param, metrica_param_min);
 
-    ymDataLayer.push({
+    trackCommerce({
       "ecommerce": {
         "currencyCode": "RUB",
         "remove": {

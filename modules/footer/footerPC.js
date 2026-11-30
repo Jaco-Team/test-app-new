@@ -6,14 +6,10 @@ import Link from 'next/link';
 import Typography from '@mui/material/Typography';
 
 import { NewVKIcon, OdnIcon, TGIcon, RutubeIcon, ArrowUp } from '@/ui/Icons.js';
-import {
-  getLocalStorageItem,
-  setLocalStorageItem,
-} from '@/utils/browserStorage';
+import { CookieSettingsButton } from '@/components/CookieConsent';
 import { BREAKPOINTS } from '@/utils/breakpoints';
 
 export default React.memo(function FooterPC({ cityName, active_page, links }) {
-  const [cookie, setCookie] = useState(true);
   const [showArrow, setShowArrow] = useState(false);
 
   const [badge_filter, tag_filter, text_filter] = useHomeStore((state) => [
@@ -32,22 +28,9 @@ export default React.memo(function FooterPC({ cityName, active_page, links }) {
   const scrollUp = () =>
     window.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
 
-  const acceptCookie = () => {
-    setLocalStorageItem('setCookie', true);
-    setCookie(true);
-  };
-
   useEffect(() => {
     window.addEventListener('scroll', handlerArrow);
     return () => window.removeEventListener('scroll', handlerArrow);
-  }, []);
-
-  useEffect(() => {
-    const savedCookie = getLocalStorageItem('setCookie');
-
-    if (!savedCookie?.length) {
-      setCookie(false);
-    }
   }, []);
 
   const ext = (url) =>
@@ -56,13 +39,7 @@ export default React.memo(function FooterPC({ cityName, active_page, links }) {
       : { href: '/#' };
 
   const footerStyle = {
-    minHeight: isTabletFooter
-      ? cookie
-        ? tabletVw(794)
-        : tabletVw(992.8)
-      : cookie
-        ? '36.101083032491vw'
-        : '45.126353790614vw',
+    minHeight: isTabletFooter ? tabletVw(794) : '36.101083032491vw',
     marginTop:
       active_page === 'contacts'
         ? null
@@ -129,6 +106,7 @@ export default React.memo(function FooterPC({ cityName, active_page, links }) {
             <Link href={'/' + cityName + '/legal'}>
               Согласие на обработку персональных данных
             </Link>
+            <CookieSettingsButton />
             <Link href={'/' + cityName + '/politika-legal'}>
               Политика в отношении обработки метрических данных
             </Link>
@@ -189,32 +167,6 @@ export default React.memo(function FooterPC({ cityName, active_page, links }) {
             </Typography>
           </div>
         </div>
-
-        {cookie ? null : (
-          <div className="FooterLegal">
-            <div className="containerLegal">
-              <div className="text">
-                <p>
-                  Мы{' '}
-                  <Link
-                    className="link"
-                    href={'/' + cityName + '/politika-legal'}
-                  >
-                    используем
-                  </Link>{' '}
-                  файлы «Cookie» и метрическую систему «Яндекс.Метрика» для
-                  сбора и анализа информации о производительности и
-                  использовании сайта. Продолжая пользоваться сайтом, вы
-                  соглашаетесь на размещение файлов «Cookie» и обработку данных
-                  метрических систем.
-                </p>
-              </div>
-              <div className="buttonAccept" onClick={acceptCookie}>
-                <span>Согласен</span>
-              </div>
-            </div>
-          </div>
-        )}
       </footer>
     </>
   );

@@ -1,3 +1,4 @@
+import { requestMetricaClientId } from '@/utils/metrika';
 import React, { useEffect } from 'react';
 import Script from 'next/script';
 
@@ -185,11 +186,7 @@ export default React.memo(function header({ city, city_list, cats }) {
 
   useEffect(() => {
     if (isAuth == 'auth') {
-      try {
-        ym(47085879, 'getClientID', function (clientID) {
-          saveYToken(clientID);
-        });
-      } catch (e) {}
+      requestMetricaClientId(saveYToken);
     }
   }, [isAuth]);
 

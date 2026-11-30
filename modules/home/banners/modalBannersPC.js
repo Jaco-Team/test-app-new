@@ -25,7 +25,7 @@ import { Close as CloseIcon } from '@/ui/Icons';
 
 import { roboto } from '@/ui/Font';
 
-import { reachGoalSplit, reachGoal } from '@/utils/metrika';
+import { trackCommerce, reachGoalSplit, reachGoal } from '@/utils/metrika';
 import { getItemImageSrcSet, hasItemImage } from '@/utils/itemImage';
 
 const getValidBannerMediaKey = (item) => {
@@ -125,7 +125,7 @@ function CartItemPromo({
     this_plus(thisItem?.id, thisItem?.cat_id);
     reachGoalSplit('add_to_cart', metrica_param, metrica_param_min);
 
-    ymDataLayer.push({
+    trackCommerce({
       ecommerce: {
         currencyCode: 'RUB',
         add: {
@@ -169,7 +169,7 @@ function CartItemPromo({
     this_minus(thisItem?.id);
     reachGoalSplit('remove_from_cart', metrica_param, metrica_param_min);
 
-    ymDataLayer.push({
+    trackCommerce({
       ecommerce: {
         currencyCode: 'RUB',
         remove: {

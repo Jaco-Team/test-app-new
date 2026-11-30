@@ -5,6 +5,11 @@ import { createSentryBuildOptions } from './utils/sentryBuild.mjs';
 
 const nextConfig = {
   output: 'standalone',
+  // Зафиксировать одну редакцию для Proxy, SSR и предварительно собранных страниц.
+  env: {
+    NEXT_PUBLIC_COOKIE_CONSENT_VERSION: process.env.NEXT_PUBLIC_COOKIE_CONSENT_VERSION || '1',
+    NEXT_PUBLIC_COOKIE_CONSENT_DAYS: process.env.NEXT_PUBLIC_COOKIE_CONSENT_DAYS || '180',
+  },
   trailingSlash: false,
   reactStrictMode: true,
   devIndicators: false,

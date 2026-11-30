@@ -50,6 +50,7 @@ import {
   clearPendingSbpOrder,
   savePendingSbpOrder,
 } from '../../utils/sbpPayment.js';
+import { CONSENT_COOKIE, serializeCookieConsent } from '../../utils/cookieConsentRecord';
 
 const pending = {
   orderId: 123,
@@ -1351,27 +1352,33 @@ describe('подтверждение онлайн-заказа после вид
     await vi.advanceTimersByTimeAsync(3000);
     expect(useCartStore.getState().items).toEqual([{ item_id: 999, count: 1 }]);
   });
-  it('после восстановления читает серверный состав и отправляет аналитику один раз', async () => {
-    const { trackPurchase } = await import('@/utils/metrika');
+  it.each([true, false])('после перезапуска запрашивает состав только с разрешением на аналитику (%s)', async (analytics) => {
+    const { trackPurchase, reachGoal } = await import('@/utils/metrika');
+    if (analytics) {
+      document.cookie = CONSENT_COOKIE + '=' + serializeCookieConsent({ analytics: true, advertising: false });
+    }
     const h = await openCard();
-    useCartStore.getState().pausePaidConfirmation();
-    useCartStore.setState({ pendingPaidOrder: null, checkNewOrder: null });
+    const saved = window.sessionStorage.getItem('jaco_pending_paid_order');
+    useCartStore.getState().resetPaidConfirmation();
+    window.sessionStorage.setItem('jaco_pending_paid_order', saved);
+    useCartStore.setState({ checkNewOrder: null });
     useCartStore.getState().restorePaidOrder('samara');
     h.confirm();
     await useCartStore.getState().startPaidConfirmation();
     expect(trackPurchase).toHaveBeenCalledTimes(1);
-    expect(trackPurchase).toHaveBeenCalledWith(
-      expect.objectContaining({
-        items: [
-          expect.objectContaining({
-            id: 1,
-            name: 'Товар',
-            price: 100,
-            quantity: 1,
-          }),
-        ],
-      })
-    );
+    expect(api.mock.calls.some(([, data]) => data.type === 'get_order')).toBe(analytics);
+    const purchase = trackPurchase.mock.calls[0][0];
+    if (analytics) {
+      expect(purchase.items).toEqual([expect.objectContaining({ id: 1, name: 'Товар', price: 100, quantity: 1 })]);
+      expect(purchase.order.sum_order).toBe(100);
+      expect(purchase.goalParams.typeOrder).toBe('Самовывоз');
+    } else {
+      expect(purchase.order).toEqual({ order_id: 123 });
+      expect(purchase.items).toEqual([]);
+      expect(purchase.goalParams).not.toHaveProperty('typeOrder');
+      expect(reachGoal.mock.calls.map(([goal]) => goal)).not.toContain('pay_order_dev_online');
+      expect(window.sessionStorage.getItem('jaco_confirmed_purchase_5_123')).toBeNull();
+    }
     await useCartStore.getState().checkPaidOrder();
     expect(trackPurchase).toHaveBeenCalledTimes(1);
     expect(useCartStore.getState().items).toEqual([]);

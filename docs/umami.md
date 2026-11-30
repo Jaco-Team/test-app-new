@@ -4,16 +4,15 @@ Self-hosted Umami живёт в support-сервисах Chef; сайт отда
 домена: nginx `/_e/script.js` и `/_e/api/send` → `stats.jacochef.ru`
 (jaco-infrostructure, projects/site и projects/chef).
 
-- Подключение: `pages/_document.js`, только если в runtime env фронта задан
-  `UMAMI_WEBSITE_ID` (OpenBao `frontend-runtime`; пересборка не нужна).
-  `UMAMI_DOMAINS` — необязательный список доменов (`data-domains`).
-- `utils/umami.js`: хук `before-send` ставит `vid` (cookie из `proxy.js`) как
-  distinct id и вырезает `token`, `code`, `phone`, `number`, `email`, `sig` из URL.
-  В `url` и `referrer` путь формы `/feedback/stars/{token}` или
-  `/feedback/emoji/{token}` сокращается до типа формы, без capability и query;
-  hash удаляется из всех URL. Неразбираемый URL не передаётся исходной строкой.
-  `trackUmami` отправляет только скалярные поля без персональных данных;
-  свободный `text` причины отмены, `comment`, телефон, адрес и имя отбрасываются.
+- `UMAMI_WEBSITE_ID` из runtime-окружения фронта включает интеграцию.
+  `UMAMI_DOMAINS` ограничивает домены. Статический HTML содержит только публичную
+  конфигурацию. Загрузкой скрипта при разрешённой аналитике управляет `utils/trackingRuntime.js`.
+- Сайт регистрирует просмотр, переходы и события товаров в собственной очереди
+  вкладки. Umami работает с `data-auto-track="false"`, чтобы повторно не отправлять
+  просмотр текущей страницы при инициализации. URL фиксируется в момент действия.
+- `utils/umami.js` отправляет только разрешённые поля и удаляет параметры, hash и
+  внешние пути из URL. Оплата по токену, OAuth-переход и QR-отзывы исключены.
+  Действующий `vid` добавляется как distinct ID только при разрешённой аналитике.
 - События: все цели Метрики из `utils/metrika.js` дублируются в Umami с теми же
   именами; `purchase` — из `trackPurchase`; `product_view` / `product_add`
   (`item_id`, `tovar`, `price`) — для воронки товаров.

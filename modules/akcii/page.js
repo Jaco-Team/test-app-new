@@ -1,3 +1,4 @@
+import { trackCommerce } from '@/utils/metrika';
 import React, { useEffect, memo } from 'react';
 import { useHomeStore } from '@/components/store';
 
@@ -57,7 +58,7 @@ export default memo(function AkciiPage({ page, banner, initialBanners = [] }) {
 
   useEffect(() => {
     if (page?.is_one_actia == true && pageBanner && click == false) {
-      ymDataLayer.push({
+      trackCommerce({
         ecommerce: {
           promoClick: {
             promotions: [

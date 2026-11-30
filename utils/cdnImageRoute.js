@@ -111,7 +111,7 @@ export function confirmCdnFallback(host, identity, route) {
 export function reportCdnFallback(host, reason) {
   // Доля затронутых визитов в Umami, без события на каждую карточку каталога.
   const key = `${host}/${reason}`;
-  if (reportedReasons.has(key) || !window.umami?.track) return;
+  if (reportedReasons.has(key)) return;
   reportedReasons.add(key);
   trackUmami('image_cdn_fallback', { host, reason });
 }

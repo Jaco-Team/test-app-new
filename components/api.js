@@ -1,12 +1,12 @@
 //import queryString from 'query-string';
 import qs from 'query-string';
 import axios from 'axios';
-import Cookies from 'js-cookie';
 import CryptoJS from 'crypto-js';
 import * as Sentry from '@sentry/nextjs';
 import { apiErrorContext } from '@/utils/apiErrorContext';
 import { getVisitIds, trackUmami } from '@/utils/umami';
-import { getLocalStorageItem } from '@/utils/browserStorage';
+import { isConsentAllowed } from '@/utils/cookieConsent';
+import { MAIN_COUNTER, requireMetricaConsent, trackingOnPage } from '@/utils/trackingRuntime';
 import { deviceType } from '@/utils/deviceType';
 import {
   CHECKOUT_WIDGET_SCRIPT_CONTEXT,
@@ -88,9 +88,7 @@ function createAuthFlowId() {
 }
 
 export function getAuthFlowId({ renew = false } = {}) {
-  if (typeof window === 'undefined') {
-    return '';
-  }
+  if (!isConsentAllowed('analytics') || !trackingOnPage()) return '';
 
   try {
     let flowId = renew
@@ -191,13 +189,7 @@ export function trackPaymentClientEvent(
 }
 
 function sendPaymentClientEvent(clientStage, details, options = {}) {
-  if (typeof window === 'undefined') return;
-
-  let token;
-  try {
-    token = Cookies.get('token');
-  } catch {}
-  if (!token) token = getLocalStorageItem('token');
+  if (!isConsentAllowed('analytics') || !trackingOnPage()) return;
   const connection = window.navigator?.connection;
   const path = window.location?.pathname || '/';
   const routeCity = path.split('/')[1];
@@ -211,7 +203,6 @@ function sendPaymentClientEvent(clientStage, details, options = {}) {
         : undefined;
   const payload = {
     type: 'payment_event',
-    token,
     city_id: cityId,
     client_stage: clientStage,
     payment_flow_id: details.payment_flow_id || getPaymentFlowId(),
@@ -313,10 +304,7 @@ function authScreenForAction(action) {
 }
 
 export function trackAuthClientEvent(clientStage, details = {}) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
+  if (!isConsentAllowed('analytics') || !trackingOnPage()) return;
   const connection = window.navigator?.connection;
   const payload = {
     type: 'client_event',
@@ -330,10 +318,9 @@ export function trackAuthClientEvent(clientStage, details = {}) {
     http_status: details.http_status,
     network_code: details.network_code,
     backend_request_id: details.backend_request_id,
-    number: details.number,
     online: window.navigator?.onLine,
     effective_type: connection?.effectiveType,
-    path: window.location?.pathname || '/',
+    path: (window.location?.pathname || '/').replace(/(\/feedback\/(?:stars|emoji))\/.*$/i, '$1'),
     ts: Math.floor(Date.now() / 1000),
   };
   const body = qs.stringify(
@@ -531,7 +518,7 @@ function captureApiError({ module, requestUrl, requestMeta, error, source }) {
   });
 }
 
-async function postWithRetry({ module, body, data }) {
+async function postWithRetry({ module, buildBody, data }) {
   const requestUrl = `${DEFAULT_API_BASE_URL}${module}`;
   const requestTimeout = getApiTimeoutMs(module, data);
   const canRetry = shouldRetryRequest(data);
@@ -541,7 +528,7 @@ async function postWithRetry({ module, body, data }) {
 
   for (let attempt = 1; attempt <= attemptsCount; attempt += 1) {
     try {
-      const response = await axios.post(requestUrl, body, {
+      const response = await axios.post(requestUrl, buildBody(), {
         timeout: requestTimeout,
       });
 
@@ -635,16 +622,23 @@ export function api(module = '', data = {}) {
     });
   }
 
-  const payload = { ...requestData, ts: now };
-  const bodyStr = qs.stringify(payload);
+  const buildBody = () => {
+    const payload = { ...requestData, ts: now };
+    // Повтор бизнес-запроса после отзыва сохраняет заказ, удаляя данные аналитики.
+    if ('vid' in payload || 'sid' in payload || (trackAuthRequest && 'flow_id' in payload)) {
+      if (!isConsentAllowed('analytics')) {
+        delete payload.vid;
+        delete payload.sid;
+        if (trackAuthRequest) delete payload.flow_id;
+      }
+    }
+    if (payload.ytoken && !isConsentAllowed(requireMetricaConsent(MAIN_COUNTER))) delete payload.ytoken;
+    if (payload.isSpecialUser && !isConsentAllowed('advertising')) delete payload.isSpecialUser;
+    const sig = CryptoJS.HmacSHA256(now + qs.stringify(payload), 'jaco—food').toString(CryptoJS.enc.Hex);
+    return qs.stringify({ ...payload, sig });
+  };
 
-  const sig = CryptoJS.HmacSHA256(now + bodyStr, 'jaco—food').toString(
-    CryptoJS.enc.Hex
-  );
-
-  const body = qs.stringify({ ...payload, sig });
-
-  return postWithRetry({ module, body, data: requestConfig })
+  return postWithRetry({ module, buildBody, data: requestConfig })
     .then(({ response }) => {
       if (trackAuthRequest) {
         const requestFailed =

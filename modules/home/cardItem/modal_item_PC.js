@@ -27,7 +27,7 @@ import { IconClose, IconInfo } from '@/ui/Icons';
 import { roboto } from '@/ui/Font';
 import CartCtaButton from '@/ui/CartCtaButton';
 
-import { reachGoalSplit } from '@/utils/metrika';
+import { trackCommerce, reachGoalSplit } from '@/utils/metrika';
 
 import {
   DEFAULT_ITEM_IMAGE_SRC,
@@ -101,7 +101,7 @@ export default function ModalItemPC() {
     changeCountPlus(item_card?.id);
     reachGoalSplit('add_to_cart', metrica_param, metrica_param_min);
 
-    ymDataLayer.push({
+    trackCommerce({
       ecommerce: {
         currencyCode: 'RUB',
         add: {
@@ -140,7 +140,7 @@ export default function ModalItemPC() {
     changeCountMinus(item_card?.id);
     reachGoalSplit('remove_from_cart', metrica_param, metrica_param_min);
 
-    ymDataLayer.push({
+    trackCommerce({
       ecommerce: {
         currencyCode: 'RUB',
         remove: {

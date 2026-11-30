@@ -1,4 +1,6 @@
 import * as Sentry from '@sentry/nextjs';
+import { isConsentAllowed, subscribeCookieConsent } from './utils/cookieConsent';
+import { markTrackingSdk, trackingOnPage } from './utils/trackingRuntime';
 import { isSiteSentryDsn } from './utils/sentryEndpoint.mjs';
 import { SENTRY_DATA_COLLECTION, sanitizeSentryBreadcrumb, sanitizeSentryEvent, sanitizeSentrySpan } from './utils/sentryPrivacy';
 import {
@@ -25,12 +27,22 @@ const ignoredClientSpans = [
   },
 ];
 
-Sentry.init({
+const browserOptions = {
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   environment: process.env.NODE_ENV,
   enabled: sentryEnabled,
   sampleRate: 1,
   tracesSampleRate,
+  transport(options) {
+    const transport = Sentry.makeFetchTransport(options);
+    return {
+      ...transport,
+      send(envelope) {
+        if (!isConsentAllowed('analytics') || !trackingOnPage()) return Promise.resolve({});
+        return transport.send(envelope);
+      },
+    };
+  },
   debug: process.env.NODE_ENV === 'development',
   attachStacktrace: true,
   maxBreadcrumbs: 200,
@@ -146,8 +158,26 @@ Sentry.init({
 
     return sanitizeSentryEvent(event);
   },
-});
+};
 
-installGlobalSentryHandlers(Sentry);
+let started = false;
+function startConsentedMonitoring() {
+  if (started || !isConsentAllowed('analytics') || !trackingOnPage()) return;
+  started = true;
+  if (sentryEnabled) markTrackingSdk('analytics');
+  Sentry.getCurrentScope?.().clearBreadcrumbs();
+  Sentry.getIsolationScope?.().clearBreadcrumbs();
+  Sentry.init(browserOptions);
+  installGlobalSentryHandlers(Sentry);
+}
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+if (typeof window !== 'undefined') {
+  startConsentedMonitoring();
+  subscribeCookieConsent(startConsentedMonitoring);
+}
+
+export function onRouterTransitionStart(...args) {
+  if (started && isConsentAllowed('analytics') && trackingOnPage()) {
+    return Sentry.captureRouterTransitionStart(...args);
+  }
+}

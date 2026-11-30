@@ -28,7 +28,7 @@
         color: rgba(82, 82, 82, 1);
       }
 
-      & a {
+      & a, & button[data-cookie-settings-trigger] {
         @include font30_400();
         text-decoration: none;
         padding: 0.54151624548736vw 0;
@@ -84,55 +84,6 @@
     }
   }
 
-  & .FooterLegal {
-    width: $MyScale1560;
-    background: #ffffff;
-    box-shadow: 0vw -0.36101083032491vw 1.8050541516245vw 0px
-      rgba(0, 0, 0, 0.05);
-    border-radius: 1.4440433212996vw 1.4440433212996vw 0 0;
-    position: fixed;
-    bottom: 0;
-    transition: all 0.5s ease 0s;
-    z-index: 5;
-
-    & .containerLegal {
-      display: flex;
-      align-items: center;
-      & .text {
-        width: $MyScale995;
-
-        margin-top: $MyScale80;
-        margin-bottom: $MyScale80;
-        margin-left: $MyScale120;
-        p {
-          margin: 0;
-          @include font30_400();
-          line-height: $MyScale40;
-          & .link {
-            text-decoration: underline;
-            color: rgba(221, 26, 50, 1);
-          }
-        }
-      }
-
-      & .buttonAccept {
-        margin-left: $MyScale45;
-        width: $MyScale280;
-        height: $MyScale80;
-        background: rgba(221, 26, 50, 1);
-        border-radius: $MyScale20;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        cursor: pointer;
-        & span {
-          @include font30_400();
-          color: #ffffff !important;
-          cursor: pointer;
-        }
-      }
-    }
-  }
 }
 
 .ArrowPC {
@@ -148,7 +99,7 @@
   justify-content: center;
   left: 92.0577617329vw;
   position: sticky;
-  bottom: $MyScale60;
+  bottom: calc(#{$MyScale60} + var(--cookie-banner-inset, 0px));
   transition: all 0.5s ease-in-out;
 
   & svg {
@@ -181,7 +132,7 @@
           padding: tablet-vw(30) 0 tablet-vw(15) 0;
         }
 
-        & a {
+        & a, & button[data-cookie-settings-trigger] {
           @include font30_400();
           padding: tablet-vw(15) 0;
         }
@@ -213,35 +164,6 @@
       }
     }
 
-    & .FooterLegal {
-      width: tablet-vw(1560);
-      border-radius: tablet-vw(40) tablet-vw(40) 0 0;
-
-      & .containerLegal {
-        & .text {
-          width: tablet-vw(995);
-          margin-top: tablet-vw(80);
-          margin-bottom: tablet-vw(80);
-          margin-left: tablet-vw(120);
-
-          p {
-            @include font30_400();
-            line-height: tablet-vw(40);
-          }
-        }
-
-        & .buttonAccept {
-          margin-left: tablet-vw(45);
-          width: tablet-vw(280);
-          height: tablet-vw(80);
-          border-radius: tablet-vw(20);
-
-          & span {
-            @include font30_400();
-          }
-        }
-      }
-    }
   }
 
   .footerPC.footerPC--contacts {
@@ -253,8 +175,8 @@
     height: tablet-vw(90);
     box-shadow: 0 tablet-vw(7) tablet-vw(25) rgba(0, 0, 0, 0.25);
     left: tablet-vw(2050) !important;
-    bottom: tablet-vw(60) !important;
-    z-index: 99999 !important;
+    bottom: calc(#{tablet-vw(60)} + var(--cookie-banner-inset, 0px)) !important;
+    z-index: 1000;
 
     & svg {
       width: tablet-vw(60);

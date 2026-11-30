@@ -11,6 +11,7 @@ vi.mock('@/utils/clientMonitoring', () => ({
 
 import axios from 'axios';
 import Cookies from 'js-cookie';
+import { CONSENT_COOKIE, serializeCookieConsent } from '../../utils/cookieConsentRecord';
 import { trackPaymentClientEvent } from '../../components/api.js';
 
 function storage() {
@@ -31,18 +32,19 @@ beforeEach(() => {
   vi.clearAllMocks();
   Cookies.get.mockReturnValue(undefined);
   axios.post.mockResolvedValue({});
+  vi.stubGlobal('document', { cookie: CONSENT_COOKIE + '=' + serializeCookieConsent({ analytics: true, advertising: false }) });
   vi.stubGlobal('window', {
     localStorage: storage(),
     sessionStorage: storage(),
     navigator: { onLine: true, connection: { effectiveType: '4g' } },
-    location: { pathname: '/togliatti/cart' },
+    location: { origin: 'https://jacofood.ru', href: 'https://jacofood.ru/togliatti/cart', pathname: '/togliatti/cart' },
   });
 });
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('доставка платёжной диагностики', () => {
-  it('передаёт актуальный токен cookie для серверной привязки клиента', () => {
+  it('отправляет диагностику попытки без реквизитов аккаунта', () => {
     Cookies.get.mockReturnValue('current-session');
     window.localStorage.setItem('token', 'old-session');
     trackPaymentClientEvent('widget_script_failed', {
@@ -58,7 +60,6 @@ describe('доставка платёжной диагностики', () => {
     expect(axios.post.mock.calls[0][0]).toMatch(/\/cart$/);
     expect(sentPayload()).toMatchObject({
       type: 'payment_event',
-      token: 'current-session',
       payment_flow_id: 'payment-flow',
       client_stage: 'widget_script_failed',
       point_id: '6',
@@ -111,10 +112,10 @@ describe('доставка платёжной диагностики', () => {
     expect(axios.post).toHaveBeenCalledTimes(1);
   });
 
-  it('использует localStorage, если cookie отсутствует', () => {
+  it('не копирует токен из localStorage в диагностику', () => {
     window.localStorage.setItem('token', 'stored-session');
     trackPaymentClientEvent('widget_rendered');
-    expect(sentPayload().token).toBe('stored-session');
+    expect(sentPayload()).not.toHaveProperty('token');
   });
 
   it('оставляет гостевое событие без токена', () => {
@@ -233,4 +234,12 @@ describe('доставка платёжной диагностики', () => {
     trackPaymentClientEvent('widget_script_started');
     expect(axios.post).not.toHaveBeenCalled();
   });
+});
+
+it('до выбора платёжная диагностика не уходит ни через POST, ни через beacon', () => {
+  document.cookie = '';
+  window.navigator.sendBeacon = vi.fn();
+  trackPaymentClientEvent('widget_script_failed', {}, { beacon: true });
+  expect(axios.post).not.toHaveBeenCalled();
+  expect(window.navigator.sendBeacon).not.toHaveBeenCalled();
 });

@@ -8,7 +8,7 @@ export const SENTRY_DATA_COLLECTION = {
 
 export function cleanMonitoringUrl(value) {
   if (typeof value !== 'string') return value;
-  return value.split(/[?#]/, 1)[0];
+  return value.split(/[?#]/, 1)[0].replace(/(\/feedback\/(?:stars|emoji))(?:\/[^\s/]*)+/gi, '$1');
 }
 
 // URL встречаются и внутри сообщений Next.js, а не только в request.url.

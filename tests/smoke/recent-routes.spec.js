@@ -116,9 +116,11 @@ test('корзина переживает смену города без пол�
     togliattiItems.find((item) => Number(item.id) === Number(product.id)).price
   );
 
+  await page.getByRole('button', { name: 'Установки cookies' }).click();
+  await page.getByRole('button', { name: 'Подтвердить' }).click();
+
   await page.evaluate((item) => {
     localStorage.setItem('modalGoupVK', 'show');
-    localStorage.setItem('setCookie', 'true');
     localStorage.setItem(
       'setCity',
       JSON.stringify({ name: 'Самара', link: 'samara' })

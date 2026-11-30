@@ -15,7 +15,7 @@ import {
 import BadgeItem from './badge';
 import CartCtaButton from '@/ui/CartCtaButton';
 
-import { reachGoalSplit } from '@/utils/metrika';
+import { trackCommerce, reachGoalSplit } from '@/utils/metrika';
 import { getItemImageSrcSet, getItemImageUrl } from '@/utils/itemImage';
 
 export default React.memo(function CardItemMobile({
@@ -48,7 +48,7 @@ export default React.memo(function CardItemMobile({
     plus(item.id, item.cat_id);
     reachGoalSplit('add_to_cart', metrica_param, metrica_param_min);
 
-    ymDataLayer.push({
+    trackCommerce({
       ecommerce: {
         currencyCode: 'RUB',
         add: {
@@ -87,7 +87,7 @@ export default React.memo(function CardItemMobile({
     minus(item.id);
     reachGoalSplit('remove_from_cart', metrica_param, metrica_param_min);
 
-    ymDataLayer.push({
+    trackCommerce({
       ecommerce: {
         currencyCode: 'RUB',
         remove: {

@@ -1,148 +1,206 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  UMAMI_BEFORE_SEND,
-  getVisitIds,
-  trackUmami,
-  umamiBeforeSendScript,
-  umamiEventData,
-} from '@/utils/umami';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CONSENT_COOKIE, serializeCookieConsent } from '../../utils/cookieConsentRecord';
 
-const VID = '6F1C2B3A-1111-4222-8333-944455556666';
+vi.mock('@/components/store.js', () => ({
+  useCitiesStore: { getState: () => ({ thisCity: 'samara' }) },
+  useHeaderStoreNew: { getState: () => ({ isAuth: 'none' }) },
+  useProfileStore: { getState: () => ({}) },
+}));
+const origin = 'https://jacofood.ru';
+const vid = '6F1C2B3A-1111-4222-8333-944455556666';
+let api, runtime, consent, scripts, now;
 
-function withBrowser(cookie) {
-  vi.stubGlobal('document', { cookie });
-  vi.stubGlobal('window', { location: { origin: 'https://jacofood.ru' } });
+function choose(analytics, advertising) {
+  const value = serializeCookieConsent({ analytics, advertising }, consent.getCookieConsent(), ++now);
+  document.cookie = CONSENT_COOKIE + '=' + value;
+  consent.flushConsentEvents();
 }
 
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(async () => {
+  vi.resetModules();
+  now = Date.now();
+  vi.useFakeTimers();
+  scripts = new Map();
+  const storage = new Map();
+  vi.stubGlobal('Image', class {});
+  vi.stubGlobal('window', {
+    localStorage: { getItem: key => storage.get(key) || null, setItem: (key, val) => storage.set(key, val) },
+    addEventListener: vi.fn(),
+    location: { href: origin + '/samara', origin, pathname: '/samara', reload: vi.fn() },
+  });
+  vi.stubGlobal('document', {
+    documentElement: { dataset: { umamiWebsiteId: 'test', ymAnalyticsCounters: '1234' } },
+    cookie: '', referrer: '',
+    addEventListener: vi.fn(),
+    createElement: () => ({ setAttribute: vi.fn() }),
+    head: { appendChild: node => scripts.set(node.id, node) },
+  });
+  consent = await import('../../utils/cookieConsent');
+  runtime = await import('../../utils/trackingRuntime');
+  api = await import('../../utils/umami');
+  api.installUmamiBeforeSend();
+  runtime.syncTrackingRuntime();
+  consent.subscribeCookieConsent(runtime.syncTrackingRuntime);
+});
 
-describe('данные событий Umami', () => {
-  it('оставляет только скаляры и не пропускает персональные поля', () => {
-    expect(
-      umamiEventData({
-        item_id: 123,
-        price: 590,
-        city: 'samara',
-        is_set: true,
-        phone: '89001112233',
-        Number: '89001112233',
-        address: 'ул. Мира',
-        cart: [{ id: 1 }],
-        empty: '',
-        bad: Number.NaN,
-      })
-    ).toEqual({ item_id: 123, price: 590, city: 'samara', is_set: true });
+afterEach(() => {
+  vi.clearAllTimers();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('доставка событий после выбора', () => {
+  it.each([
+    [true, false], [false, true], [true, true], [false, false],
+  ])('аналитика %s, реклама %s: независимый выбор получателей', (analytics, advertising) => {
+    api.trackUmamiPageView('/samara', '');
+    api.trackUmami('product_add', { item_id: 17, city: 'samara', phone: 'private', text: 'private', token: 'private' });
+    runtime.topMailGoal('korzina', 'samara', 350, { product_id: 17 });
+    window.location.pathname = '/togliatti';
+    window.location.href = origin + '/togliatti';
+    expect(scripts.size).toBe(0);
+
+    choose(analytics, advertising);
+    expect(scripts.has('jaco-umami')).toBe(analytics);
+    expect(scripts.has('jaco-topmail')).toBe(advertising);
+    const payloads = [];
+    window.umami = { track: fn => payloads.push(fn({})) };
+    scripts.get('jaco-umami')?.onload();
+    scripts.get('jaco-topmail')?.onload();
+    consent.flushConsentEvents();
+    if (analytics) {
+      expect(payloads).toHaveLength(2);
+      expect(payloads[0].url).toBe('/samara');
+      expect(payloads[1]).toMatchObject({ name: 'product_add', url: '/samara', data: { item_id: 17, city: 'samara' } });
+      expect(JSON.stringify(payloads)).not.toContain('private');
+    } else expect(payloads).toEqual([]);
+    expect(window._tmr?.length || 0).toBe(advertising ? 1 : 0);
   });
 
-  it('отправляет событие отмены без свободного текста причины', () => {
-    withBrowser('');
-    const track = vi.fn();
-    window.umami = { track };
-    trackUmami('del_order', { text: 'позвоните на 89001112233' });
-    expect(track).toHaveBeenCalledWith('del_order', undefined);
+  it.each([[true, false], [false, true], [true, true]])(
+    'покупка при analytics=%s, advertising=%s до готовности SDK доставляется по одному разу', async (analytics, advertising) => {
+      window.location = { ...window.location, href: origin + '/togliatti/cart', pathname: '/togliatti/cart' };
+      const metrika = await import('../../utils/metrika');
+      const order = { order_id: '123', sum_order: '590' };
+      const purchase = metrika.buildPurchasePayload({ order, items: [{ id: 1, name: 'Роллы', price: 590 }] });
+      metrika.trackPurchase(purchase);
+      metrika.trackPurchase(purchase);
+      for (const prefix of ['ym_purchase_1234_', 'umami_purchase_', 'tmr_purchase_', 'telegram_purchase_']) {
+        expect(window.localStorage.getItem(prefix + '123')).toBeNull();
+      }
+      choose(analytics, advertising);
+      const ym = vi.fn();
+      window.ym = ym;
+      window.umami = { track: vi.fn() };
+      const telegram = vi.fn();
+      if (advertising) window.tgp.run = telegram;
+      scripts.get('jaco-metrica')?.onload();
+      scripts.get('jaco-umami')?.onload();
+      scripts.get('jaco-topmail')?.onload();
+      scripts.get('jaco-telegram')?.onload();
+      consent.flushConsentEvents();
+      const purchaseHits = ym.mock.calls.filter(call => call[1] === 'reachGoal' && call[2] === 'purchase');
+      const expectedIds = analytics && advertising ? [47085879, 100601350, 1234] : analytics ? [1234] : [];
+      expect(purchaseHits.map(call => call[0])).toEqual(expectedIds);
+      for (const id of expectedIds) expect(window['jacoEcommerce' + id]).toHaveLength(1);
+      expect(window.umami.track).toHaveBeenCalledTimes(analytics ? 1 : 0);
+      expect(window._tmr?.filter(hit => hit.goal === 'zakaz_oplata') || []).toHaveLength(advertising ? 1 : 0);
+      expect(telegram).toHaveBeenCalledTimes(advertising ? 1 : 0);
+    }
+  );
+
+  it.each([[undefined, undefined], ['', undefined], ['неизвестно', undefined], ['0', 0]])(
+    'подтверждённая сумма %j сохраняется без подстановки нуля', async (sum, expected) => {
+      const metrika = await import('../../utils/metrika');
+      const purchase = metrika.buildPurchasePayload({ order: { order_id: 123, sum_order: sum, promo_name: 'private' } });
+      metrika.trackPurchase(purchase);
+      choose(true, false);
+      window.ym = vi.fn();
+      const payloads = [];
+      window.umami = { track: fn => payloads.push(fn({})) };
+      scripts.get('jaco-metrica').onload();
+      scripts.get('jaco-umami').onload();
+      const action = window.jacoEcommerce1234[0].ecommerce.purchase.actionField;
+      for (const data of [purchase.goalParams, payloads[0].data, action]) {
+        if (expected === undefined) expect(data).not.toHaveProperty('revenue');
+        else expect(data.revenue).toBe(expected);
+      }
+      expect(JSON.stringify(purchase)).not.toContain('private');
+    }
+  );
+
+  it('отзыв до загрузки SDK удаляет раннее событие и прекращает передачи', () => {
+    api.trackUmami('product_add', { item_id: 42 });
+    choose(true, false);
+    const script = scripts.get('jaco-umami');
+    choose(false, false);
+    window.umami = { track: vi.fn() };
+    script.onload();
+    expect(window.location.reload).toHaveBeenCalledTimes(1);
+    expect(window.umami.track).not.toHaveBeenCalled();
+    expect(window.__jacoUmamiBeforeSend('event', { url: '/samara' })).toBe(false);
   });
 
-  it('обрезает длинные строки и число полей', () => {
-    const params = Object.fromEntries(
-      Array.from({ length: 30 }, (_, i) => [`f${i}`, 'x'.repeat(300)])
-    );
-    const data = umamiEventData(params);
-    expect(Object.keys(data)).toHaveLength(20);
-    expect(data.f0).toHaveLength(200);
-    expect(umamiEventData(null)).toBeUndefined();
-  });
-
-  it('без трекера не падает, с трекером шлёт очищенные данные', () => {
-    withBrowser('');
-    expect(() => trackUmami('add_to_cart', { item_id: 1 })).not.toThrow();
-    const track = vi.fn();
-    window.umami = { track };
-    trackUmami('add_to_cart', { item_id: 1, phone: '8900' });
-    expect(track).toHaveBeenCalledWith('add_to_cart', { item_id: 1 });
+  it('при сохранённом выборе SDK начинает загрузку на первом просмотре', () => {
+    choose(true, false);
+    api.trackUmamiPageView('/samara', '');
+    window.umami = { track: vi.fn() };
+    scripts.get('jaco-umami').onload();
+    expect(window.umami.track).toHaveBeenCalledTimes(1);
+    expect(scripts.get('jaco-umami').setAttribute).toHaveBeenCalledWith('data-auto-track', 'false');
   });
 });
 
-describe('связь визита', () => {
-  it('берёт только корректные vid/sid из cookie', () => {
-    withBrowser(`a=1; vid=${VID}; sid=not-a-uuid`);
-    expect(getVisitIds()).toEqual({ vid: VID.toLowerCase() });
+describe('очистка данных до записи и перед отправкой', () => {
+  it('пропускает разрешённые скаляры и ограничивает длину строк', () => {
+    const result = api.umamiEventData({ item_id: 123, is_set: true, city: 'x'.repeat(300), phone: 'private',
+      text: 'private', arbitrary: 'private', price: Number.NaN, category: { name: 'private' } });
+    expect(result).toEqual({ item_id: 123, is_set: true, city: 'x'.repeat(200) });
+    expect(api.umamiEventData(null)).toBeUndefined();
   });
 
-  it.each(['missing', 'blocked'])('недоступный cookie (%s) не ломает заказ или before-send', (mode) => {
-    withBrowser(undefined);
-    if (mode === 'blocked') {
-      Object.defineProperty(document, 'cookie', {
-        get() { throw new Error('cookie access blocked'); },
-      });
-    }
-    expect(getVisitIds()).toEqual({});
-    new Function(umamiBeforeSendScript)();
-    expect(window[UMAMI_BEFORE_SEND]('event', { url: '/' })).not.toHaveProperty('id');
-  });
-
-  it('повреждённое кодирование cookie не ломает заказ или before-send', () => {
-    withBrowser(`vid=%E0%A4%A; sid=${VID}`);
-    expect(getVisitIds()).toEqual({ sid: VID.toLowerCase() });
-    new Function(umamiBeforeSendScript)();
-    expect(window[UMAMI_BEFORE_SEND]('event', { url: '/' })).not.toHaveProperty('id');
-  });
-
-  it('before-send ставит vid как distinct id и вырезает чувствительные query', () => {
-    withBrowser(`vid=${VID}`);
-    new Function(umamiBeforeSendScript)();
-    const payload = window[UMAMI_BEFORE_SEND]('event', {
-      website: 'w',
-      url: '/samara/zakazy?token=secret&utm_source=vk',
-      referrer: 'https://ya.ru/?phone=8900&q=rolly',
-    });
-    expect(payload).toEqual({
-      website: 'w',
-      url: '/samara/zakazy?utm_source=vk',
-      referrer: 'https://ya.ru/?q=rolly',
-      id: VID.toLowerCase(),
-    });
-  });
-
-  it.each(['stars', 'emoji'])('не отправляет capability формы %s в url или referrer', (flow) => {
-    withBrowser(`vid=${VID}`);
-    new Function(umamiBeforeSendScript)();
-    const capability = 'synthetic-feedback-capability';
-    const input = {
-      url: `/feedback/${flow}/${capability}/extra?utm_source=${capability}#${capability}`,
-      referrer: `https://jacofood.ru/feedback/${flow}/${capability}?token=${capability}#${capability}`,
+  it('переход из обычного документа к оплате и приватной ссылке делает полную навигацию', () => {
+    const hooks = new Map();
+    const router = {
+      events: { on: (name, fn) => hooks.set(name, fn), off: vi.fn(), emit: vi.fn() },
+      beforePopState: vi.fn(),
     };
-    const payload = window[UMAMI_BEFORE_SEND]('event', input);
-    expect(payload.url).toBe(`/feedback/${flow}`);
-    expect(payload.referrer).toBe(`https://jacofood.ru/feedback/${flow}`);
-    expect(JSON.stringify(payload)).not.toContain(capability);
-    expect(input.url).toContain(capability);
+    window.location.assign = vi.fn();
+    window.location.replace = vi.fn();
+    document.removeEventListener = vi.fn();
+    const dispose = runtime.installPrivateRouteGuard(router);
+    hooks.get('beforeHistoryChange')('/samara/cart', {});
+    expect(window.location.assign).not.toHaveBeenCalled();
+    const payment = '/samara/only_pay_page?token=test-token';
+    expect(() => hooks.get('beforeHistoryChange')(payment, {})).toThrow('Переход в отдельный документ');
+    expect(window.location.assign).toHaveBeenCalledWith(payment);
+    const onPop = router.beforePopState.mock.calls[0][0];
+    expect(onPop({ as: '/feedback/stars/test' })).toBe(false);
+    expect(window.location.replace).toHaveBeenCalledWith('/feedback/stars/test');
+    expect(onPop({ as: '/samara' })).toBe(true);
+    dispose();
   });
 
-  it('удаляет hash обычных URL, сохраняя разрешённые query-параметры', () => {
-    withBrowser('');
-    new Function(umamiBeforeSendScript)();
-    const payload = window[UMAMI_BEFORE_SEND]('event', {
-      url: '/samara?utm_source=vk#synthetic-secret',
-      referrer: 'https://ya.ru/?q=rolly#synthetic-secret',
-    });
-    expect(payload.url).toBe('/samara?utm_source=vk');
-    expect(payload.referrer).toBe('https://ya.ru/?q=rolly');
+  it('не использует старые vid/sid для заказа при отсутствии разрешения', () => {
+    document.cookie = 'vid=' + vid;
+    expect(api.getVisitIds()).toEqual({});
+    choose(true, false);
+    document.cookie += '; vid=' + vid + '; sid=%E0%A4%A';
+    expect(api.getVisitIds()).toEqual({ vid: vid.toLowerCase() });
+    expect(window.__jacoUmamiBeforeSend('event', {
+      url: '/samara?utm_source=private#private', referrer: 'https://ya.ru/?phone=private',
+    })).toEqual({ url: '/samara', referrer: 'https://ya.ru', id: vid.toLowerCase() });
   });
 
-  it('не отправляет исходную строку, если URL не удалось разобрать', () => {
-    withBrowser('');
-    new Function(umamiBeforeSendScript)();
-    const payload = window[UMAMI_BEFORE_SEND]('event', {
-      url: 'http://[broken/feedback/stars/synthetic-capability',
-      referrer: 'http://[broken/#synthetic-secret',
-    });
-    expect(payload.url).toBe('');
-    expect(payload.referrer).toBe('');
-  });
-
-  it('без vid не подставляет id', () => {
-    withBrowser('vid=broken');
-    new Function(umamiBeforeSendScript)();
-    expect(window[UMAMI_BEFORE_SEND]('event', { url: '/' })).not.toHaveProperty('id');
-  });
+  it.each(['/feedback/stars/private', '/feedback/emoji/private', '/samara/only_pay_page?token=private', '/yaauth'])(
+    'защищённая страница %s не подключает SDK и не передаёт URL', path => {
+      window.location.href = origin + path;
+      choose(true, true);
+      api.trackUmami('view');
+      expect(scripts.size).toBe(0);
+      expect(window.__jacoUmamiBeforeSend('event', { url: path })).toBe(false);
+      choose(true, false);
+      expect(window.location.reload).not.toHaveBeenCalled();
+    }
+  );
 });

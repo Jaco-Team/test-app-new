@@ -136,216 +136,106 @@
 
     
 
-    & .main_data{
+    .main_data, .date_data {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+        align-items: center;
+    }
+
+    .main_data {
         margin-top: $MyScale80;
-        display: flex;
-        flex-direction: row;
-        & > div:first-child{
+        row-gap: clamp(16px, 1.45vw, 28px);
+
+        > section { grid-column: 2; }
+    }
+
+    .profileAvatar {
+        margin-inline-start: $MyScale80;
+
+        > span {
+            display: grid;
+            place-items: center;
             width: $MyScale280;
-            margin-left: $MyScale80;
-            margin-right: $MyScale120;
-            & > span{
-                width: $MyScale280;
-                height: $MyScale280;
-                border-radius: $MyScale280;
-                // background-color: #6FBEF8;
-                background-color: #F86F6F;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                @include font110_400();
-                color: #fff !important;
-
-                & svg {
-                  width: $MyScale140;
-                  height: $MyScale140;
-
-                  & path {
-                    fill: #fff;
-                  }
-                }
-            }
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background-color: #f86f6f;
+            @include font110_400();
+            color: #fff !important;
         }
-        & > div:last-child{
-            width: $MyScale1080;
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            align-items: center;
 
-            // & > div:nth-child(1), div:nth-child(3){
-            //     margin-right: $MyScale60;   
-            // }
+        svg { width: $MyScale140; height: $MyScale140; }
+        path { fill: #fff; }
+    }
 
-            // убрали фамилию из формы профиля
-            & > div:nth-child(1) {
-                width: 100%;
-            }
-            & > div:nth-child(2) {
-                width: calc(50% - #{$MyScale30});
-                margin-right: $MyScale60;
-            }
-            & > div:nth-child(3) {
-                width: calc(50% - #{$MyScale30});
-                margin-right: 0;
-            }
+    .profileContacts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(10px, 1.45vw, 24px) $MyScale60;
 
-            & > div{
-                width: $MyScale510;
-                height: $MyScale80;
-                display: flex;
-                align-items: center;
-                & .MuiInputBase-sizeSmall{
-                    height: $MyScale80;
-                    z-index: 3;
-                    & > input{
-                        height: $MyScale80;
-                        padding-left: $MyScale40;
-                        @include font30_400();
-                    }
-                    & > input[readonly]{
-                        cursor: default;
-                    }
-                }
-                & fieldset{
-                    border-radius: $MyScale80;
-                    border-width: $MyScale3;
-                }
+        > :first-child { grid-column: 1 / -1; }
+        > div { min-width: 0; }
+        .MuiInputBase-sizeSmall {
+            height: clamp(36px, #{$MyScale80}, 60px);
+
+            input {
+                padding-inline: clamp(12px, #{$MyScale40}, 28px);
+                font-size: clamp(14px, #{$MyScale30}, 20px);
             }
+            input[readonly] { cursor: default; }
+        }
+        fieldset {
+            border-radius: 999px;
+            border-width: $MyScale3;
         }
     }
 
-    & .check_data{
-        margin-top: $MyScale60;
-        & > div{
-            width: $MyScale1080;
-            margin-left: $MyScale480;
-            & > div{
-                & > label{
-                    margin: 0;
-                }
-                width: 100%;
-                height: $MyScale80;
-                display: flex;
-                flex-direction: row;
-                justify-content: space-between;
-                align-items: center;
-                & > span{
-                    @include font30_400();
-                }
-                &:last-child{
-                    margin-top: $MyScale20;
-                }
-            }
+    .date_data {
+        margin-top: clamp(28px, #{$MyScale80}, 56px);
+    }
+
+    .birthdayGift {
+        grid-area: gift;
+        padding: 6px 12px;
+        border-inline-start: 2px solid #83ba6c;
+        color: #37542c;
+        background: #f2f8ef;
+        font-size: clamp(13px, 1vw, 16px);
+        line-height: 1.4;
+    }
+
+    .birthdayField {
+        grid-column: 2;
+        display: grid;
+        grid-template-columns: minmax(160px, 4fr) minmax(0, 6fr);
+        grid-template-areas: "label label" "date gift" "hint hint";
+        align-items: center;
+        gap: 8px 16px;
+        min-width: 0;
+        font-size: clamp(14px, #{$MyScale30}, 20px);
+
+        label { grid-area: label; }
+        .MuiFormControl-root {
+            grid-area: date;
+            width: 100%;
+            max-width: 100%;
+        }
+        .MuiInputBase-root {
+            height: clamp(36px, #{$MyScale80}, 60px);
+            font-size: inherit;
+        }
+        input {
+            box-sizing: border-box;
+            height: 100%;
+            padding-block: 0;
+            text-align: center;
         }
     }
 
-    & .date_data{
-        margin-top: $MyScale100;
-        display: flex;
-        flex-direction: row;
-        & > div:first-child{
-            width: $MyScale440;
-            margin-right: $MyScale40;
-            & > div{
-                width: $MyScale390;
-                height: $MyScale208;
-                margin-top: $MyScale20;
-                background-color: rgba(87, 220, 53, 0.3);
-                position: relative;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                &::after {
-                    content: "";
-                    position: absolute;
-                    left: 100%;
-                    top: 0px;
-                    border: 3.76vw solid transparent;
-                    border-left: $MyScale50 solid rgba(87, 220, 53, 0.3);
-                }
-                & > span{
-                    @include font30_400();
-                    padding: 0px 1.55vw;
-                    line-height: 1.4;
-                }
-            }
-        }
-        & > div:last-child{
-            width: $MyScale1080;
-            & > div{
-                width: 100%;   
-                
-            }
-            & > div:first-child{
-                height: $MyScale80;
-                display: flex;
-                align-items: center;
-                @include font30_400();
-            }
-            & > div:last-child{
-                @include font22_400();
-                margin-top: $MyScale40;
-                height: $MyScale60;
-                display: flex;
-                align-items: center;
-            }
-            & > div:not(:last-child):not(:first-child){
-                display: flex;
-                flex-direction: row;
-                height: $MyScale80;
-                & .MuiInputBase-sizeSmall{
-                    height: $MyScale80;
-                    & > input{
-                        height: $MyScale80;
-                        @include font30_400();
-                    }
-                    & > div{
-                        text-align: center;
-                    }
-                }
-                & fieldset{
-                    //border-radius: $MyScale40;
-                    border-width: $MyScale3;
-                }
-
-                & > div:first-child{
-                    //width: $MyScale160;
-                    height: $MyScale80;
-                    margin-right: $MyScale20;
-                    & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input{
-                        @include font30_400();
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                    }
-                    & svg{
-                        width: $MyScale60;
-                        height: $MyScale60;
-                        top: auto;
-                    }
-                }
-                & > div:last-child{
-                    width: $MyScale420;
-                    height: $MyScale80;
-                    & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input{
-                        @include font30_400();
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                    }
-                    & input{
-                        text-align: center;
-                        cursor: pointer;
-                    }
-                    & svg{
-                        //width: $MyScale60;
-                        //height: $MyScale60;
-                        //top: auto;
-                    }
-                }
-            }
-        }
+    .birthdayHint {
+        grid-area: hint;
+        color: #626262;
+        font-size: clamp(12px, #{$MyScale22}, 15px);
+        line-height: 1.4;
     }
 
     & .bank_table{
@@ -537,198 +427,30 @@
             height: tablet-vw(100);
         }
 
-        & .main_data{
-            margin-top: tablet-vw(80);
-
-            & > div:first-child{
-                width: tablet-vw(280);
-                margin-left: tablet-vw(80);
-                margin-right: tablet-vw(120);
-
-                & > span{
-                    width: tablet-vw(280);
-                    height: tablet-vw(280);
-                    border-radius: tablet-vw(280);
-                    @include font110_400();
-
-                    & svg {
-                        width: tablet-vw(140);
-                        height: tablet-vw(140);
-                    }
-                }
-            }
-
-            & > div:last-child{
-                width: tablet-vw(1080);
-                display: flex;
-                flex-direction: column;
-                align-items: stretch;
-                gap: tablet-vw(20);
-                
-                & > div:nth-child(1),
-                & > div:nth-child(2),
-                & > div:nth-child(3) {
-                    width: 100%;
-                    margin-right: 0;
-                    margin-top: 0 !important;
-                }
-
-                & > div{
-                    width: 100%;
-                    height: tablet-vw(80);
-
-                    & .MuiInputBase-sizeSmall{
-                        height: tablet-vw(80);
-                        width: 100%;
-
-                        & > input{
-                            height: tablet-vw(80);
-                            padding-left: tablet-vw(40);
-                            @include font30_400();
-                            line-height: tablet-vw(80);
-                        }
-                    }
-
-                    & fieldset{
-                        border-radius: tablet-vw(80);
-                        border-width: tablet-vw(3);
-                    }
-                }
-            }
+        .main_data, .date_data {
+            grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
         }
 
-        & .check_data{
-            margin-top: tablet-vw(60);
-            & > div{
-                width: tablet-vw(670);
-                margin-left: tablet-vw(480);
+        .main_data { margin-top: tablet-vw(80); }
 
-                & > div{
-                    width: 100%;
-                    height: tablet-vw(80);
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: tablet-vw(24);
+        .profileAvatar {
+            margin-inline-start: tablet-vw(40);
 
-                    & > span{
-                        @include font30_400();
-                        line-height: tablet-vw(38);
-                        display: block;
-                        white-space: normal;
-                        overflow-wrap: anywhere;
-                        max-width: calc(100% - #{tablet-vw(90)});
-                    }
-
-                    & > label{
-                        margin: 0 !important;
-                        flex-shrink: 0;
-                        margin-left: auto !important;
-                    }
-                    &:last-child{
-                        margin-top: tablet-vw(20);
-                    }
-                }
-            }
+            > span { width: tablet-vw(240); }
+            svg { width: tablet-vw(120); height: tablet-vw(120); }
         }
 
-        & .date_data{
-            margin-top: tablet-vw(100);
-            & > div:first-child{
-                width: tablet-vw(440);
-                margin-right: tablet-vw(80);
+        .profileContacts {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
+        }
 
-                & > div{
-                    width: tablet-vw(390);
-                    height: tablet-vw(208);
-                    margin-top: tablet-vw(20);
+        .birthdayField {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas: "label" "date" "hint" "gift";
+            justify-items: start;
 
-                    &::after {
-                        border: tablet-vw(104) solid transparent;
-                        border-left: tablet-vw(50) solid rgba(87, 220, 53, 0.3);
-                    }
-                    & > span{
-                        @include font30_400();
-                        padding: 0 tablet-vw(43);
-                    }
-                }
-            }
-            & > div:last-child{
-                width: tablet-vw(1080);
-
-                & > div:first-child{
-                    height: tablet-vw(80);
-                    @include font30_400();
-                }
-                & > div:last-child{
-                    @include font22_400();
-                    margin-top: tablet-vw(40);
-                    min-height: tablet-vw(60);
-                    line-height: tablet-vw(30);
-                }
-                & > div:not(:last-child):not(:first-child){
-                    width: tablet-vw(420);
-                    height: tablet-vw(80);
-
-                    & .MuiTextField-root,
-                    & .MuiFormControl-root{
-                        width: tablet-vw(420);
-                        max-width: tablet-vw(420);
-                    }
-
-                    & .MuiInputBase-sizeSmall{
-                        height: tablet-vw(80) !important;
-                        width: tablet-vw(420);
-                        max-width: tablet-vw(420);
-                        &.MuiOutlinedInput-root{
-                            border-radius: tablet-vw(40) !important;
-                        }
-                        & > input{
-                            height: tablet-vw(80) !important;
-                            @include font30_400();
-                            line-height: tablet-vw(80) !important;
-                            text-align: center;
-                        }
-                    }
-
-                    & .MuiInputBase-root.MuiOutlinedInput-root{
-                        width: tablet-vw(420) !important;
-                        max-width: tablet-vw(420) !important;
-                        height: tablet-vw(80) !important;
-                        border-radius: tablet-vw(40) !important;
-
-                        & > input{
-                            height: tablet-vw(80) !important;
-                            line-height: tablet-vw(80) !important;
-                            @include font30_400();
-                            text-align: center;
-                        }
-                    }
-                    & fieldset{
-                        border-width: tablet-vw(3);
-                        border-radius: tablet-vw(40);
-                    }
-
-                    & > div:first-child{
-                        height: tablet-vw(80);
-                        margin-right: tablet-vw(20);
-                        & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input{
-                            @include font30_400();
-                        }
-                        & svg{
-                            width: tablet-vw(60);
-                            height: tablet-vw(60);
-                        }
-                    }
-                    & > div:last-child{
-                        width: tablet-vw(420);
-                        height: tablet-vw(80);
-                        & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input{
-                            @include font30_400();
-                        }
-                    }
-                }
-            }
+            .MuiFormControl-root { max-width: 200px; }
         }
 
         & .bank_table{
