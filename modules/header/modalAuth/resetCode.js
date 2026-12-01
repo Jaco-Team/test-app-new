@@ -6,9 +6,13 @@ import { trackAuthClientEvent } from '@/components/api';
 
 import Typography from '@mui/material/Typography';
 
-const HINT_BY_CHANNEL = {
+const CODE_HINT = {
   sms: 'Введите 4 цифры из СМС',
   telegram: 'Введите 4 цифры из Telegram',
+  delivery_uncertain:
+    'Если СМС пришла, введите четыре цифры из сообщения. Можно выбрать другой способ.',
+  sms_fallback:
+    'Введите последние 4 цифры номера звонящего. Отвечать не нужно. Если звонок не пройдёт, введите здесь тот же код из СМС.',
   // «Звонок» — это звонок-сброс: код — последние цифры номера, с которого звонят.
   voice:
     'Сейчас поступит звонок — введите последние 4 цифры номера. Отвечать не нужно',
@@ -21,6 +25,7 @@ export default function ResetCode({ isMobileAuth = false, flow = 'recovery' }) {
   const [
     loginLogin,
     typeAuth,
+    authCodeNotice,
     timer,
     setTimer,
     toTime,
@@ -31,6 +36,7 @@ export default function ResetCode({ isMobileAuth = false, flow = 'recovery' }) {
   ] = useHeaderStoreNew((state) => [
     state?.loginLogin,
     state?.typeAuth,
+    state?.authCodeNotice,
     state?.timer,
     state?.setTimer,
     state?.toTime,
@@ -45,7 +51,7 @@ export default function ResetCode({ isMobileAuth = false, flow = 'recovery' }) {
   const checkingRef = useRef(false);
   const [isChecking, setIsChecking] = useState(false);
   const matches = isMobileAuth;
-  const hint = HINT_BY_CHANNEL[typeAuth] ?? HINT_BY_CHANNEL.sms;
+  const hint = CODE_HINT[authCodeNotice || typeAuth] ?? CODE_HINT.sms;
   const resendLabel =
     typeAuth === 'voice' ? 'Позвонить ещё раз' : 'Отправить ещё раз';
   const isLogin = flow === 'login';

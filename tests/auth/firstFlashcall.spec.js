@@ -51,6 +51,7 @@ for (const width of [1440, 820, 390]) {
     const requests = await mockAuth(page, (body) => ({
       st: true,
       type: body.delivery_channel === 'auto' ? 'voice' : body.delivery_channel,
+      sms_fallback: body.delivery_channel === 'auto',
       retry_after: 45,
     }));
     const form = await openForm(page, width);
@@ -61,7 +62,7 @@ for (const width of [1440, 820, 390]) {
 
     const submit = form.getByRole('button', { name: 'Получить код' });
     await submit.click();
-    await expect(form.getByText(/последние 4 цифры номера/)).toBeVisible();
+    await expect(form.getByText(/последние 4 цифры номера.*тот же код из СМС/)).toBeVisible();
     await expect(form.getByText(/Позвонить ещё раз через/)).toBeVisible();
     expect(requests.map((r) => r.delivery_channel)).toEqual(['auto']);
 
@@ -78,7 +79,12 @@ for (const width of [1440, 820, 390]) {
     }
     await submit.click();
     await expect(form.getByText('Введите 4 цифры из Telegram')).toBeVisible();
-    expect(requests.map((r) => r.delivery_channel)).toEqual(['auto', 'telegram']);
+    await form.getByRole('button', { name: 'Выбрать другой способ' }).click();
+    await form.getByRole('radio', { name: 'Звонок' }).click();
+    await submit.click();
+    await expect(form.locator('.resetCodeHint')).toHaveText(/последние 4 цифры номера/);
+    await expect(form.locator('.resetCodeHint')).not.toContainText('СМС');
+    expect(requests.map((r) => r.delivery_channel)).toEqual(['auto', 'telegram', 'voice']);
   });
 }
 
@@ -86,7 +92,7 @@ test('повторный запрос с чистой сессии, смена �
   const requests = await mockAuth(page, (body) => {
     if (body.number === secondPhone) return { st: true, type: 'voice', retry_after: 22 };
     if (body.delivery_channel === 'auto') return choice;
-    return { st: false, code_sent: true, type: 'voice', retry_after: 27 };
+    return { st: false, code_sent: true, type: 'voice', sms_fallback: true, retry_after: 27 };
   });
   const form = await openForm(page, 1440, 'recovery');
   const input = form.getByLabel('Телефон');
@@ -98,6 +104,7 @@ test('повторный запрос с чистой сессии, смена �
   await form.getByRole('radio', { name: 'СМС' }).click();
   await submit.click();
   await expect(form.getByText(/последние 4 цифры номера/)).toBeVisible();
+  await expect(form.getByText(/тот же код из СМС/)).toBeVisible();
   await expect(form.getByText(/Позвонить ещё раз через 00:2/)).toBeVisible();
   await form.getByRole('button', { name: 'Выбрать другой способ' }).click();
   await input.fill(secondPhone);
@@ -111,11 +118,11 @@ test('повторный запрос с чистой сессии, смена �
   ]);
 });
 
-test('отказ первого звонка при регистрации открывает выбор и сохраняет согласия', async ({ page }) => {
+test('после отказа звонка и резервной СМС регистрация открывает выбор и сохраняет согласия', async ({ page }) => {
   const requests = await mockAuth(page, (body) => {
     if (body.type === 'check_recovery_code') return { st: true, reset_token: 'test-token' };
     if (body.delivery_channel === 'auto') {
-      return { ...choice, error_code: 'delivery_failed', type: 'voice', text: 'Не удалось дозвониться' };
+      return { ...choice, error_code: 'delivery_failed', type: 'sms', text: 'Не удалось доставить код. Выберите способ ещё раз.' };
     }
     return { st: true, type: 'sms', retry_after: 10 };
   });
@@ -125,7 +132,7 @@ test('отказ первого звонка при регистрации от�
   await expect(submit).toBeDisabled();
   for (const box of await form.locator('.authConsents input').all()) await box.check();
   await submit.click();
-  await expect(page.getByText('Не удалось дозвониться')).toBeVisible();
+  await expect(page.getByText('Не удалось доставить код. Выберите способ ещё раз.')).toBeVisible();
   await page.locator('.modalAlertMobile:visible button').click();
   await expect(form.getByRole('radio', { checked: true })).toHaveCount(0);
   await expect(submit).toBeDisabled();
@@ -138,6 +145,51 @@ test('отказ первого звонка при регистрации от�
     ['sendsmsrp', 'register', 'auto'],
     ['sendsmsrp', 'register', 'sms'],
     ['check_recovery_code', 'register', undefined],
+  ]);
+});
+
+for (const responseType of ['sms', 'voice']) {
+  test('резервная СМС подтверждается в том же поле, ответ сервера ' + responseType, async ({ page }) => {
+    const requests = await mockAuth(page, (body) => {
+      if (body.type === 'check_recovery_code') return { st: true, reset_token: 'test-token' };
+      return { st: true, type: responseType, sms_fallback: responseType === 'voice', retry_after: 30 };
+    });
+    const form = await openForm(page, 390, 'recovery');
+    await form.getByLabel('Телефон').fill(phone);
+    await form.getByRole('button', { name: 'Получить код' }).click();
+    const hint = form.locator('.resetCodeHint');
+    if (responseType === 'sms') {
+      await expect(hint).toHaveText('Введите 4 цифры из СМС');
+    } else {
+      await expect(hint).toContainText('тот же код из СМС');
+    }
+    await form.locator('.resetCodeCell').first().pressSequentially('1234');
+    await expect(form.getByText('Новый пароль', { exact: true }).first()).toBeVisible();
+    expect(requests.map((r) => [r.type, r.delivery_channel, r.cod])).toEqual([
+      ['sendsmsrp', 'auto', undefined],
+      ['check_recovery_code', undefined, '1234'],
+    ]);
+  });
+}
+
+test('при неподтверждённой СМС доступен тот же ввод кода и смена способа', async ({ page }) => {
+  const requests = await mockAuth(page, (body) => {
+    if (body.type === 'check_recovery_code') return { st: true, reset_token: 'test-token' };
+    return { st: false, type: 'sms', error_code: 'delivery_uncertain', retry_after: 35 };
+  });
+  const form = await openForm(page, 390, 'recovery');
+  await form.getByLabel('Телефон').fill(phone);
+  await form.getByRole('button', { name: 'Получить код' }).click();
+  await expect(form.locator('.resetCodeHint')).toHaveText(
+    'Если СМС пришла, введите четыре цифры из сообщения. Можно выбрать другой способ.'
+  );
+  await expect(form.getByRole('button', { name: 'Выбрать другой способ' })).toBeVisible();
+  await expect(form.getByText(/Отправить ещё раз через/)).toBeVisible();
+  await form.locator('.resetCodeCell').first().pressSequentially('1234');
+  await expect(form.getByText('Новый пароль', { exact: true }).first()).toBeVisible();
+  expect(requests.map((r) => [r.type, r.delivery_channel, r.cod])).toEqual([
+    ['sendsmsrp', 'auto', undefined],
+    ['check_recovery_code', undefined, '1234'],
   ]);
 });
 

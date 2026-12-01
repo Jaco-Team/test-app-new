@@ -727,6 +727,7 @@ export const useHeaderStoreNew = reuseHotStore(
 
       checkSpam: false,
       typeAuth: 'sms',
+      authCodeNotice: null,
 
       saveYToken(token) {
         set({ YToken: token });
@@ -1199,13 +1200,20 @@ export const useHeaderStoreNew = reuseHotStore(
             return false;
           }
 
-          if (json?.st === true || json?.code_sent === true) {
+          const uncertainSms =
+            json?.error_code === 'delivery_uncertain' && json.type === 'sms';
+          if (json?.st === true || json?.code_sent === true || uncertainSms) {
             const seconds = smsResendSeconds(json);
             const channel = String(
               json.type || data.delivery_channel
             ).toLowerCase();
             set({
               canChooseAuthChannel: true,
+              authCodeNotice: uncertainSms
+                ? 'delivery_uncertain'
+                : channel === 'voice' && json.sms_fallback === true
+                  ? 'sms_fallback'
+                  : null,
               typeAuth:
                 channel === 'flashcall' || channel === 'auto' ? 'voice' : channel,
               errTextAuth: '',

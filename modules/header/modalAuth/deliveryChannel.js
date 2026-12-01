@@ -33,8 +33,8 @@ export default function DeliveryChannel({ channel, onChange, disabled, labelId }
     <div className="authDeliveryChannel">
       {channel === 'auto' ? (
         <span className="authDeliveryLabel">
-          При первом запросе за день мы позвоним. Отвечать не нужно. Если вы уже
-          запрашивали код, можно будет выбрать способ.
+          При первом запросе за день мы позвоним. Если звонок не пройдёт,
+          пришлём код в СМС. При повторном запросе вы сможете выбрать способ.
         </span>
       ) : (
         <>

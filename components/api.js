@@ -35,6 +35,8 @@ const DEFAULT_API_BASE_URL = normalizeApiBaseUrl(
 );
 const DEFAULT_API_TIMEOUT_MS = 12000;
 const AUTH_API_TIMEOUT_MS = 20000;
+// Первый звонок и резервная СМС могут потребовать трёх последовательных обращений к провайдерам.
+const WEB_OTP_DELIVERY_TIMEOUT_MS = 55000;
 const MIN_API_TIMEOUT_MS = 3000;
 const MAX_API_TIMEOUT_MS = 45000;
 const RETRYABLE_STATUS_CODES = new Set([408, 425, 429, 500, 502, 503, 504]);
@@ -377,6 +379,10 @@ function getApiTimeoutMs(module = '', data = {}) {
       .trim()
       .toLowerCase() === 'auth'
   ) {
+    const type = getRequestType(data);
+    if (data.delivery_channel && (type === 'create_profile' || type === 'sendsmsrp')) {
+      return WEB_OTP_DELIVERY_TIMEOUT_MS;
+    }
     return AUTH_API_TIMEOUT_MS;
   }
 
