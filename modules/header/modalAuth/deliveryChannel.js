@@ -15,7 +15,20 @@ export function useDeliveryChannel() {
     if (!canChoose) setSelected(null);
   }, [canChoose]);
 
-  return [canChoose ? selected : 'auto', setSelected];
+  const retryAt = useHeaderStoreNew(state => state.authRetryAt);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!retryAt) return;
+    setNow(Date.now());
+    const interval = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= retryAt) clearInterval(interval);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [retryAt]);
+
+  return [canChoose ? selected : 'auto', setSelected, Math.max(0, Math.ceil((retryAt - now) / 1000))];
 }
 
 export default function DeliveryChannel({ channel, onChange, disabled, labelId }) {

@@ -362,6 +362,34 @@ function normalizeBoundedInt(value, min, max, fallback) {
   return rounded;
 }
 
+function isWebCodeRequest(module, data) {
+  return module === 'auth' && Boolean(data.delivery_channel) &&
+    ['create_profile', 'sendsmsrp'].includes(getRequestType(data));
+}
+
+function webCodeFailure(error) {
+  const status = error.response?.status;
+  const body = error.response?.data;
+  const retryAfter = Number(error.response?.headers?.['retry-after']);
+  const pause = Number.isSafeInteger(retryAfter) && retryAfter > 0 ? { retry_after: retryAfter } : {};
+
+  // По обрыву после POST или ответу шлюза нельзя определить, вызвал ли сервер оператора.
+  if ((!status && error.request && error.code !== 'ERR_CANCELED') || status === 408 || status >= 500) {
+    return { st: false, error_code: 'otp_request_unconfirmed', ...pause };
+  }
+  if (!(status >= 400 && status < 500)) return null;
+
+  if (body?.st === false && typeof body.text === 'string') {
+    return { ...pause, ...body };
+  }
+  const text = status === 429
+    ? 'Слишком много запросов кода. Подождите перед повторной попыткой.'
+    : status === 401 || status === 403
+      ? 'Не удалось пройти проверку запроса. Обновите страницу и попробуйте ещё раз.'
+      : 'Не удалось запросить код. Проверьте номер и попробуйте ещё раз.';
+  return { st: false, text, ...pause };
+}
+
 function getApiTimeoutMs(module = '', data = {}) {
   const requestOverrideTimeout = normalizeBoundedInt(
     data?.__timeoutMs,
@@ -379,8 +407,7 @@ function getApiTimeoutMs(module = '', data = {}) {
       .trim()
       .toLowerCase() === 'auth'
   ) {
-    const type = getRequestType(data);
-    if (data.delivery_channel && (type === 'create_profile' || type === 'sendsmsrp')) {
+    if (isWebCodeRequest('auth', data)) {
       return WEB_OTP_DELIVERY_TIMEOUT_MS;
     }
     return AUTH_API_TIMEOUT_MS;
@@ -794,6 +821,11 @@ export function api(module = '', data = {}) {
           url: lastUrl,
           network: getClientNetworkContext(),
         });
+      }
+
+      if (isWebCodeRequest(module, safeData)) {
+        const failure = webCodeFailure(error);
+        if (failure) return failure;
       }
 
       const responseText =
