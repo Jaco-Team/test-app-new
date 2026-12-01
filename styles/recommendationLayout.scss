@@ -154,11 +154,7 @@
   overflow: visible;
 }
 
-#simple-popover
-  .MuiPaper-root.MuiPopover-paper
-  .TableMini.TableMiniDops
-  .dopText.CartExtrasHeading
-  th {
+#simple-popover .MuiPaper-root.MuiPopover-paper .TableMini.TableMiniDops .dopText.CartExtrasHeading th {
   height: auto;
   padding: 18px 0 8px;
   background: transparent;
@@ -174,10 +170,7 @@
   }
 }
 
-#simple-popover
-  .MuiPaper-root.MuiPopover-paper
-  .TableMini.TableMiniDops
-  tr.dopText.CartExtrasHeading {
+#simple-popover .MuiPaper-root.MuiPopover-paper .TableMini.TableMiniDops tr.dopText.CartExtrasHeading {
   height: auto !important;
   min-height: 0;
   padding: 0 !important;

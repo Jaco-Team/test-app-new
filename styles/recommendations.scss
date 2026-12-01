@@ -2,16 +2,12 @@
 // вложенные legacy-правила мобильной модалки без глобальных !important.
 .RecommendationModalCardMobile[data-recommendation-variant],
 :is(
-    #modalCardItemMobile
-      .ContainerModalCardMobile
-      .ItemModalCardMobile
-      .ItemContainer,
-    .modalItemPC,
-    #simple-popover,
-    .CartFormMobile,
-    .CartMobile
-  )
-  .RecommendationModalCardMobile[data-recommendation-variant] {
+  #modalCardItemMobile .ContainerModalCardMobile .ItemModalCardMobile .ItemContainer,
+  .modalItemPC,
+  #simple-popover,
+  .CartFormMobile,
+  .CartMobile
+) .RecommendationModalCardMobile[data-recommendation-variant] {
   --recommendation-card-width: 140px;
   --recommendation-card-height: 209px;
   --recommendation-card-radius: 7px;
@@ -315,9 +311,7 @@
       padding: 0;
 
       &::before {
-        background-image:
-          url('/recommendations/add-horizontal.svg'),
-          url('/recommendations/add-vertical.svg');
+        background-image: url('/recommendations/add-horizontal.svg'), url('/recommendations/add-vertical.svg');
       }
     }
   }
@@ -374,8 +368,7 @@
 
     margin-top: 18px;
 
-    &[data-recommendation-variant='product']
-      .RecommendationModalCardMobileTitle {
+    &[data-recommendation-variant='product'] .RecommendationModalCardMobileTitle {
       text-align: center;
     }
 
