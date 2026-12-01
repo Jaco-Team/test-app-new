@@ -688,6 +688,8 @@ export const useHeaderStoreNew = reuseHotStore(
       timer: 89,
       timerPage: false,
       smsResendTimer: 89,
+      canChooseAuthChannel: false,
+      authCodeRequest: null,
       recoveryResetToken: '',
       // 'recovery' | 'register': общий сценарий «сначала код, потом пароль» (восстановление и регистрация).
       authIntent: 'recovery',
@@ -801,7 +803,13 @@ export const useHeaderStoreNew = reuseHotStore(
         set({ openAuthModal: active });
 
         if (active === true) {
-          set({ typeLogin: 'start', loginLogin: '', pwdLogin: '' });
+          set({
+            typeLogin: 'start',
+            loginLogin: '',
+            pwdLogin: '',
+            canChooseAuthChannel: false,
+            authCodeRequest: null,
+          });
         }
       },
 
@@ -811,13 +819,20 @@ export const useHeaderStoreNew = reuseHotStore(
         //   get().gen_password();
         // }
 
-        set({ typeLogin, errTextAuth: '', preTypeLogin: get().typeLogin });
+        set({
+          typeLogin,
+          errTextAuth: '',
+          preTypeLogin: get().typeLogin,
+          authCodeRequest: null,
+        });
       },
 
       // закрытие форм авторизации
       closeModalAuth: () => {
         set({
           openAuthModal: false,
+          canChooseAuthChannel: false,
+          authCodeRequest: null,
           errTextAuth: '',
           typeLogin: 'start',
           // typeLogin: 'startTestAuth',
@@ -850,7 +865,15 @@ export const useHeaderStoreNew = reuseHotStore(
           data = '8' + data;
         }
 
-        set({ loginLogin: data });
+        if (authNumber(data) !== authNumber(get().loginLogin)) {
+          set({
+            loginLogin: data,
+            canChooseAuthChannel: false,
+            authCodeRequest: null,
+          });
+        } else {
+          set({ loginLogin: data });
+        }
       },
 
       // установление пароля при авторизации
@@ -1160,88 +1183,75 @@ export const useHeaderStoreNew = reuseHotStore(
         return dd + '.' + mm + '.' + yy;
       },
 
-      // защита
-      // создание нового аккаунта или получения смс кода для действующего аккаунта
-      createProfile: async (token, deliveryChannel) => {
-        if (get().doubleClickSMS === true) {
+      requestAuthCode: async (data) => {
+        if (get().authCodeRequest) {
           return false;
         }
 
-        set({
-          doubleClickSMS: true,
-        });
+        // Ответ от прежнего номера или уже закрытой формы не меняет текущий экран.
+        const request = Symbol();
+        set({ authCodeRequest: request });
 
-        let login = get().loginLogin;
+        try {
+          const json = await api('auth', data);
 
-        login = login.split(' ').join('');
-        login = login.split('(').join('');
-        login = login.split(')').join('');
-        login = login.split('-').join('');
-        login = login.split('_').join('');
+          if (get().authCodeRequest !== request) {
+            return false;
+          }
 
-        const isSpecialUser = Cookies.get('isSpecialUser');
-
-        let data = {
-          type: 'create_profile',
-          number: login,
-          token: token,
-          ...(deliveryChannel ? { delivery_channel: deliveryChannel } : {}),
-        };
-
-        if (isSpecialUser) {
-          data.isSpecialUser = true;
-        }
-
-        const json = await api('auth', data);
-
-        if (json?.st) {
-          set({
-            errTextAuth: '',
-            errTitle: '',
-            errText1: '',
-            errText2: '',
-            typeAuth: json?.type,
-            smsResendTimer: smsResendSeconds(json),
-          });
-
-          setTimeout(() => {
+          if (json?.st === true || json?.code_sent === true) {
+            const seconds = smsResendSeconds(json);
+            const channel = String(
+              json.type || data.delivery_channel
+            ).toLowerCase();
             set({
-              doubleClickSMS: false,
+              canChooseAuthChannel: true,
+              typeAuth:
+                channel === 'flashcall' || channel === 'auto' ? 'voice' : channel,
+              errTextAuth: '',
+              errTitle: '',
+              errText1: '',
+              errText2: '',
+              smsResendTimer: seconds,
+              timer: seconds,
+              timerPage: false,
+              recoveryResetToken: '',
+              code: '',
             });
-          }, 300);
+            return true;
+          }
 
-          return true;
-        } else if (json?.code_sent === true) {
-          // Код на этот номер уже отправлен и ещё действует — сразу к вводу кода с оставшимся таймером.
-          set({
-            errTextAuth: '',
-            typeAuth: deliveryChannel || get().typeAuth,
-            smsResendTimer: smsResendSeconds(json),
-          });
+          if (json?.channel_selection_required === true) {
+            set({ canChooseAuthChannel: true });
+            if (json.error_code === 'delivery_channel_required') {
+              return false;
+            }
+          }
 
-          setTimeout(() => {
-            set({
-              doubleClickSMS: false,
-            });
-          }, 300);
-
-          return true;
-        } else {
-          set({
-            errTextAuth: json?.text,
-          });
-
-          get().setActiveModalAlert(true, json?.text, false);
+          const message = json?.text || 'Не удалось получить код. Попробуйте позже.';
+          set({ errTextAuth: message });
+          get().setActiveModalAlert(true, message, false);
+          return false;
+        } catch {
+          if (get().authCodeRequest === request) {
+            get().setActiveModalAlert(true, 'Проверьте соединение и попробуйте ещё раз.', false);
+          }
+          return false;
+        } finally {
+          if (get().authCodeRequest === request) {
+            set({ authCodeRequest: null });
+          }
         }
-
-        setTimeout(() => {
-          set({
-            doubleClickSMS: false,
-          });
-        }, 300);
-
-        return false;
       },
+
+      createProfile: (token, deliveryChannel = 'auto') =>
+        get().requestAuthCode({
+          type: 'create_profile',
+          number: authNumber(get().loginLogin),
+          delivery_channel: deliveryChannel,
+          ...(token ? { token } : {}),
+          ...(Cookies.get('isSpecialUser') ? { isSpecialUser: true } : {}),
+        }),
 
       // защита
       // подтвреждение новой регистрации/изменения в существующий аккаунт
@@ -1313,76 +1323,20 @@ export const useHeaderStoreNew = reuseHotStore(
       },
 
       // Восстановление пароля «сначала код, потом пароль», шаг 1: код без пароля.
-      sendRecoveryCode: async ({ deliveryChannel, captchaToken } = {}) => {
-        if (get().doubleClickSMS === true) {
-          return false;
-        }
-
-        set({ doubleClickSMS: true });
-
-        const data = {
+      sendRecoveryCode: async ({ deliveryChannel = 'auto', captchaToken } = {}) => {
+        const sent = await get().requestAuthCode({
           type: 'sendsmsrp',
           number: authNumber(get().loginLogin),
-          delivery_channel: deliveryChannel || 'sms',
+          delivery_channel: deliveryChannel,
           ...(captchaToken ? { token: captchaToken } : {}),
           ...(get().authIntent === 'register' ? { intent: 'register' } : {}),
-        };
+        });
 
-        try {
-          const json = await api('auth', data);
-
-          if (json?.st === true) {
-            const seconds = smsResendSeconds(json);
-
-            set({
-              errTextAuth: '',
-              typeAuth: json?.type || deliveryChannel,
-              smsResendTimer: seconds,
-              timer: seconds,
-              timerPage: false,
-              recoveryResetToken: '',
-              code: '',
-            });
-            get().navigate('resetCode');
-
-            return true;
-          }
-
-          if (json?.code_sent === true) {
-            // Код уже отправлен и ещё действует — открываем ввод кода с оставшимся таймером.
-            const seconds = smsResendSeconds(json);
-
-            set({
-              errTextAuth: '',
-              typeAuth: deliveryChannel || get().typeAuth,
-              smsResendTimer: seconds,
-              timer: seconds,
-              timerPage: false,
-              code: '',
-            });
-            get().navigate('resetCode');
-
-            return true;
-          }
-
-          const message =
-            json?.text || 'Не удалось отправить код. Попробуйте позже.';
-          set({ errTextAuth: message });
-          get().setActiveModalAlert(true, message, false);
-
-          return false;
-        } catch {
-          const message =
-            'Не удалось отправить код. Проверьте соединение и попробуйте позже.';
-          set({ errTextAuth: message });
-          get().setActiveModalAlert(true, message, false);
-
-          return false;
-        } finally {
-          setTimeout(() => {
-            set({ doubleClickSMS: false });
-          }, 300);
+        if (sent) {
+          get().navigate('resetCode');
         }
+
+        return sent;
       },
 
       // Шаг 2: проверяем код, пароль не меняется; бэкенд выдаёт одноразовый reset_token.

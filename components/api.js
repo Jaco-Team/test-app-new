@@ -647,6 +647,9 @@ export function api(module = '', data = {}) {
   return postWithRetry({ module, body, data: requestConfig })
     .then(({ response }) => {
       if (trackAuthRequest) {
+        const choosingChannel =
+          response?.data?.error_code === 'delivery_channel_required' &&
+          response.data.channel_selection_required === true;
         const requestFailed =
           typeof response?.data === 'string' || response?.data?.st === false;
         trackAuthClientEvent('request_finished', {
@@ -654,25 +657,27 @@ export function api(module = '', data = {}) {
           auth_action: requestType,
           screen: authScreenForAction(requestType),
           number: safeData?.number,
-          outcome: requestFailed ? 'failure' : 'success',
-          reason: requestFailed ? 'backend_rejected' : undefined,
+          outcome: choosingChannel ? 'pending' : requestFailed ? 'failure' : 'success',
+          reason: choosingChannel ? 'delivery_channel_required' : requestFailed ? 'backend_rejected' : undefined,
           duration_ms: Date.now() - authStartedAt,
           http_status: response?.status,
           backend_request_id: response?.headers?.['x-request-id'],
         });
         // Umami: результат шага авторизации (docs/AUTH_METRICS.md в laravel-api-site).
-        trackUmami('auth_result', {
-          action: requestType,
-          ok: !requestFailed,
-          error_code: requestFailed
-            ? String(response?.data?.error_code || 'backend_rejected')
-            : undefined,
-          channel:
-            typeof response?.data?.type === 'string' &&
-            response.data.type !== 'text'
-              ? response.data.type.toLowerCase()
+        if (!choosingChannel) {
+          trackUmami('auth_result', {
+            action: requestType,
+            ok: !requestFailed,
+            error_code: requestFailed
+              ? String(response?.data?.error_code || 'backend_rejected')
               : undefined,
-        });
+            channel:
+              typeof response?.data?.type === 'string' &&
+              response.data.type !== 'text'
+                ? response.data.type.toLowerCase()
+                : undefined,
+          });
+        }
       }
 
       if (trackPaymentRequest) {

@@ -1,0 +1,166 @@
+import { test, expect } from '@playwright/test';
+
+const phone = '89990000001';
+const secondPhone = '89990000002';
+const choice = {
+  st: false,
+  error_code: 'delivery_channel_required',
+  channel_selection_required: true,
+};
+
+async function mockAuth(page, reply) {
+  const requests = [];
+  await page.route('**/auth', async (route) => {
+    const body = Object.fromEntries(new URLSearchParams(route.request().postData()));
+    let response = { st: true };
+    if (['create_profile', 'sendsmsrp', 'check_profile', 'check_recovery_code'].includes(body.type)) {
+      requests.push(body);
+      response = await reply(body, requests.length);
+    }
+    await route.fulfill({ json: response });
+  });
+  return requests;
+}
+
+async function openForm(page, width, flow = 'login') {
+  await page.setViewportSize({ width, height: width <= 667 ? 844 : 960 });
+  await page.addInitScript(() => {
+    localStorage.setItem('modalGoupVK', 'show');
+    localStorage.setItem('setCookie', 'true');
+    localStorage.setItem('setCity', JSON.stringify({ name: 'Тольятти', link: 'togliatti' }));
+  });
+  await page.goto('/togliatti');
+  await page.addLocatorHandler(page.getByRole('button', { name: 'Да, верно' }), (button) => button.click());
+  if (width <= 667) {
+    await page.locator('.headerMobile .MuiToolbar-root > svg').click();
+    await page.getByText('Аккаунт', { exact: true }).click();
+  } else {
+    await page.getByRole('button', { name: 'Войти в аккаунт' }).click();
+  }
+  const form = page.locator('.ContainerModalAuthMobile:visible, .ContainerModalAuthPC:visible');
+  if (flow === 'register') {
+    await form.getByRole('switch').click();
+  } else {
+    await form.getByText(flow === 'login' ? 'Войти без пароля' : 'Не помню пароль', { exact: true }).click();
+  }
+  return form;
+}
+
+for (const width of [1440, 820, 390]) {
+  test('первая попытка и смена способа при активном таймере, ширина ' + width, async ({ page }) => {
+    const requests = await mockAuth(page, (body) => ({
+      st: true,
+      type: body.delivery_channel === 'auto' ? 'voice' : body.delivery_channel,
+      retry_after: 45,
+    }));
+    const form = await openForm(page, width);
+    await form.getByLabel('Телефон').fill(phone);
+    await expect(form.getByText(/При первом запросе за день мы позвоним/)).toBeVisible();
+    await expect(form.getByRole('radio')).toHaveCount(0);
+    expect(requests).toHaveLength(0);
+
+    const submit = form.getByRole('button', { name: 'Получить код' });
+    await submit.click();
+    await expect(form.getByText(/последние 4 цифры номера/)).toBeVisible();
+    await expect(form.getByText(/Позвонить ещё раз через/)).toBeVisible();
+    expect(requests.map((r) => r.delivery_channel)).toEqual(['auto']);
+
+    await form.getByRole('button', { name: 'Выбрать другой способ' }).click();
+    await expect(form.getByRole('radio')).toHaveCount(3);
+    await expect(form.getByRole('radio', { checked: true })).toHaveCount(0);
+    await expect(submit).toBeDisabled();
+    if (width === 1440) {
+      await form.getByRole('radio', { name: 'СМС' }).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(form.getByRole('radio', { name: 'Telegram' })).toBeChecked();
+    } else {
+      await form.getByRole('radio', { name: 'Telegram' }).click();
+    }
+    await submit.click();
+    await expect(form.getByText('Введите 4 цифры из Telegram')).toBeVisible();
+    expect(requests.map((r) => r.delivery_channel)).toEqual(['auto', 'telegram']);
+  });
+}
+
+test('повторный запрос с чистой сессии, смена номера и ответ с фактическим каналом', async ({ page }) => {
+  const requests = await mockAuth(page, (body) => {
+    if (body.number === secondPhone) return { st: true, type: 'voice', retry_after: 22 };
+    if (body.delivery_channel === 'auto') return choice;
+    return { st: false, code_sent: true, type: 'voice', retry_after: 27 };
+  });
+  const form = await openForm(page, 1440, 'recovery');
+  const input = form.getByLabel('Телефон');
+  const submit = form.getByRole('button', { name: 'Получить код' });
+  await input.fill(phone);
+  await submit.click();
+  await expect(form.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(submit).toBeDisabled();
+  await form.getByRole('radio', { name: 'СМС' }).click();
+  await submit.click();
+  await expect(form.getByText(/последние 4 цифры номера/)).toBeVisible();
+  await expect(form.getByText(/Позвонить ещё раз через 00:2/)).toBeVisible();
+  await form.getByRole('button', { name: 'Выбрать другой способ' }).click();
+  await input.fill(secondPhone);
+  await expect(form.getByRole('radio')).toHaveCount(0);
+  await submit.click();
+  await expect(form.getByText(/последние 4 цифры номера/)).toBeVisible();
+  expect(requests.map((r) => [r.number, r.type, r.delivery_channel])).toEqual([
+    [phone, 'sendsmsrp', 'auto'],
+    [phone, 'sendsmsrp', 'sms'],
+    [secondPhone, 'sendsmsrp', 'auto'],
+  ]);
+});
+
+test('отказ первого звонка при регистрации открывает выбор и сохраняет согласия', async ({ page }) => {
+  const requests = await mockAuth(page, (body) => {
+    if (body.type === 'check_recovery_code') return { st: true, reset_token: 'test-token' };
+    if (body.delivery_channel === 'auto') {
+      return { ...choice, error_code: 'delivery_failed', type: 'voice', text: 'Не удалось дозвониться' };
+    }
+    return { st: true, type: 'sms', retry_after: 10 };
+  });
+  const form = await openForm(page, 390, 'register');
+  const submit = form.getByRole('button', { name: 'Получить код' });
+  await form.getByLabel('Телефон').fill(phone);
+  await expect(submit).toBeDisabled();
+  for (const box of await form.locator('.authConsents input').all()) await box.check();
+  await submit.click();
+  await expect(page.getByText('Не удалось дозвониться')).toBeVisible();
+  await page.locator('.modalAlertMobile:visible button').click();
+  await expect(form.getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(submit).toBeDisabled();
+  await form.getByRole('radio', { name: 'СМС' }).click();
+  await submit.click();
+  await expect(form.getByText('Введите 4 цифры из СМС')).toBeVisible();
+  await form.locator('.resetCodeCell').first().pressSequentially('1234');
+  await expect(form.getByText('Придумайте пароль', { exact: true })).toBeVisible();
+  expect(requests.map((r) => [r.type, r.intent, r.delivery_channel])).toEqual([
+    ['sendsmsrp', 'register', 'auto'],
+    ['sendsmsrp', 'register', 'sms'],
+    ['check_recovery_code', 'register', undefined],
+  ]);
+});
+
+test('поздний ответ закрытой формы не открывает ввод кода для другого номера', async ({ page }) => {
+  let completeFirst;
+  const firstResponse = new Promise((resolve) => { completeFirst = resolve; });
+  const requests = await mockAuth(page, (body) =>
+    body.number === phone ? firstResponse : { st: true, type: 'voice', retry_after: 25 }
+  );
+  const form = await openForm(page, 1440);
+  await form.getByLabel('Телефон').fill(phone);
+  await form.getByRole('button', { name: 'Получить код' }).click();
+  await expect.poll(() => requests.length).toBe(1);
+  await form.locator('.closeButton').click();
+  await page.getByRole('button', { name: 'Войти в аккаунт' }).click();
+  await form.getByText('Войти без пароля', { exact: true }).click();
+  await form.getByLabel('Телефон').fill(secondPhone);
+  const oldResponse = page.waitForResponse((response) =>
+    response.url().endsWith('/auth') && response.request().postData()?.includes('type=create_profile')
+  );
+  completeFirst({ st: true, type: 'voice', retry_after: 90 });
+  await oldResponse;
+  await form.getByRole('button', { name: 'Получить код' }).click();
+  await expect(form.getByText(/последние 4 цифры номера/)).toBeVisible();
+  expect(requests.map((r) => r.number)).toEqual([phone, secondPhone]);
+});

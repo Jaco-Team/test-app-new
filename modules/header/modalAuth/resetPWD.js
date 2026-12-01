@@ -5,6 +5,7 @@ import { useHeaderStoreNew } from '@/components/store';
 import { importWithRetry } from '@/utils/importWithRetry';
 import { trackUmami } from '@/utils/umami';
 
+import DeliveryChannel, { useDeliveryChannel } from './deliveryChannel';
 import { FormattedInputs } from '@/ui/MyTextInput';
 import { Check } from '@/ui/Icons';
 
@@ -24,19 +25,12 @@ const InvisibleSmartCaptcha = dynamic(
   { ssr: false }
 );
 
-const CHANNELS = [
-  { value: 'sms', label: 'СМС' },
-  { value: 'telegram', label: 'Telegram' },
-  { value: 'voice', label: 'Звонок' },
-];
-
 // Восстановление пароля, шаг 1 из 3: телефон и канал. Пароль задаётся после подтверждения кода.
 export default function ResetPWD({ isMobileAuth = false }) {
   const [
     navigate,
     changeLogin,
     loginLogin,
-    typeAuth,
     sendRecoveryCode,
     setActiveModalAlert,
     setAuthIntent,
@@ -44,7 +38,6 @@ export default function ResetPWD({ isMobileAuth = false }) {
     state?.navigate,
     state?.changeLogin,
     state?.loginLogin,
-    state?.typeAuth,
     state?.sendRecoveryCode,
     state?.setActiveModalAlert,
     state?.setAuthIntent,
@@ -54,9 +47,7 @@ export default function ResetPWD({ isMobileAuth = false }) {
     setAuthIntent('recovery');
   }, [setAuthIntent]);
 
-  const [deliveryChannel, setDeliveryChannel] = useState(() =>
-    CHANNELS.some((channel) => channel.value === typeAuth) ? typeAuth : 'sms'
-  );
+  const [deliveryChannel, setDeliveryChannel] = useDeliveryChannel();
   const [captchaVisible, setCaptchaVisible] = useState(false);
   const [captchaKey, setCaptchaKey] = useState(0);
   const [isSending, setIsSending] = useState(false);
@@ -64,7 +55,7 @@ export default function ResetPWD({ isMobileAuth = false }) {
   const matches = isMobileAuth;
   const captchaSiteKey = process.env.NEXT_PUBLIC_SMARTCAPTCHA_SITE_KEY || '';
   const phoneReady = loginLogin.length === 17;
-  const canSubmit = phoneReady && !isSending;
+  const canSubmit = phoneReady && !isSending && deliveryChannel !== null;
 
   const send = async (captchaToken = '') => {
     setIsSending(true);
@@ -78,7 +69,7 @@ export default function ResetPWD({ isMobileAuth = false }) {
   };
 
   const submit = () => {
-    if (isSending) {
+    if (isSending || deliveryChannel === null) {
       return;
     }
 
@@ -138,6 +129,7 @@ export default function ResetPWD({ isMobileAuth = false }) {
         type="text"
         placeholder="8 (000) 000-00-00"
         value={loginLogin}
+        readOnly={isSending}
         func={(event) => changeLogin(event)}
         onKeyDown={handleEnter}
         className={
@@ -154,29 +146,12 @@ export default function ResetPWD({ isMobileAuth = false }) {
         }
       />
 
-      <div className="authDeliveryChannel">
-        <span className="authDeliveryLabel" id="reset-channel-label">
-          Куда прислать код
-        </span>
-        <div
-          className="authDeliverySeg"
-          role="radiogroup"
-          aria-labelledby="reset-channel-label"
-        >
-          {CHANNELS.map((channel) => (
-            <button
-              key={channel.value}
-              type="button"
-              role="radio"
-              aria-checked={deliveryChannel === channel.value}
-              className={deliveryChannel === channel.value ? 'active' : ''}
-              onClick={() => setDeliveryChannel(channel.value)}
-            >
-              {channel.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <DeliveryChannel
+        channel={deliveryChannel}
+        onChange={setDeliveryChannel}
+        disabled={isSending}
+        labelId="reset-channel-label"
+      />
 
       {captchaSiteKey ? (
         <InvisibleSmartCaptcha
@@ -199,6 +174,7 @@ export default function ResetPWD({ isMobileAuth = false }) {
         <div
           className="loginLogin"
           role="button"
+          aria-disabled={!canSubmit}
           tabIndex={0}
           onClick={submit}
           onKeyDown={handleEnter}

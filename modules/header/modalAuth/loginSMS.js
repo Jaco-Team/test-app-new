@@ -6,6 +6,7 @@ import { trackAuthClientEvent } from '@/components/api';
 import { importWithRetry } from '@/utils/importWithRetry';
 import { trackUmami } from '@/utils/umami';
 
+import DeliveryChannel, { useDeliveryChannel } from './deliveryChannel';
 import { FormattedInputs } from '@/ui/MyTextInput';
 import { Check } from '@/ui/Icons';
 
@@ -25,19 +26,12 @@ const InvisibleSmartCaptcha = dynamic(
   { ssr: false }
 );
 
-const CHANNELS = [
-  { value: 'sms', label: 'СМС' },
-  { value: 'telegram', label: 'Telegram' },
-  { value: 'voice', label: 'Звонок' },
-];
-
 // «Войти без пароля», шаг 1 из 2: телефон и канал кода. Шаг 2 — экран кода (resetCode.js, flow="login").
 export default function LoginSMS({ isMobileAuth = false }) {
   const [
     navigate,
     changeLogin,
     loginLogin,
-    typeAuth,
     createProfile,
     setTimer,
     setActiveModalAlert,
@@ -45,15 +39,12 @@ export default function LoginSMS({ isMobileAuth = false }) {
     state?.navigate,
     state?.changeLogin,
     state?.loginLogin,
-    state?.typeAuth,
     state?.createProfile,
     state?.setTimer,
     state?.setActiveModalAlert,
   ]);
 
-  const [deliveryChannel, setDeliveryChannel] = useState(() =>
-    CHANNELS.some((channel) => channel.value === typeAuth) ? typeAuth : 'sms'
-  );
+  const [deliveryChannel, setDeliveryChannel] = useDeliveryChannel();
   const [captchaVisible, setCaptchaVisible] = useState(false);
   const [captchaKey, setCaptchaKey] = useState(0);
   const [isSending, setIsSending] = useState(false);
@@ -61,7 +52,7 @@ export default function LoginSMS({ isMobileAuth = false }) {
   const matches = isMobileAuth;
   const captchaSiteKey = process.env.NEXT_PUBLIC_SMARTCAPTCHA_SITE_KEY || '';
   const phoneReady = loginLogin.length === 17;
-  const canSubmit = phoneReady && !isSending;
+  const canSubmit = phoneReady && !isSending && deliveryChannel !== null;
 
   const send = async (captchaToken = '') => {
     setIsSending(true);
@@ -83,7 +74,7 @@ export default function LoginSMS({ isMobileAuth = false }) {
   };
 
   const submit = () => {
-    if (isSending) {
+    if (isSending || deliveryChannel === null) {
       return;
     }
 
@@ -146,12 +137,13 @@ export default function LoginSMS({ isMobileAuth = false }) {
         (matches ? 'modalLoginStartMobile' : 'modalLoginStartPC') + ' resetStep'
       }
     >
-      <div className="resetText">Пришлём код — пароль не понадобится</div>
+      <div className="resetText">Подтвердите номер, чтобы войти без пароля</div>
 
       <FormattedInputs
         type="text"
         placeholder="8 (000) 000-00-00"
         value={loginLogin}
+        readOnly={isSending}
         func={(event) => changeLogin(event)}
         onKeyDown={handleEnter}
         className={
@@ -168,29 +160,12 @@ export default function LoginSMS({ isMobileAuth = false }) {
         }
       />
 
-      <div className="authDeliveryChannel">
-        <span className="authDeliveryLabel" id="login-channel-label">
-          Куда прислать код
-        </span>
-        <div
-          className="authDeliverySeg"
-          role="radiogroup"
-          aria-labelledby="login-channel-label"
-        >
-          {CHANNELS.map((channel) => (
-            <button
-              key={channel.value}
-              type="button"
-              role="radio"
-              aria-checked={deliveryChannel === channel.value}
-              className={deliveryChannel === channel.value ? 'active' : ''}
-              onClick={() => setDeliveryChannel(channel.value)}
-            >
-              {channel.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <DeliveryChannel
+        channel={deliveryChannel}
+        onChange={setDeliveryChannel}
+        disabled={isSending}
+        labelId="login-channel-label"
+      />
 
       {captchaSiteKey ? (
         <InvisibleSmartCaptcha
@@ -213,6 +188,7 @@ export default function LoginSMS({ isMobileAuth = false }) {
         <div
           className="loginLogin"
           role="button"
+          aria-disabled={!canSubmit}
           tabIndex={0}
           onClick={submit}
           onKeyDown={handleEnter}

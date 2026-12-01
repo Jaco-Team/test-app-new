@@ -124,7 +124,9 @@ export default function ResetCode({ isMobileAuth = false, flow = 'recovery' }) {
           </Typography>
         ) : (
           <Typography
-            component="span"
+            component="button"
+            type="button"
+            sx={{ border: 0, p: 0, bgcolor: 'transparent' }}
             className="resetCodeLink active"
             onClick={backToChannel}
           >
@@ -135,7 +137,9 @@ export default function ResetCode({ isMobileAuth = false, flow = 'recovery' }) {
 
       <div className="resetActions">
         <Typography
-          component="span"
+          component="button"
+          type="button"
+          sx={{ border: 0, p: 0, bgcolor: 'transparent' }}
           className="resetCodeLink"
           onClick={backToChannel}
         >
