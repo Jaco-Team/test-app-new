@@ -2,7 +2,10 @@ import React, { useRef } from 'react';
 import CdnPicture from '@/components/CdnPicture';
 
 import { getItemImageSrcSet, getItemImageUrl } from '@/utils/itemImage';
-import { getRecommendationLimit, isRecommendationsEnabled } from '@/utils/recommendations';
+import {
+  getRecommendationLimit,
+  isRecommendationsEnabled,
+} from '@/utils/recommendations';
 import useRecommendationView from './useRecommendationView';
 
 function getRecommendationImageSrcSet(imageName, format) {
@@ -220,7 +223,11 @@ export default function RecommendationMobileList({
       className="RecommendationModalCardMobile"
       data-recommendation-variant={variant === 'cart' ? 'cart' : 'product'}
     >
-      <div className="RecommendationModalCardMobileTitle" role="heading" aria-level={3}>
+      <div
+        className="RecommendationModalCardMobileTitle"
+        role="heading"
+        aria-level={3}
+      >
         {title}
       </div>
 
@@ -250,7 +257,8 @@ export default function RecommendationMobileList({
             ? new Intl.NumberFormat('ru-RU').format(recommendationPriceValue)
             : '';
           const recommendationCount = Math.max(
-            0, Number(getCount?.(recommendation) ?? 0) || 0
+            0,
+            Number(getCount?.(recommendation) ?? 0) || 0
           );
           const isSelected = recommendationCount > 0;
           const position = index + 1;
@@ -292,7 +300,11 @@ export default function RecommendationMobileList({
                     />
                     <img
                       alt={recommendationName || 'Рекомендованное блюдо'}
-                      src={getItemImageUrl(recommendationImage, '366x366', 'jpg')}
+                      src={getItemImageUrl(
+                        recommendationImage,
+                        '366x366',
+                        'jpg'
+                      )}
                       width={116}
                       height={116}
                       loading="lazy"
@@ -328,11 +340,12 @@ export default function RecommendationMobileList({
                       )
                     }
                     onKeyDown={(event) => event.stopPropagation()}
-                  >
-                    –
-                  </button>
+                  />
 
-                  <span className="RecommendationModalCardMobileCounterValue" aria-live="polite">
+                  <span
+                    className="RecommendationModalCardMobileCounterValue"
+                    aria-live="polite"
+                  >
                     {recommendationCount}
                   </span>
 
@@ -344,9 +357,7 @@ export default function RecommendationMobileList({
                       handleRecommendationAdd(event, recommendation, position)
                     }
                     onKeyDown={(event) => event.stopPropagation()}
-                  >
-                    +
-                  </button>
+                  />
                 </div>
               ) : (
                 <button
