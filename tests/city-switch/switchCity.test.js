@@ -13,7 +13,7 @@ vi.mock('../../components/api.js', () => ({
   api: vi.fn(),
   apiAddress: vi.fn(),
 }));
-vi.mock('../../components/useYandexMetrika', () => ({ default: vi.fn() }));
+vi.mock('../../components/useYandexMetrika', () => ({ default: () => vi.fn() }));
 vi.mock('@sentry/nextjs', () => ({ captureMessage: vi.fn() }));
 vi.mock('@/utils/metrika', () => ({
   reachGoal: vi.fn(),
@@ -271,6 +271,30 @@ describe('смена города с корзиной', () => {
     });
     expect(useCartStore.getState().clearCheckoutData).toHaveBeenCalled();
     expect(useCartStore.getState().getInfoPromo).not.toHaveBeenCalled();
+  });
+
+  it('меняет количество соуса на одну порцию при повторяющихся строках сохранённого заказа', () => {
+    const sauce = { id: 19, cat_id: 7, name: 'Соевый соус', price: 35 };
+    seedCart('togliatti', [
+      { item_id: 19, count: 1 },
+      { item_id: '19', count: 1 },
+    ]);
+    useCartStore.setState({ allItems: [sauce], items: [] });
+    const cart = () => useCartStore.getState();
+    cart().getCartLocalStorage();
+
+    const expectCount = (count) => {
+      expect(cart().itemsCount).toBe(count);
+      expect(cart().items.reduce((sum, item) => sum + item.count, 0)).toBe(count);
+      expect(cart().allPriceWithoutPromo).toBe(count * sauce.price);
+    };
+    expectCount(2);
+    cart().plus(19);
+    expectCount(3);
+    for (const count of [2, 1, 0]) {
+      cart().minus(19);
+      expectCount(count);
+    }
   });
 
   it('повторно проверяет промокод для города из URL при восстановлении', () => {

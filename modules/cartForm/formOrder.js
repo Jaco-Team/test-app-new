@@ -74,7 +74,7 @@ const dopText_2 =
   'Блюда могут содержать ингредиенты, обладающие аллергенными свойствами. Если у вас есть аллергия на какой-либо продукт, пожалуйста, уточняйте состав в меню или на кассе. Обратите внимание, что мы не можем исключить или заменить ингредиенты, но с удовольствием поможем выбрать блюдо с подходящим составом.';
 const reviewOrderLabel = 'Проверить заказ';
 
-export default function FormOrder({ cityName }) {
+export default function FormOrder({ cityName, isCartPage = false }) {
   // Скрипт формы оплаты начинаем загружать при открытии оформления, а не после «Оплатить».
   useEffect(() => {
     preloadYooMoneyCheckoutWidget();
@@ -258,14 +258,13 @@ export default function FormOrder({ cityName }) {
   const [saveUserActions] = useProfileStore((state) => [state.saveUserActions]);
   const [getItem] = useHomeStore((state) => [state.getItem]);
 
-  const [allItems, plus, minus] = useCartStore((state) => [
-    state.allItems,
+  const [plus, minus] = useCartStore((state) => [
     state.plus,
     state.minus,
   ]);
   const cartExtraGroups = useMemo(
-    () => getCartExtraGroups(dopListCart, items, allItems, itemsOffDops),
-    [dopListCart, items, allItems, itemsOffDops, itemsCount, cartUpdatedAt]
+    () => getCartExtraGroups(dopListCart),
+    [dopListCart]
   );
   const getSauceCount = (item) => getExtraCount(items, getExtraItemId(item));
   const addSauce = (item) => {
@@ -871,6 +870,10 @@ export default function FormOrder({ cityName }) {
     }
   }
 
+  const subtotal = checkPromo?.st && itemsOffDops.length
+    ? (allPrice ?? allPriceWithoutPromo_new)
+    : allPriceWithoutPromo_new;
+
   let date = new Date();
   let hours = date.getHours();
 
@@ -906,6 +909,20 @@ export default function FormOrder({ cityName }) {
     text_dev =
       'Уважаемые клиенты! Из-за перебоев в работе мобильного интернета возможны задержки в доставке заказов. Благодарим за понимание.';
   }
+
+  const saucesList = (
+    <RecommendationMobileList
+      recommendations={cartExtraGroups.sauces}
+      limit={cartExtraGroups.sauces.length}
+      title="Добавим соусы и приправы?"
+      variant="cart"
+      requiresRecommendationsEnabled={false}
+      onOpen={openSauce}
+      onAdd={addSauce}
+      onRemove={removeSauce}
+      getCount={getSauceCount}
+    />
+  );
 
   return (
     <>
@@ -1155,17 +1172,7 @@ export default function FormOrder({ cityName }) {
             </>
           ) : null}
 
-          <RecommendationMobileList
-            recommendations={cartExtraGroups.sauces}
-            limit={cartExtraGroups.sauces.length}
-            title="Добавим соусы и приправы?"
-            variant="cart"
-            requiresRecommendationsEnabled={false}
-            onOpen={openSauce}
-            onAdd={addSauce}
-            onRemove={removeSauce}
-            getCount={getSauceCount}
-          />
+          {saucesList}
 
           <RecommendationMobileList
             recommendations={visibleCartRecommendations}
@@ -1536,6 +1543,8 @@ export default function FormOrder({ cityName }) {
 
             <div className="basketLine"></div>
 
+            {isCartPage && itemsCount > 0 ? saucesList : null}
+
             {typeOrder == 'pic' ? null : (
               <div className="basketDelivery">
                 <span>Доставка:</span>
@@ -1559,9 +1568,7 @@ export default function FormOrder({ cityName }) {
               </span>
               <span>
                 {new Intl.NumberFormat('ru-RU').format(
-                  allPrice
-                    ? parseInt(allPrice) + parseInt(NewSummDiv)
-                    : parseInt(allPriceWithoutPromo_new) + parseInt(NewSummDiv)
+                  Number(subtotal) + Number(NewSummDiv)
                 )}{' '}
                 ₽
               </span>

@@ -52,6 +52,7 @@ import {
   setLocalStorageItem,
   setSessionStorageItem,
 } from '@/utils/browserStorage';
+import { getCartDisplayRows, getCityExtras, getExtraCount, getExtraItemId } from '@/utils/cartExtras';
 import { reconcileCartItems } from '@/utils/cityCart';
 import { smsResendSeconds } from '@/utils/authRetryAfter.mjs';
 
@@ -1537,6 +1538,7 @@ export const useCartStore = reuseHotStore(
 
       allItems: [],
       freeItems: [],
+      cityExtras: [],
       needDops: [],
       dopListCart: [],
       itemsCount: 0,
@@ -2213,7 +2215,12 @@ export const useCartStore = reuseHotStore(
         const sourceItems = get().items.length ? get().items : saved?.items;
         const reconciled = reconcileCartItems(sourceItems, catalog.all_items);
 
+        const cityExtras = getCityExtras(catalog.all_items);
         set({
+          cityExtras,
+          ...getCartDisplayRows({
+            allItems: catalog.all_items, cityExtras, needDops: catalog.need_dop, items: reconciled.items,
+          }),
           items: reconciled.items,
           itemsCount: reconciled.itemsCount,
           allPriceWithoutPromo: reconciled.total,
@@ -2423,10 +2430,13 @@ export const useCartStore = reuseHotStore(
 
       // все товары которые есть на сайте
       setAllItems: (allItems) => {
-        set({ allItems });
+        const cityExtras = getCityExtras(allItems);
+        set({ allItems, cityExtras, ...getCartDisplayRows({ ...get(), allItems, cityExtras }) });
       },
 
       getNewPriceItems: async (city) => {
+        const catalogRevision = get().cartMapRevision;
+        const requestedCity = useCitiesStore.getState().thisCity;
         let data = {
           type: 'get_page_info',
           city_id: city,
@@ -2434,28 +2444,19 @@ export const useCartStore = reuseHotStore(
         };
 
         let json = await api('zakazy', data);
+        if (!Array.isArray(json?.all_items) || get().cartMapRevision !== catalogRevision ||
+            useCitiesStore.getState().thisCity !== requestedCity) return;
 
-        let cart = get().items;
-        let allItems = json?.all_items;
-        let this_item = null;
-
-        cart.map((item, key) => {
-          this_item = allItems?.find(
-            (it) => parseInt(it.id) === parseInt(item.item_id)
-          );
-
-          cart[key]['one_price'] = this_item?.price;
-          cart[key]['all_price'] =
-            parseInt(this_item?.price) * parseInt(item.count);
-        });
-
+        const allItems = json.all_items;
+        const cityExtras = getCityExtras(allItems);
+        const reconciled = reconcileCartItems(get().items, allItems);
         set({
-          items: cart,
-          allItems: json?.all_items,
+          allItems, cityExtras,
+          items: reconciled.items,
+          itemsCount: reconciled.itemsCount,
+          allPriceWithoutPromo: reconciled.total,
+          ...getCartDisplayRows({ ...get(), allItems, cityExtras, items: reconciled.items }),
         });
-
-        //get().setAllItems(json?.all_items);
-        //get().changeAllItems();
 
         if (Cookies.get('promo_name') && Cookies.get('promo_name').length > 0) {
           get().getInfoPromo(Cookies.get('promo_name'), city);
@@ -3790,14 +3791,6 @@ export const useCartStore = reuseHotStore(
           set({ cart_is: 'all' });
         }
 
-        let itemsOffDops = allItems?.filter(
-          (item) =>
-            (parseInt(item.cat_id) !== 7 || item.disabled) &&
-            item.cat_id !== undefined
-        );
-
-        set({ itemsOffDops });
-
         get().check_need_dops();
 
         get().setCartLocalStorage({ touch: false });
@@ -3859,111 +3852,11 @@ export const useCartStore = reuseHotStore(
         get().getItems();
       },
 
-      setNeedDops: (dops) => {
-        set({ needDops: dops });
+      setNeedDops: (needDops) => {
+        set({ needDops, ...getCartDisplayRows({ ...get(), needDops }) });
       },
 
-      check_need_dops: () => {
-        let my_cart = get().items;
-        let my_cart_promo = get().itemsPromo;
-        let all_items = get().allItems;
-
-        if (all_items.length == 0 || all_items.length == 0) {
-          return [];
-        }
-
-        let count_pizza = 0,
-          count_rolls = 0;
-
-        let need_dops = get().needDops;
-
-        my_cart?.forEach((el) => {
-          let this_item = all_items?.find((item) => item.id == el.item_id);
-
-          if (!this_item) {
-            return [];
-          }
-
-          if (parseInt(this_item['cat_id']) == 14) {
-            count_pizza += parseInt(el.count);
-          } else {
-            if (
-              parseInt(this_item['cat_id']) !== 14 &&
-              parseInt(this_item['cat_id']) !== 5 &&
-              parseInt(this_item['cat_id']) !== 6 &&
-              parseInt(this_item['cat_id']) !== 7
-            ) {
-              count_rolls += parseInt(el.count);
-            }
-          }
-        });
-
-        let all_need_dops = [];
-
-        if (count_rolls > 0 && count_pizza == 0) {
-          all_need_dops = need_dops['rolls'];
-        }
-
-        if (count_rolls == 0 && count_pizza > 0) {
-          all_need_dops = need_dops['pizza'];
-        }
-
-        if (count_rolls > 0 && count_pizza > 0) {
-          all_need_dops = [...need_dops['rolls'], ...need_dops['pizza']];
-        }
-
-        if (count_rolls == 0 && count_pizza == 0) {
-          all_need_dops = [...need_dops['rolls'], ...need_dops['pizza']];
-        }
-
-        let my_dops = [],
-          add_my_dop = [];
-
-        my_cart?.forEach((el) => {
-          let this_item = all_items?.find((item) => item.id == el.item_id);
-
-          if (!this_item) {
-            return [];
-          }
-
-          if (parseInt(this_item['cat_id']) == 7) {
-            my_dops.push(this_item);
-          }
-        });
-
-        my_dops?.forEach((my_d) => {
-          let check_dop = false;
-
-          all_need_dops?.forEach((need_dop) => {
-            if (parseInt(need_dop.id) == parseInt(my_d.id)) {
-              check_dop = true;
-            }
-          });
-
-          if (!check_dop) {
-            add_my_dop.push(my_d);
-          }
-        });
-
-        all_need_dops = [...all_need_dops, ...add_my_dop];
-
-        all_need_dops?.forEach((el, key) => {
-          let this_item = my_cart?.find((item) => el.id == item.item_id);
-
-          if (!this_item) {
-            all_need_dops[key].count = 0;
-          } else {
-            all_need_dops[key].count = this_item.count;
-          }
-
-          all_need_dops[key].one_price = el.price;
-          all_need_dops[key].item_id = el.id;
-        });
-
-        set({
-          dopListCart: all_need_dops,
-        });
-      },
+      check_need_dops: () => set(getCartDisplayRows(get())),
 
       check_max_count: (item_id) => {
         let free_dops_in_cart = [];
@@ -3984,6 +3877,8 @@ export const useCartStore = reuseHotStore(
         let check_item = all_items?.find(
           (item) => parseInt(item.id) == parseInt(item_id)
         );
+
+        if (!check_item) return 0;
 
         if (
           parseInt(check_item.id) == 231 ||
@@ -4209,64 +4104,25 @@ export const useCartStore = reuseHotStore(
           }
         }
 
-        let check = false;
-        let found = false; // отдельный флаг "товар найден в корзине"
-        let items = get().items;
-        const allItems = get().allItems;
-        let itemsCount = get().itemsCount;
+        const currentItems = get().items;
+        const maxCount = get().check_max_count(id);
+        if (getExtraCount(currentItems, id) >= maxCount) return;
+
+        const index = currentItems.findIndex((item) => !item.disabled && getExtraItemId(item) === id);
+        const items = [...currentItems];
+        if (index >= 0) {
+          const item = items[index];
+          items[index] = { ...item, count: Number(item.count) + 1 };
+        } else {
+          const product = get().allItems?.find((item) => Number(item.id) === id);
+          if (!product) return;
+          items.push({ ...product, item_id: product.id, one_price: product.price, count: 1 });
+        }
+
+        const updated = index >= 0 ? items[index] : items[items.length - 1];
+        useProfileStore.getState().saveUserActions('plus_item', updated.name, updated.one_price, item_id);
+        const itemsCount = get().itemsCount + 1;
         const promoInfo = get().promoInfo;
-
-        let ym_item;
-
-        const max_count = get().check_max_count(item_id);
-
-        if (max_count <= 0) {
-          return;
-        }
-
-        items = items.map((item) => {
-          if (parseInt(item.item_id) === parseInt(item_id)) {
-            found = true; // отмечаем, что товар уже есть в корзине (даже если лимит)
-          }
-
-          if (
-            parseInt(item.item_id) === parseInt(item_id) &&
-            parseInt(item.count) + 1 <= max_count
-          ) {
-            item.count++;
-            itemsCount++;
-            check = true;
-
-            useProfileStore
-              .getState()
-              .saveUserActions('plus_item', item.name, item.one_price, item_id);
-
-            ym_item = item;
-            return item;
-          }
-          return item;
-        });
-
-        // добавляем новый товар ТОЛЬКО если его нет в корзине
-        if (!found) {
-          const item = allItems?.find(
-            (item) => parseInt(item.id) === parseInt(item_id)
-          );
-
-          if (item) {
-            item.count = 1;
-            itemsCount++;
-            item.item_id = item.id;
-            item.one_price = item.price;
-            items = [...items, ...[item]];
-
-            useProfileStore
-              .getState()
-              .saveUserActions('plus_item', item.name, item.price, item_id);
-          }
-
-          ym_item = item;
-        }
 
         const allPriceWithoutPromo = items.reduce(
           (all, it) =>
@@ -4364,51 +4220,24 @@ export const useCartStore = reuseHotStore(
         let itemsCount = get().itemsCount;
         const promoInfo = get().promoInfo;
 
-        let ym_item;
+        const id = Number(item_id);
+        const firstIndex = items.findIndex((item) => !item.disabled && getExtraItemId(item) === id);
+        if (firstIndex < 0) return;
 
-        if (type && type === 'zero') {
-          items = items.reduce((newItems, item) => {
-            if (parseInt(item.item_id) === parseInt(item_id)) {
-              itemsCount = itemsCount - item.count;
-              item.count = 0;
+        const removeAll = type === 'zero';
+        items = items.reduce((remaining, item, index) => {
+          const matches = !item.disabled && getExtraItemId(item) === id;
+          if (!matches || (!removeAll && index !== firstIndex)) {
+            remaining.push(item);
+            return remaining;
+          }
 
-              useProfileStore
-                .getState()
-                .saveUserActions(
-                  'minus_item',
-                  item.name,
-                  item.one_price,
-                  item_id
-                );
-
-              ym_item = item;
-            }
-            return item.count > 0
-              ? (newItems = [...newItems, ...[item]])
-              : newItems;
-          }, []);
-        } else {
-          items = items.reduce((newItems, item) => {
-            if (parseInt(item.item_id) === parseInt(item_id)) {
-              item.count--;
-              itemsCount--;
-
-              useProfileStore
-                .getState()
-                .saveUserActions(
-                  'minus_item',
-                  item.name,
-                  item.one_price,
-                  item_id
-                );
-
-              ym_item = item;
-            }
-            return item.count > 0
-              ? (newItems = [...newItems, ...[item]])
-              : newItems;
-          }, []);
-        }
+          const count = Number(item.count);
+          itemsCount -= removeAll ? count : 1;
+          if (!removeAll && count > 1) remaining.push({ ...item, count: count - 1 });
+          useProfileStore.getState().saveUserActions('minus_item', item.name, item.one_price, item_id);
+          return remaining;
+        }, []);
 
         let check_dop = items?.filter(
           (item, key) =>
