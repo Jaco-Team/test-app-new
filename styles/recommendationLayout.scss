@@ -44,12 +44,9 @@
     }
 
     .RecommendationModalCardPCInline {
+      --recommendation-top-margin: 0px;
       min-width: 0;
-      margin: 18px 0 24px;
-
-      .RecommendationModalCardMobile {
-        margin-top: 0;
-      }
+      margin: calc(32 / 1920 * 100vw) 0 24px;
     }
 
     .containerBTN {
@@ -66,6 +63,14 @@
       > div > span {
         font-size: max(17px, 1.2vw);
       }
+    }
+  }
+
+  @media (min-width: 991px) {
+    .SecondItem.SecondItem_hasRecommendations {
+      align-self: stretch;
+      min-height: min-content;
+      margin-block: min(calc(112 / 1920 * 100vw), calc(112 / 1080 * 100dvh));
     }
   }
 

@@ -79,6 +79,13 @@ describe('реальная лента рекомендаций', () => {
     expect(cards()[0].dataset.selected).toBe('true');
     expect(getComputedStyle(cards()[0]).backgroundColor).toBe('rgb(242, 242, 242)');
     expect(getComputedStyle(cards()[0].querySelector('.RecommendationModalCardMobileCounter')).backgroundColor).toBe('rgb(255, 255, 255)');
+    for (const step of cards()[0].querySelectorAll('.RecommendationModalCardMobileCounterButton')) {
+      const circle = getComputedStyle(step, '::before');
+      expect(step.getBoundingClientRect().width).toBe(38);
+      expect(circle.width).toBe('32px');
+      expect(circle.backgroundColor).toBe('rgb(242, 242, 242)');
+      expect(circle.backgroundImage).toContain('/recommendations/');
+    }
     expect(cards()[0].querySelector('.RecommendationModalCardMobileCounterValue').textContent).toBe('1');
     await click(getByRole(cards()[0], 'button', { name: `Добавить «${names[0]}» в корзину` }));
     expect(cards()[0].querySelector('.RecommendationModalCardMobileCounterValue').textContent).toBe('2');
@@ -163,7 +170,8 @@ describe.each([320, 360, 375, 667, 768, 1440, 1920])('геометрия и чи
     const name = card.querySelector('.RecommendationModalCardMobileName').getBoundingClientRect();
     const mobile = width <= 667;
     const tablet = width >= 668 && width <= 990;
-    expect(bounds.width).toBe(mobile ? 135 : tablet ? 144 : 140);
+    expect(bounds.width).toBe(mobile ? 136 : tablet ? 144 : 140);
+    expect(getComputedStyle(rail()).columnGap).toBe(mobile ? '11px' : tablet ? '12px' : '6px');
     expect(bounds.height).toBe(mobile ? 205 : tablet ? 215 : 209);
     expect(image.width).toBeGreaterThanOrEqual(110);
     expect(image.width).toBeLessThanOrEqual(118);
@@ -172,7 +180,7 @@ describe.each([320, 360, 375, 667, 768, 1440, 1920])('геометрия и чи
     expect(button.bottom).toBeLessThanOrEqual(bounds.bottom + 1);
     expect(getComputedStyle(price(card)).backgroundColor).toBe('rgb(242, 242, 242)');
     expect(getComputedStyle(price(card)).color).toBe('rgb(51, 51, 51)');
-    expect(getComputedStyle(card).borderTopColor).toBe('rgb(229, 229, 229)');
+    expect(getComputedStyle(card).boxShadow).toContain('rgb(229, 229, 229)');
     expect(getComputedStyle(card.querySelector('.RecommendationModalCardMobileName')).fontWeight).toBe('500');
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
     const nameFont = getComputedStyle(card.querySelector('.RecommendationModalCardMobileName span')).fontSize;
@@ -216,7 +224,7 @@ describe.each([375, 768, 1440])('соседство с реальными legacy
       const card = cards()[0];
       const font = parseFloat(getComputedStyle(card.querySelector('.RecommendationModalCardMobileName span')).fontSize);
       expect(font).toBe(width <= 667 ? 12 : width <= 990 ? 14 : 15);
-      const expectedWidth = width <= 667 ? 135 : width <= 990 ? 144 : 140;
+      const expectedWidth = width <= 667 ? 136 : width <= 990 ? 144 : 140;
       expect(Math.abs(card.getBoundingClientRect().width - expectedWidth)).toBeLessThanOrEqual(1);
       expect(Math.abs(price(card).getBoundingClientRect().height - 38)).toBeLessThanOrEqual(1);
       expect(getComputedStyle(rail()).overflowX).toMatch(/auto|scroll/);

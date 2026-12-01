@@ -11,13 +11,18 @@
   --recommendation-card-width: 140px;
   --recommendation-card-height: 209px;
   --recommendation-card-radius: 7px;
-  --recommendation-card-padding: 0 10px 10px;
+  --recommendation-card-padding: 4px 10px 10px;
   --recommendation-image-size: 111px;
   --recommendation-name-size: 15px;
   --recommendation-name-line-height: 18px;
   --recommendation-price-size: 17px;
+  --recommendation-count-size: 21px;
   --recommendation-title-size: 21px;
-  --recommendation-gap: 12px;
+  --recommendation-title-line-height: 25px;
+  --recommendation-title-gap: 11px;
+  --recommendation-gap: 6px;
+  --recommendation-image-gap: 2px;
+  --recommendation-button-gap: 8px;
 
   display: block;
   box-sizing: border-box;
@@ -25,10 +30,10 @@
   min-width: 0;
   max-width: 100%;
   min-height: 0;
-  margin: 20px 0 0;
+  margin: var(--recommendation-top-margin, 20px) 0 0;
   overflow: visible;
   color: #333333;
-  font-family: inherit;
+  font-family: var(--inter-font, 'Roboto'), sans-serif;
 
   .RecommendationModalCardMobileTitle {
     width: 100%;
@@ -36,7 +41,7 @@
     color: #333333;
     font-size: var(--recommendation-title-size);
     font-weight: 500;
-    line-height: 1.3;
+    line-height: var(--recommendation-title-line-height);
     text-align: left;
     overflow-wrap: anywhere;
   }
@@ -52,7 +57,7 @@
     gap: var(--recommendation-gap);
     box-sizing: border-box;
     margin: 0;
-    padding: 12px 0 2px;
+    padding: var(--recommendation-title-gap) 0 0;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x proximity;
@@ -95,7 +100,8 @@
     min-height: var(--recommendation-card-height);
     margin: 0;
     padding: var(--recommendation-card-padding);
-    border: 1px solid #e5e5e5;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #e5e5e5;
     border-radius: var(--recommendation-card-radius);
     background: #ffffff;
     color: #333333;
@@ -107,6 +113,7 @@
 
     &.RecommendationModalCardMobileItemSelected {
       background: #f2f2f2;
+      box-shadow: none;
     }
   }
 
@@ -139,7 +146,7 @@
     flex: 0 0 var(--recommendation-image-size);
     width: var(--recommendation-image-size);
     height: var(--recommendation-image-size);
-    margin: 0 auto 6px;
+    margin: 0 auto var(--recommendation-image-gap);
     padding: 0;
     border-radius: 0;
     overflow: hidden;
@@ -168,7 +175,7 @@
     flex: 1 0 auto;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     width: 100%;
     min-width: 0;
     min-height: calc(var(--recommendation-name-line-height) * 2);
@@ -216,7 +223,7 @@
     min-width: 0;
     height: 38px;
     min-height: 38px;
-    margin: 6px 0 0;
+    margin: var(--recommendation-button-gap) 0 0;
     padding: 0;
     border: 0;
     border-radius: 20px;
@@ -263,9 +270,6 @@
     background: transparent;
     color: #333333;
     font-family: inherit;
-    font-size: 22px;
-    font-weight: 400;
-    line-height: 1;
     transform: none;
     appearance: none;
     cursor: pointer;
@@ -273,18 +277,42 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: pan-x pan-y pinch-zoom;
 
-    &:hover {
-      background: #f2f2f2;
+    &::before {
+      content: '';
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: #f2f2f2;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    @media (hover: hover) {
+      &:hover::before {
+        background-color: #e5e5e5;
+      }
+    }
+
+    &:active::before {
+      background-color: #ddd;
     }
 
     &:first-of-type {
       left: 0;
       padding: 0;
+
+      &::before {
+        background-image: url('/recommendations/subtract.svg');
+      }
     }
 
     &:last-of-type {
       right: 0;
       padding: 0;
+
+      &::before {
+        background-image: url('/recommendations/add-horizontal.svg'), url('/recommendations/add-vertical.svg');
+      }
     }
   }
 
@@ -292,7 +320,7 @@
     min-width: 0;
     max-width: calc(100% - 76px);
     color: #333333;
-    font-size: var(--recommendation-price-size);
+    font-size: var(--recommendation-count-size);
     font-weight: 400;
     line-height: 1;
     text-align: center;
@@ -315,21 +343,28 @@
     --recommendation-name-size: 14px;
     --recommendation-name-line-height: 17px;
     --recommendation-price-size: 16px;
+    --recommendation-count-size: 18px;
     --recommendation-title-size: 18px;
+    --recommendation-title-line-height: 22px;
     --recommendation-gap: 12px;
   }
 
   @media (max-width: 667px) {
-    --recommendation-card-width: 135px;
+    --recommendation-card-width: 136px;
     --recommendation-card-height: 205px;
     --recommendation-card-radius: 11px;
-    --recommendation-card-padding: 2px 8px 7px;
+    --recommendation-card-padding: 5px 10px 10px;
     --recommendation-image-size: 116px;
     --recommendation-name-size: 12px;
     --recommendation-name-line-height: 14px;
     --recommendation-price-size: 14px;
+    --recommendation-count-size: 14px;
     --recommendation-title-size: 15px;
-    --recommendation-gap: 12px;
+    --recommendation-title-line-height: 18px;
+    --recommendation-title-gap: 12px;
+    --recommendation-gap: 11px;
+    --recommendation-image-gap: 3px;
+    --recommendation-button-gap: 5px;
 
     margin-top: 18px;
 

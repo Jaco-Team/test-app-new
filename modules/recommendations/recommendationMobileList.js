@@ -328,9 +328,7 @@ export default function RecommendationMobileList({
                       )
                     }
                     onKeyDown={(event) => event.stopPropagation()}
-                  >
-                    –
-                  </button>
+                  />
 
                   <span className="RecommendationModalCardMobileCounterValue" aria-live="polite">
                     {recommendationCount}
@@ -344,9 +342,7 @@ export default function RecommendationMobileList({
                       handleRecommendationAdd(event, recommendation, position)
                     }
                     onKeyDown={(event) => event.stopPropagation()}
-                  >
-                    +
-                  </button>
+                  />
                 </div>
               ) : (
                 <button
