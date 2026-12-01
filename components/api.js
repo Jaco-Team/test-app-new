@@ -35,6 +35,8 @@ const DEFAULT_API_BASE_URL = normalizeApiBaseUrl(
 );
 const DEFAULT_API_TIMEOUT_MS = 12000;
 const AUTH_API_TIMEOUT_MS = 20000;
+// Первый звонок и резервная СМС могут потребовать трёх последовательных обращений к провайдерам.
+const WEB_OTP_DELIVERY_TIMEOUT_MS = 55000;
 const MIN_API_TIMEOUT_MS = 3000;
 const MAX_API_TIMEOUT_MS = 45000;
 const RETRYABLE_STATUS_CODES = new Set([408, 425, 429, 500, 502, 503, 504]);
@@ -377,6 +379,10 @@ function getApiTimeoutMs(module = '', data = {}) {
       .trim()
       .toLowerCase() === 'auth'
   ) {
+    const type = getRequestType(data);
+    if (data.delivery_channel && (type === 'create_profile' || type === 'sendsmsrp')) {
+      return WEB_OTP_DELIVERY_TIMEOUT_MS;
+    }
     return AUTH_API_TIMEOUT_MS;
   }
 
@@ -647,6 +653,9 @@ export function api(module = '', data = {}) {
   return postWithRetry({ module, body, data: requestConfig })
     .then(({ response }) => {
       if (trackAuthRequest) {
+        const choosingChannel =
+          response?.data?.error_code === 'delivery_channel_required' &&
+          response.data.channel_selection_required === true;
         const requestFailed =
           typeof response?.data === 'string' || response?.data?.st === false;
         trackAuthClientEvent('request_finished', {
@@ -654,25 +663,27 @@ export function api(module = '', data = {}) {
           auth_action: requestType,
           screen: authScreenForAction(requestType),
           number: safeData?.number,
-          outcome: requestFailed ? 'failure' : 'success',
-          reason: requestFailed ? 'backend_rejected' : undefined,
+          outcome: choosingChannel ? 'pending' : requestFailed ? 'failure' : 'success',
+          reason: choosingChannel ? 'delivery_channel_required' : requestFailed ? 'backend_rejected' : undefined,
           duration_ms: Date.now() - authStartedAt,
           http_status: response?.status,
           backend_request_id: response?.headers?.['x-request-id'],
         });
         // Umami: результат шага авторизации (docs/AUTH_METRICS.md в laravel-api-site).
-        trackUmami('auth_result', {
-          action: requestType,
-          ok: !requestFailed,
-          error_code: requestFailed
-            ? String(response?.data?.error_code || 'backend_rejected')
-            : undefined,
-          channel:
-            typeof response?.data?.type === 'string' &&
-            response.data.type !== 'text'
-              ? response.data.type.toLowerCase()
+        if (!choosingChannel) {
+          trackUmami('auth_result', {
+            action: requestType,
+            ok: !requestFailed,
+            error_code: requestFailed
+              ? String(response?.data?.error_code || 'backend_rejected')
               : undefined,
-        });
+            channel:
+              typeof response?.data?.type === 'string' &&
+              response.data.type !== 'text'
+                ? response.data.type.toLowerCase()
+                : undefined,
+          });
+        }
       }
 
       if (trackPaymentRequest) {

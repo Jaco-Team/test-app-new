@@ -6,6 +6,7 @@ import { useHeaderStoreNew } from '@/components/store';
 import { importWithRetry } from '@/utils/importWithRetry';
 import { trackUmami } from '@/utils/umami';
 
+import DeliveryChannel, { useDeliveryChannel } from './deliveryChannel';
 import { FormattedInputs } from '@/ui/MyTextInput';
 import { Check } from '@/ui/Icons';
 
@@ -25,12 +26,6 @@ const InvisibleSmartCaptcha = dynamic(
   { ssr: false }
 );
 
-const CHANNELS = [
-  { value: 'sms', label: 'СМС' },
-  { value: 'telegram', label: 'Telegram' },
-  { value: 'voice', label: 'Звонок' },
-];
-
 // Регистрация, шаг 1 из 3: телефон, согласия и канал кода.
 // Дальше тот же путь, что у восстановления: код (resetCode) → пароль (resetNewPwd) → готово (resetDone),
 // запросы помечены intent=register.
@@ -38,22 +33,18 @@ export default function Create({ city, isMobileAuth = false }) {
   const [
     changeLogin,
     loginLogin,
-    typeAuth,
     sendRecoveryCode,
     setAuthIntent,
     setActiveModalAlert,
   ] = useHeaderStoreNew((state) => [
     state?.changeLogin,
     state?.loginLogin,
-    state?.typeAuth,
     state?.sendRecoveryCode,
     state?.setAuthIntent,
     state?.setActiveModalAlert,
   ]);
 
-  const [deliveryChannel, setDeliveryChannel] = useState(() =>
-    CHANNELS.some((channel) => channel.value === typeAuth) ? typeAuth : 'sms'
-  );
+  const [deliveryChannel, setDeliveryChannel] = useDeliveryChannel();
   const [checkPolitika, setCheckPolitika] = useState(false);
   const [checkAccord, setCheckAccord] = useState(false);
   const [captchaVisible, setCaptchaVisible] = useState(false);
@@ -64,7 +55,7 @@ export default function Create({ city, isMobileAuth = false }) {
   const captchaSiteKey = process.env.NEXT_PUBLIC_SMARTCAPTCHA_SITE_KEY || '';
   const phoneReady = loginLogin.length === 17;
   const consentsReady = checkPolitika && checkAccord;
-  const canSubmit = phoneReady && consentsReady && !isSending;
+  const canSubmit = phoneReady && consentsReady && !isSending && deliveryChannel !== null;
 
   useEffect(() => {
     setAuthIntent('register');
@@ -82,7 +73,7 @@ export default function Create({ city, isMobileAuth = false }) {
   };
 
   const submit = () => {
-    if (isSending) {
+    if (isSending || deliveryChannel === null) {
       return;
     }
 
@@ -142,6 +133,7 @@ export default function Create({ city, isMobileAuth = false }) {
         type="text"
         placeholder="8 (000) 000-00-00"
         value={loginLogin}
+        readOnly={isSending}
         func={(event) => changeLogin(event)}
         onKeyDown={handleEnter}
         className={
@@ -158,29 +150,12 @@ export default function Create({ city, isMobileAuth = false }) {
         }
       />
 
-      <div className="authDeliveryChannel">
-        <span className="authDeliveryLabel" id="register-channel-label">
-          Куда прислать код
-        </span>
-        <div
-          className="authDeliverySeg"
-          role="radiogroup"
-          aria-labelledby="register-channel-label"
-        >
-          {CHANNELS.map((channel) => (
-            <button
-              key={channel.value}
-              type="button"
-              role="radio"
-              aria-checked={deliveryChannel === channel.value}
-              className={deliveryChannel === channel.value ? 'active' : ''}
-              onClick={() => setDeliveryChannel(channel.value)}
-            >
-              {channel.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <DeliveryChannel
+        channel={deliveryChannel}
+        onChange={setDeliveryChannel}
+        disabled={isSending}
+        labelId="register-channel-label"
+      />
 
       <div className="authConsents">
         <label className="authConsent">
@@ -232,6 +207,7 @@ export default function Create({ city, isMobileAuth = false }) {
         <div
           className="loginLogin"
           role="button"
+          aria-disabled={!canSubmit}
           tabIndex={0}
           onClick={submit}
           onKeyDown={handleEnter}
