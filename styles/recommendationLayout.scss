@@ -139,6 +139,12 @@
   }
 }
 
+// На прямой странице оформления планшет использует общую форму заказа.
+.CartMobile > .modalBasketContainer {
+  min-width: 0;
+  max-width: 100%;
+}
+
 // Лента занимает свою высоту целиком внутри прокручиваемой flex-корзины.
 #simple-popover .basketRecommendations {
   flex: 0 0 auto;

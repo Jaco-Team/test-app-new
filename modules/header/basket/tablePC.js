@@ -48,14 +48,13 @@ export default function TablePC() {
   ]);
   const [getItem] = useHomeStore((state) => [state.getItem]);
 
-  const [allItems, plus, minus] = useCartStore((state) => [
-    state.allItems,
+  const [plus, minus] = useCartStore((state) => [
     state.plus,
     state.minus,
   ]);
   const cartExtraGroups = useMemo(
-    () => getCartExtraGroups(dopListCart, items, allItems, itemsOffDops),
-    [dopListCart, items, allItems, itemsOffDops, itemsCount, cartUpdatedAt]
+    () => getCartExtraGroups(dopListCart),
+    [dopListCart]
   );
   const getSauceCount = (item) => getExtraCount(items, getExtraItemId(item));
   const addSauce = (item) => {

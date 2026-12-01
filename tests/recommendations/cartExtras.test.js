@@ -1,152 +1,117 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  getCartExtraGroups,
-  getExtraCount,
-  getExtraItemId,
-} from '../../utils/cartExtras.js';
+import { getCartDisplayRows, getCartExtraGroups, getCityExtras, getExtraCount, getExtraItemId } from '../../utils/cartExtras.js';
 
-const cost = (items) => items.reduce(
-  (total, item) => total + Number(item.count) * Number(item.one_price),
-  0
-);
-const extrasCost = (groups) => cost([...groups.utensils, ...groups.sauces]);
+const product = (id, cat_id, price = 100, fields = {}) => ({ id, cat_id, price, ...fields });
+const cartItem = (item, count = 1) => ({ ...item, item_id: item.id, one_price: item.price, count });
+const dish = product(101, 4, 750);
+const pizza = product(102, 14, 600);
+const drink = product(103, 5);
+const sticks = product(17, 7, 0, { type: 3, show_site: 0 });
+const fork = product('237', 7, 0, { type: 3 });
+const soy = product('19', '7', '25', { name: 'Соевый соус', img_app: 'soy' });
+const cheese = product(20, 7, 35);
+const spicy = product(147, 7, 39);
+const catalog = [dish, pizza, drink, spicy, sticks, fork, soy, cheese];
+const dops = { rolls: [sticks, soy, fork], pizza: [cheese, { id: 19 }] };
 
-test('приборы определяются по ID, а названия и остальные дополнения не меняют группу', () => {
-  const groups = getCartExtraGroups([
-    { id: '17', name: 'Соус' },
-    { id: 237, name: 'Приправа' },
-    { id: 19, name: 'Палочки', cat_id: 7 },
-    { id: 20, name: 'Вилка', cat_id: 7 },
-  ]);
-  assert.deepEqual(groups.utensils.map(getExtraItemId), [17, 237]);
-  assert.deepEqual(groups.sauces.map(getExtraItemId), [19, 20]);
-});
+function rows(allItems, items = [], needDops = dops, itemsWithPromo = []) {
+  const result = getCartDisplayRows({ cityExtras: getCityExtras(allItems), allItems, items, needDops, itemsWithPromo });
+  return { ...result, ...getCartExtraGroups(result.dopListCart) };
+}
+const ids = (items) => items.map(getExtraItemId);
+const cost = (items) => items.reduce((total, item) => total + item.one_price * item.count, 0);
 
-test('выбранный новый соус вне dopListCart сохраняет цену, изображение и количество', () => {
-  const groups = getCartExtraGroups(
-    [{ id: 19, one_price: 20 }],
-    [{ item_id: 999, count: 2 }],
-    [{ id: 999, cat_id: 7, name: 'Новый соус', price: 45, img_app: 'sauce' }]
-  );
-  assert.deepEqual(groups.sauces.map(getExtraItemId), [19, 999]);
-  assert.equal(groups.sauces[1].name, 'Новый соус');
-  assert.equal(groups.sauces[1].img_app, 'sauce');
-  assert.equal(groups.sauces[1].one_price, 45);
-  assert.equal(groups.sauces[1].count, 2);
-  assert.equal(extrasCost(groups), 90);
-});
-
-test('числовые и строковые ID дедуплицируются, актуальное количество берется из корзины', () => {
-  const groups = getCartExtraGroups(
-    [{ id: 19, count: 0, price: 20 }, { id: '19', count: 99, price: 20 }],
-    [{ item_id: '19', cat_id: 7, count: 3 }]
-  );
-  assert.equal(groups.sauces.length, 1);
-  assert.equal(groups.sauces[0].count, 3);
-  assert.equal(extrasCost(groups), 60);
-  assert.deepEqual([...groups.ids], [19]);
-});
-
-test('выбранный прибор не становится соусом при отсутствии в выдаче дополнений', () => {
-  const groups = getCartExtraGroups([], [{ item_id: 237, count: 1 }], [
-    { id: 237, price: 0 },
-  ]);
-  assert.deepEqual(groups.utensils.map(getExtraItemId), [237]);
-  assert.equal(groups.sauces.length, 0);
-});
-
-test('обычный итог основных товаров и дополнений совпадает с прежним расчетом', () => {
-  const main = [{ item_id: 114, count: 1, one_price: 1000 }];
-  const dops = [
-    { id: 17, count: 2, one_price: 0 },
-    { id: 19, count: 2, one_price: 20 },
-    { id: 20, count: 1, one_price: 35 },
-  ];
-  const items = [...main, ...dops.map((item) => ({ ...item, item_id: item.id, cat_id: 7 }))];
-  const groups = getCartExtraGroups(dops, items, [], main);
-  assert.equal(cost(main) + extrasCost(groups), cost(main) + cost(dops));
-  assert.equal(cost(main) + extrasCost(groups), 1075);
-});
-
-test('подарок не подменяет счетчик платного соуса с тем же ID', () => {
-  const paid = { item_id: 19, cat_id: 7, count: 2, one_price: 30 };
-  const gift = {
-    item_id: 19, cat_id: 7, count: 1, one_price: 30, all_price: 0, disabled: true,
-  };
-  const main = [{ item_id: 114, count: 1, one_price: 1000 }, gift];
-  const groups = getCartExtraGroups(
-    [{ id: 19, one_price: 30, count: 2 }],
-    [paid],
-    [{ id: 19, cat_id: 7, price: 30 }],
-    main
-  );
-  assert.deepEqual(groups.sauces.map(getExtraItemId), [19]);
-  assert.equal(groups.sauces[0].count, 2);
-  assert.equal(extrasCost(groups), 60);
-  assert.equal(cost(main) + extrasCost(groups), cost(main) + cost([paid]));
-  assert.equal(gift.count, 1);
-  assert.equal(gift.all_price, 0);
-});
-
-test('подарок без платного соуса не прибавляет количество и стоимость к дополнениям', () => {
-  const gift = {
-    item_id: 19, cat_id: 7, count: 1, one_price: 30, all_price: 0, disabled: true,
-  };
-  const groups = getCartExtraGroups(
-    [{ id: 19, one_price: 30, count: 1 }],
-    [],
-    [],
-    [gift]
-  );
-  assert.equal(groups.sauces[0].count, 0);
-  assert.equal(extrasCost(groups), 0);
-  assert.equal(gift.count, 1);
-  assert.equal(gift.all_price, 0);
-});
-
-test('платная основная строка не дублируется среди дополнений', () => {
-  const paid = { item_id: 19, cat_id: 7, count: 2, one_price: 30 };
-  const groups = getCartExtraGroups(
-    [{ id: 19, one_price: 30, count: 2 }],
-    [paid],
-    [],
-    [paid]
-  );
-  assert.deepEqual(groups.sauces, []);
-  assert.equal(groups.ids.has(19), false);
-  assert.equal(cost([paid]) + extrasCost(groups), 60);
-});
-
-test('обычное блюдо не переносится в соусы, даже если передано среди выбранных товаров', () => {
-  const groups = getCartExtraGroups([], [{ item_id: 114, cat_id: 4, count: 1 }]);
-  assert.equal(groups.sauces.length, 0);
-  assert.equal(groups.utensils.length, 0);
-});
-
-test('пустые и некорректные ответы безопасны, неверные ID не отображаются', () => {
-  for (const input of [undefined, null, {}, 'invalid']) {
-    const groups = getCartExtraGroups(input, input, input, input);
-    assert.deepEqual(groups.sauces, []);
-    assert.deepEqual(groups.utensils, []);
+test('все городские соусы доступны с роллами, пиццей, смешанным заказом и напитком', () => {
+  for (const dishes of [[dish], [pizza], [dish, pizza], [drink]]) {
+    const groups = rows(catalog, dishes.map((item) => cartItem(item)));
+    assert.deepEqual(ids(groups.sauces), [19, 20, 147]);
+    assert.deepEqual(groups.sauces.map((item) => item.count), [0, 0, 0]);
   }
-  const groups = getCartExtraGroups([{ id: 0 }, { id: -1 }, {}, { id: 'no' }, { id: 1.5 }]);
-  assert.equal(groups.ids.size, 0);
+  assert.deepEqual(ids(rows(catalog).sauces), [19, 20]);
+  assert.deepEqual(ids(rows(catalog, [cartItem(pizza)]).utensils), []);
+  assert.deepEqual(ids(rows(catalog, [cartItem(dish)]).utensils), [17, 237]);
+  assert.deepEqual(ids(rows(catalog, [cartItem(pizza), cartItem(fork)]).utensils), [237]);
 });
 
-test('группировка не мутирует каталог, корзину и выдачу дополнений', () => {
-  const dops = Object.freeze([Object.freeze({ id: 19, price: 25, count: 0 })]);
-  const items = Object.freeze([Object.freeze({ item_id: 19, cat_id: 7, count: 2 })]);
-  const catalog = Object.freeze([Object.freeze({ id: 19, cat_id: 7, img_app: 'sauce' })]);
-  const groups = getCartExtraGroups(dops, items, catalog);
+test('без списков need_dop соусы берутся из каталога, приборы — только выбранные', () => {
+  const groups = rows(catalog, [cartItem(fork)], null);
+  assert.deepEqual(ids(groups.sauces), [147, 19, 20]);
+  assert.deepEqual(ids(groups.utensils), [237]);
+});
+
+test('ID дедуплицируются, порядок классических соусов сохраняется, количество и цены берутся из своих источников', () => {
+  const groups = rows([...catalog, { ...soy, id: 19 }], [
+    { ...cartItem(soy, 2), one_price: 10, name: 'Прежнее название' },
+    { ...cartItem(soy), item_id: '19' },
+  ], { rolls: [{ id: 19, price: 999 }, soy], pizza: [cheese, soy] });
+  assert.deepEqual(ids(groups.sauces), [19, 20, 147]);
+  assert.deepEqual([...groups.ids], [19, 20, 147]);
+  assert.equal(groups.sauces[0].count, 3);
+  assert.equal(groups.sauces[0].one_price, 25);
+  assert.equal(groups.sauces[0].name, 'Соевый соус');
+  assert.equal(groups.sauces[0].img_app, 'soy');
+  assert.equal(cost(groups.dopListCart), 75);
+});
+
+test('промо-подарок остаётся отдельной строкой и не увеличивает число купленных соусов', () => {
+  const gift = { ...cartItem(soy), all_price: 0, disabled: true };
+  const groups = rows(catalog, [cartItem(dish), cartItem(soy, 2)], dops, [gift]);
+  assert.deepEqual(groups.itemsOffDops, [cartItem(dish), gift]);
   assert.equal(groups.sauces[0].count, 2);
-  assert.equal(dops[0].count, 0);
-  assert.equal(catalog[0].item_id, undefined);
+  assert.equal(cost(groups.dopListCart), 50);
+  assert.equal(rows(catalog, [], dops, [gift]).sauces[0].count, 0);
+  assert.equal(getExtraCount([gift, cartItem(soy, 2)], 19), 2);
 });
 
-test('счетчик не показывает отрицательное или нечисловое количество', () => {
-  assert.equal(getExtraCount([{ item_id: 19, count: -1 }], 19), 0);
-  assert.equal(getExtraCount([{ item_id: 19, count: 'bad' }], 19), 0);
+test('пустой и следующий город не наследуют предложения/цены предыдущего', () => {
+  const previous = rows(catalog, [cartItem(soy, 2)]);
+  assert.equal(previous.ids.has(19), true);
+  assert.deepEqual(rows([], [], dops).dopListCart, []);
+  const next = rows([dish, product(20, 7, 41), product(190, 7, 19)], [cartItem(dish), cartItem(soy, 2)], dops);
+  assert.deepEqual(ids(next.sauces), [20, 190]);
+  assert.equal(next.sauces[0].one_price, 41);
+  assert.equal(next.sauces[0].count, 0);
+  assert.deepEqual(ids(next.itemsOffDops), [101]);
+});
+
+test('служебный 351, отсутствующие, скрытые позиции и непригодные цены не попадают в предложения', () => {
+  const service = product(351, 7, 15, { type: 4 });
+  const invalid = [product(200, 7, 10, { show_site: 0 }), product(201, 7, 10, { is_show: 0 }),
+    product(202, 7, null), product(203, 7, ''), product(204, 7, -1), product(205, 7, 'bad'),
+    product(206, 7, 0, { type: 1 }), product(0, 7), product(1.5, 7), null];
+  const free = product(207, 7, 0, { type: 3 });
+  const groups = rows([service, sticks, free, ...invalid], [cartItem(service)], { rolls: [service, sticks, { id: 999 }] });
+  assert.deepEqual(ids(groups.sauces), [207]);
+  assert.deepEqual(ids(groups.utensils), [17]);
+  assert.deepEqual(groups.itemsOffDops, [cartItem(service)]);
+  assert.equal(cost(groups.itemsOffDops) + cost(groups.dopListCart), 15);
+});
+
+test('обычный товар из рекомендаций не становится соусом и дополнительный кандидат не расширяет городской каталог', () => {
+  const candidate = product(888, 7, 49);
+  const cityExtras = getCityExtras(catalog);
+  const groups = getCartDisplayRows({ cityExtras, allItems: [...catalog, candidate], needDops: dops, items: [cartItem(dish)] });
+  assert.equal(ids(groups.dopListCart).includes(candidate.id), false);
+  assert.deepEqual(groups.itemsOffDops, [cartItem(dish)]);
+});
+
+test('формирование списка и групп не изменяет каталог, заказ и ответ need_dop', () => {
+  const source = Object.freeze([Object.freeze({ ...soy })]);
+  const items = Object.freeze([Object.freeze(cartItem(soy, 2))]);
+  const hints = Object.freeze({ rolls: Object.freeze([Object.freeze({ id: 19, count: 99 })]) });
+  const groups = rows(source, items, hints);
+  assert.equal(groups.sauces[0].count, 2);
+  assert.equal(source[0].item_id, undefined);
+  assert.equal(hints.rolls[0].count, 99);
+  assert.equal(items[0].count, 2);
+});
+
+test('неполный ответ API и некорректное количество обрабатываются безопасно', () => {
+  for (const value of [undefined, null, {}, 'invalid']) {
+    assert.deepEqual(rows(value, value, value, value).dopListCart, []);
+  }
+  assert.equal(getExtraCount([{ item_id: 19, count: -1 }, { item_id: 19, count: 'bad' }], 19), 0);
   assert.equal(getExtraCount([{ item_id: '19', count: '2' }], 19), 2);
 });
