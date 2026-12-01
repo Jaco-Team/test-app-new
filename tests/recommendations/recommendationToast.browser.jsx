@@ -65,6 +65,7 @@ describe.each([320, 360, 375, 667, 768, 1440, 1920])('уведомление н�
     await page.viewport(width, 900);
     await show();
     const notice = getByRole(document.body, 'status');
+    await notice.querySelector('img').decode();
     const bounds = notice.getBoundingClientRect();
     const style = getComputedStyle(notice);
     expect(style.backgroundColor).toBe('rgb(219, 246, 192)');

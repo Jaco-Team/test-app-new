@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import {
   useCartStore,
@@ -9,7 +9,7 @@ import {
 
 import RowPC from './rowPC';
 import RecommendationMobileList from '@/modules/recommendations/recommendationMobileList';
-import { selectRecommendationPointId } from '@/utils/recommendations';
+import CartRecommendations from '@/modules/recommendations/cartRecommendations';
 import { notifyRecommendationAdded } from '@/utils/recommendationFeedback';
 import { getCartExtraGroups, getExtraCount, getExtraItemId } from '@/utils/cartExtras';
 
@@ -20,26 +20,12 @@ export default function TablePC() {
     itemsOffDops,
     dopListCart,
     checkPromo,
-    cartUpdatedAt,
-    getCartRecommendations,
-    recommendationPointId,
-    cartRecommendations,
-    cartRecommendationsRecUuid,
-    addRecommendationToCart,
-    trackRecommendationAction,
   ] = useCartStore((state) => [
     state.items,
     state.itemsCount,
     state.itemsOffDops,
     state.dopListCart,
     state.checkPromo,
-    state.cartUpdatedAt,
-    state.getCartRecommendations,
-    selectRecommendationPointId(state),
-    state.cartRecommendationsPointId === selectRecommendationPointId(state) ? state.cartRecommendations : null,
-    state.cartRecommendationsRecUuid,
-    state.addRecommendationToCart,
-    state.trackRecommendationAction,
   ]);
   const [thisCity] = useCitiesStore((state) => [state.thisCity]);
   const [openBasket, setActiveBasket] = useHeaderStoreNew((state) => [
@@ -66,85 +52,10 @@ export default function TablePC() {
     }
   };
   const removeSauce = (item) => minus(getExtraItemId(item));
-  const openSauce = (item) => {
+  const openCartItem = (item) => {
     const id = getExtraItemId(item);
     setActiveBasket?.(false);
     getItem?.('home', thisCity, id, null, { forgetCurrentItem: true });
-  };
-
-  const cartRecommendationKey = useMemo(
-    () =>
-      (items || [])
-        .filter((item) => Number(item?.count ?? 0) > 0)
-        .map((item) => `${item?.item_id ?? item?.id}:${item?.count ?? 0}`)
-        .sort()
-        .join(','),
-    [items, itemsCount, cartUpdatedAt]
-  );
-  const cartRecommendationIds = useMemo(
-    () =>
-      new Set(
-        (items || [])
-          .filter((item) => Number(item?.count ?? 0) > 0)
-          .map((item) => String(item?.item_id ?? item?.id))
-      ),
-    [items, itemsCount, cartUpdatedAt]
-  );
-  const visibleCartRecommendations = useMemo(
-    () =>
-      (Array.isArray(cartRecommendations) ? cartRecommendations : []).filter(
-        (recommendation) => {
-          const recommendationId =
-            recommendation?.item_id ?? recommendation?.id;
-
-          return !cartRecommendationIds.has(String(recommendationId)) &&
-            !cartExtraGroups.ids.has(Number(recommendationId));
-        }
-      ),
-    [cartRecommendations, cartRecommendationIds, cartExtraGroups]
-  );
-
-  useEffect(() => {
-    if (
-      !openBasket ||
-      !thisCity ||
-      typeof getCartRecommendations !== 'function'
-    ) {
-      return;
-    }
-
-    getCartRecommendations(thisCity);
-  }, [openBasket, thisCity, recommendationPointId, cartRecommendationKey, getCartRecommendations]);
-
-  const addCartRecommendation = (recommendation, event, position) => {
-    addRecommendationToCart?.(recommendation, {
-      city: thisCity,
-      recUuid: cartRecommendationsRecUuid,
-      surface: 'cart_upsell',
-      position,
-    });
-  };
-
-  const openCartRecommendation = (recommendation, event, position) => {
-    const recommendationId = recommendation?.item_id ?? recommendation?.id;
-
-    if (!recommendationId) {
-      return;
-    }
-
-    setActiveBasket?.(false);
-    trackRecommendationAction?.({
-      city: thisCity,
-      itemId: recommendationId,
-      recUuid: cartRecommendationsRecUuid,
-      action: 'opened',
-      surface: 'cart_upsell',
-      position,
-    });
-
-    getItem?.('home', thisCity, recommendationId, null, {
-      forgetCurrentItem: true,
-    });
   };
 
   function getWord(int, array) {
@@ -203,7 +114,7 @@ export default function TablePC() {
             title="Добавим соусы и приправы?"
             variant="cart"
             requiresRecommendationsEnabled={false}
-            onOpen={openSauce}
+            onOpen={openCartItem}
             onAdd={addSauce}
             onRemove={removeSauce}
             getCount={getSauceCount}
@@ -211,18 +122,9 @@ export default function TablePC() {
         </div>
       ) : null}
 
-      {visibleCartRecommendations.length ? (
-        <div className="basketRecommendations">
-          <RecommendationMobileList
-            recommendations={visibleCartRecommendations}
-            recUuid={cartRecommendationsRecUuid}
-            title="Подобрали для вас"
-            variant="cart"
-            onOpen={openCartRecommendation}
-            onAdd={addCartRecommendation}
-          />
-        </div>
-      ) : null}
+      {openBasket && (
+        <CartRecommendations city={thisCity} onOpen={openCartItem} className="basketRecommendations" />
+      )}
 
       <table className="TableMini TableMiniDops">
         <tfoot>
