@@ -22,7 +22,7 @@ import MoneyIcon from '@mui/icons-material/Money';
 import MyTextInput from '@/ui/MyTextInput';
 import CartItemMobile from '@/modules/cart/cartItemsMobile';
 import RecommendationMobileList from '@/modules/recommendations/recommendationMobileList';
-import { selectRecommendationPointId } from '@/utils/recommendations';
+import CartRecommendations from '@/modules/recommendations/cartRecommendations';
 import { notifyRecommendationAdded } from '@/utils/recommendationFeedback';
 import {
   getCartExtraGroups,
@@ -189,13 +189,6 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     checkNewOrder,
     setDopsForm,
     openMailForm,
-    getCartRecommendations,
-    cartUpdatedAt,
-    recommendationPointId,
-    cartRecommendations,
-    cartRecommendationsRecUuid,
-    addRecommendationToCart,
-    trackRecommendationAction,
   ] = useCartStore((state) => [
     state.setFreeDrive,
     state.setPayForm,
@@ -241,13 +234,6 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     state.checkNewOrder,
     state.setDopsForm,
     state.openMailForm,
-    state.getCartRecommendations,
-    state.cartUpdatedAt,
-    selectRecommendationPointId(state),
-    state.cartRecommendationsPointId === selectRecommendationPointId(state) ? state.cartRecommendations : null,
-    state.cartRecommendationsRecUuid,
-    state.addRecommendationToCart,
-    state.trackRecommendationAction,
   ]);
   const [continueCheckoutAfterEmail, setContinueCheckoutAfterEmail] =
     useCartStore((state) => [
@@ -276,88 +262,16 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     }
   };
   const removeSauce = (item) => minus(getExtraItemId(item));
-  const openSauce = (item) => {
+  const openCartItem = (item) => {
     const id = getExtraItemId(item);
     getItem?.('home', thisCity, id, null, { forgetCurrentItem: true });
   };
-
-  const cartRecommendationKey = useMemo(
-    () =>
-      (items || [])
-        .filter((item) => Number(item?.count ?? 0) > 0)
-        .map((item) => `${item?.item_id ?? item?.id}:${item?.count ?? 0}`)
-        .sort()
-        .join(','),
-    [items, itemsCount, cartUpdatedAt]
-  );
-  const cartRecommendationIds = useMemo(
-    () =>
-      new Set(
-        (items || [])
-          .filter((item) => Number(item?.count ?? 0) > 0)
-          .map((item) => String(item?.item_id ?? item?.id))
-      ),
-    [items, itemsCount, cartUpdatedAt]
-  );
-  const visibleCartRecommendations = useMemo(
-    () =>
-      (Array.isArray(cartRecommendations) ? cartRecommendations : []).filter(
-        (recommendation) => {
-          const recommendationId =
-            recommendation?.item_id ?? recommendation?.id;
-
-          return (
-            !cartRecommendationIds.has(String(recommendationId)) &&
-            !cartExtraGroups.ids.has(Number(recommendationId))
-          );
-        }
-      ),
-    [cartRecommendations, cartRecommendationIds, cartExtraGroups]
-  );
 
   useEffect(() => {
     if (isMobileOrder) {
       setMessage(comment);
     }
   }, [isMobileOrder, comment]);
-
-  useEffect(() => {
-    if (!thisCity || typeof getCartRecommendations !== 'function') {
-      return;
-    }
-
-    getCartRecommendations(thisCity);
-  }, [thisCity, recommendationPointId, cartRecommendationKey, getCartRecommendations, isMobileOrder]);
-
-  const addCartRecommendation = (recommendation, event, position) => {
-    addRecommendationToCart?.(recommendation, {
-      city: thisCity,
-      recUuid: cartRecommendationsRecUuid,
-      surface: 'cart_upsell',
-      position,
-    });
-  };
-
-  const openCartRecommendation = (recommendation, event, position) => {
-    const recommendationId = recommendation?.item_id ?? recommendation?.id;
-
-    if (!recommendationId) {
-      return;
-    }
-
-    trackRecommendationAction?.({
-      city: thisCity,
-      itemId: recommendationId,
-      recUuid: cartRecommendationsRecUuid,
-      action: 'opened',
-      surface: 'cart_upsell',
-      position,
-    });
-
-    getItem?.('home', thisCity, recommendationId, null, {
-      forgetCurrentItem: true,
-    });
-  };
 
   useEffect(() => {
     if (thisCity !== cityName) {
@@ -917,7 +831,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
       title="Добавим соусы и приправы?"
       variant="cart"
       requiresRecommendationsEnabled={false}
-      onOpen={openSauce}
+      onOpen={openCartItem}
       onAdd={addSauce}
       onRemove={removeSauce}
       getCount={getSauceCount}
@@ -1174,14 +1088,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
 
           {saucesList}
 
-          <RecommendationMobileList
-            recommendations={visibleCartRecommendations}
-            recUuid={cartRecommendationsRecUuid}
-            title="Подобрали для вас"
-            variant="cart"
-            onOpen={openCartRecommendation}
-            onAdd={addCartRecommendation}
-          />
+          <CartRecommendations city={thisCity} onOpen={openCartItem} />
 
           {typeOrder == 'pic' ? null : (
             <div className="CartDelivery">

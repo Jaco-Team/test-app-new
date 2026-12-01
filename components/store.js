@@ -280,60 +280,11 @@ function getCartJsonForRecommendations() {
     .filter((item) => Number.isFinite(item.item_id) && item.item_id > 0);
 }
 
-const CART_RECOMMENDATIONS_DEDUPE_MS = 3000;
-const cartRecommendationsDedupe =
-  typeof globalThis !== 'undefined'
-    ? (globalThis.__JACO_CART_RECOMMENDATIONS_DEDUPE__ =
-        globalThis.__JACO_CART_RECOMMENDATIONS_DEDUPE__ || {
-          inFlightKey: '',
-          inFlightPromise: null,
-          lastKey: '',
-          lastLoadedAt: 0,
-        })
-    : {
-        inFlightKey: '',
-        inFlightPromise: null,
-        lastKey: '',
-        lastLoadedAt: 0,
-      };
-
 function getEmptyRecommendationsResponse() {
   return {
     recommendations: [],
     rec_uuid: '',
   };
-}
-
-function resetCartRecommendationsDedupe() {
-  cartRecommendationsDedupe.inFlightKey = '';
-  cartRecommendationsDedupe.inFlightPromise = null;
-  cartRecommendationsDedupe.lastKey = '';
-  cartRecommendationsDedupe.lastLoadedAt = 0;
-}
-
-function getCartRecommendationsRequestKey(city, cartItems, limit, pointId) {
-  const normalizedCart = (Array.isArray(cartItems) ? cartItems : [])
-    .map((item) => ({
-      item_id: Number(item?.item_id),
-      count: Number(item?.count),
-    }))
-    .filter(
-      (item) =>
-        Number.isFinite(item.item_id) &&
-        item.item_id > 0 &&
-        Number.isFinite(item.count) &&
-        item.count > 0
-    )
-    .sort((a, b) => a.item_id - b.item_id);
-
-  return JSON.stringify({
-    city_id: getRecommendationCityId(city),
-    surface: 'cart_upsell',
-    point_id: pointId,
-    item_id: 0,
-    limit,
-    cart: normalizedCart,
-  });
 }
 
 function getRecommendationResponseUuid(response = {}) {
@@ -550,7 +501,7 @@ function normalizeRecommendationsResponse(response = {}) {
   };
 }
 
-async function fetchRecommendations({ city, itemId = 0, surface, limit } = {}) {
+async function fetchRecommendations({ city, itemId = 0, surface, limit, cart = getCartJsonForRecommendations() } = {}) {
   if (!isRecommendationsEnabled()) {
     return getEmptyRecommendationsResponse();
   }
@@ -564,7 +515,7 @@ async function fetchRecommendations({ city, itemId = 0, surface, limit } = {}) {
     point_id: selectRecommendationPointId(useCartStore.getState()),
     city_id: getRecommendationCityId(city),
     item_id: Number(itemId) || 0,
-    cart: JSON.stringify(getCartJsonForRecommendations()),
+    cart: JSON.stringify(cart),
     limit,
     __disableRetry: true,
     __timeoutMs: 3000,
@@ -1532,9 +1483,6 @@ export const useCartStore = reuseHotStore(
       //itemsOnDops: [],
       itemsOffDops: [],
       itemsWithPromo: [],
-      cartRecommendationsPointId: null,
-      cartRecommendations: [],
-      cartRecommendationsRecUuid: '',
 
       allItems: [],
       freeItems: [],
@@ -1936,75 +1884,29 @@ export const useCartStore = reuseHotStore(
         set({ continueCheckoutAfterEmail: active });
       },
 
-      getCartRecommendations: async (city) => {
-        const cartItems = getCartJsonForRecommendations();
+      getCartRecommendations: async (city, limit = getRecommendationLimit()) => {
+        const cart = getCartJsonForRecommendations();
+        if (!isRecommendationsEnabled() || !cart.length) return getEmptyRecommendationsResponse();
 
-        if (!isRecommendationsEnabled() || !cartItems.length) {
-          resetCartRecommendationsDedupe();
-          set({
-            cartRecommendations: [],
-            cartRecommendationsRecUuid: '',
-          });
+        const pointId = selectRecommendationPointId(get());
+        const currentCity = useCitiesStore.getState().thisCity;
+        const variant = getRecommendationExperiment()?.variant;
+        // Исключаем только блюда и допы, которые уже были в корзине при открытии ленты.
+        const excludedIds = new Set([
+          ...cart.map(item => item.item_id),
+          ...get().dopListCart.map(getExtraItemId),
+        ]);
+        const response = await fetchRecommendations({ city, surface: 'cart_upsell', limit, cart });
+        if (pointId !== selectRecommendationPointId(get()) ||
+            currentCity !== useCitiesStore.getState().thisCity ||
+            variant !== getRecommendationExperiment()?.variant || !isRecommendationsEnabled()) {
           return getEmptyRecommendationsResponse();
         }
-
-        const limit = getRecommendationLimit();
-        const pointId = selectRecommendationPointId(get());
-        const requestKey = getCartRecommendationsRequestKey(city, cartItems, limit, pointId);
-        const now = Date.now();
-
-        if (
-          cartRecommendationsDedupe.inFlightPromise &&
-          cartRecommendationsDedupe.inFlightKey === requestKey
-        ) {
-          return cartRecommendationsDedupe.inFlightPromise;
-        }
-
-        if (
-          cartRecommendationsDedupe.lastKey === requestKey &&
-          now - cartRecommendationsDedupe.lastLoadedAt <
-            CART_RECOMMENDATIONS_DEDUPE_MS
-        ) {
-          return {
-            recommendations: get().cartRecommendations,
-            rec_uuid: get().cartRecommendationsRecUuid,
-          };
-        }
-
-        cartRecommendationsDedupe.inFlightKey = requestKey;
-        cartRecommendationsDedupe.lastKey = '';
-        const request = fetchRecommendations({
-          city,
-          itemId: 0,
-          surface: 'cart_upsell',
-          limit,
-        })
-          .then((response) => {
-            const json = normalizeRecommendationsResponse(response);
-            if (cartRecommendationsDedupe.inFlightPromise !== request || pointId !== selectRecommendationPointId(get())) {
-              return getEmptyRecommendationsResponse();
-            }
-
-            set({
-              cartRecommendationsPointId: pointId,
-              cartRecommendations: json.recommendations,
-              cartRecommendationsRecUuid: json.rec_uuid,
-            });
-
-            cartRecommendationsDedupe.lastKey = requestKey;
-            cartRecommendationsDedupe.lastLoadedAt = Date.now();
-
-            return json;
-          })
-          .finally(() => {
-            if (cartRecommendationsDedupe.inFlightPromise === request) {
-              cartRecommendationsDedupe.inFlightKey = '';
-              cartRecommendationsDedupe.inFlightPromise = null;
-            }
-          });
-
-        cartRecommendationsDedupe.inFlightPromise = request;
-        return request;
+        const { recommendations, rec_uuid } = normalizeRecommendationsResponse(response);
+        return {
+          recommendations: recommendations.filter(item => !excludedIds.has(getExtraItemId(item))),
+          rec_uuid,
+        };
       },
 
       // открытие/закрытие формы подтверждения заказа
@@ -2154,8 +2056,6 @@ export const useCartStore = reuseHotStore(
                 allPrice: 0,
                 addrList: [],
                 pointList: [],
-                cartRecommendations: [],
-                cartRecommendationsRecUuid: '',
               }
             : {}),
         });
@@ -2232,8 +2132,6 @@ export const useCartStore = reuseHotStore(
           checkPromo: null,
           itemsWithPromo: [],
           itemsPromo: [],
-          cartRecommendations: [],
-          cartRecommendationsRecUuid: '',
           orderAddr: null,
           orderPic: 0,
           point_id: null,
