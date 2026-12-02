@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="100" viewBox="0 0 1440 100" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="snow" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".37" stop-color="#f8fcff"/>
+      <stop offset="1" stop-color="#d9e8f2"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#snow)" d="M0 39
+    C83 43 118 26 196 21
+    C309 13 365 44 498 45
+    C620 46 678 34 762 42
+    C867 52 917 58 1003 41
+    C1091 23 1157 9 1247 15
+    C1325 21 1378 31 1440 27
+    V100 H0 Z"/>
+</svg>

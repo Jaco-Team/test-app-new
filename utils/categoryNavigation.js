@@ -14,12 +14,8 @@ export function isCityHomePath(asPath, city) {
     )
       .replace(/\/+$/, '')
       .toLowerCase();
-    return (
-      pathname ===
-      `/${String(city ?? '')
-        .trim()
-        .toLowerCase()}`
-    );
+    const home = `/${String(city ?? '').trim().toLowerCase()}`;
+    return pathname === home || pathname === `${home}/winter-preview`;
   } catch {
     return false;
   }

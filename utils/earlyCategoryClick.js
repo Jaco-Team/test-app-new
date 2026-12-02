@@ -9,12 +9,11 @@ function installEarlyCategoryClickGuard() {
 
   function isHome(city) {
     try {
-      return (
-        decodeURIComponent(window.location.pathname)
-          .replace(/\/+$/, '')
-          .toLowerCase() ===
-        '/' + city.toLowerCase()
-      );
+      var path = decodeURIComponent(window.location.pathname)
+        .replace(/\/+$/, '')
+        .toLowerCase();
+      var home = '/' + city.toLowerCase();
+      return path === home || path === home + '/winter-preview';
     } catch (error) {
       return false;
     }

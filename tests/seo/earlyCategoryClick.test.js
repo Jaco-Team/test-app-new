@@ -94,8 +94,8 @@ afterEach(() => {
 });
 
 describe('ранний выбор категории до загрузки приложения', () => {
-  it('сохраняет клик и выполняет его один раз после готовности меню и каталога', () => {
-    const page = browser();
+  it.each(['/samara', '/samara/winter-preview'])('сохраняет ранний клик и выполняет его один раз на %s', (path) => {
+    const page = browser(path);
     const pizza = page.link(10);
     expect(page.click(pizza).defaultPrevented).toBe(true);
     pizza.attrs['data-category-ready'] = 'true';

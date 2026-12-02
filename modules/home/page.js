@@ -19,13 +19,14 @@ import { useHomeMobileLayout } from '@/utils/useHomeMobileLayout';
 export default function HomePage({
   page,
   city,
+  robots,
   showCategoryH2 = false,
   initialCatalog = null,
 }) {
   const isHomeMobile = useHomeMobileLayout();
   //console.log('JACO DEPLOY TEST: 2026-09-17 v8');
   return (
-    <Meta title={page?.title ?? ''} description={page?.description ?? ''}>
+    <Meta title={page?.title ?? ''} description={page?.description ?? ''} robots={robots}>
       <div style={{ minHeight: isHomeMobile ? '50vh' : '70vh' }}>
         {isHomeMobile ? (
           <>

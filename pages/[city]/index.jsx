@@ -162,6 +162,7 @@ export default function Home(props) {
       <DynamicHomePage
         page={page}
         city={city}
+        robots={props.robots}
         showCategoryH2={true}
         initialCatalog={props.data1.initialCatalog}
       />

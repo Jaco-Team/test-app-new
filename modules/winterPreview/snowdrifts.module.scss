@@ -1,0 +1,184 @@
+.accumulating {
+  --winter-growth: running;
+}
+
+.bank {
+  --bank-medium: clamp(22px, 2.4vw, 40px);
+  --bank-height: calc(var(--bank-medium) * var(--bank-scale, 1));
+  --bank-top: 0px;
+  position: relative;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    top: var(--bank-top);
+    width: var(--bank-width, 93%);
+    margin-inline: auto;
+    pointer-events: none;
+  }
+
+  &::before {
+    height: var(--bank-height);
+    background: var(--bank-texture, url('./snowdrifts/soft.webp')) center / 100% 100% no-repeat;
+    transform-origin: center 87%;
+    filter: drop-shadow(0 1px 1.2px rgb(34 68 90 / 33%));
+    animation: buildBank 10s ease-out both;
+    animation-play-state: var(--winter-growth, paused);
+  }
+}
+
+@each $shape in soft, wind, icicles, frost, tracks, ridge {
+  [data-drift-shape='#{$shape}'] .bank,
+  [data-drift-shape='mixed'] .bank[data-snow-variant='#{$shape}'] {
+    --bank-texture: url('./snowdrifts/#{$shape}.webp');
+  }
+}
+
+[data-drift-shape='wind'] .bank,
+[data-drift-shape='mixed'] .bank[data-snow-variant='wind'] {
+  --bank-fall-x: 33px;
+  --bank-fall-y: 13px;
+  --crumb-fall-x: 49px;
+  --crumb-fall-y: 24px;
+}
+
+[data-drift-height='low'] .bank { --bank-scale: 0.62; }
+[data-drift-height='high'] .bank { --bank-scale: 1.5; }
+
+.bank[data-snow-placement='photo'] {
+  --bank-top: 2px;
+}
+
+.bank[data-snow-placement='title'] {
+  --bank-medium: clamp(10px, 0.82em, 20px);
+  --bank-width: min(91%, 13ch);
+  --bank-top: calc(0.25em - var(--bank-height));
+}
+
+.bank[data-snow-placement='cart'] {
+  --bank-medium: clamp(12px, 0.9em, 22px);
+  --bank-width: 81%;
+  --bank-top: calc(3px - var(--bank-height));
+  overflow: visible;
+}
+
+[data-drift-shape='icicles'] .bank[data-snow-placement='cart'],
+[data-drift-shape='mixed'] .bank[data-snow-placement='cart'][data-snow-variant='icicles'] {
+  // Снежная кромка занимает верхние 37% текстуры, ниже начинаются сосульки.
+  --bank-medium: clamp(8px, 30%, 21px);
+  --bank-top: calc(var(--bank-height) * -0.37);
+  isolation: isolate;
+
+  &::before {
+    transform-origin: center 37%;
+    z-index: -1;
+  }
+}
+
+.screenEdge {
+  --ground-height: clamp(38px, 4.7vw, 72px);
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 981;
+  height: calc(var(--ground-height) * 1.5 + 4px);
+  overflow: hidden;
+  pointer-events: none;
+
+  > [data-snow-ground] {
+    position: absolute;
+    inset: 0;
+  }
+
+  .bank::before {
+    inset: auto 0 0;
+    width: 100%;
+    height: calc(var(--ground-height) * var(--bank-scale, 1));
+    background: url('./snowdrifts/ground.svg') center bottom / 100% 100% no-repeat;
+    filter: drop-shadow(0 -1px 2px rgb(102 139 160 / 28%));
+    animation: none;
+  }
+
+  .bank::after { content: none; }
+}
+
+@media (min-width: 668px) and (max-width: 990px) {
+  .screenEdge { --ground-height: clamp(32px, 5vw, 48px); }
+}
+
+@media (max-width: 667px) {
+  .bank[data-snow-placement='photo'] {
+    --bank-medium: clamp(18px, 5vw, 30px);
+  }
+
+  .bank[data-snow-placement='title'] {
+    --bank-width: min(82%, 11ch);
+    &::before, &::after { margin-left: 0; }
+  }
+
+  .screenEdge { --ground-height: clamp(24px, 6.6vw, 36px); }
+}
+
+.full::before { animation-delay: -10s; }
+
+.shedding {
+  animation: shakeBank 270ms ease-out;
+
+  &::before {
+    animation-name: buildBank, dropBank;
+    animation-duration: 10s, 620ms;
+    animation-timing-function: ease-out, ease-in;
+    animation-play-state: paused, running;
+  }
+
+  &.full::before { animation-delay: -10s, 0s; }
+
+  &::after {
+    height: clamp(12px, var(--bank-height), 27px);
+    background: var(--bank-texture) center / 100% 100% no-repeat;
+    mask-image:
+      radial-gradient(ellipse 4px 3px at 7% 25%, black 70%, transparent),
+      radial-gradient(ellipse 2px 2px at 14% 75%, black 70%, transparent),
+      radial-gradient(ellipse 3px 4px at 26% 36%, black 70%, transparent),
+      radial-gradient(ellipse 4px 3px at 43% 25%, black 70%, transparent),
+      radial-gradient(ellipse 2px 2px at 53% 82%, black 70%, transparent),
+      radial-gradient(ellipse 3px 2px at 67% 52%, black 70%, transparent),
+      radial-gradient(ellipse 4px 3px at 78% 24%, black 70%, transparent),
+      radial-gradient(ellipse 2px 3px at 91% 60%, black 70%, transparent);
+    filter: drop-shadow(0 1px 1px rgb(47 80 110 / 26%));
+    animation: scatter 720ms ease-in both;
+  }
+}
+
+@each $shape in icicles, ridge {
+  [data-drift-shape='#{$shape}'] .shedding::after,
+  [data-drift-shape='mixed'] .shedding[data-snow-variant='#{$shape}']::after {
+    background: url('./snowdrifts/ice-fragments.svg') left top / 90px 28px repeat-x;
+    mask-image: none;
+  }
+}
+
+@keyframes buildBank {
+  from { scale: 1 0; }
+  to { scale: 1 1; }
+}
+
+@keyframes shakeBank {
+  25% { translate: -2px 0; }
+  60% { translate: 2px 0; }
+  85% { translate: -1px 0; }
+}
+
+@keyframes dropBank {
+  18% { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translate(var(--bank-fall-x, 4px), var(--bank-fall-y, 24px)) rotate(2deg); }
+}
+
+@keyframes scatter {
+  from { opacity: 0; transform: translateY(-4px) scaleX(0.98); }
+  18% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--crumb-fall-x, 7px), var(--crumb-fall-y, 40px)) scaleX(1.09); }
+}

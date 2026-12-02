@@ -23,6 +23,8 @@ describe('ссылки на категории', () => {
       false
     );
     expect(isCityHomePath('/togliatti', 'samara')).toBe(false);
+    expect(isCityHomePath('/samara/winter-preview?item=pizza', 'samara')).toBe(true);
+    expect(isCityHomePath('/togliatti/winter-preview', 'samara')).toBe(false);
     expect(isCityHomePath('/SAMARA/#menu', 'samara')).toBe(true);
     expect(isCityHomePath('/%73amara', 'samara')).toBe(true);
     expect(isCityHomePath('/%FF', 'samara')).toBe(false);
