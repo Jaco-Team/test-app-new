@@ -1871,7 +1871,11 @@ export const useCartStore = reuseHotStore(
 
       // открытие/закрытие формы для добавления допов в заказ если в корзине есть роллы и нет соевого или имбиря или вассаби
       setDopsForm: (active) => {
+        const wasOpen = get().openDopsForm;
         set({ openDopsForm: active });
+        if (active && !wasOpen) {
+          reachGoal('cart_modal_add_sauces');
+        }
       },
 
       // открытие/закрытие формы указание эл почты клиента
