@@ -11,7 +11,7 @@ vi.mock('@/utils/clientMonitoring', () => ({
 
 import axios from 'axios';
 import Cookies from 'js-cookie';
-import { trackPaymentClientEvent } from '../../components/api.js';
+import { api, trackPaymentClientEvent } from '../../components/api.js';
 
 function storage() {
   const values = new Map();
@@ -40,6 +40,69 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('начало онлайн-оплаты в Umami', () => {
+  const flow = 'e37dab9d-3e46-4afe-b95e-adc25dc14c25';
+  const create = { type: 'create_order_pre', payment_flow_id: flow, point_id: 7 };
+  const retry = { type: 'retry_sbp_payment', payment_flow_id: flow, point_id: 7, order_id: 240 };
+
+  beforeEach(() => {
+    window.umami = { track: vi.fn() };
+  });
+
+  async function send(request, response) {
+    axios.post.mockImplementation(async (_url, body) => ({
+      data: new URLSearchParams(body).get('type') === request.type ? response : {},
+    }));
+    expect(await api('cart', request)).toEqual(response);
+    return window.umami?.track;
+  }
+
+  it.each([
+    [{ ...create, typePay: 'online' }, { st: true, check: { order: { point_id: 7, order_id: 240 } } }, 'card'],
+    [{ ...create, typePay: 'online', payment_confirmation: 'redirect' }, { st: true, order_id: 240 }, 'card'],
+    [{ ...create, typePay: 'pay_page' }, { st: true, order_id: 240 }, 'card'],
+    [{ ...create, typePay: 'sbp' }, { st: true, order_id: 240 }, 'sbp'],
+    [retry, { st: true, status: 'pending', confirmation_url: 'https://yoomoney.ru/test-payment' }, 'sbp'],
+  ])('связывает успешный ответ %j с заказом', async (request, response, method) => {
+    const track = await send({ ...request, token: 'private-test-token' }, response);
+    expect(track).toHaveBeenCalledExactlyOnceWith('checkout_payment_started', {
+      payment_flow_id: flow, point_id: 7, order_id: 240, payment_method: method,
+    });
+  });
+
+  it.each([
+    [{ ...create, typePay: 'cash' }, { st: true, order_id: 240 }],
+    [{ ...create, typePay: 'sbp' }, { st: false }],
+    [{ ...create, typePay: 'online', order_id: 240 }, { st: true }],
+    [{ ...create, typePay: 'sbp', point_id: 0 }, { st: true, order_id: 240 }],
+    [{ type: 'confirm_paid_order', payment_flow_id: flow, point_id: 7, order_id: 240 }, { st: true, status: 'confirmed' }],
+    [retry, { st: true, status: 'processing' }],
+    [retry, { st: true, status: 'succeeded' }],
+    [retry, { st: true, status: 'pending' }],
+  ])('не отправляет старт для %j при ответе %j', async (request, response) => {
+    expect(await send(request, response)).not.toHaveBeenCalled();
+  });
+
+  it('при поздней загрузке трекера записывает каждый старт один раз для своей попытки и заказа', async () => {
+    const script = new EventTarget();
+    vi.stubGlobal('document', { cookie: '', querySelector: () => script });
+    const track = window.umami.track;
+    delete window.umami;
+    const card = { ...create, typePay: 'online' };
+    const order = { st: true, order_id: 240 };
+    await send(card, order);
+    await send(card, order);
+    expect(track).not.toHaveBeenCalled();
+    window.umami = { track };
+    script.dispatchEvent(new Event('load'));
+    await send(card, order);
+    expect(track).toHaveBeenCalledTimes(1);
+    await send(card, { st: true, order_id: 241 });
+    await send({ ...card, payment_flow_id: 'fcce7fe8-fb6b-473e-a63a-32f10cd6a57d' }, order);
+    expect(track).toHaveBeenCalledTimes(3);
+  });
+});
 
 describe('доставка платёжной диагностики', () => {
   it('передаёт актуальный токен cookie для серверной привязки клиента', () => {

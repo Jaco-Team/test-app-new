@@ -1676,7 +1676,12 @@ export const useCartStore = reuseHotStore(
               reachGoal(`pay_order_${typeOrder}_${pending.method}`, params);
               trackPurchase(
                 buildPurchasePayload({
-                  order: { ...details.order, recommendationExperiment: pending.recommendationExperiment },
+                  order: {
+                    ...details.order,
+                    point_id: pending.pointId,
+                    order_id: pending.orderId,
+                    recommendationExperiment: pending.recommendationExperiment,
+                  },
                   items: (details.items || []).map((item) => ({
                     id: item.item_id ?? item.id,
                     name: item.name,
@@ -3437,7 +3442,16 @@ export const useCartStore = reuseHotStore(
 
         if (json?.st === true) {
           if (json.check?.order) {
-            json.check = { ...json.check, order: { ...json.check.order, recommendationExperiment } };
+            const order = json.check.order;
+            json.check = {
+              ...json.check,
+              order: {
+                ...order,
+                point_id: order.point_id ?? data.point_id,
+                order_id: order.order_id ?? json.order_id,
+                recommendationExperiment,
+              },
+            };
           }
           const paymentEventBase = {
             payment_flow_id: paymentFlowId,

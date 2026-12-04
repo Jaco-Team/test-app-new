@@ -1,3 +1,5 @@
+import { getSessionStorageItem, removeSessionStorageItem, setSessionStorageItem } from './browserStorage';
+
 // Self-hosted Umami (support-сервисы Chef). Трекер отдаётся с домена сайта
 // (nginx /_e/ → stats.jacochef.ru) и подключается в pages/_document.js, когда
 // в runtime задан UMAMI_WEBSITE_ID. Distinct id сессии — vid из proxy.js: по нему
@@ -118,11 +120,27 @@ export function umamiEventData(params) {
 }
 
 /** Событие Umami; без трекера (не задан id, блокировщик) — ничего не делает. */
-export function trackUmami(name, params) {
+export function trackUmami(name, params, { onTrackerLoad = false, onceKey } = {}) {
   if (typeof window === 'undefined' || !name) return;
+  const send = () => {
+    try {
+      if (typeof window.umami?.track !== 'function') return;
+      if (onceKey && getSessionStorageItem(onceKey)) return;
+      const delivery = window.umami.track(String(name).slice(0, 50), umamiEventData(params));
+      if (onceKey) setSessionStorageItem(onceKey, '1');
+      delivery?.catch?.(() => {
+        if (onceKey) removeSessionStorageItem(onceKey);
+      });
+    } catch {
+      // Аналитика не должна влиять на заказ.
+    }
+  };
   try {
-    window.umami?.track(String(name).slice(0, 50), umamiEventData(params));
-  } catch {
-    // аналитика не должна ломать интерфейс
-  }
+    if (onTrackerLoad && !window.umami?.track && typeof document !== 'undefined') {
+      document.querySelector(`script[data-before-send="${UMAMI_BEFORE_SEND}"]`)
+        ?.addEventListener('load', send, { once: true });
+    } else {
+      send();
+    }
+  } catch {}
 }

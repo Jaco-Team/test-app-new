@@ -1425,6 +1425,7 @@ describe('подтверждение онлайн-заказа после вид
     expect(trackPurchase).toHaveBeenCalledTimes(1);
     expect(trackPurchase).toHaveBeenCalledWith(
       expect.objectContaining({
+        order: expect.objectContaining({ point_id: 5, order_id: 123 }),
         items: [
           expect.objectContaining({
             id: 1,

@@ -134,9 +134,11 @@ function createPaymentFlowId() {
     return crypto.randomUUID();
   }
 
-  return `payment-${Date.now().toString(36)}-${Math.random()
-    .toString(36)
-    .slice(2, 14)}`;
+  // Идентификатор аналитической цепочки для браузеров без randomUUID.
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (digit) => {
+    const value = Math.floor(Math.random() * 16);
+    return (digit === 'x' ? value : (value & 3) | 8).toString(16);
+  });
 }
 
 export function getPaymentFlowId({ renew = false, create = true } = {}) {
@@ -300,6 +302,29 @@ function shouldTrackPaymentRequest(module, requestType, data = {}) {
   }
 
   return true;
+}
+
+function trackCheckoutPaymentStarted(flowId, request, response, retrySbp) {
+  if (!flowId || response?.st !== true) return;
+  if (retrySbp && (response.status !== 'pending' || !response.confirmation_url)) return;
+
+  const order = response.check?.order;
+  const pointId = Number(order?.point_id ?? response.payment_order?.point_id ?? request.point_id);
+  const orderId = Number(order?.order_id ?? response.payment_order?.order_id ??
+    response.order_id ?? (retrySbp ? request.order_id : null));
+  if (!Number.isSafeInteger(pointId) || pointId <= 0 ||
+      !Number.isSafeInteger(orderId) || orderId <= 0) return;
+
+  const method = retrySbp || String(request.typePay).toLowerCase() === 'sbp' ? 'sbp' : 'card';
+  trackUmami('checkout_payment_started', {
+    payment_flow_id: flowId,
+    point_id: pointId,
+    order_id: orderId,
+    payment_method: method,
+  }, {
+    onTrackerLoad: true,
+    onceKey: `jaco_checkout_payment_started:${flowId}:${pointId}:${orderId}:${method}`,
+  });
 }
 
 function authScreenForAction(action) {
@@ -607,9 +632,10 @@ export function api(module = '', data = {}) {
     requestType,
     safeData
   );
+  const retrySbp = module === 'cart' && requestType === 'retry_sbp_payment';
   const flowId = trackAuthRequest ? getAuthFlowId() : '';
-  const paymentFlowId = trackPaymentRequest
-    ? safeData?.payment_flow_id || getPaymentFlowId()
+  const paymentFlowId = trackPaymentRequest || retrySbp
+    ? safeData?.payment_flow_id || (retrySbp ? beginPaymentFlow() : getPaymentFlowId())
     : '';
   const requestData = {
     ...safeData,
@@ -652,6 +678,9 @@ export function api(module = '', data = {}) {
 
   return postWithRetry({ module, body, data: requestConfig })
     .then(({ response }) => {
+      if ((trackPaymentRequest && requestType === 'create_order_pre') || retrySbp) {
+        trackCheckoutPaymentStarted(paymentFlowId, safeData, response.data, retrySbp);
+      }
       if (trackAuthRequest) {
         const choosingChannel =
           response?.data?.error_code === 'delivery_channel_required' &&

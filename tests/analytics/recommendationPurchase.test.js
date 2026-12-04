@@ -43,10 +43,43 @@ it.each([
   expect(getRecommendationExperiment()?.variant ?? null).toBe(variant);
 });
 
+it('различает заказы с одинаковым номером в двух точках и пропускает повторы', () => {
+  const saved = new Map();
+  const track = vi.fn();
+  vi.stubGlobal('window', {
+    localStorage: {
+      getItem: (key) => saved.get(key) ?? null,
+      setItem: (key, value) => saved.set(key, value),
+    },
+    umami: { track }, ym: vi.fn(), setTimeout: vi.fn(),
+  });
+  for (const point of [3, 3, 8, 8]) {
+    const order = { order_id: '713', point_id: String(point), sum_order: 410 };
+    trackPurchase(buildPurchasePayload({ order }));
+  }
+  expect(track.mock.calls).toEqual([3, 8].map((point) => [
+    'purchase', { id: '713', order_id: '713', point_id: point, revenue: 410 },
+  ]));
+});
+
 it('не приписывает старый заказ эксперименту, в который вошли после его создания', () => {
   vi.stubGlobal('document', { cookie: 'jaco_rec_mode=experiment; jaco_rec_experiment=recommendations_v1.treatment' });
   const track = vi.fn();
   vi.stubGlobal('window', { umami: { track }, ym: vi.fn(), setTimeout: vi.fn() });
   trackPurchase(buildPurchasePayload({order: { order_id: '347', sum_order: 450 }}));
   expect(track).toHaveBeenCalledExactlyOnceWith('purchase', { id: '347', order_id: '347', revenue: 450 });
+});
+
+it('дожидается загрузки трекера при подтверждении покупки', () => {
+  const script = new EventTarget();
+  const track = vi.fn();
+  vi.stubGlobal('document', { cookie: '', querySelector: () => script });
+  vi.stubGlobal('window', { ym: vi.fn(), setTimeout: vi.fn() });
+  trackPurchase(buildPurchasePayload({ order: { order_id: 418, point_id: 2, sum_order: 890 } }));
+  window.umami = { track };
+  script.dispatchEvent(new Event('load'));
+  script.dispatchEvent(new Event('load'));
+  expect(track).toHaveBeenCalledExactlyOnceWith('purchase', {
+    id: '418', order_id: '418', point_id: 2, revenue: 890,
+  });
 });

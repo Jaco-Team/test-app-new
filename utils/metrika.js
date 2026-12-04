@@ -277,6 +277,7 @@ export function reachGoalAllCounters(goal, params) {
 
 export function buildPurchasePayload({ order, items, goalParams = {} }) {
   const orderId = normalizeId(order?.order_id ?? order?.id);
+  const pointId = Number(order?.point_id ?? goalParams?.point_id);
   const revenue = normalizeMoney(order?.sum_order ?? order?.revenue);
   const coupon = order?.promo_name ? String(order.promo_name).trim() : '';
 
@@ -295,6 +296,7 @@ export function buildPurchasePayload({ order, items, goalParams = {} }) {
     goalParams: {
       ...(isObj(goalParams) ? goalParams : {}),
       ...(orderId ? { id: orderId, order_id: orderId } : {}),
+      ...(Number.isSafeInteger(pointId) && pointId > 0 ? { point_id: pointId } : {}),
       revenue,
       ...(coupon ? { coupon } : {}),
     },
@@ -348,22 +350,29 @@ export function trackPurchase({ orderId, goalParams, ecommerceData, recommendati
       }
     : null;
 
-  if (normalizedOrderId && shouldSkipPurchase(normalizedOrderId)) {
+  const pointId = Number(safeGoalParams.point_id);
+  const purchaseKey = normalizedOrderId && Number.isSafeInteger(pointId) && pointId > 0
+    ? `${pointId}:${normalizedOrderId}`
+    : normalizedOrderId;
+  if (purchaseKey && shouldSkipPurchase(purchaseKey)) {
     return false;
   }
 
-  if (normalizedOrderId) {
-    writePurchaseState(normalizedOrderId, 'pending');
+  if (purchaseKey) {
+    writePurchaseState(purchaseKey, 'pending');
   }
 
-  trackUmami('purchase', { ...finalGoalParams, ...validRecommendationExperiment(recommendationExperiment) });
+  trackUmami('purchase', {
+    ...finalGoalParams,
+    ...validRecommendationExperiment(recommendationExperiment),
+  }, { onTrackerLoad: true });
 
   let finalized = false;
   const finalize = () => {
     if (finalized) return;
     finalized = true;
-    if (normalizedOrderId) {
-      writePurchaseState(normalizedOrderId, 'sent');
+    if (purchaseKey) {
+      writePurchaseState(purchaseKey, 'sent');
     }
   };
 

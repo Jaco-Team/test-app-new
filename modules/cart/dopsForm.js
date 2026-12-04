@@ -73,7 +73,6 @@ export default function DopsForm() {
         // Метрика: основной + городской
         reachGoal('pay_order', ym_data);
         reachGoal('pay_order_' + typeOrder + '_' + typePay?.id, ym_data);
-        tgp('event','HbWMUPHc-UVXQB2SU');
         
         const items = (checkNewOrder?.items ?? []).map((item, index) => ({
           id: item?.id ?? 0,
@@ -93,6 +92,7 @@ export default function DopsForm() {
         );
 
         try{
+          window.tgp?.('event', 'HbWMUPHc-UVXQB2SU');
           if( thisCityRu == 'Самара' ){
             // roistat.event.send('pay_order_samara');
             // roistat.event.send('pay_order_samara_'+typeOrder+'_'+typePay?.id);

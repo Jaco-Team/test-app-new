@@ -669,8 +669,6 @@ export default function FormOrder({ cityName, isCartPage = false }) {
           'pay_order_' + confirmedTypeOrder + '_' + confirmedPayment?.id,
           ym_data
         );
-        tgp('event', 'HbWMUPHc-UVXQB2SU');
-
         const items = (confirmedOrder?.items ?? []).map((item, index) => ({
           id: item?.id ?? 0,
           name: item?.name ?? '',
@@ -691,6 +689,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
         removeLocalStorageItem('freeDrive');
 
         try {
+          window.tgp?.('event', 'HbWMUPHc-UVXQB2SU');
           if (thisCityRu == 'Самара') {
             // roistat.event.send('pay_order_samara');
             // roistat.event.send('pay_order_samara_'+typeOrder+'_'+typePay?.id);
