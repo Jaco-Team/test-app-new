@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import { BREAKPOINTS } from '@/utils/breakpoints';
+import { useCartPaymentOptions } from '@/utils/sbpPriorityExperiment';
 
 import {
   useCartStore,
   useCitiesStore,
+  useHeaderStoreNew,
   useProfileStore,
 } from '@/components/store.js';
 
@@ -16,26 +20,12 @@ import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 
 import { roboto } from '@/ui/Font.js';
-import { isSbpEnabled } from '@/utils/sbpPayment';
 import MyTextInput from '@/ui/MyTextInput';
 import { HomeCartMobile } from '@/ui/Icons.js';
-
-const type_pay_pic = [{ id: 'cash', name: 'В кафе' }];
-const type_pay_pic_new = [
-  { id: 'cash', name: 'В кафе' },
-  { id: 'online', name: 'Картой на сайте' },
-  ...(isSbpEnabled() ? [{ id: 'sbp', name: 'СБП на сайте' }] : []),
-];
 
 const type_pred = [
   { name: 'В ближайшее время', id: -1 },
   { name: 'Запланировать дату и время', id: 1 },
-];
-
-const type_pay_div = [
-  { id: 'cash', name: 'Наличными курьеру' },
-  { id: 'online', name: 'Картой на сайте' },
-  ...(isSbpEnabled() ? [{ id: 'sbp', name: 'СБП на сайте' }] : []),
 ];
 
 export default function CartMenuMobile({ cityName }) {
@@ -95,6 +85,24 @@ export default function CartMenuMobile({ cityName }) {
     state.userInfo,
   ]);
 
+  const token = useHeaderStoreNew((state) => state.token);
+  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.mobileMax}px)`);
+  const { paymentOptions, paymentLabel } = useCartPaymentOptions({
+    open: mobile && openMenuCart && nameList === 'pay',
+    typeOrder,
+    userId: userInfo?.id,
+    token,
+    city: thisCity,
+    pointId: typeOrder === 'pic' ? orderPic?.id : orderAddr?.point_id,
+  });
+  const visibleList = nameList === 'pay' ? paymentOptions : list;
+
+  useEffect(() => {
+    if (!mobile && openMenuCart && nameList === 'pay') {
+      setActiveMenuCart(false, null);
+    }
+  }, [mobile, openMenuCart, nameList, setActiveMenuCart]);
+
   useEffect(() => {
     if (nameList === 'point') {
       let points = (Array.isArray(pointList) ? pointList : []).filter((point) => point.name_ru === thisCityRu);
@@ -114,18 +122,7 @@ export default function CartMenuMobile({ cityName }) {
       setList(type_pred);
     }
 
-    if (nameList === 'pay') {
-      if (typeOrder == 'pic') {
-        setList(
-          [103162, 17622].includes(Number(userInfo?.id))
-            ? type_pay_pic_new
-            : type_pay_pic
-        );
-      } else {
-        setList(type_pay_div);
-      }
-    }
-  }, [nameList, thisCityRu, orderPic, orderAddr, addrList, pointList, typeOrder, userInfo?.id]);
+  }, [nameList, thisCityRu, orderPic, orderAddr, addrList, pointList]);
 
   useEffect(() => {
     if (openMenuCart && nameList === 'point') getMapCart('contacts', cityName);
@@ -192,7 +189,7 @@ export default function CartMenuMobile({ cityName }) {
   return (
     <SwipeableDrawer
       anchor={'bottom'}
-      open={openMenuCart}
+      open={openMenuCart && (nameList !== 'pay' || mobile)}
       onClose={() => setActiveMenuCart(false, null)}
       onOpen={() => setActiveMenuCart(true, null)}
       id="cartMenuMobile"
@@ -235,7 +232,7 @@ export default function CartMenuMobile({ cityName }) {
           </div>
         ) : nameList !== 'message' ? (
           <List>
-            {(list ?? []).map((item, idx, arr) => {
+            {(visibleList ?? []).map((item, idx, arr) => {
               const isLast = idx === (arr?.length ?? 0) - 1;
 
               return (
@@ -266,7 +263,7 @@ export default function CartMenuMobile({ cityName }) {
                                 {item.addr_name + ', '}
                               </span>
                             ) : null}
-                            {item?.name}
+                            {nameList === 'pay' ? paymentLabel(item) : item?.name}
                           </span>
                           {nameList === 'addr' && parseInt(item?.is_main) ? (
                             <span className="circle">

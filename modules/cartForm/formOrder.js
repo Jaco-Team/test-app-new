@@ -68,7 +68,7 @@ import {
   setLocalStorageItem,
 } from '@/utils/browserStorage';
 import { switchCity } from '@/utils/switchCity';
-import { isSbpEnabled } from '@/utils/sbpPayment';
+import { useCartPaymentOptions } from '@/utils/sbpPriorityExperiment';
 
 const dopText_2 =
   'Блюда могут содержать ингредиенты, обладающие аллергенными свойствами. Если у вас есть аллергия на какой-либо продукт, пожалуйста, уточняйте состав в меню или на кассе. Обратите внимание, что мы не можем исключить или заменить ингредиенты, но с удовольствием поможем выбрать блюдо с подходящим составом.';
@@ -89,17 +89,6 @@ export default function FormOrder({ cityName, isCartPage = false }) {
   const [anchorEl, setAnchorEl] = useState(null);
   const [message, setMessage] = useState('');
 
-  const type_pay_pic = [{ id: 'cash', name: 'В кафе' }];
-  const type_pay_pic_new = [
-    { id: 'cash', name: 'В кафе' },
-    { id: 'online', name: 'Картой на сайте' },
-    ...(isSbpEnabled() ? [{ id: 'sbp', name: 'СБП на сайте' }] : []),
-  ];
-  const type_pay_div = [
-    { id: 'cash', name: 'Наличными курьеру' },
-    { id: 'online', name: 'Картой на сайте' },
-    ...(isSbpEnabled() ? [{ id: 'sbp', name: 'СБП на сайте' }] : []),
-  ];
   const type_pred = [
     { name: 'В ближайшее время', id: -1 },
     { name: 'Запланировать дату и время', id: 1 },
@@ -243,6 +232,21 @@ export default function FormOrder({ cityName, isCartPage = false }) {
 
   const [saveUserActions] = useProfileStore((state) => [state.saveUserActions]);
   const [getItem] = useHomeStore((state) => [state.getItem]);
+  const { paymentOptions, paymentLabel } = useCartPaymentOptions({
+    open: !isMobileOrder && open && nameList === 'pay',
+    typeOrder,
+    userId: userInfo?.id,
+    token,
+    city: thisCity,
+    pointId: typeOrder === 'pic' ? orderPic?.id : orderAddr?.point_id,
+  });
+  const visibleList = nameList === 'pay' ? paymentOptions : list;
+
+  useEffect(() => {
+    if (isMobileOrder && open && nameList === 'pay') {
+      setAnchorEl(null);
+    }
+  }, [isMobileOrder, open, nameList]);
 
   const [plus, minus] = useCartStore((state) => [
     state.plus,
@@ -466,19 +470,6 @@ export default function FormOrder({ cityName, isCartPage = false }) {
         setActiveModalBasket(false);
         setActiveModalAuth(true);
         return;
-      }
-
-      if (typeOrder == 'pic') {
-        if (
-          parseInt(userInfo?.id) == 103162 ||
-          parseInt(userInfo?.id) == 17622
-        ) {
-          setList(type_pay_pic_new);
-        } else {
-          setList(type_pay_pic);
-        }
-      } else {
-        setList(type_pay_div);
       }
 
       if (isMobileOrder) {
@@ -1512,7 +1503,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
               setList([]);
             }}
           >
-            {list.map((item, key) => (
+            {visibleList.map((item, key) => (
               <MenuItem key={key} onClick={() => chooseItem(item)}>
                 <div style={{ flexDirection: 'column' }}>
                   <div style={{ flexDirection: 'row' }}>
@@ -1524,7 +1515,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
                           </span>
                         ) : null
                       ) : null}
-                      {item.name}
+                      {nameList === 'pay' ? paymentLabel(item) : item.name}
                     </span>
                     {nameList === 'addr' && parseInt(item?.is_main) ? (
                       <span className="circle">

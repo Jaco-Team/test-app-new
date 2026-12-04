@@ -30,6 +30,7 @@ export default defineConfig({
       'react',
       'react-dom/client',
       'react/jsx-runtime',
+      'crypto-js/sha256',
       '@testing-library/dom',
       '@testing-library/user-event',
       '@mui/material/Dialog',
