@@ -1,7 +1,6 @@
 import { useState, memo, useEffect } from 'react';
 
 import Link from 'next/link';
-//import Image from 'next/image';
 
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
@@ -9,7 +8,7 @@ import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 
-import { BurgerIconMobile, MenuIconMobile, AboutIconMobile, LocationIconMobile, MapContactsMobile, Sale, SvgLogoMobile } from '@/ui/Icons.js';
+import { BurgerIconMobile, MenuIconMobile, AboutIconMobile, LocationIconMobile, MapContactsMobile, Sale } from '@/ui/Icons.js';
 import { roboto } from '@/ui/Font.js';
 
 import { useHeaderStoreNew, useCitiesStore, useProfileStore } from '@/components/store.js';
@@ -17,32 +16,9 @@ import { useHeaderStoreNew, useCitiesStore, useProfileStore } from '@/components
 import BasketIconHeaderMobile from '../basket/basketIconHeaderMobile';
 import ProfileIconHeaderMobile from '../profile/profileIconHeaderMobile';
 
-import { Link as ScrollLink } from 'react-scroll';
+import HeaderLogo from './HeaderLogo';
 
 import { reachGoal } from '@/utils/metrika'; 
-
-const MemoLogo = memo(function MemoLogo({city, activePage}){
-  return(
-    <>
-      {activePage === 'home' ?
-        <ScrollLink
-          to={'BannerMobile'}
-          isDynamic={true}
-          smooth={false}
-          offset={-200}
-        >
-          {/* <Image alt="Жако доставка роллов и пиццы" src={JacoLogo} width={200} height={50} priority={true}/> */}
-          <SvgLogoMobile />
-        </ScrollLink>
-          :
-        <Link href={'/' + city}>
-          <SvgLogoMobile />
-          {/* <Image alt="Жако доставка роллов и пиццы" src={JacoLogo} width={200} height={50} priority={true}/> */}
-        </Link>
-      }
-    </>
-  )
-})
 
 export default memo(function NavBarMobile({ city, cityRu }) {
   const [activeMenu, setActiveMenu] = useState(false);
@@ -87,7 +63,7 @@ export default memo(function NavBarMobile({ city, cityRu }) {
   return (
     <AppBar position="fixed" className="headerMobile" elevation={2} onClick={close} sx={{ display: { xs: 'flex', md: 'flex', lg: 'none' } }}>
       <Toolbar>
-        <MemoLogo city={city} activePage={activePage} />
+        <HeaderLogo city={city} activePage={activePage} mobile />
         <>
           <BurgerIconMobile onClick={() => setActiveMenu(true)} className={activeMenu ? 'BurgerActive' : null}/>
 

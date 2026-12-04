@@ -12,11 +12,10 @@ import {
   ArrowUpHeaderPC,
   JacoDocsIcon,
   LocationHeaderIcon,
-  SvgLogo,
 } from '@/ui/Icons.js';
 
-import { Link as ScrollLink } from 'react-scroll';
 import { scroller } from 'react-scroll';
+import HeaderLogo from './HeaderLogo';
 
 import {
   useHeaderStoreNew,
@@ -142,28 +141,6 @@ const MenuCat = React.memo(function MenuCat({
         </MenuItem>
       ))}
     </Menu>
-  );
-});
-
-const MemoLogo = React.memo(function MemoLogo({ city, activePage }) {
-  return (
-    <>
-      {activePage === 'home' ? (
-        <ScrollLink
-          className="logoHeaderPC"
-          to={'BannerPC'}
-          isDynamic={true}
-          smooth={false}
-          offset={-200}
-        >
-          <SvgLogo />
-        </ScrollLink>
-      ) : (
-        <Link href={'/' + city} className="logoHeaderPC">
-          <SvgLogo />
-        </Link>
-      )}
-    </>
   );
 });
 
@@ -323,7 +300,7 @@ export default React.memo(function NavBarPC({ city, cityRu, catList = [] }) {
       >
         <Toolbar>
           <div>
-            <MemoLogo city={city} activePage={activePage} />
+            <HeaderLogo city={city} activePage={activePage} />
 
             {navigationCategories.map((item, key) =>
               Array.isArray(item.cats) && item.cats.length > 0 ? (
