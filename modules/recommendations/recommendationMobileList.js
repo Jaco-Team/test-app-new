@@ -16,6 +16,7 @@ export default function RecommendationMobileList({
   variant = 'product',
   requiresRecommendationsEnabled = true,
   recUuid,
+  cartExperiment,
   onSelect,
   onOpen,
   onAdd,
@@ -36,10 +37,12 @@ export default function RecommendationMobileList({
   const list = Array.isArray(recommendations)
     ? recommendations.slice(0, limit)
     : [];
-  const enabled = !requiresRecommendationsEnabled || isRecommendationsEnabled();
+  const surface = variant === 'cart' ? 'cart_upsell' : 'item_page';
+  const enabled = !requiresRecommendationsEnabled || isRecommendationsEnabled(surface);
   const listRef = useRecommendationView({
     recUuid: enabled && requiresRecommendationsEnabled ? recUuid : null,
-    surface: variant === 'cart' ? 'cart_upsell' : 'item_page',
+    surface,
+    cartExperiment,
     recommendations,
     limit,
   });

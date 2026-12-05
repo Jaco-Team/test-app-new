@@ -5,11 +5,6 @@ vi.mock('../../components/useYandexMetrika', () => ({ default: vi.fn() }));
 vi.mock('@sentry/nextjs', () => ({ captureMessage: vi.fn() }));
 vi.mock('@/utils/metrika', () => ({ reachGoal: vi.fn() }));
 vi.mock('@/utils/recommendationFeedback', () => ({ notifyRecommendationAdded: vi.fn() }));
-vi.mock('@/utils/recommendations', async original => ({
-  ...await original(),
-  isRecommendationsEnabled: () => true,
-  getRecommendationExperiment: () => ({ experiment: 'recommendations_v1', variant: 'treatment' }),
-}));
 vi.mock('zustand/middleware', async original => ({ ...await original(), persist: initializer => initializer }));
 
 import { api } from '../../components/api.js';
@@ -17,15 +12,19 @@ import { useCartStore } from '../../components/store.js';
 
 const cart = useCartStore.getState();
 const track = vi.fn();
-const context = { surface: 'cart_upsell', recUuid: 'selected-list', position: 2, city: 1 };
+const vid = '352aac38-7dd2-4c0f-b7f5-d1997ac79461';
+const sid = '6294da55-c09a-4b79-9a05-4e317fab1623';
+const cartExperiment = { experiment: 'cart_set_addon_v1', variant: 'control', position: 2, item_id: 77 };
+const context = { surface: 'cart_upsell', recUuid: 'selected-list', position: 2, city: 1, cartExperiment };
 const eventData = {
-  experiment: 'recommendations_v1', variant: 'treatment',
+  experiment: 'cart_set_addon_v1', variant: 'control',
   surface: 'cart_upsell', rec_uuid: 'selected-list', item_id: 77, position: 2,
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('window', { umami: { track } });
+  vi.stubGlobal('document', { cookie: `jaco_rec_mode=experiment; jaco_rec_experiment=recommendations_v1.control; vid=${vid}; sid=${sid}` });
   useCartStore.setState({ ...cart, items: [], allItems: [{ id: 77 }], plus: vi.fn() });
 });
 afterEach(() => {
@@ -39,6 +38,41 @@ it('отправляет открытие рекомендации в оба к�
   expect(api).toHaveBeenCalledExactlyOnceWith('profile', expect.objectContaining({
     action: 'opened', uuid: 'selected-list', item_id: 77, position: 2, surface: 'cart_upsell',
   }));
+});
+
+it('не присваивает обычной корзине метку карточки товара', async () => {
+  document.cookie = 'jaco_rec_mode=experiment; jaco_rec_experiment=recommendations_v1.treatment';
+  await cart.trackRecommendationAction({ ...context, cartExperiment: null, action: 'opened', itemId: 77 });
+  expect(track.mock.lastCall[1]).toEqual({surface: 'cart_upsell', rec_uuid: 'selected-list', item_id: 77, position: 2});
+  await cart.trackRecommendationAction({ ...context, surface: 'item_page', action: 'opened', itemId: 77 });
+  expect(track.mock.lastCall[1]).toMatchObject({experiment: 'recommendations_v1', variant: 'treatment', surface: 'item_page'});
+});
+
+it('запрашивает серверное назначение для старой контрольной группы и находит выданный слот до фильтрации', async () => {
+  useCartStore.setState({items: [{item_id: 42, count: 1}], dopListCart: [{item_id: 17}]});
+  const assignment = {experiment: 'cart_set_addon_v1', variant: 'treatment', position: 2};
+  api.mockResolvedValueOnce({uuid: 'cart-list', cart_experiment: assignment, items: [{item_id: 17}, {item_id: 77}]});
+  const result = await cart.getCartRecommendations(1, 6);
+  expect(api.mock.lastCall[1]).toMatchObject({
+    surface: 'cart_upsell', cart_experiment: 'cart_set_addon_v1', vid, sid,
+    excluded_item_ids: '[42,17]',
+  });
+  expect(result.cart_experiment).toEqual({...assignment, item_id: 77});
+  expect(result.recommendations.map(item => item.item_id)).toEqual([77]);
+  expect(result.recommendations[0].issued_position).toBe(2);
+});
+
+it('в постоянном режиме запрашивает обычную выдачу, в выключенном не делает запросов', async () => {
+  useCartStore.setState({items: [{item_id: 42, count: 1}]});
+  document.cookie = 'jaco_rec_mode=always';
+  api.mockResolvedValueOnce({uuid: 'cart-list', items: [{item_id: 88}], cart_experiment: cartExperiment});
+  const result = await cart.getCartRecommendations(1, 6);
+  expect(result.recommendations.map(item => item.item_id)).toEqual([88]);
+  expect(result).not.toHaveProperty('cart_experiment');
+  for (const key of ['cart_experiment', 'vid', 'sid', 'excluded_item_ids']) expect(api.mock.lastCall[1]).not.toHaveProperty(key);
+  document.cookie = 'jaco_rec_mode=off';
+  expect(await cart.getCartRecommendations(1, 6)).toEqual({recommendations: [], rec_uuid: ''});
+  expect(api).toHaveBeenCalledTimes(1);
 });
 
 it('считает добавление только после фактического изменения количества', () => {

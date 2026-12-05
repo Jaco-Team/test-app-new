@@ -65,7 +65,38 @@ it('отмечает только увиденную выдачу, один ра
 
   await render({ variant: 'cart', recUuid: 'view-scroll' });
   await expect.poll(() => track.mock.calls.length).toBe(2);
-  expect(track.mock.lastCall[1].surface).toBe('cart_upsell');
+  expect(track.mock.lastCall[1]).toEqual({surface: 'cart_upsell', rec_uuid: 'view-scroll', item_id: 123, position: 1});
+});
+
+it('отмечает экспериментальный слот только при его появлении, в том числе после удаления дубля перед ним', async () => {
+  const style = document.createElement('style');
+  style.textContent = '.RecommendationModalCardMobileItem:nth-child(2) {position:fixed;top:150vh}';
+  document.head.appendChild(style);
+  const props = {
+    variant: 'cart', recUuid: 'cart-slot-view',
+    recommendations: [recommendation, {item_id: 456, name: 'Дополнение', one_price: 199, issued_position: 3}],
+    cartExperiment: {experiment: 'cart_set_addon_v1', variant: 'treatment', position: 3, item_id: 456},
+  };
+  try {
+    await render(props);
+    await expect.poll(() => track.mock.calls.length).toBe(1);
+    expect(track.mock.calls[0]).toEqual(['recommendation_view', {
+      experiment: 'cart_set_addon_v1', variant: 'treatment', surface: 'cart_upsell',
+      rec_uuid: props.recUuid, item_id: 123, position: 1,
+    }]);
+    style.textContent = '.RecommendationModalCardMobileItem:nth-child(2) {position:fixed;top:0}';
+    await expect.poll(() => track.mock.calls.length).toBe(2);
+    expect(track.mock.lastCall).toEqual(['recommendation_slot_view', {
+      experiment: 'cart_set_addon_v1', variant: 'treatment', surface: 'cart_upsell',
+      rec_uuid: props.recUuid, item_id: 456, position: 3,
+    }]);
+    await act(async () => root.render(null));
+    await render(props);
+    expect(await readIntersection()).toBeGreaterThan(0);
+    expect(track).toHaveBeenCalledTimes(2);
+  } finally {
+    style.remove();
+  }
 });
 
 it('дожидается возврата во вкладку и проверяет текущее положение карточки', async () => {

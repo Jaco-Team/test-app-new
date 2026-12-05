@@ -16,6 +16,7 @@ let root;
 const open = vi.fn();
 const issued = {
   rec_uuid: 'opening-1',
+  cart_experiment: {experiment: 'cart_set_addon_v1', variant: 'treatment', position: 2, item_id: 11},
   recommendations: ['Острый ролл', 'Пицца', 'Морс'].map((name, i) => ({name, item_id: i + 10, price: 99})),
 };
 const render = (city = 'togliatti') => act(async () => root.render(
@@ -50,7 +51,7 @@ it('сохраняет список, прокрутку, UUID и позицию 
   // Прокрутка намеренно подавляет нажатия на 250 мс.
   await new Promise(resolve => setTimeout(resolve, 320));
   buttons(1)[1].click();
-  const context = {city: 'togliatti', recUuid: 'opening-1', surface: 'cart_upsell', position: 2};
+  const context = {city: 'togliatti', recUuid: 'opening-1', surface: 'cart_upsell', position: 2, cartExperiment: issued.cart_experiment};
   expect(state.addRecommendationToCart).toHaveBeenCalledExactlyOnceWith(issued.recommendations[1], context);
   state.items = [...state.items, {item_id: 11, count: 1}];
   await render();
@@ -68,6 +69,20 @@ it('сохраняет список, прокрутку, UUID и позицию 
   await render(null);
   await render();
   expect(state.getCartRecommendations).toHaveBeenCalledTimes(2);
+});
+
+it('показывает выдачу корзины и старой контрольной группе карточки', async () => {
+  document.cookie = 'jaco_rec_mode=experiment; path=/';
+  document.cookie = 'jaco_rec_experiment=recommendations_v1.control; path=/';
+  try {
+    state.getCartRecommendations.mockResolvedValue(issued);
+    await render();
+    expect(scrollNode().children).toHaveLength(3);
+    expect(state.getCartRecommendations).toHaveBeenCalledTimes(1);
+  } finally {
+    document.cookie = 'jaco_rec_mode=; max-age=0; path=/';
+    document.cookie = 'jaco_rec_experiment=; max-age=0; path=/';
+  }
 });
 
 it('поздние ответы другой точки или закрытой корзины не заменяют новую выдачу', async () => {

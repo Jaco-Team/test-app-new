@@ -41,7 +41,7 @@ import {
 } from '@/utils/paidOrderConfirmation';
 import { createOrderHistoryActions } from '@/utils/orderHistory';
 import { getVisitIds, trackUmami } from '@/utils/umami';
-import { getRecommendationExperiment, getRecommendationLimit, isRecommendationsEnabled, selectRecommendationPointId } from '@/utils/recommendations';
+import { CART_RECOMMENDATION_EXPERIMENT, getCartRecommendationMode, getRecommendationExperiment, getRecommendationLimit, isRecommendationsEnabled, selectRecommendationPointId } from '@/utils/recommendations';
 import { notifyRecommendationAdded } from '@/utils/recommendationFeedback';
 import {
   getLocalStorageItem,
@@ -468,8 +468,8 @@ function normalizeProductRecommendations(product = {}, { city, itemId } = {}) {
   };
 }
 
-function normalizeRecommendationsResponse(response = {}) {
-  if (!isRecommendationsEnabled()) {
+function normalizeRecommendationsResponse(response = {}, surface) {
+  if (!isRecommendationsEnabled(surface)) {
     return getEmptyRecommendationsResponse();
   }
 
@@ -501,8 +501,8 @@ function normalizeRecommendationsResponse(response = {}) {
   };
 }
 
-async function fetchRecommendations({ city, itemId = 0, surface, limit, cart = getCartJsonForRecommendations() } = {}) {
-  if (!isRecommendationsEnabled()) {
+async function fetchRecommendations({ city, itemId = 0, surface, limit, cart = getCartJsonForRecommendations(), cartExperimentRequest } = {}) {
+  if (!isRecommendationsEnabled(surface)) {
     return getEmptyRecommendationsResponse();
   }
 
@@ -517,6 +517,7 @@ async function fetchRecommendations({ city, itemId = 0, surface, limit, cart = g
     item_id: Number(itemId) || 0,
     cart: JSON.stringify(cart),
     limit,
+    ...cartExperimentRequest,
     __disableRetry: true,
     __timeoutMs: 3000,
   };
@@ -537,9 +538,10 @@ function sendRecommendationAction({
   action,
   surface,
   position = 0,
+  cartExperiment,
 } = {}) {
   if (
-    !isRecommendationsEnabled() ||
+    !isRecommendationsEnabled(surface) ||
     !itemId ||
     !recUuid ||
     !action ||
@@ -564,7 +566,7 @@ function sendRecommendationAction({
 
   if (action === 'opened' || action === 'added') {
     trackUmami(action === 'opened' ? 'recommendation_open' : 'recommendation_add', {
-      ...getRecommendationExperiment(),
+      ...(surface === 'cart_upsell' ? cartExperiment : getRecommendationExperiment()),
       surface,
       rec_uuid: recUuid,
       item_id: itemId,
@@ -1895,26 +1897,42 @@ export const useCartStore = reuseHotStore(
 
       getCartRecommendations: async (city, limit = getRecommendationLimit()) => {
         const cart = getCartJsonForRecommendations();
-        if (!isRecommendationsEnabled() || !cart.length) return getEmptyRecommendationsResponse();
+        const mode = getCartRecommendationMode();
+        if (mode === 'off' || !cart.length) return getEmptyRecommendationsResponse();
 
         const pointId = selectRecommendationPointId(get());
         const currentCity = useCitiesStore.getState().thisCity;
-        const variant = getRecommendationExperiment()?.variant;
+        const visit = mode === 'experiment' ? getVisitIds() : null;
         // Исключаем только блюда и допы, которые уже были в корзине при открытии ленты.
-        const excludedIds = new Set([
-          ...cart.map(item => item.item_id),
-          ...get().dopListCart.map(getExtraItemId),
-        ]);
-        const response = await fetchRecommendations({ city, surface: 'cart_upsell', limit, cart });
+        const extraIds = get().dopListCart.map(getExtraItemId).filter(id => Number.isSafeInteger(id) && id > 0);
+        const excludedIds = new Set([...cart.map(item => item.item_id), ...extraIds]);
+        const response = await fetchRecommendations({
+          city, surface: 'cart_upsell', limit, cart,
+          cartExperimentRequest: visit && {
+            cart_experiment: CART_RECOMMENDATION_EXPERIMENT, ...visit,
+            excluded_item_ids: JSON.stringify([...excludedIds]),
+          },
+        });
         if (pointId !== selectRecommendationPointId(get()) ||
             currentCity !== useCitiesStore.getState().thisCity ||
-            variant !== getRecommendationExperiment()?.variant || !isRecommendationsEnabled()) {
+            mode !== getCartRecommendationMode() || (visit && visit.vid !== getVisitIds().vid)) {
           return getEmptyRecommendationsResponse();
         }
-        const { recommendations, rec_uuid } = normalizeRecommendationsResponse(response);
+        const { recommendations, rec_uuid } = normalizeRecommendationsResponse(response, 'cart_upsell');
+        const assignment = response?.cart_experiment;
+        const slotItemId = getExtraItemId(recommendations[assignment?.position - 1]);
+        const eligible = visit?.vid && rec_uuid && assignment?.experiment === CART_RECOMMENDATION_EXPERIMENT &&
+          ['control', 'treatment'].includes(assignment.variant) && Number.isInteger(assignment.position) && slotItemId > 0;
+        const issued = eligible
+          ? recommendations.map((item, index) => ({ ...item, issued_position: index + 1 }))
+          : recommendations;
         return {
-          recommendations: recommendations.filter(item => !excludedIds.has(getExtraItemId(item))),
+          recommendations: issued.filter(item => !excludedIds.has(getExtraItemId(item))),
           rec_uuid,
+          ...(eligible && { cart_experiment: {
+            experiment: CART_RECOMMENDATION_EXPERIMENT, variant: assignment.variant,
+            position: assignment.position, item_id: slotItemId,
+          } }),
         };
       },
 
@@ -4122,6 +4140,7 @@ export const useCartStore = reuseHotStore(
             action: 'added',
             surface: context?.surface || 'item_page',
             position: context?.position,
+            cartExperiment: context?.cartExperiment,
           });
         }
       },

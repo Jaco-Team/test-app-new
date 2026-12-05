@@ -2,6 +2,7 @@ import { BREAKPOINTS } from './breakpoints.js';
 import { readCookie } from './umami.js';
 
 export const RECOMMENDATION_EXPERIMENT = 'recommendations_v1';
+export const CART_RECOMMENDATION_EXPERIMENT = 'cart_set_addon_v1';
 export const RECOMMENDATION_MODE_COOKIE = 'jaco_rec_mode';
 export const RECOMMENDATION_EXPERIMENT_COOKIE = 'jaco_rec_experiment';
 
@@ -60,7 +61,15 @@ export function isRecommendationFeatureEnabled() {
   );
 }
 
-export function isRecommendationsEnabled() {
+export function getCartRecommendationMode() {
+  const mode = readCookie(RECOMMENDATION_MODE_COOKIE);
+  if (mode === 'experiment' || mode === 'always') return mode;
+  if (mode || !isRecommendationFeatureEnabled()) return 'off';
+  return getRecommendationExperiment() ? 'experiment' : 'always';
+}
+
+export function isRecommendationsEnabled(surface) {
+  if (surface === 'cart_upsell') return getCartRecommendationMode() !== 'off';
   const mode = readCookie(RECOMMENDATION_MODE_COOKIE);
   if (mode === 'always') return true;
   if (mode === 'experiment') return getRecommendationExperiment()?.variant === 'treatment';

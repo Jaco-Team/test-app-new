@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCartStore } from '@/components/store';
 import { getExtraCount, getExtraItemId } from '@/utils/cartExtras';
-import { getRecommendationExperiment, getRecommendationLimit, isRecommendationsEnabled, selectRecommendationPointId } from '@/utils/recommendations';
+import { getCartRecommendationMode, getRecommendationLimit, selectRecommendationPointId } from '@/utils/recommendations';
+import { getVisitIds } from '@/utils/umami';
 import RecommendationMobileList from './recommendationMobileList';
 
 export default function CartRecommendations({ city, onOpen, className }) {
@@ -9,13 +10,14 @@ export default function CartRecommendations({ city, onOpen, className }) {
     selectRecommendationPointId(state),
     state.items.some(item => Number(item.count) > 0),
   ]);
-  if (!city || !hasItems || !isRecommendationsEnabled()) return null;
+  const mode = getCartRecommendationMode();
+  if (!city || !hasItems || mode === 'off') return null;
 
   // При смене мобильного брейкпоинта сама корзина переключается между страницей и боковой панелью.
   const limit = getRecommendationLimit();
-  const variant = getRecommendationExperiment()?.variant;
+  const vid = mode === 'experiment' ? getVisitIds().vid : null;
   return <CartRecommendationList
-    key={JSON.stringify([city, pointId, limit, variant])}
+    key={JSON.stringify([city, pointId, limit, mode, vid])}
     city={city}
     limit={limit}
     onOpen={onOpen}
@@ -42,18 +44,22 @@ function CartRecommendationList({ city, limit, onOpen, className }) {
   }, [load, city, limit]);
 
   if (!result?.recommendations.length) return null;
-  const context = { city, recUuid: result.rec_uuid, surface: 'cart_upsell' };
+  const context = {
+    city, recUuid: result.rec_uuid, surface: 'cart_upsell',
+    ...(result.cart_experiment && { cartExperiment: result.cart_experiment }),
+  };
   const list = <RecommendationMobileList
     recommendations={result.recommendations}
     recUuid={result.rec_uuid}
+    cartExperiment={result.cart_experiment}
     limit={limit}
     title="Подобрали для вас"
     variant="cart"
     getCount={item => getExtraCount(items, getExtraItemId(item))}
     onRemove={item => minus(getExtraItemId(item))}
-    onAdd={(item, event, position) => add(item, { ...context, position })}
+    onAdd={(item, event, position) => add(item, { ...context, position: item.issued_position ?? position })}
     onOpen={(item, event, position) => {
-      track({ ...context, itemId: getExtraItemId(item), action: 'opened', position });
+      track({ ...context, itemId: getExtraItemId(item), action: 'opened', position: item.issued_position ?? position });
       onOpen(item);
     }}
   />;
