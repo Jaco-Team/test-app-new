@@ -7,6 +7,8 @@ import { trackAuthClientEvent } from '@/components/api';
 import Typography from '@mui/material/Typography';
 
 const CODE_HINT = {
+  request_unconfirmed:
+    'Не удалось получить ответ сервера. Если поступил звонок, введите последние 4 цифры номера звонящего. Если пришло сообщение, введите 4 цифры из него.',
   sms: 'Введите 4 цифры из СМС',
   telegram: 'Введите 4 цифры из Telegram',
   delivery_uncertain:
@@ -26,6 +28,7 @@ export default function ResetCode({ isMobileAuth = false, flow = 'recovery' }) {
     loginLogin,
     typeAuth,
     authCodeNotice,
+    canChooseAuthChannel,
     timer,
     setTimer,
     toTime,
@@ -37,6 +40,7 @@ export default function ResetCode({ isMobileAuth = false, flow = 'recovery' }) {
     state?.loginLogin,
     state?.typeAuth,
     state?.authCodeNotice,
+    state?.canChooseAuthChannel,
     state?.timer,
     state?.setTimer,
     state?.toTime,
@@ -53,7 +57,8 @@ export default function ResetCode({ isMobileAuth = false, flow = 'recovery' }) {
   const matches = isMobileAuth;
   const hint = CODE_HINT[authCodeNotice || typeAuth] ?? CODE_HINT.sms;
   const resendLabel =
-    typeAuth === 'voice' ? 'Позвонить ещё раз' : 'Отправить ещё раз';
+    authCodeNotice === 'request_unconfirmed' ? 'Запросить код ещё раз' :
+      typeAuth === 'voice' ? 'Позвонить ещё раз' : 'Отправить ещё раз';
   const isLogin = flow === 'login';
   const verifyCode = isLogin ? checkCode : checkRecoveryCode;
 
@@ -141,17 +146,19 @@ export default function ResetCode({ isMobileAuth = false, flow = 'recovery' }) {
         )}
       </div>
 
-      <div className="resetActions">
-        <Typography
-          component="button"
-          type="button"
-          sx={{ border: 0, p: 0, bgcolor: 'transparent' }}
-          className="resetCodeLink"
-          onClick={backToChannel}
-        >
-          Выбрать другой способ
-        </Typography>
-      </div>
+      {canChooseAuthChannel && (
+        <div className="resetActions">
+          <Typography
+            component="button"
+            type="button"
+            sx={{ border: 0, p: 0, bgcolor: 'transparent' }}
+            className="resetCodeLink"
+            onClick={backToChannel}
+          >
+            Выбрать другой способ
+          </Typography>
+        </div>
+      )}
     </div>
   );
 }
