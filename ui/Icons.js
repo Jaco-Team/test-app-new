@@ -71,19 +71,15 @@ export function Search(props) {
 
 export function SvgLogo(props) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="305 103 280 72"
-      {...props}
-    >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="305 103 280 72" {...props}>
       <defs>
         <style>
           {
-            ".cls-1{fill:#939598}.cls-1,.cls-2,.cls-3,.cls-4{stroke-width:0}.cls-2{fill:#da1a32}.cls-3{fill:#bcbec0}.cls-4{fill:#231f20}"
+            '.cls-1{fill:#939598}.cls-1,.cls-2,.cls-3,.cls-4{stroke-width:0}.cls-2{fill:#da1a32}.cls-3{fill:#bcbec0}.cls-4{fill:#231f20}'
           }
         </style>
       </defs>
-      
+
       <path
         d="M341.24 105.58c-9.02 0-17.22 3.48-23.35 9.16-.17.18-.28.42-.28.7 0 .41.25.77.61.93 2.53 1.07 4.91 2.43 7.08 4.04 4.04-4.15 9.68-6.74 15.94-6.74 12.28 0 22.23 9.96 22.23 22.23s-9.95 22.23-22.23 22.23c-1.17 0-2.33-.09-3.45-.26a34.454 34.454 0 0 1-7.42 13.18 1.003 1.003 0 0 0 .43 1.63c3.29 1.05 6.81 1.62 10.45 1.62 18.97 0 34.36-15.38 34.36-34.36s-15.38-34.36-34.36-34.36Z"
         className="cls-1"
@@ -107,7 +103,7 @@ export function SvgLogo(props) {
       <path
         d="M341.24 125.79c0 1.11-.91 2.02-2.02 2.02s-2.02-.91-2.02-2.02a2.02 2.02 0 0 1 4.04 0Z"
         style={{
-          fill: "#fff",
+          fill: '#fff',
           strokeWidth: 0,
         }}
       />
@@ -129,19 +125,15 @@ export function SvgLogo(props) {
 
 export function SvgLogoMobile(props) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="305 103 280 72"
-      {...props}
-    >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="305 103 280 72" {...props}>
       <defs>
         <style>
           {
-            ".cls-1{fill:#939598}.cls-1,.cls-2,.cls-3,.cls-4{stroke-width:0}.cls-2{fill:#da1a32}.cls-3{fill:#bcbec0}.cls-4{fill:#231f20}"
+            '.cls-1{fill:#939598}.cls-1,.cls-2,.cls-3,.cls-4{stroke-width:0}.cls-2{fill:#da1a32}.cls-3{fill:#bcbec0}.cls-4{fill:#231f20}'
           }
         </style>
       </defs>
-      
+
       <path
         d="M341.24 105.58c-9.02 0-17.22 3.48-23.35 9.16-.17.18-.28.42-.28.7 0 .41.25.77.61.93 2.53 1.07 4.91 2.43 7.08 4.04 4.04-4.15 9.68-6.74 15.94-6.74 12.28 0 22.23 9.96 22.23 22.23s-9.95 22.23-22.23 22.23c-1.17 0-2.33-.09-3.45-.26a34.454 34.454 0 0 1-7.42 13.18 1.003 1.003 0 0 0 .43 1.63c3.29 1.05 6.81 1.62 10.45 1.62 18.97 0 34.36-15.38 34.36-34.36s-15.38-34.36-34.36-34.36Z"
         className="cls-1"
@@ -165,7 +157,7 @@ export function SvgLogoMobile(props) {
       <path
         d="M341.24 125.79c0 1.11-.91 2.02-2.02 2.02s-2.02-.91-2.02-2.02a2.02 2.02 0 0 1 4.04 0Z"
         style={{
-          fill: "#fff",
+          fill: '#fff',
           strokeWidth: 0,
         }}
       />
@@ -223,7 +215,7 @@ export function Sale(props) {
   );
 }
 
-export function TimeConfirm(props){
+export function TimeConfirm(props) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -241,7 +233,7 @@ export function TimeConfirm(props){
         d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 6v6M16.24 16.24 12 12"
       ></path>
     </svg>
-  )
+  );
 }
 
 export function Cloud(props) {
@@ -2401,6 +2393,28 @@ export function VectorRightAuthMobile(props) {
           d="M32.417 25L19.518 37.898l-3.315-3.315L25.787 25l-9.584-9.583 3.315-3.316L32.417 25z"
         ></path>
       </g>
+    </svg>
+  );
+}
+
+export function FunnelOutline(props) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M3 4h18l-7 8v7l-4 2v-9L3 4Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { useHomeStore } from '@/components/store.js';
 import Box from '@mui/material/Box';
 
-import FilterAltOutlined from '@mui/icons-material/FilterAltOutlined';
+import { FunnelOutline } from '@/ui/Icons.js';
 
 import useCheckCat from '../hooks';
 import { useCategoryClickReady } from '@/utils/useCategoryClickReady';
@@ -323,9 +323,11 @@ export default function MenuCatMobile({ city }) {
           aria-expanded={isOpenFilter}
           onClick={() => setActiveFilter(!isOpenFilter)}
         >
-          <FilterAltOutlined />
+          <FunnelOutline />
           {selectedFilterCount > 0 && (
-            <span className="filterCount">{selectedFilterCount}</span>
+            <span className="filterCount">
+              <span>{selectedFilterCount}</span>
+            </span>
           )}
         </button>
       </div>

@@ -65,16 +65,21 @@
       justify-content: center;
 
       & svg {
-        width: $MyScale51_mobile;
-        height: $MyScale51_mobile;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        display: block;
 
         & path {
-          fill: currentColor;
+          fill: none;
         }
       }
 
       .filterCount {
         position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         top: -3px;
         right: -3px;
         min-width: 13px;
@@ -89,6 +94,10 @@
           sans-serif;
         text-align: center;
         white-space: nowrap;
+
+        > span {
+          transform: translate(0.5px, 0.5px);
+        }
       }
 
       &:focus-visible {
@@ -100,7 +109,7 @@
         background-color: #dd1a32;
 
         & svg path {
-          fill: #fff;
+          stroke: #fff;
         }
       }
     }
