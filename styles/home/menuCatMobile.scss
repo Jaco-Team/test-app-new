@@ -49,6 +49,12 @@
     }
 
     .filterSVG {
+      position: relative;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      color: #737373;
+      font: inherit;
       flex: 0 0 auto;
       width: $MyScale100_mobile;
       height: $MyScale100_mobile;
@@ -63,8 +69,31 @@
         height: $MyScale51_mobile;
 
         & path {
-          fill: rgba(0, 0, 0, 0.8);
+          fill: currentColor;
         }
+      }
+
+      .filterCount {
+        position: absolute;
+        top: -3px;
+        right: -3px;
+        min-width: 13px;
+        height: 13px;
+        padding: 0 3px;
+        box-sizing: border-box;
+        border-radius: 999px;
+        background: #dd1a32;
+        color: #fff;
+        font:
+          500 9px/13px Roboto,
+          sans-serif;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #dd1a32;
+        outline-offset: 3px;
       }
 
       &.activeFilter {
