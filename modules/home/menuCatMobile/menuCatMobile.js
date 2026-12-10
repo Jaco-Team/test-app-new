@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { useHomeStore } from '@/components/store.js';
 import Box from '@mui/material/Box';
 
-import { Filter } from '@/ui/Icons.js';
+import { FunnelOutline } from '@/ui/Icons.js';
 
 import useCheckCat from '../hooks';
 import { useCategoryClickReady } from '@/utils/useCategoryClickReady';
@@ -43,9 +43,16 @@ export default function MenuCatMobile({ city }) {
   const [pressedCatId, setPressedCatId] = useState(null);
   const [pressedSubId, setPressedSubId] = useState(null);
 
-  const isFilterSelected =
-    badge_filter !== '' || tag_filter !== '' || text_filter !== '';
-  const isFilterIconActive = isOpenFilter || isFilterSelected;
+  const selectedFilterCount = [tag_filter, badge_filter].reduce(
+    (count, value) =>
+      count +
+      (Array.isArray(value)
+        ? new Set(value.filter((id) => id !== '' && id != null)).size
+        : value !== '' && value != null
+          ? 1
+          : 0),
+    0
+  );
 
   const activeID = useCheckCat(category);
   const activeIdNum = Number(activeID?.id) || 0;
@@ -305,14 +312,24 @@ export default function MenuCatMobile({ city }) {
             <span>{item.name}</span>
           </Link>
         ))}
-        <div
-          className={
-            isFilterIconActive ? 'filterSVG activeFilter' : 'filterSVG'
+        <button
+          type="button"
+          className={isOpenFilter ? 'filterSVG activeFilter' : 'filterSVG'}
+          aria-label={
+            selectedFilterCount
+              ? `Фильтры: выбрано ${selectedFilterCount}`
+              : 'Фильтры'
           }
+          aria-expanded={isOpenFilter}
           onClick={() => setActiveFilter(!isOpenFilter)}
         >
-          <Filter />
-        </div>
+          <FunnelOutline />
+          {selectedFilterCount > 0 && (
+            <span className="filterCount">
+              <span>{selectedFilterCount}</span>
+            </span>
+          )}
+        </button>
       </div>
       {displayedSubcategories.length == 0 ? (
         false
