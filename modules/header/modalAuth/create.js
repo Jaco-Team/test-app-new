@@ -44,7 +44,7 @@ export default function Create({ city, isMobileAuth = false }) {
     state?.setActiveModalAlert,
   ]);
 
-  const [deliveryChannel, setDeliveryChannel] = useDeliveryChannel();
+  const [deliveryChannel, setDeliveryChannel, retryIn] = useDeliveryChannel();
   const [checkPolitika, setCheckPolitika] = useState(false);
   const [checkAccord, setCheckAccord] = useState(false);
   const [captchaVisible, setCaptchaVisible] = useState(false);
@@ -55,7 +55,7 @@ export default function Create({ city, isMobileAuth = false }) {
   const captchaSiteKey = process.env.NEXT_PUBLIC_SMARTCAPTCHA_SITE_KEY || '';
   const phoneReady = loginLogin.length === 17;
   const consentsReady = checkPolitika && checkAccord;
-  const canSubmit = phoneReady && consentsReady && !isSending && deliveryChannel !== null;
+  const canSubmit = phoneReady && consentsReady && !isSending && !retryIn && deliveryChannel !== null;
 
   useEffect(() => {
     setAuthIntent('register');
@@ -73,7 +73,7 @@ export default function Create({ city, isMobileAuth = false }) {
   };
 
   const submit = () => {
-    if (isSending || deliveryChannel === null) {
+    if (isSending || retryIn > 0 || deliveryChannel === null) {
       return;
     }
 
@@ -216,7 +216,7 @@ export default function Create({ city, isMobileAuth = false }) {
           }}
         >
           <Typography component="span">
-            {isSending ? 'Отправляем…' : 'Получить код'}
+            {isSending ? 'Отправляем…' : retryIn > 0 ? `Повторить через ${retryIn} с` : 'Получить код'}
           </Typography>
         </div>
 

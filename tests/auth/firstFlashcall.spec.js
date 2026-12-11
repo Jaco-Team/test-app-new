@@ -17,6 +17,10 @@ async function mockAuth(page, reply) {
       requests.push(body);
       response = await reply(body, requests.length);
     }
+    if (response === 'disconnect') return route.abort('connectionreset');
+    if (response?.httpStatus) {
+      return route.fulfill({status: response.httpStatus, headers: {'access-control-expose-headers': 'Retry-After', ...response.headers}, json: response.body});
+    }
     await route.fulfill({ json: response });
   });
   return requests;
@@ -215,4 +219,64 @@ test('поздний ответ закрытой формы не открыва�
   await form.getByRole('button', { name: 'Получить код' }).click();
   await expect(form.getByText(/последние 4 цифры номера/)).toBeVisible();
   expect(requests.map((r) => r.number)).toEqual([phone, secondPhone]);
+});
+
+test('после обрыва ответа без пароля можно ввести уже полученный код без повторной отправки', async ({ page }) => {
+  const requests = await mockAuth(page, body => body.type === 'check_profile'
+    ? { st: false, text: 'Тестовый код отклонён' } : 'disconnect');
+  const form = await openForm(page, 390);
+  await form.getByLabel('Телефон').fill(phone);
+  await form.getByRole('button', {name: 'Получить код'}).click();
+  await expect(form.locator('.resetCodeHint')).toHaveText(/Не удалось получить ответ сервера/);
+  await expect(form.getByRole('button', {name: 'Выбрать другой способ'})).toHaveCount(0);
+  await expect(form.getByText(/Запросить код ещё раз через/)).toBeVisible();
+  expect(requests.map(r => [r.type, r.delivery_channel])).toEqual([['create_profile', 'auto']]);
+  await form.locator('.resetCodeCell').first().pressSequentially('1234');
+  await expect.poll(() => requests.length).toBe(2);
+  expect(requests[1]).toMatchObject({type: 'check_profile', cod: '1234'});
+});
+
+test('после ошибки шлюза выбор определяет сервер при явном повторном запросе', async ({ page }) => {
+  const requests = await mockAuth(page, (body, index) => {
+    if (index === 1) return {httpStatus: 504, headers: {'retry-after': '1'}, body: {message: 'Gateway timeout'}};
+    return body.delivery_channel === 'auto' ? choice : {st: true, type: 'telegram', retry_after: 30};
+  });
+  const form = await openForm(page, 390, 'recovery');
+  await form.getByLabel('Телефон').fill(phone);
+  const submit = form.getByRole('button', {name: 'Получить код'});
+  await submit.click();
+  await expect(form.locator('.resetCodeHint')).toHaveText(/Не удалось получить ответ сервера/);
+  // Никакой отправки по таймеру или при возврате к номеру.
+  await form.getByRole('button', {name: 'Запросить код ещё раз'}).click();
+  await expect(form.getByRole('radio')).toHaveCount(0);
+  expect(requests).toHaveLength(1);
+  await submit.click();
+  await form.getByRole('radio', {name: 'Telegram'}).click();
+  expect(requests.map(r => r.delivery_channel)).toEqual(['auto', 'auto']);
+  await submit.click();
+  await expect(form.locator('.resetCodeHint')).toHaveText('Введите 4 цифры из Telegram');
+  expect(requests.map(r => r.delivery_channel)).toEqual(['auto', 'auto', 'telegram']);
+});
+
+test('при отказе проверки и ограничении отправки форма сохраняет номер и соблюдает паузу', async ({ page }) => {
+  const requests = await mockAuth(page, (_body, index) => index === 1
+    ? {httpStatus: 403, body: {st: false, text: 'Вы не прошли капчу'}}
+    : {httpStatus: 429, headers: {'retry-after': '5'}, body: {message: 'Too many requests'}});
+  const form = await openForm(page, 390);
+  const phoneInput = form.getByLabel('Телефон');
+  const submit = form.getByRole('button', {name: 'Получить код'});
+  await phoneInput.fill(phone);
+  await submit.click();
+  const alert = page.locator('.modalAlertMobile:visible');
+  await expect(alert).toContainText('Вы не прошли капчу');
+  await alert.getByRole('button').click();
+  await expect(phoneInput).toBeVisible();
+  await expect(form.locator('.resetCodeCell')).toHaveCount(0);
+  await submit.click();
+  await expect(alert).toContainText('Слишком много запросов');
+  await alert.getByRole('button').click();
+  await expect(form.getByRole('button', {name: /Повторить через/})).toBeDisabled();
+  await phoneInput.press('Enter');
+  await expect(form.getByRole('radio')).toHaveCount(0);
+  expect(requests).toHaveLength(2);
 });

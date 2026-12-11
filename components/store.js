@@ -644,6 +644,7 @@ export const useHeaderStoreNew = reuseHotStore(
       smsResendTimer: 89,
       canChooseAuthChannel: false,
       authCodeRequest: null,
+      authRetryAt: 0,
       recoveryResetToken: '',
       // 'recovery' | 'register': общий сценарий «сначала код, потом пароль» (восстановление и регистрация).
       authIntent: 'recovery',
@@ -763,6 +764,7 @@ export const useHeaderStoreNew = reuseHotStore(
             loginLogin: '',
             pwdLogin: '',
             canChooseAuthChannel: false,
+            authRetryAt: 0,
             authCodeRequest: null,
           });
         }
@@ -824,6 +826,7 @@ export const useHeaderStoreNew = reuseHotStore(
           set({
             loginLogin: data,
             canChooseAuthChannel: false,
+            authRetryAt: 0,
             authCodeRequest: null,
           });
         } else {
@@ -1156,20 +1159,22 @@ export const useHeaderStoreNew = reuseHotStore(
 
           const uncertainSms =
             json?.error_code === 'delivery_uncertain' && json.type === 'sms';
-          if (json?.st === true || json?.code_sent === true || uncertainSms) {
+          const unconfirmed = json?.error_code === 'otp_request_unconfirmed';
+          if (json?.st === true || json?.code_sent === true || uncertainSms || unconfirmed) {
             const seconds = smsResendSeconds(json);
             const channel = String(
               json.type || data.delivery_channel
             ).toLowerCase();
             set({
-              canChooseAuthChannel: true,
-              authCodeNotice: uncertainSms
+              canChooseAuthChannel: unconfirmed ? get().canChooseAuthChannel : true,
+              authRetryAt: 0,
+              authCodeNotice: unconfirmed ? 'request_unconfirmed' : uncertainSms
                 ? 'delivery_uncertain'
                 : channel === 'voice' && json.sms_fallback === true
                   ? 'sms_fallback'
                   : null,
               typeAuth:
-                channel === 'flashcall' || channel === 'auto' ? 'voice' : channel,
+                unconfirmed ? null : channel === 'flashcall' || channel === 'auto' ? 'voice' : channel,
               errTextAuth: '',
               errTitle: '',
               errText1: '',
@@ -1191,7 +1196,11 @@ export const useHeaderStoreNew = reuseHotStore(
           }
 
           const message = json?.text || 'Не удалось получить код. Попробуйте позже.';
-          set({ errTextAuth: message });
+          const retryAfter = Number(json?.retry_after);
+          set({
+            errTextAuth: message,
+            authRetryAt: Number.isSafeInteger(retryAfter) && retryAfter > 0 ? Date.now() + retryAfter * 1000 : 0,
+          });
           get().setActiveModalAlert(true, message, false);
           return false;
         } catch {

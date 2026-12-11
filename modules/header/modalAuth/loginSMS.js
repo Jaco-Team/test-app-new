@@ -44,7 +44,7 @@ export default function LoginSMS({ isMobileAuth = false }) {
     state?.setActiveModalAlert,
   ]);
 
-  const [deliveryChannel, setDeliveryChannel] = useDeliveryChannel();
+  const [deliveryChannel, setDeliveryChannel, retryIn] = useDeliveryChannel();
   const [captchaVisible, setCaptchaVisible] = useState(false);
   const [captchaKey, setCaptchaKey] = useState(0);
   const [isSending, setIsSending] = useState(false);
@@ -52,7 +52,7 @@ export default function LoginSMS({ isMobileAuth = false }) {
   const matches = isMobileAuth;
   const captchaSiteKey = process.env.NEXT_PUBLIC_SMARTCAPTCHA_SITE_KEY || '';
   const phoneReady = loginLogin.length === 17;
-  const canSubmit = phoneReady && !isSending && deliveryChannel !== null;
+  const canSubmit = phoneReady && !isSending && !retryIn && deliveryChannel !== null;
 
   const send = async (captchaToken = '') => {
     setIsSending(true);
@@ -74,7 +74,7 @@ export default function LoginSMS({ isMobileAuth = false }) {
   };
 
   const submit = () => {
-    if (isSending || deliveryChannel === null) {
+    if (isSending || retryIn > 0 || deliveryChannel === null) {
       return;
     }
 
@@ -197,7 +197,7 @@ export default function LoginSMS({ isMobileAuth = false }) {
           }}
         >
           <Typography component="span">
-            {isSending ? 'Отправляем…' : 'Получить код'}
+            {isSending ? 'Отправляем…' : retryIn > 0 ? `Повторить через ${retryIn} с` : 'Получить код'}
           </Typography>
         </div>
 
