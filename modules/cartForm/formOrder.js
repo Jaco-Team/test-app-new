@@ -68,7 +68,8 @@ import {
   setLocalStorageItem,
 } from '@/utils/browserStorage';
 import { switchCity } from '@/utils/switchCity';
-import { useCartPaymentOptions } from '@/utils/sbpPriorityExperiment';
+import { cartPaymentOptions } from '@/utils/cartPaymentOptions';
+import { useSbpDefaultPayment } from '@/utils/sbpDefaultExperiment';
 
 const dopText_2 =
   'Блюда могут содержать ингредиенты, обладающие аллергенными свойствами. Если у вас есть аллергия на какой-либо продукт, пожалуйста, уточняйте состав в меню или на кассе. Обратите внимание, что мы не можем исключить или заменить ингредиенты, но с удовольствием поможем выбрать блюдо с подходящим составом.';
@@ -232,13 +233,19 @@ export default function FormOrder({ cityName, isCartPage = false }) {
 
   const [saveUserActions] = useProfileStore((state) => [state.saveUserActions]);
   const [getItem] = useHomeStore((state) => [state.getItem]);
-  const { paymentOptions, paymentLabel } = useCartPaymentOptions({
-    open: !isMobileOrder && open && nameList === 'pay',
+  const { paymentOptions, paymentLabel } = cartPaymentOptions({
     typeOrder,
     userId: userInfo?.id,
+  });
+  useSbpDefaultPayment({
+    typeOrder,
+    typePay,
+    setTypePay,
+    userId: userInfo?.id,
+    email: userInfo?.mail,
     token,
     city: thisCity,
-    pointId: typeOrder === 'pic' ? orderPic?.id : orderAddr?.point_id,
+    pointId: orderAddr?.point_id,
   });
   const visibleList = nameList === 'pay' ? paymentOptions : list;
 
@@ -248,10 +255,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     }
   }, [isMobileOrder, open, nameList]);
 
-  const [plus, minus] = useCartStore((state) => [
-    state.plus,
-    state.minus,
-  ]);
+  const [plus, minus] = useCartStore((state) => [state.plus, state.minus]);
   const cartExtraGroups = useMemo(
     () => getCartExtraGroups(dopListCart),
     [dopListCart]
@@ -774,9 +778,10 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     }
   }
 
-  const subtotal = checkPromo?.st && itemsOffDops.length
-    ? (allPrice ?? allPriceWithoutPromo_new)
-    : allPriceWithoutPromo_new;
+  const subtotal =
+    checkPromo?.st && itemsOffDops.length
+      ? (allPrice ?? allPriceWithoutPromo_new)
+      : allPriceWithoutPromo_new;
 
   let date = new Date();
   let hours = date.getHours();

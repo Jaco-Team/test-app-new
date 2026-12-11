@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { BREAKPOINTS } from '@/utils/breakpoints';
-import { useCartPaymentOptions } from '@/utils/sbpPriorityExperiment';
+import { cartPaymentOptions } from '@/utils/cartPaymentOptions';
 
 import {
   useCartStore,
   useCitiesStore,
-  useHeaderStoreNew,
   useProfileStore,
 } from '@/components/store.js';
 
@@ -29,7 +28,10 @@ const type_pred = [
 ];
 
 export default function CartMenuMobile({ cityName }) {
-  const [pointListLoadState, loadPointList] = useCartStore((state) => [state.pointListLoadState, state.loadPointList]);
+  const [pointListLoadState, loadPointList] = useCartStore((state) => [
+    state.pointListLoadState,
+    state.loadPointList,
+  ]);
   const [list, setList] = useState([]);
   const [id, setId] = useState(null);
 
@@ -85,15 +87,10 @@ export default function CartMenuMobile({ cityName }) {
     state.userInfo,
   ]);
 
-  const token = useHeaderStoreNew((state) => state.token);
   const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.mobileMax}px)`);
-  const { paymentOptions, paymentLabel } = useCartPaymentOptions({
-    open: mobile && openMenuCart && nameList === 'pay',
+  const { paymentOptions, paymentLabel } = cartPaymentOptions({
     typeOrder,
     userId: userInfo?.id,
-    token,
-    city: thisCity,
-    pointId: typeOrder === 'pic' ? orderPic?.id : orderAddr?.point_id,
   });
   const visibleList = nameList === 'pay' ? paymentOptions : list;
 
@@ -105,7 +102,9 @@ export default function CartMenuMobile({ cityName }) {
 
   useEffect(() => {
     if (nameList === 'point') {
-      let points = (Array.isArray(pointList) ? pointList : []).filter((point) => point.name_ru === thisCityRu);
+      let points = (Array.isArray(pointList) ? pointList : []).filter(
+        (point) => point.name_ru === thisCityRu
+      );
 
       points.push({ name: 'Выбрать на карте', id: points.length + 1 });
 
@@ -121,7 +120,6 @@ export default function CartMenuMobile({ cityName }) {
     if (nameList === 'time') {
       setList(type_pred);
     }
-
   }, [nameList, thisCityRu, orderPic, orderAddr, addrList, pointList]);
 
   useEffect(() => {
@@ -180,7 +178,8 @@ export default function CartMenuMobile({ cityName }) {
       thisCity &&
       thisCity?.length > 0 &&
       nameList == 'addr' &&
-      Array.isArray(addrList) && addrList.length == 0
+      Array.isArray(addrList) &&
+      addrList.length == 0
     ) {
       getMySavedAddr(thisCity);
     }
@@ -263,7 +262,9 @@ export default function CartMenuMobile({ cityName }) {
                                 {item.addr_name + ', '}
                               </span>
                             ) : null}
-                            {nameList === 'pay' ? paymentLabel(item) : item?.name}
+                            {nameList === 'pay'
+                              ? paymentLabel(item)
+                              : item?.name}
                           </span>
                           {nameList === 'addr' && parseInt(item?.is_main) ? (
                             <span className="circle">
