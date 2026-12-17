@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 
 import { winterPreviewPath, winterThemeEnabled } from './winterTheme';
 
-const Snowfall = dynamic(() => import('./Snowfall'), { ssr: false });
+const HeaderSnowfall = dynamic(() => import('./HeaderSnowfall'), { ssr: false });
 
 const settings = {
   shape: 'mixed',
@@ -20,5 +20,5 @@ export default function SiteSnowfall() {
   const allowMotion = useMediaQuery('(prefers-reduced-motion: no-preference)');
   if (!winterThemeEnabled || !allowMotion || pathname === winterPreviewPath) return null;
 
-  return <Snowfall settings={settings} />;
+  return <HeaderSnowfall settings={settings} />;
 }

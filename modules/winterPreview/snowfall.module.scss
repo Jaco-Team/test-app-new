@@ -9,6 +9,12 @@
 .snowfall {
   position: absolute;
   z-index: -1;
+  overflow: hidden;
+
+  canvas {
+    position: absolute;
+    top: 0;
+  }
 }
 
 .fullscreen {

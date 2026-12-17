@@ -1,9 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { loadSnowSprites, snowShapes } from './snowShapes';
+import { loadSnowSprites } from './snowShapes';
+import { flakeRadius, makeFlake, snowFlow } from './snowMotion';
 import styles from './snowfall.module.scss';
-
-const TURN = Math.PI * 2;
-const MAX_FLAKES = 240;
 
 function mountSnow(canvas) {
   const ctx = canvas.getContext('2d');
@@ -17,40 +15,23 @@ function mountSnow(canvas) {
   let previousDensity;
   let spawnCredit = 0;
 
-  function makeFlake(y) {
-    // В каждой семёрке представлены все формы в случайном порядке.
-    if (!remainingShapes.length) remainingShapes.push(...snowShapes);
-    const index = Math.floor(Math.random() * remainingShapes.length);
-    const [shape] = remainingShapes.splice(index, 1);
-    return {
-      x: Math.random() * width,
-      y,
-      depth: 0.55 + Math.random() * 0.8,
-      angle: Math.random() * TURN,
-      spin: (Math.random() - 0.5) * 0.9,
-      shape: shape.id,
-    };
-  }
-
   function draw(delta = 0) {
     if (!sprites || !settings || !width || !height || document.hidden) return;
-    const { density, intensity, size, speed, direction, shape } = settings;
-    const area = width * height;
-    const capacity = Math.min(MAX_FLAKES, Math.max(8, Math.round(area * (density + 1) / 60000)));
-    const fallSpeed = 18 + speed * 13;
-    const wind = Math.tan(direction * Math.PI / 180);
+    const { density, intensity, size, shape } = settings;
+    const { capacity, initialCount, fallSpeed, wind } = snowFlow(width, height, settings);
 
     // При открытии и увеличении плотности снег уже виден по всей высоте окна.
     if (previousDensity === undefined || density > previousDensity) {
-      const initialCount = Math.ceil(capacity * Math.min(1, 0.26 + intensity * 0.085));
-      while (flakes.length < initialCount) flakes.push(makeFlake(Math.random() * height));
+      while (flakes.length < initialCount) {
+        flakes.push(makeFlake(width, Math.random() * height, remainingShapes));
+      }
     }
     previousDensity = density;
     if (flakes.length > capacity) flakes.length = capacity;
 
     spawnCredit += delta * (capacity * fallSpeed / height) * (0.25 + intensity * 0.2);
     const arrivals = Math.min(Math.floor(spawnCredit), capacity - flakes.length);
-    for (let i = 0; i < arrivals; i++) flakes.push(makeFlake(-20));
+    for (let i = 0; i < arrivals; i++) flakes.push(makeFlake(width, -20, remainingShapes));
     spawnCredit %= 1;
 
     ctx.clearRect(0, 0, width, height);
@@ -68,11 +49,11 @@ function mountSnow(canvas) {
       if (f.x > width + 24) f.x -= width + 48;
 
       const shapeId = shape === 'mixed' ? f.shape : shape;
-      const radius = (2 + size * 1.1) * f.depth * 1.25;
+      const radius = flakeRadius(size, f.depth);
       ctx.save();
       ctx.translate(f.x, f.y);
       ctx.rotate(f.angle);
-      ctx.globalAlpha = Math.min(0.98, 0.42 + f.depth * 0.38);
+      ctx.globalAlpha = f.opacity;
       ctx.drawImage(sprites.get(shapeId) || sprites.get('crystal'), -radius, -radius, radius * 2, radius * 2);
       ctx.restore();
     }
@@ -136,7 +117,7 @@ function mountSnow(canvas) {
   };
 }
 
-export default function Snowfall({ settings, paused = false, fullscreen = false }) {
+export default function Snowfall({ settings, paused }) {
   const canvas = useRef(null);
   const snow = useRef(null);
 
@@ -149,6 +130,5 @@ export default function Snowfall({ settings, paused = false, fullscreen = false 
     snow.current?.update(settings, paused);
   }, [settings, paused]);
 
-  const className = fullscreen ? styles.fullscreen : styles.snowfall;
-  return <canvas ref={canvas} className={className} aria-hidden="true" />;
+  return <canvas ref={canvas} className={styles.fullscreen} aria-hidden="true" />;
 }
