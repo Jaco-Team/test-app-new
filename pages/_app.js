@@ -104,8 +104,6 @@ import {
 
 import Header from '@/components/header';
 import RecommendationToast from '@/modules/recommendations/recommendationToast';
-import SiteSnowfall from '@/modules/winterPreview/SiteSnowfall';
-import { winterPreviewPath, winterThemeEnabled } from '@/modules/winterPreview/winterTheme';
 import { useProfileStore } from '@/components/store';
 import {
   INTERNET_ISSUE_EVENT_NAME,
@@ -424,9 +422,6 @@ export default function MyApp({ Component, pageProps }) {
     pageProps?.statusCode !== 500 &&
     typeof city !== 'undefined' &&
     Boolean(pageProps?.data1?.page);
-  const showSnow =
-    winterThemeEnabled &&
-    (router.pathname === '/' || (showHeader && router.pathname !== winterPreviewPath));
   const yandexMapsSuggestKey = process.env.NEXT_PUBLIC_YANDEX_TOKEN_SUGGEST;
   const yandexMapsScriptSrc = `https://api-maps.yandex.ru/2.1/?apikey=${encodeURIComponent(
     process.env.NEXT_PUBLIC_YANDEX_TOKEN_MAP || ''
@@ -663,7 +658,6 @@ export default function MyApp({ Component, pageProps }) {
           {...pageProps}
         />
       </ClientMetricaProvider>
-      {showSnow && <SiteSnowfall />}
       <RecommendationToast />
     </>
   );

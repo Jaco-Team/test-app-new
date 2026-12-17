@@ -151,7 +151,7 @@ export default function WinterPreview({ children }) {
           <span data-snow-ground />
         </div>
       </div>
-      <Snowfall settings={settings} paused={paused} />
+      <Snowfall settings={settings} paused={paused} fullscreen />
       <div
         className={styles.controls}
         onKeyDown={(event) => {

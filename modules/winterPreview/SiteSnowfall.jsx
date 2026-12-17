@@ -1,5 +1,8 @@
 import useMediaQuery from '@mui/material/useMediaQuery';
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/router';
+
+import { winterPreviewPath, winterThemeEnabled } from './winterTheme';
 
 const Snowfall = dynamic(() => import('./Snowfall'), { ssr: false });
 
@@ -13,6 +16,9 @@ const settings = {
 };
 
 export default function SiteSnowfall() {
+  const { pathname } = useRouter();
   const allowMotion = useMediaQuery('(prefers-reduced-motion: no-preference)');
-  return allowMotion ? <Snowfall settings={settings} /> : null;
+  if (!winterThemeEnabled || !allowMotion || pathname === winterPreviewPath) return null;
+
+  return <Snowfall settings={settings} />;
 }

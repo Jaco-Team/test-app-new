@@ -17,6 +17,7 @@ import BasketIconHeaderMobile from '../basket/basketIconHeaderMobile';
 import ProfileIconHeaderMobile from '../profile/profileIconHeaderMobile';
 
 import HeaderLogo from './HeaderLogo';
+import SiteSnowfall from '@/modules/winterPreview/SiteSnowfall';
 
 import { reachGoal } from '@/utils/metrika'; 
 
@@ -62,6 +63,7 @@ export default memo(function NavBarMobile({ city, cityRu }) {
 
   return (
     <AppBar position="fixed" className="headerMobile" elevation={2} onClick={close} sx={{ display: { xs: 'flex', md: 'flex', lg: 'none' } }}>
+      <SiteSnowfall />
       <Toolbar>
         <HeaderLogo city={city} activePage={activePage} mobile />
         <>

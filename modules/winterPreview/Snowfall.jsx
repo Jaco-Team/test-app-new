@@ -136,7 +136,7 @@ function mountSnow(canvas) {
   };
 }
 
-export default function Snowfall({ settings, paused = false }) {
+export default function Snowfall({ settings, paused = false, fullscreen = false }) {
   const canvas = useRef(null);
   const snow = useRef(null);
 
@@ -149,5 +149,6 @@ export default function Snowfall({ settings, paused = false }) {
     snow.current?.update(settings, paused);
   }, [settings, paused]);
 
-  return <canvas ref={canvas} className={styles.snowfall} aria-hidden="true" />;
+  const className = fullscreen ? styles.fullscreen : styles.snowfall;
+  return <canvas ref={canvas} className={className} aria-hidden="true" />;
 }

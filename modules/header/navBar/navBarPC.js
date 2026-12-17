@@ -16,6 +16,7 @@ import {
 
 import { scroller } from 'react-scroll';
 import HeaderLogo from './HeaderLogo';
+import SiteSnowfall from '@/modules/winterPreview/SiteSnowfall';
 
 import {
   useHeaderStoreNew,
@@ -298,6 +299,7 @@ export default React.memo(function NavBarPC({ city, cityRu, catList = [] }) {
         elevation={2}
         onClick={handleClose}
       >
+        <SiteSnowfall />
         <Toolbar>
           <div>
             <HeaderLogo city={city} activePage={activePage} />
