@@ -8,6 +8,7 @@ import Cookies from 'js-cookie';
 import { api } from '@/components/api';
 import Meta from '@/components/meta';
 import StructuredData from '@/components/structuredData';
+import { winterLogoSrc, winterThemeEnabled } from '@/modules/winterPreview/winterTheme';
 import {
   organizationSchema,
   schemaGraph,
@@ -150,10 +151,10 @@ export default function CitySelectionPage({
         >
           <Image
             className={styles.logo}
-            src="/Jaco-Logo-PC.png"
+            src={winterThemeEnabled ? winterLogoSrc : '/Jaco-Logo-PC.png'}
             width={250}
-            height={60}
-            priority
+            height={winterThemeEnabled ? 72 : 60}
+            preload
             alt="Жако"
           />
 

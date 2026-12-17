@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { loadSnowSprites, snowShapes } from './snowShapes';
+import styles from './snowfall.module.scss';
 
 const TURN = Math.PI * 2;
 const MAX_FLAKES = 240;
@@ -135,7 +136,7 @@ function mountSnow(canvas) {
   };
 }
 
-export default function Snowfall({ settings, paused, className }) {
+export default function Snowfall({ settings, paused = false }) {
   const canvas = useRef(null);
   const snow = useRef(null);
 
@@ -148,5 +149,5 @@ export default function Snowfall({ settings, paused, className }) {
     snow.current?.update(settings, paused);
   }, [settings, paused]);
 
-  return <canvas ref={canvas} className={className} aria-hidden="true" />;
+  return <canvas ref={canvas} className={styles.snowfall} aria-hidden="true" />;
 }

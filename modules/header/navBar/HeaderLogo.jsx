@@ -3,12 +3,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Link as ScrollLink } from 'react-scroll';
 
+import {
+  winterLogoSrc,
+  winterPreviewPath,
+  winterThemeEnabled,
+} from '@/modules/winterPreview/winterTheme';
 import { SvgLogo } from '@/ui/Icons.js';
 
 export default memo(function HeaderLogo({ city, activePage, mobile = false }) {
   const { pathname } = useRouter();
   const className = mobile ? undefined : 'logoHeaderPC';
-  const logo = pathname === '/[city]/winter-preview' ? (
+  const logo = winterThemeEnabled || pathname === winterPreviewPath ? (
     <svg
       viewBox="305 103 280 72"
       width="100%"
@@ -19,7 +24,7 @@ export default memo(function HeaderLogo({ city, activePage, mobile = false }) {
     >
       {/* Края знака и базовая линия букв совпадают с обычным логотипом. */}
       <image
-        href="/images/jaco-winter-logo.svg"
+        href={winterLogoSrc}
         x="306.39"
         y="92.19"
         width="265.54"
