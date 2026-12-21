@@ -35,9 +35,14 @@ bundles; отдельная OAuth-интеграция GitHub для расши�
 коммитов через GitHub-интеграцию (`setCommits`) не включена.
 
 Локальная сборка по умолчанию ничего не загружает. Старые локальные токены Sentry
-Cloud не используются для self-hosted. После загрузки карты удаляются; Docker
-дополнительно удаляет оставшиеся `.map` до копирования runtime-образа.
-Ошибка создания release или загрузки карт останавливает CI, включая ответы 401.
+Cloud не используются для self-hosted. В `next.config.mjs` задан
+`turbopack.debugIds: false`: в Next.js 16 нативная вставка `debugIds` в Turbopack
+сдвигает код чанков на две строки без сдвига `.js.map` (`js_invalid_sourcemap_location`
+на `row: 3`), поэтому вставку `debugId` и коррекцию карт выполняет загрузчик
+`@sentry/nextjs` после компиляции (`injectDebugIds`). После загрузки карты
+удаляются; Docker дополнительно удаляет оставшиеся `.map` до копирования
+runtime-образа. Ошибка создания release или загрузки карт останавливает CI,
+включая ответы 401.
 
 Workflow `Site Sentry validation` проверяет загрузку на отдельной ветке
 `setup/site-sentry-selfhost` и может быть запущен вручную из `main` после слияния.
@@ -88,12 +93,21 @@ SDK 11 использует `traceLifecycle: stream`: очистка span вып
 очищается. Сохранение ресурсов предыдущей сборки и маршрутизация старых
 `/_next/data/<buildId>/` требуют отдельной проверки конфигурации выпуска.
 
-Из error feed исключены ошибки загрузки конкретных аналитических скриптов
-Mail.ru, VK Retargeting (`/js/api/openapi.js`) и `mc.yandex.by`. Ошибки ЮKassa,
-Яндекс Карт и остальных скриптов `yastatic.net` продолжают отправляться.
-`Permissions::query`, `fireChangeEvent` и `notifyReadyEvent` без подтверждённого
-источника не подавляются. Их количество не равно числу пострадавших клиентов.
+Из error feed исключены ошибки загрузки аналитических скриптов Mail.ru (включая
+runtime `TypeError` по `downlink` из `top-fwz1.mail.ru/js/code.js`), VK Retargeting
+(`/js/api/openapi.js`), `mc.yandex.ru` / `mc.yandex.com` / `mc.yandex.by`,
+`abt.s3.yandex.net`, рекламных пикселей `ymigms14as.ru` и `zmstat.com`, а также
+ресурсов браузерных расширений (`chrome-extension://`, `moz-extension://`,
+`safari-web-extension://`). Теги `<img>` и SVG `<image>` (с разбором
+`SVGAnimatedString` через `baseVal`/`animVal`) не генерируют сообщений о сбое
+ресурса. Всплески `ChunkLoadError` дедуплицируются окном 15 с на маршрут
+(`['chunk-load-error', pagePath]`). Ошибки ЮKassa, Яндекс Карт, SmartCaptcha и
+Passport SDK на `yastatic.net` продолжают отправляться. `Permissions::query`,
+`fireChangeEvent` и `notifyReadyEvent` без подтверждённого источника не
+подавляются. Их количество не равно числу пострадавших клиентов.
 
-Ожидание Яндекс Карт ограничено общим сроком, включая фазу `ymaps.ready`;
-поздний callback после таймаута не меняет результат. Регрессии проверяются
-командой `npx vitest run --config tests/monitoring/vitest.config.mjs`.
+Скрипт `api-maps.yandex.ru/2.1/` загружается лениво через `ensureYMapsLoaded()`
+только при открытии страниц и модальных окон с картой. Ожидание Яндекс Карт
+ограничено общим сроком, включая фазу `ymaps.ready`; при offline или переводе
+вкладки в `hidden` таймаут загрузки карты не отправляется как ошибка сервиса.
+Регрессии проверяются командой `npx vitest run --config tests/monitoring/vitest.config.mjs`.

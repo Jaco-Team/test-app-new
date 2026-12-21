@@ -139,24 +139,71 @@ function getResourceDebugContext(
   };
 }
 
+export function getTargetResourceUrl(target) {
+  if (!target) {
+    return '';
+  }
+
+  if (typeof target.currentSrc === 'string' && target.currentSrc) {
+    return target.currentSrc;
+  }
+
+  if (typeof target.src === 'string' && target.src) {
+    return target.src;
+  }
+
+  const href = target.href;
+  if (typeof href === 'string' && href) {
+    return href;
+  }
+
+  // У SVG-элементов (<image>, <use>, <a>) свойство href — объект SVGAnimatedString.
+  if (href && typeof href === 'object') {
+    if (typeof href.baseVal === 'string' && href.baseVal) {
+      return href.baseVal;
+    }
+    if (typeof href.animVal === 'string' && href.animVal) {
+      return href.animVal;
+    }
+  }
+
+  if (typeof target.getAttribute === 'function') {
+    return (
+      target.getAttribute('href') ||
+      target.getAttribute('xlink:href') ||
+      target.getAttribute('src') ||
+      ''
+    );
+  }
+
+  return '';
+}
+
 function shouldSkipResourceSentryByTag(tagName) {
-  return tagName === 'img';
+  return tagName === 'img' || tagName === 'image';
 }
 
 const IGNORED_RESOURCE_LOAD_HOST_SUFFIXES = [
   'telegram.org',
   'mc.yandex.ru',
+  'mc.yandex.com',
   'abt.s3.yandex.net',
+  'ymigms14as.ru',
+  'zmstat.com',
 ];
 
 const IGNORED_RESOURCE_LOAD_URL_PATTERNS = [
+  /^(?:chrome|moz|safari-web)-extension:\/\//i,
   /^https?:\/\/(?:[^/]+\.)?telegram\.org\/js\/pixel\.js(?:[?#]|$)/i,
   /^https?:\/\/mc\.yandex\.ru\//i,
+  /^https?:\/\/mc\.yandex\.com\//i,
   /^https?:\/\/abt\.s3\.yandex\.net\//i,
   /^https?:\/\/mc\.yandex\.by\//i,
   /^https?:\/\/top-fwz1\.mail\.ru\/js\/(?:code|dyn-goal-config)\.js(?:[?#]|$)/i,
   /^https?:\/\/privacy-cs\.mail\.ru\/static\/sync-loader\.js(?:[?#]|$)/i,
   /^https?:\/\/vk\.com\/js\/api\/openapi\.js(?:[?#]|$)/i,
+  /^https?:\/\/(?:[^/]+\.)?ymigms14as\.ru\//i,
+  /^https?:\/\/(?:[^/]+\.)?zmstat\.com\//i,
 ];
 
 function matchesIgnoredResourceHost(resourceHost) {
@@ -218,6 +265,31 @@ function isInvalidResourceUrl(resourceUrl) {
 
 export const INTERNET_ISSUE_EVENT_NAME = 'jaco:internet-issue';
 const INTERNET_ISSUE_DEDUP_WINDOW_MS = 15000;
+const CHUNK_SENTRY_DEDUP_WINDOW_MS = 15000;
+
+export function shouldCaptureChunkLoadSentry(
+  pagePath = '',
+  windowMs = CHUNK_SENTRY_DEDUP_WINDOW_MS
+) {
+  if (typeof window === 'undefined') {
+    return true;
+  }
+
+  const key = String(pagePath || window.location?.pathname || 'unknown');
+  const now = Date.now();
+  const previousTs = window.__JACO_CHUNK_SENTRY_CACHE?.[key] || 0;
+
+  if (previousTs > 0 && now - previousTs < windowMs) {
+    return false;
+  }
+
+  window.__JACO_CHUNK_SENTRY_CACHE = {
+    ...(window.__JACO_CHUNK_SENTRY_CACHE || {}),
+    [key]: now,
+  };
+
+  return true;
+}
 
 export function isCustomSentryMonitoringEnabled() {
   const rawValue = process.env.NEXT_PUBLIC_SENTRY_CUSTOM_MONITORING_ENABLED;
@@ -348,11 +420,13 @@ const IGNORED_INJECTED_SCRIPT_FRAME_PATTERNS = [
   /app:\/\/\/src\/mediafilter\.generic-wrapper(?:\.min)?\.js/i,
   /app:\/\/\/static\/sync-loader\.js/i,
   /app:\/\/\/src\/setup\.js/i,
+  /^(?:https?:\/\/top-fwz1\.mail\.ru|app:\/\/)\/js\/code\.js(?:[?#].*)?$/im,
 ];
 
 const IGNORED_INJECTED_SCRIPT_ERROR_PATTERNS = [
   /failed to execute 'postmessage' on 'window': htmliframeelement object could not be cloned/i,
   /htmliframeelement object could not be cloned/i,
+  /cannot read propert(?:ies of (?:null|undefined) \(reading 'downlink'\)|y 'downlink' of (?:null|undefined))/i,
 ];
 
 function getSentryExceptionFrames(event) {
@@ -499,7 +573,7 @@ export function installGlobalSentryHandlers(Sentry) {
       const target = event?.target;
 
       if (target && target !== window) {
-        const resourceUrl = target.currentSrc || target.src || target.href;
+        const resourceUrl = getTargetResourceUrl(target);
 
         if (!resourceUrl) {
           return;
@@ -531,20 +605,25 @@ export function installGlobalSentryHandlers(Sentry) {
         };
 
         if (normalizedResourceUrl.includes('/_next/static/')) {
-          const chunkError = new Error(
-            `Failed to load Next.js asset: ${normalizedResourceUrl}`
-          );
-          chunkError.name = 'ChunkLoadError';
+          if (shouldCaptureChunkLoadSentry(resourceDebugContext.pagePath)) {
+            const chunkError = new Error(
+              `Failed to load Next.js asset: ${normalizedResourceUrl}`
+            );
+            chunkError.name = 'ChunkLoadError';
 
-          Sentry.captureException(chunkError, {
-            tags: {
-              kind: 'chunk_load_error',
-              source: 'resource_error',
-              ...sentryTags,
-            },
-            extra,
-            fingerprint: ['chunk-load-error', normalizedResourceUrl],
-          });
+            Sentry.captureException(chunkError, {
+              tags: {
+                kind: 'chunk_load_error',
+                source: 'resource_error',
+                ...sentryTags,
+              },
+              extra,
+              fingerprint: [
+                'chunk-load-error',
+                resourceDebugContext.pagePath || 'unknown',
+              ],
+            });
+          }
 
           if (shouldRecoverResource(target, normalizedResourceUrl)) {
             maybeReloadAfterChunkError({

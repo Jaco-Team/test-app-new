@@ -8,6 +8,11 @@ const nextConfig = {
   trailingSlash: false,
   reactStrictMode: true,
   devIndicators: false,
+  // В Next.js 16 нативная инжекция debugIds в Turbopack сдвигает чанки на 2 строки без коррекции .map (row: 3 -> js_invalid_sourcemap_location).
+  // Отключение передаёт инжекцию и сдвиг карт штатному загрузчику Sentry после компиляции.
+  turbopack: {
+    debugIds: false,
+  },
   images: {
     remotePatterns: [
       {

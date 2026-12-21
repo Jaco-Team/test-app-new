@@ -11,12 +11,19 @@ import Typography from '@mui/material/Typography';
 
 import { roboto } from '@/ui/Font.js';
 import { LocationCartMobile } from '@/ui/Icons.js';
+import { ensureYMapsLoaded } from '@/utils/yandexMapsLoader';
 
 export default function CartMapPoints() {
   const ref = useRef();
 
   const [openMapPoints, setActiveCartMap, orderPic, center_map, zones, changePointClick] = useCartStore((state) => [state.openMapPoints, state.setActiveCartMap, state.orderPic, state.center_map, state.zones, state.changePointClick]);
   const [thisCityRu] = useCitiesStore((state) => [state.thisCityRu]);
+
+  useEffect(() => {
+    if (openMapPoints) {
+      void ensureYMapsLoaded();
+    }
+  }, [openMapPoints]);
 
   useEffect(() => {
     if(ref && ref.current && center_map?.center){

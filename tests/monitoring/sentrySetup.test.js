@@ -43,6 +43,27 @@ describe('self-hosted Sentry сайта', () => {
     expect(options.project).toBe('jacofood-web');
     expect(() => options.errorHandler(new Error('Synthetic upload failure'))).toThrow('Synthetic upload failure');
   });
+  it('отключает нативный сдвиг debugIds в Turbopack, передавая инжекцию загрузчику Sentry', async () => {
+    const require = createRequire(import.meta.url);
+    const { constructTurbopackConfig } = require(
+      join(
+        dirname(require.resolve('@sentry/nextjs')),
+        'config/turbopack/constructTurbopackConfig.js'
+      )
+    );
+    const nextConfigModule = await import('../../next.config.mjs');
+    expect(nextConfigModule.default.turbopack?.debugIds).toBe(false);
+
+    const turboConfig = constructTurbopackConfig({
+      userNextConfig: { turbopack: { debugIds: false } },
+      userSentryOptions: createSentryBuildOptions(env),
+      routeManifest: undefined,
+      nextJsVersion: '16.4.6',
+      vercelCronsConfig: undefined,
+      releaseName: release,
+    });
+    expect(turboConfig.debugIds).toBe(false);
+  });
   it('ошибка загрузки карт останавливает production build', () => {
     const error = new Error('Synthetic upload failure');
     expect(() => createSentryBuildOptions(env).errorHandler(error)).toThrow(error);

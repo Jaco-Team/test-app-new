@@ -28,6 +28,7 @@ import {
   useHeaderStoreNew,
   useCitiesStore,
 } from '@/components/store.js';
+import { ensureYMapsLoaded } from '@/utils/yandexMapsLoader';
 
 export default function ModalAddr() {
   const ref2 = useRef();
@@ -93,6 +94,12 @@ export default function ModalAddr() {
   const [check, setCheck] = useState(false);
   const [nameAddr, setNameAddr] = useState('');
   const [cityID, setCityID] = useState(active_city);
+
+  useEffect(() => {
+    if (isOpenModalAddr) {
+      void ensureYMapsLoaded();
+    }
+  }, [isOpenModalAddr]);
 
   useEffect(() => {
     if (infoAboutAddr) {

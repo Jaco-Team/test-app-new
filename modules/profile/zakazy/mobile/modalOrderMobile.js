@@ -275,25 +275,63 @@ export default React.memo(function ModalOrderMobile() {
   const [thisCity] = useCitiesStore((state) => [state.thisCity]);
 
   const text_status = getOrderStatusText(modalOrder?.order);
+  const currentOrderId = modalOrder?.order?.order_id;
+  const currentPointId = modalOrder?.order?.point_id;
+  const isModalOrderActive =
+    parseInt(modalOrder?.order?.is_delete, 10) === 0 &&
+    parseInt(modalOrder?.order?.status_order, 10) >= 1 &&
+    parseInt(modalOrder?.order?.status_order, 10) <= 5;
 
   useEffect(() => {
-    if (openModal == true) {
-      const timer = setInterval(() => {
-        if (token && token?.length > 0) {
-          //getOrder('zakazy', thisCity, token, modalOrder?.order?.order_id, modalOrder?.order?.point_id)
-          getOrderRefresh(
-            'zakazy',
-            thisCity,
-            token,
-            modalOrder?.order?.order_id,
-            modalOrder?.order?.point_id
-          );
-        }
-      }, 30 * 1000);
-
-      return () => clearInterval(timer);
+    if (
+      openModal !== true ||
+      !token ||
+      token.length === 0 ||
+      !isModalOrderActive
+    ) {
+      return undefined;
     }
-  }, [openModal]);
+
+    const poll = () => {
+      if (
+        (typeof document === 'undefined' ||
+          document.visibilityState !== 'hidden') &&
+        (typeof navigator === 'undefined' || navigator.onLine !== false)
+      ) {
+        getOrderRefresh(
+          'zakazy',
+          thisCity,
+          token,
+          currentOrderId,
+          currentPointId
+        );
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        poll();
+      }
+    };
+
+    const timer = setInterval(poll, 30 * 1000);
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('online', poll);
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('online', poll);
+    };
+  }, [
+    openModal,
+    token,
+    thisCity,
+    currentOrderId,
+    currentPointId,
+    isModalOrderActive,
+    getOrderRefresh,
+  ]);
 
   useEffect(() => {
     if (modalOrder) {
@@ -332,7 +370,9 @@ export default React.memo(function ModalOrderMobile() {
         <div className="Line" />
 
         <div className="zakazyLogin">
-          <span>Заказ {modalOrder?.order?.this_status_order}</span>
+          <span>
+            {`Заказ ${modalOrder?.order?.this_status_order ?? ''}`.trim()}
+          </span>
         </div>
 
         <div className="zakazyTimeText">
@@ -426,10 +466,9 @@ export default React.memo(function ModalOrderMobile() {
         <div className="zakazySum">
           <span>Состав заказа и стоимость:</span>
           <span>
-            {new Intl.NumberFormat('ru-RU').format(
-              modalOrder?.order?.sum_order
-            )}{' '}
-            ₽
+            {`${new Intl.NumberFormat('ru-RU').format(
+              modalOrder?.order?.sum_order ?? 0
+            )} ₽`}
           </span>
         </div>
 
@@ -454,7 +493,7 @@ export default React.memo(function ModalOrderMobile() {
               <span>{order?.count ?? 0}</span>
               <span>{order?.name ?? ''}</span>
               <span>
-                {new Intl.NumberFormat('ru-RU').format(order?.price ?? 0)} ₽
+                {`${new Intl.NumberFormat('ru-RU').format(order?.price ?? 0)} ₽`}
               </span>
             </div>
           );
@@ -471,10 +510,9 @@ export default React.memo(function ModalOrderMobile() {
             <span>1</span>
             <span>Доставка</span>
             <span>
-              {new Intl.NumberFormat('ru-RU').format(
-                modalOrder?.order?.sum_div
-              )}{' '}
-              ₽
+              {`${new Intl.NumberFormat('ru-RU').format(
+                modalOrder?.order?.sum_div ?? 0
+              )} ₽`}
             </span>
           </div>
         ) : (

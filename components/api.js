@@ -542,7 +542,13 @@ function captureApiError({ module, requestUrl, requestMeta, error, source }) {
     return;
   }
 
-  const context = apiErrorContext({ module, source, requestMeta, error });
+  const context = apiErrorContext({
+    module,
+    source,
+    requestMeta,
+    attemptMeta: error?.jacoAttemptMeta || null,
+    error,
+  });
   if (context.skip) return;
   Sentry.withScope((scope) => {
     for (const [key, value] of Object.entries(context.tags))
@@ -606,6 +612,8 @@ async function postWithRetry({ module, body, data }) {
         canRetry,
         timeoutMs: requestTimeout,
         durationMs: Date.now() - startedAt,
+        visibilityState:
+          typeof document !== 'undefined' ? document.visibilityState : undefined,
       });
 
       if (!canRetry || !retryableError || !hasAttemptsLeft) {
@@ -798,6 +806,7 @@ export function api(module = '', data = {}) {
           requestUrl: lastUrl,
           requestMeta: {
             ...getSafeRequestMeta(safeData),
+            ...(requestConfig.__background === true ? { background: true } : {}),
             canRetry: shouldRetryRequest(requestConfig),
             timeoutMs: getApiTimeoutMs(module, requestConfig),
             isRetryable,

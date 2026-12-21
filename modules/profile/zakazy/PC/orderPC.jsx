@@ -10,30 +10,54 @@ import OrdersList from './ordersList.jsx';
 import OrderHistoryStatus from '../orderHistoryStatus';
 
 import { useProfileStore, useHeaderStoreNew } from '@/components/store.js';
+import {
+  canRunForegroundOrderPoll,
+  shouldPollOrderHistory,
+} from '@/utils/orderHistory';
 
 export default function OrderPC({ this_module, city }) {
-  const [getOrderList] = useProfileStore((state) => [
+  const [getOrderList, orderList, orderListState] = useProfileStore((state) => [
     state.getOrderList,
     state.orderList,
+    state.orderListState,
   ]);
 
   const [token] = useHeaderStoreNew((state) => [state.token]);
+  const shouldPoll = shouldPollOrderHistory(orderList, orderListState);
 
   useEffect(() => {
     if (token && token?.length > 0) {
       getOrderList(this_module, city, token);
     }
-  }, [token, city]);
+  }, [token, city, this_module, getOrderList]);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (token && token?.length > 0) {
-        getOrderList(this_module, city, token);
-      }
-    }, 30 * 1000);
+    if (!token || token.length === 0 || !shouldPoll) {
+      return undefined;
+    }
 
-    return () => clearInterval(timer);
-  }, [token, city]);
+    const poll = () => {
+      if (canRunForegroundOrderPoll()) {
+        getOrderList(this_module, city, token, { background: true });
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        poll();
+      }
+    };
+
+    const timer = setInterval(poll, 30 * 1000);
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('online', poll);
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('online', poll);
+    };
+  }, [token, city, this_module, shouldPoll, getOrderList]);
 
   return (
     <Grid
