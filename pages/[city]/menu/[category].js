@@ -165,20 +165,16 @@ export default function Home(props) {
 }
 
 export async function getServerSideProps({ res, params, query }) {
-  const route = catalogRoute((params || query)?.city, (params || query)?.category);
+  const route = catalogRoute(
+    (params || query)?.city,
+    (params || query)?.category
+  );
   if (!route) return { notFound: true };
   const { city, category } = route;
   res.setHeader(
     'Cache-Control',
     'public, s-maxage=60, stale-while-revalidate=60'
   );
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-  );
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,DELETE,PATCH,POST,PUT');
 
   const [data1, catalog] = await Promise.all([
     api('home', { type: 'get_page_info', city_id: city, page: category }),
