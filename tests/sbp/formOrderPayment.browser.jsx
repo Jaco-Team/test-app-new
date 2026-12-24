@@ -126,39 +126,24 @@ describe.each([668, 1280])('меню оплаты на ширине %s', (width)
   );
 });
 
-describe('СБП выбрана заранее (sbp_default_v1)', () => {
+describe('СБП выбрана заранее', () => {
   const render = async () =>
     act(async () => root.render(<FormOrder cityName="samara" />));
-  const shown = (variant) =>
-    expect(fixture.log).toHaveBeenCalledWith(
-      'profile',
-      expect.objectContaining({
-        type: 'save_user_actions',
-        event: 'sbp_default_v1.' + variant,
-        user_id: 'test-token',
-        city_id: 'samara',
-        data: '7',
-      })
-    );
 
-  it('в тестовой группе ставит СБП, если способ оплаты не выбран', async () => {
-    Object.assign(fixture, { buyer: 1, mail: 'client@example.com' });
-    await render();
-    shown('treatment');
-    expect(fixture.select).toHaveBeenCalledWith({
-      id: 'sbp',
-      name: 'СБП на сайте',
-    });
-    await render();
-    expect(fixture.log).toHaveBeenCalledTimes(1);
-  });
-
-  it('в контрольной группе только записывает показ', async () => {
-    Object.assign(fixture, { buyer: 2, mail: 'client@example.com' });
-    await render();
-    shown('control');
-    expect(fixture.select).not.toHaveBeenCalled();
-  });
+  // Покупатели 1 и 2 были в тестовой и контрольной группах sbp_default_v1.
+  it.each([1, 2])(
+    'покупателю %s ставит СБП без записи теста, если способ оплаты не выбран',
+    async (buyer) => {
+      Object.assign(fixture, { buyer, mail: 'client@example.com' });
+      await render();
+      expect(fixture.select).toHaveBeenCalledTimes(1);
+      expect(fixture.select).toHaveBeenCalledWith({
+        id: 'sbp',
+        name: 'СБП на сайте',
+      });
+      expect(fixture.log).not.toHaveBeenCalled();
+    }
+  );
 
   it.each([
     ['без почты', { mail: '' }, {}],
@@ -169,7 +154,7 @@ describe('СБП выбрана заранее (sbp_default_v1)', () => {
     ],
     ['на самовывозе', {}, { typeOrder: 'pic', orderPic: { id: 7 } }],
     ['без адреса доставки', {}, { orderAddr: null }],
-  ])('не участвует %s', async (_, client, cart) => {
+  ])('не ставит СБП %s', async (_, client, cart) => {
     Object.assign(fixture, { buyer: 4, mail: 'client@example.com' }, client);
     Object.assign(fixture.cart, cart);
     await render();

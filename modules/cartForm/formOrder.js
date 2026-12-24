@@ -69,7 +69,7 @@ import {
 } from '@/utils/browserStorage';
 import { switchCity } from '@/utils/switchCity';
 import { cartPaymentOptions } from '@/utils/cartPaymentOptions';
-import { useSbpDefaultPayment } from '@/utils/sbpDefaultExperiment';
+import { useSbpDefaultPayment } from '@/utils/sbpDefaultPayment';
 
 const dopText_2 =
   'Блюда могут содержать ингредиенты, обладающие аллергенными свойствами. Если у вас есть аллергия на какой-либо продукт, пожалуйста, уточняйте состав в меню или на кассе. Обратите внимание, что мы не можем исключить или заменить ингредиенты, но с удовольствием поможем выбрать блюдо с подходящим составом.';
@@ -244,7 +244,6 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     userId: userInfo?.id,
     email: userInfo?.mail,
     token,
-    city: thisCity,
     pointId: orderAddr?.point_id,
   });
   const visibleList = nameList === 'pay' ? paymentOptions : list;
