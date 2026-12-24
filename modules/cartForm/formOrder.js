@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { preloadYooMoneyCheckoutWidget } from '@/utils/checkoutWidgetLoader';
 
 import {
@@ -70,6 +70,7 @@ import {
 import { switchCity } from '@/utils/switchCity';
 import { cartPaymentOptions } from '@/utils/cartPaymentOptions';
 import { useSbpDefaultPayment } from '@/utils/sbpDefaultPayment';
+import { trackCheckoutStep } from '@/utils/checkoutSteps';
 
 const dopText_2 =
   'Блюда могут содержать ингредиенты, обладающие аллергенными свойствами. Если у вас есть аллергия на какой-либо продукт, пожалуйста, уточняйте состав в меню или на кассе. Обратите внимание, что мы не можем исключить или заменить ингредиенты, но с удовольствием поможем выбрать блюдо с подходящим составом.';
@@ -246,6 +247,21 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     token,
     pointId: orderAddr?.point_id,
   });
+  const trackStep = (step, reason) =>
+    void trackCheckoutStep(step, {
+      token,
+      city: thisCity,
+      typeOrder,
+      payment: typePay?.id,
+      reason,
+    });
+  const openedTracked = useRef(false);
+  const hasItems = Boolean(items?.length);
+  useEffect(() => {
+    if (openedTracked.current || !thisCity || !hasItems) return;
+    openedTracked.current = true;
+    trackStep('opened');
+  }, [thisCity, hasItems]);
   const visibleList = nameList === 'pay' ? paymentOptions : list;
 
   useEffect(() => {
@@ -551,18 +567,21 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     //token, typeOrder, city_id, point_id, addr, typePay, dateTimeOrder, comment, sdacha, promoName
 
     if (isAuth !== 'auth') {
+      trackStep('stopped', 'auth');
       setActiveModalBasket(false);
       setActiveModalAuth(true);
       return;
     }
 
     if (!thisCityRu) {
+      trackStep('stopped', 'city');
       setActiveModalAlert(true, 'Необходимо выбрать город', false);
       return;
     }
 
     if (typeOrder == 'pic') {
       if (!orderPic) {
+        trackStep('stopped', 'cafe');
         setActiveModalAlert(true, 'Необходимо выбрать Кафе', false);
         return;
       }
@@ -570,6 +589,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
 
     if (typeOrder == 'dev') {
       if (!hasDeliveryCoordinates(orderAddr)) {
+        trackStep('stopped', 'address');
         setAddrDiv(null);
         setSummDiv(0);
         setActiveModalAlert(
@@ -582,11 +602,13 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     }
 
     if (!typePay) {
+      trackStep('stopped', 'payment');
       setActiveModalAlert(true, 'Необходимо выбрать способо оплаты', false);
       return;
     }
 
     if (!items.length && !itemsOffDops.length) {
+      trackStep('stopped', 'empty');
       setActiveModalAlert(true, 'Необходимо добавить товар в корзину', false);
       return;
     }
@@ -595,6 +617,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
       ['online', 'pay_page', 'sbp'].includes(typePay.id) &&
       !isValidEmail(userInfo?.mail)
     ) {
+      trackStep('stopped', 'email');
       setContinueCheckoutAfterEmail(true);
       setMailForm(true);
       return;
@@ -622,6 +645,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     const hasMainDops = !(has18 && has19);
 
     if (hasRolly && hasMainDops) {
+      trackStep('stopped', 'sauces');
       setDopsForm(true);
       return;
     }

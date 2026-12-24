@@ -15,6 +15,7 @@ vi.mock('../../components/useYandexMetrika', () => ({
   default: vi.fn(() => vi.fn()),
 }));
 vi.mock('@sentry/nextjs', () => ({ captureMessage: vi.fn() }));
+vi.mock('@/utils/checkoutSteps', () => ({ trackCheckoutStep: vi.fn() }));
 vi.mock('@/utils/metrika', () => ({
   reachGoal: vi.fn(),
   buildPurchasePayload: vi.fn((value) => value),
@@ -132,7 +133,13 @@ describe('адрес в запросе оформления доставки', (
         'setCart',
         JSON.stringify({ updatedAt: Date.now() })
       );
-      const orderAddr = { point_id: 5, street: 'Тестовая', home: '12', kv: '4', xy };
+      const orderAddr = {
+        point_id: 5,
+        street: 'Тестовая',
+        home: '12',
+        kv: '4',
+        xy,
+      };
       useCartStore.setState({
         typeOrder: 'dev',
         orderAddr,
@@ -146,13 +153,16 @@ describe('адрес в запросе оформления доставки', (
         pay: {
           pay: {
             confirmation: {
-              confirmation_url: 'https://yoomoney.ru/payments/external/confirmation?orderId=123',
+              confirmation_url:
+                'https://yoomoney.ru/payments/external/confirmation?orderId=123',
             },
           },
         },
       });
 
-      const result = await useCartStore.getState().createOrder('user-token', 'samara');
+      const result = await useCartStore
+        .getState()
+        .createOrder('user-token', 'samara');
 
       expect(result).toBe('wait_payment');
       expect(api).toHaveBeenCalledWith(
@@ -178,11 +188,16 @@ describe('адрес в запросе оформления доставки', (
       orderAddr: { point_id: 5, xy: '[91,49.3]' },
     });
 
-    const result = await useCartStore.getState().createOrder('user-token', 'samara');
+    const result = await useCartStore
+      .getState()
+      .createOrder('user-token', 'samara');
 
     expect(result).toBe('nothing');
     expect(api).not.toHaveBeenCalled();
-    expect(useCartStore.getState()).toMatchObject({ orderAddr: null, DBClick: false });
+    expect(useCartStore.getState()).toMatchObject({
+      orderAddr: null,
+      DBClick: false,
+    });
   });
 });
 
@@ -784,17 +799,15 @@ describe('проверка формы до создания карточного
       });
       useHeaderStoreNew.setState({ matches: mobile, setActiveBasket: vi.fn() });
       try {
-        useCartStore
-          .getState()
-          .repeatOrder({
-            order: {
-              order_id: 123,
-              point_id: 5,
-              type_order_: 2,
-              pic_info: { id: 5 },
-            },
-            order_items: [{ item_id: 1, count: 1 }],
-          });
+        useCartStore.getState().repeatOrder({
+          order: {
+            order_id: 123,
+            point_id: 5,
+            type_order_: 2,
+            pic_info: { id: 5 },
+          },
+          order_items: [{ item_id: 1, count: 1 }],
+        });
         expect(useCartStore.getState().cardCheckoutAttemptActive).toBe(false);
         expect(useCartStore.getState().pendingPaidOrder).toBeNull();
         expect(readCardCheckoutRequest('user-token')).toBeNull();
@@ -1302,18 +1315,16 @@ describe('подтверждение онлайн-заказа после вид
       items: [{ item_id: 999, count: 2 }],
       checkNewOrder: null,
     });
-    useCartStore
-      .getState()
-      .registerPaidOrder(
-        {
-          orderId: 123,
-          pointId: 5,
-          city: 'samara',
-          method: 'sbp',
-          trackPurchase: false,
-        },
-        'user-token'
-      );
+    useCartStore.getState().registerPaidOrder(
+      {
+        orderId: 123,
+        pointId: 5,
+        city: 'samara',
+        method: 'sbp',
+        trackPurchase: false,
+      },
+      'user-token'
+    );
     useCartStore.setState({ pendingPaidOrder: null });
     useCartStore.getState().restorePaidOrder('samara');
     api.mockImplementation(async (module, data) =>

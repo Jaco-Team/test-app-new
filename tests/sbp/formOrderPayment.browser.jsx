@@ -182,6 +182,24 @@ it('для гостя открывает авторизацию до показ�
   expect(fixture.log).not.toHaveBeenCalled();
 });
 
+it('записывает открытие корзины и остановку гостя на входе', async () => {
+  fixture.buyer = null;
+  fixture.auth = null;
+  fixture.cart.items = [{ item_id: 1, cat_id: 1, count: 1 }];
+  fixture.cart.itemsCount = 1;
+  await page.viewport(375, 900);
+  await act(async () => root.render(<FormOrder cityName="samara" />));
+  await act(async () =>
+    getByRole(host, 'button', { name: /Проверить заказ/ }).click()
+  );
+  expect(fixture.requestAuth).toHaveBeenCalledWith(true);
+  expect(
+    fixture.log.mock.calls
+      .filter(([, body]) => body.event === 'checkout_step')
+      .map(([, body]) => body.data)
+  ).toEqual(['step=opened|type=dev', 'step=stopped|type=dev|reason=auth']);
+});
+
 it('после поворота не открывает меню повторно до нажатия на способ оплаты', async () => {
   fixture.buyer = 2;
   await openPaymentOptions(860);
