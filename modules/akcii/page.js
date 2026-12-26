@@ -84,16 +84,26 @@ export default memo(function AkciiPage({ page, banner, initialBanners = [] }) {
   //console.log('pageBanner', pageBanner, banner)
 
   if (page?.is_one_actia == true) {
+    const isMatchingPageBanner =
+      Boolean(pageBanner) &&
+      (!banner ||
+        (banner?.id != null && pageBanner?.id != null
+          ? String(pageBanner.id) === String(banner.id)
+          : String(pageBanner?.link || '') === String(banner?.link || '')));
+    const currentBanner = isMatchingPageBanner
+      ? pageBanner
+      : (banner ?? pageBanner);
+
     return (
       <Meta
         title={
-          banner && banner?.seo_title?.length > 0
-            ? banner?.seo_title
+          currentBanner && currentBanner?.seo_title?.length > 0
+            ? currentBanner?.seo_title
             : page?.title
         }
         description={
-          banner && banner?.seo_desc?.length > 0
-            ? banner?.seo_desc
+          currentBanner && currentBanner?.seo_desc?.length > 0
+            ? currentBanner?.seo_desc
             : page?.description
         }
         robots={page?.robots}
@@ -101,13 +111,16 @@ export default memo(function AkciiPage({ page, banner, initialBanners = [] }) {
         {isMobileAkciiLayout ? (
           <div className="akciiMobile onePage" style={{ marginTop: 100 }}>
             <AkciiItemMobile
-              actia={pageBanner}
+              actia={currentBanner}
               is_one_actia={page?.is_one_actia}
             />
           </div>
         ) : (
           <div className="akciiPC onePage">
-            <AkciiItemPC actia={pageBanner} is_one_actia={page?.is_one_actia} />
+            <AkciiItemPC
+              actia={currentBanner}
+              is_one_actia={page?.is_one_actia}
+            />
           </div>
         )}
       </Meta>

@@ -9,6 +9,10 @@
   `pages/feedback/**`, `modules/cafeFeedback/**`, `public/cafe-feedback/**`,
   its documentation, and its environment example. Do not change Storybook or
   the existing `modules/clientFeedback` flow for this feature.
+- User-approved exception: production SEO heading (`H1`/`H2`) SSR fixes for
+  promotions and the About page may change `pages/[city]/akcii/[name].js`,
+  `modules/akcii/**`, `modules/about/pc/aboutPC.js`, `components/store.js`,
+  `styles/akcii/**`, and `tests/seo/**`.
 
 ## Architecture Direction
 

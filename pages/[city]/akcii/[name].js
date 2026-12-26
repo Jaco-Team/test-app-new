@@ -118,8 +118,6 @@ export default function Home(props) {
       }, 300);
     }
 
-    getOneBanner('home', city, act_name);
-
     if (allItems.length == 0) {
       setAllItems(all_items);
     }
@@ -134,6 +132,12 @@ export default function Home(props) {
 
     setActivePage('akcii');
   }, [city]);
+
+  useEffect(() => {
+    if (city && act_name) {
+      getOneBanner('home', city, act_name);
+    }
+  }, [city, act_name, getOneBanner]);
 
   page.is_one_actia = true;
 

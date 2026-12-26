@@ -32,7 +32,7 @@ export default function AkciiPC({ initialBanners = [] }) {
 
   return (
     <div className="akciiPC">
-      <span className="login">Выгодные предложения</span>
+      <h1 className="login">Выгодные предложения</h1>
       {akcijaBanners?.map((item, key) =>
         parseInt(item?.is_active_actii) === 1 ? (
           <AkciiItemPC key={item.id} actia={item} />

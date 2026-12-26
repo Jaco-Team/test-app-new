@@ -10,7 +10,15 @@ export default defineConfig({
     name: 'catalog-route-jsx',
     enforce: 'pre',
     transform(code, id) {
-      if (id.endsWith('/pages/[city]/menu/[category].js') || id.endsWith('/components/meta.js')) {
+      if (
+        id.startsWith(root) &&
+        !id.includes('/node_modules/') &&
+        id.endsWith('.js') &&
+        (id.includes('/pages/') ||
+          id.includes('/modules/') ||
+          id.includes('/components/') ||
+          id.includes('/ui/'))
+      ) {
         return transformWithOxc(code, id, { lang: 'jsx', jsx: { runtime: 'automatic' } });
       }
     },

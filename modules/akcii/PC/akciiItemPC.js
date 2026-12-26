@@ -377,7 +377,11 @@ export default function AkciiItemPC({ actia, is_one_actia }) {
       <Grid className="DescItem">
         <Grid className="FirstItem">
           {data?.openBannerItems?.length ? (
-            <Typography variant="h5" component="h2" className="title">
+            <Typography
+              variant="h5"
+              component={is_one_actia ? 'h2' : 'h3'}
+              className="title"
+            >
               Состав
             </Typography>
           ) : (
@@ -385,7 +389,7 @@ export default function AkciiItemPC({ actia, is_one_actia }) {
           )}
 
           <div className="List">
-            {data?.openBannerItems.map((item, key) => (
+            {data?.openBannerItems?.map((item, key) => (
               <CartItemPromo
                 key={key}
                 data_key={key}
@@ -410,7 +414,11 @@ export default function AkciiItemPC({ actia, is_one_actia }) {
         </Grid>
 
         <Grid className="SecondItem">
-          <h1>{data?.banner?.title}</h1>
+          {is_one_actia ? (
+            <h1>{data?.banner?.title}</h1>
+          ) : (
+            <h2>{data?.banner?.title}</h2>
+          )}
 
           {data && data?.banner?.text ? (
             <Grid

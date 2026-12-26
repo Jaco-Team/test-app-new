@@ -8188,43 +8188,60 @@ export const useHomeStore = reuseHotStore(
 
             //добавляет товар
             if (parseInt(new_banner.info.promo_action) == 2) {
-              new_banner.info.items_add.map((item, key) => {
-                let find_item = all_items?.find(
-                  (f_item) => parseInt(f_item.id) == parseInt(item.item_id)
-                );
+              const itemsAdd = Array.isArray(new_banner.info.items_add)
+                ? new_banner.info.items_add.map((item) => {
+                    const find_item = all_items?.find(
+                      (f_item) => parseInt(f_item.id) == parseInt(item.item_id)
+                    );
 
-                new_banner.info.items_add[key]['img_app'] = find_item?.img_app;
-              });
+                    return {
+                      ...item,
+                      img_app: find_item?.img_app ?? item?.img_app,
+                    };
+                  })
+                : [];
 
-              openBannerItems = new_banner.info.items_add;
+              new_banner.info = { ...new_banner.info, items_add: itemsAdd };
+              openBannerItems = itemsAdd;
             }
 
             //товар за цену
             if (parseInt(new_banner.info.promo_action) == 3) {
-              new_banner.info.items_on_price.map((item, key) => {
-                new_banner.info.items_on_price[key]['img_app'] =
-                  all_items?.find(
-                    (f_item) => parseInt(f_item.id) == parseInt(item.id)
-                  )['img_app'];
-              });
+              const itemsOnPrice = Array.isArray(new_banner.info.items_on_price)
+                ? new_banner.info.items_on_price.map((item) => {
+                    const find_item = all_items?.find(
+                      (f_item) => parseInt(f_item.id) == parseInt(item.id)
+                    );
 
-              openBannerItems = new_banner.info.items_on_price;
+                    return {
+                      ...item,
+                      img_app: find_item?.img_app ?? item?.img_app,
+                    };
+                  })
+                : [];
+
+              new_banner.info = {
+                ...new_banner.info,
+                items_on_price: itemsOnPrice,
+              };
+              openBannerItems = itemsOnPrice;
             }
 
             typePromo = new_banner.info.promo_action;
           } else {
-            new_banner?.item?.map((item, key) => {
-              let find_item = all_items?.find(
-                (f_item) => parseInt(f_item.id) == parseInt(item.item_id)
-              );
+            const bannerItems = Array.isArray(new_banner?.item)
+              ? new_banner.item.map((item) => {
+                  const find_item = all_items?.find(
+                    (f_item) => parseInt(f_item.id) == parseInt(item.item_id)
+                  );
 
-              if (find_item) {
-                new_banner.item[key] = find_item;
-              }
-            });
+                  return find_item ?? item;
+                })
+              : [];
 
+            new_banner.item = bannerItems;
             typePromo = 0;
-            openBannerItems = new_banner?.item ?? [];
+            openBannerItems = bannerItems;
           }
 
           return {

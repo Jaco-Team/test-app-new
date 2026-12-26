@@ -1,6 +1,5 @@
 import dynamic from 'next/dynamic';
-
-const AboutUs = dynamic(() => import('./aboutUs'), { ssr: false });
+import AboutUs from './aboutUs';
 const ExcellentDishes = dynamic(() => import('./excellentDishes'), {
   ssr: false,
 });
