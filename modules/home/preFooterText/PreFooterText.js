@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import { IconArrowDown } from '@/ui/Icons';
 
 const stripHtmlTags = (html) =>
@@ -16,7 +17,7 @@ export default function PreFooterText({ htmlContent = '' }) {
   const contentRef = useRef(null);
 
   const normalizedHtml = useMemo(
-    () => String(htmlContent || '').trim(),
+    () => sanitizeHtml(htmlContent).trim(),
     [htmlContent]
   );
 

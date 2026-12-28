@@ -306,25 +306,44 @@ function shouldTrackPaymentRequest(module, requestType, data = {}) {
 
 function trackCheckoutPaymentStarted(flowId, request, response, retrySbp) {
   if (!flowId || response?.st !== true) return;
-  if (retrySbp && (response.status !== 'pending' || !response.confirmation_url)) return;
+  if (retrySbp && (response.status !== 'pending' || !response.confirmation_url))
+    return;
 
   const order = response.check?.order;
-  const pointId = Number(order?.point_id ?? response.payment_order?.point_id ?? request.point_id);
-  const orderId = Number(order?.order_id ?? response.payment_order?.order_id ??
-    response.order_id ?? (retrySbp ? request.order_id : null));
-  if (!Number.isSafeInteger(pointId) || pointId <= 0 ||
-      !Number.isSafeInteger(orderId) || orderId <= 0) return;
+  const pointId = Number(
+    order?.point_id ?? response.payment_order?.point_id ?? request.point_id
+  );
+  const orderId = Number(
+    order?.order_id ??
+      response.payment_order?.order_id ??
+      response.order_id ??
+      (retrySbp ? request.order_id : null)
+  );
+  if (
+    !Number.isSafeInteger(pointId) ||
+    pointId <= 0 ||
+    !Number.isSafeInteger(orderId) ||
+    orderId <= 0
+  )
+    return;
 
-  const method = retrySbp || String(request.typePay).toLowerCase() === 'sbp' ? 'sbp' : 'card';
-  trackUmami('checkout_payment_started', {
-    payment_flow_id: flowId,
-    point_id: pointId,
-    order_id: orderId,
-    payment_method: method,
-  }, {
-    onTrackerLoad: true,
-    onceKey: `jaco_checkout_payment_started:${flowId}:${pointId}:${orderId}:${method}`,
-  });
+  const method =
+    retrySbp || String(request.typePay).toLowerCase() === 'sbp'
+      ? 'sbp'
+      : 'card';
+  trackUmami(
+    'checkout_payment_started',
+    {
+      payment_flow_id: flowId,
+      point_id: pointId,
+      order_id: orderId,
+      payment_method: method,
+    },
+    {
+      onTrackerLoad: true,
+      onceKey: `jaco_checkout_payment_started:${flowId}:${pointId}:${orderId}:${method}`,
+    }
+  );
 }
 
 function authScreenForAction(action) {
@@ -405,7 +424,10 @@ function getApiTimeoutMs(module = '', data = {}) {
       .toLowerCase() === 'auth'
   ) {
     const type = getRequestType(data);
-    if (data.delivery_channel && (type === 'create_profile' || type === 'sendsmsrp')) {
+    if (
+      data.delivery_channel &&
+      (type === 'create_profile' || type === 'sendsmsrp')
+    ) {
       return WEB_OTP_DELIVERY_TIMEOUT_MS;
     }
     return AUTH_API_TIMEOUT_MS;
@@ -634,9 +656,11 @@ export function api(module = '', data = {}) {
   );
   const retrySbp = module === 'cart' && requestType === 'retry_sbp_payment';
   const flowId = trackAuthRequest ? getAuthFlowId() : '';
-  const paymentFlowId = trackPaymentRequest || retrySbp
-    ? safeData?.payment_flow_id || (retrySbp ? beginPaymentFlow() : getPaymentFlowId())
-    : '';
+  const paymentFlowId =
+    trackPaymentRequest || retrySbp
+      ? safeData?.payment_flow_id ||
+        (retrySbp ? beginPaymentFlow() : getPaymentFlowId())
+      : '';
   const requestData = {
     ...safeData,
     ...(flowId ? { flow_id: flowId } : {}),
@@ -670,6 +694,10 @@ export function api(module = '', data = {}) {
   const payload = { ...requestData, ts: now };
   const bodyStr = qs.stringify(payload);
 
+  // ВАЖНО: ключ подписи попадает в публичный JS-бандл, поэтому валидный sig может
+  // вычислить любой скрипт. Это лишь проверка целостности формата запроса клиента,
+  // а не секрет, авторизация или защита от ботов. SmartCaptcha и серверный
+  // rate-limit на отправке СМС и формах обратной связи отключать нельзя.
   const sig = CryptoJS.HmacSHA256(now + bodyStr, 'jaco—food').toString(
     CryptoJS.enc.Hex
   );
@@ -678,8 +706,16 @@ export function api(module = '', data = {}) {
 
   return postWithRetry({ module, body, data: requestConfig })
     .then(({ response }) => {
-      if ((trackPaymentRequest && requestType === 'create_order_pre') || retrySbp) {
-        trackCheckoutPaymentStarted(paymentFlowId, safeData, response.data, retrySbp);
+      if (
+        (trackPaymentRequest && requestType === 'create_order_pre') ||
+        retrySbp
+      ) {
+        trackCheckoutPaymentStarted(
+          paymentFlowId,
+          safeData,
+          response.data,
+          retrySbp
+        );
       }
       if (trackAuthRequest) {
         const choosingChannel =
@@ -692,8 +728,16 @@ export function api(module = '', data = {}) {
           auth_action: requestType,
           screen: authScreenForAction(requestType),
           number: safeData?.number,
-          outcome: choosingChannel ? 'pending' : requestFailed ? 'failure' : 'success',
-          reason: choosingChannel ? 'delivery_channel_required' : requestFailed ? 'backend_rejected' : undefined,
+          outcome: choosingChannel
+            ? 'pending'
+            : requestFailed
+              ? 'failure'
+              : 'success',
+          reason: choosingChannel
+            ? 'delivery_channel_required'
+            : requestFailed
+              ? 'backend_rejected'
+              : undefined,
           duration_ms: Date.now() - authStartedAt,
           http_status: response?.status,
           backend_request_id: response?.headers?.['x-request-id'],

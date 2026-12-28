@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import Meta from '@/components/meta.js';
 import Link from 'next/link';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -93,7 +94,7 @@ export default function PageText({
             <Grid
               size={12}
               ref={wrapperRef}
-              dangerouslySetInnerHTML={{ __html: page?.content }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(page?.content) }}
             />
           ) : null}
 

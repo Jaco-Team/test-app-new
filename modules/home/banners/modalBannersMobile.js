@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import CdnPicture from '@/components/CdnPicture';
 
 // import Image from 'next/image';
@@ -451,7 +452,11 @@ export default function ModalBannerMobile() {
                 {banner?.title}
               </Typography>
               {banner && banner?.text ? (
-                <Grid dangerouslySetInnerHTML={{ __html: banner?.text }} />
+                <Grid
+                  dangerouslySetInnerHTML={{
+                    __html: sanitizeHtml(banner?.text),
+                  }}
+                />
               ) : null}
             </Grid>
 

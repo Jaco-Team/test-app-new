@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import CdnPicture from '@/components/CdnPicture';
 //import Image from 'next/image';
 import {
@@ -415,7 +416,9 @@ export default function AkciiItemPC({ actia, is_one_actia }) {
           {data && data?.banner?.text ? (
             <Grid
               className="FullText"
-              dangerouslySetInnerHTML={{ __html: data?.banner?.text }}
+              dangerouslySetInnerHTML={{
+                __html: sanitizeHtml(data?.banner?.text),
+              }}
             />
           ) : null}
         </Grid>

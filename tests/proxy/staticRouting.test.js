@@ -1,9 +1,12 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { unstable_doesMiddlewareMatch as doesProxyMatch } from 'next/experimental/testing/server';
 import { config, proxy } from '../../proxy.js';
 
-vi.mock('../../utils/serverRecommendationMode', () => ({ readServerRecommendationMode: vi.fn() }));
+vi.mock('../../utils/serverRecommendationMode', () => ({
+  readServerRecommendationMode: vi.fn(),
+}));
 import { readServerRecommendationMode } from '../../utils/serverRecommendationMode';
 
 const fetchMock = vi.fn();
@@ -32,27 +35,38 @@ afterEach(() => {
 });
 
 describe('эксперимент с рекомендациями', () => {
-  it.each([['00000031', 'control'], ['00000032', 'treatment']])(
+  it.each([
+    ['00000031', 'control'],
+    ['00000032', 'treatment'],
+  ])(
     'закрепляет посетителя %s в группе %s и сохраняет её в визите',
     async (prefix, variant) => {
       vi.stubEnv('NEXT_PUBLIC_RECOMMENDATIONS_ENABLED', 'true');
       vi.stubEnv('SITE_RECOMMENDATIONS_EXPERIMENT', 'recommendations_v1');
-      const request = pageRequest('/samara?utm_source=vk&jaco_rec_experiment=spoofed');
+      const request = pageRequest(
+        '/samara?utm_source=vk&jaco_rec_experiment=spoofed'
+      );
       request.cookies.set('vid', prefix + '-1111-4222-8333-944455556666');
       const tag = 'recommendations_v1.' + variant;
       const response = await proxy(request);
       expect(response.cookies.get('jaco_rec_experiment')?.value).toBe(tag);
       expect(JSON.parse(fetchMock.mock.calls[0][1].body).utm).toEqual({
-        utm_source: 'vk', jaco_rec_experiment: tag,
+        utm_source: 'vk',
+        jaco_rec_experiment: tag,
       });
       request.cookies.set('jaco_rec_experiment', tag);
       const repeated = await proxy(request);
       expect(repeated.cookies.get('jaco_rec_experiment')).toBeUndefined();
-      expect(JSON.parse(fetchMock.mock.calls[1][1].body).utm.jaco_rec_experiment).toBe(tag);
+      expect(
+        JSON.parse(fetchMock.mock.calls[1][1].body).utm.jaco_rec_experiment
+      ).toBe(tag);
     }
   );
 
-  it.each([['true', ''], ['false', 'recommendations_v1']])(
+  it.each([
+    ['true', ''],
+    ['false', 'recommendations_v1'],
+  ])(
     'снимает экспериментальную метку после отключения (%s, %s)',
     async (feature, experiment) => {
       vi.stubEnv('NEXT_PUBLIC_RECOMMENDATIONS_ENABLED', feature);
@@ -61,7 +75,9 @@ describe('эксперимент с рекомендациями', () => {
       request.cookies.set('jaco_rec_experiment', 'recommendations_v1.control');
       const response = await proxy(request);
       expect(response.cookies.get('jaco_rec_experiment')?.value).toBe('');
-      expect(JSON.parse(fetchMock.mock.calls[0][1].body).utm).not.toHaveProperty('jaco_rec_experiment');
+      expect(
+        JSON.parse(fetchMock.mock.calls[0][1].body).utm
+      ).not.toHaveProperty('jaco_rec_experiment');
     }
   );
 });
@@ -71,8 +87,20 @@ describe('режим, сохранённый в Шефе', () => {
     ['off', 'experiment', 'recommendations_v1.treatment', null, true],
     ['always', 'experiment', 'recommendations_v1.treatment', null, true],
     ['experiment', 'always', null, 'recommendations_v1.treatment', true],
-    ['experiment', undefined, 'recommendations_v1.treatment', 'recommendations_v1.treatment', true],
-    ['experiment', 'experiment', 'recommendations_v1.treatment', 'recommendations_v1.treatment', false],
+    [
+      'experiment',
+      undefined,
+      'recommendations_v1.treatment',
+      'recommendations_v1.treatment',
+      true,
+    ],
+    [
+      'experiment',
+      'experiment',
+      'recommendations_v1.treatment',
+      'recommendations_v1.treatment',
+      false,
+    ],
     ['always', 'off', null, null, false],
   ])('%s после %s', async (mode, oldMode, oldTag, nextTag, rotate) => {
     vi.stubEnv('NEXT_PUBLIC_RECOMMENDATIONS_ENABLED', 'false');
@@ -86,7 +114,8 @@ describe('режим, сохранённый в Шефе', () => {
     if (oldMode) req.cookies.set('jaco_rec_mode', oldMode);
     const response = await proxy(req);
     const newSid = response.cookies.get('sid').value;
-    if (mode !== oldMode) expect(response.cookies.get('jaco_rec_mode')?.value).toBe(mode);
+    if (mode !== oldMode)
+      expect(response.cookies.get('jaco_rec_mode')?.value).toBe(mode);
     if (rotate) {
       expect(newSid).not.toBe(sid);
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -97,19 +126,31 @@ describe('режим, сохранённый в Шефе', () => {
       expect(newSid).toBe(sid);
       expect(fetchMock).not.toHaveBeenCalled();
     }
-    if (oldTag && !nextTag) expect(response.cookies.get('jaco_rec_experiment')?.value).toBe('');
+    if (oldTag && !nextTag)
+      expect(response.cookies.get('jaco_rec_experiment')?.value).toBe('');
   });
 
-  it.each([[null, true], ['prefetch', false]])(
-    'оставляет CORS при запросе данных; только навигация продлевает действующий sid (%s)',
+  it.each([
+    [null, true],
+    ['prefetch', false],
+  ])(
+    'не выставляет небезопасные CORS-заголовки; только навигация продлевает действующий sid (%s)',
     async (purpose, touchSession) => {
       const req = new NextRequest('https://jacofood.ru/samara', {
-        headers: { accept: 'application/json', ...(purpose ? { purpose } : {}) },
+        headers: {
+          accept: 'application/json',
+          ...(purpose ? { purpose } : {}),
+        },
       });
       req.cookies.set('sid', '44000000-abcd-4abc-9876-000000000001');
       req.cookies.set('sid_ts', String(Date.now() - 30000));
       const response = await proxy(req);
-      expect(response.headers.get('Access-Control-Allow-Methods')).toContain('GET');
+      expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+      expect(
+        response.headers.get('Access-Control-Allow-Credentials')
+      ).toBeNull();
+      expect(response.headers.get('Access-Control-Allow-Methods')).toBeNull();
+      expect(response.headers.get('Access-Control-Allow-Headers')).toBeNull();
       expect(response.cookies.has('sid_ts')).toBe(touchSession);
       expect(response.cookies.has('jaco_rec_mode')).toBe(false);
       expect(readServerRecommendationMode).not.toHaveBeenCalled();
@@ -118,7 +159,9 @@ describe('режим, сохранённый в Шефе', () => {
   );
 
   it('не обновляет назначение и sid при prefetch', async () => {
-    const req = new NextRequest('https://jacofood.ru/samara', { headers: { accept: 'application/json' } });
+    const req = new NextRequest('https://jacofood.ru/samara', {
+      headers: { accept: 'application/json' },
+    });
     const response = await proxy(req);
     expect(response.cookies.getAll()).toEqual([]);
     expect(readServerRecommendationMode).not.toHaveBeenCalled();
@@ -259,4 +302,14 @@ describe('страницы городов и уборки', () => {
     );
     expect(fetchMock).not.toHaveBeenCalled();
   });
+});
+
+it('страницы не выставляют CORS-заголовки в getServerSideProps', () => {
+  const withCors = readdirSync('pages', { recursive: true }).filter(
+    (file) =>
+      /\.jsx?$/.test(file) &&
+      readFileSync(`pages/${file}`, 'utf8').includes('Access-Control-Allow-')
+  );
+
+  expect(withCors).toEqual([]);
 });

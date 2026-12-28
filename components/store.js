@@ -41,7 +41,14 @@ import {
 } from '@/utils/paidOrderConfirmation';
 import { createOrderHistoryActions } from '@/utils/orderHistory';
 import { getVisitIds, trackUmami } from '@/utils/umami';
-import { CART_RECOMMENDATION_EXPERIMENT, getCartRecommendationMode, getRecommendationExperiment, getRecommendationLimit, isRecommendationsEnabled, selectRecommendationPointId } from '@/utils/recommendations';
+import {
+  CART_RECOMMENDATION_EXPERIMENT,
+  getCartRecommendationMode,
+  getRecommendationExperiment,
+  getRecommendationLimit,
+  isRecommendationsEnabled,
+  selectRecommendationPointId,
+} from '@/utils/recommendations';
 import { notifyRecommendationAdded } from '@/utils/recommendationFeedback';
 import {
   getLocalStorageItem,
@@ -52,7 +59,12 @@ import {
   setLocalStorageItem,
   setSessionStorageItem,
 } from '@/utils/browserStorage';
-import { getCartDisplayRows, getCityExtras, getExtraCount, getExtraItemId } from '@/utils/cartExtras';
+import {
+  getCartDisplayRows,
+  getCityExtras,
+  getExtraCount,
+  getExtraItemId,
+} from '@/utils/cartExtras';
 import { reconcileCartItems } from '@/utils/cityCart';
 import { smsResendSeconds } from '@/utils/authRetryAfter.mjs';
 
@@ -501,7 +513,14 @@ function normalizeRecommendationsResponse(response = {}, surface) {
   };
 }
 
-async function fetchRecommendations({ city, itemId = 0, surface, limit, cart = getCartJsonForRecommendations(), cartExperimentRequest } = {}) {
+async function fetchRecommendations({
+  city,
+  itemId = 0,
+  surface,
+  limit,
+  cart = getCartJsonForRecommendations(),
+  cartExperimentRequest,
+} = {}) {
   if (!isRecommendationsEnabled(surface)) {
     return getEmptyRecommendationsResponse();
   }
@@ -565,13 +584,18 @@ function sendRecommendationAction({
   };
 
   if (action === 'opened' || action === 'added') {
-    trackUmami(action === 'opened' ? 'recommendation_open' : 'recommendation_add', {
-      ...(surface === 'cart_upsell' ? cartExperiment : getRecommendationExperiment()),
-      surface,
-      rec_uuid: recUuid,
-      item_id: itemId,
-      position: data.position > 0 ? data.position : undefined,
-    });
+    trackUmami(
+      action === 'opened' ? 'recommendation_open' : 'recommendation_add',
+      {
+        ...(surface === 'cart_upsell'
+          ? cartExperiment
+          : getRecommendationExperiment()),
+        surface,
+        rec_uuid: recUuid,
+        item_id: itemId,
+        position: data.position > 0 ? data.position : undefined,
+      }
+    );
   }
 
   return api('profile', data)
@@ -1169,7 +1193,9 @@ export const useHeaderStoreNew = reuseHotStore(
                   ? 'sms_fallback'
                   : null,
               typeAuth:
-                channel === 'flashcall' || channel === 'auto' ? 'voice' : channel,
+                channel === 'flashcall' || channel === 'auto'
+                  ? 'voice'
+                  : channel,
               errTextAuth: '',
               errTitle: '',
               errText1: '',
@@ -1190,13 +1216,18 @@ export const useHeaderStoreNew = reuseHotStore(
             }
           }
 
-          const message = json?.text || 'Не удалось получить код. Попробуйте позже.';
+          const message =
+            json?.text || 'Не удалось получить код. Попробуйте позже.';
           set({ errTextAuth: message });
           get().setActiveModalAlert(true, message, false);
           return false;
         } catch {
           if (get().authCodeRequest === request) {
-            get().setActiveModalAlert(true, 'Проверьте соединение и попробуйте ещё раз.', false);
+            get().setActiveModalAlert(
+              true,
+              'Проверьте соединение и попробуйте ещё раз.',
+              false
+            );
           }
           return false;
         } finally {
@@ -1285,7 +1316,10 @@ export const useHeaderStoreNew = reuseHotStore(
       },
 
       // Восстановление пароля «сначала код, потом пароль», шаг 1: код без пароля.
-      sendRecoveryCode: async ({ deliveryChannel = 'auto', captchaToken } = {}) => {
+      sendRecoveryCode: async ({
+        deliveryChannel = 'auto',
+        captchaToken,
+      } = {}) => {
         const sent = await get().requestAuthCode({
           type: 'sendsmsrp',
           number: authNumber(get().loginLogin),
@@ -1895,44 +1929,79 @@ export const useCartStore = reuseHotStore(
         set({ continueCheckoutAfterEmail: active });
       },
 
-      getCartRecommendations: async (city, limit = getRecommendationLimit()) => {
+      getCartRecommendations: async (
+        city,
+        limit = getRecommendationLimit()
+      ) => {
         const cart = getCartJsonForRecommendations();
         const mode = getCartRecommendationMode();
-        if (mode === 'off' || !cart.length) return getEmptyRecommendationsResponse();
+        if (mode === 'off' || !cart.length)
+          return getEmptyRecommendationsResponse();
 
         const pointId = selectRecommendationPointId(get());
         const currentCity = useCitiesStore.getState().thisCity;
         const visit = mode === 'experiment' ? getVisitIds() : null;
         // Исключаем только блюда и допы, которые уже были в корзине при открытии ленты.
-        const extraIds = get().dopListCart.map(getExtraItemId).filter(id => Number.isSafeInteger(id) && id > 0);
-        const excludedIds = new Set([...cart.map(item => item.item_id), ...extraIds]);
+        const extraIds = get()
+          .dopListCart.map(getExtraItemId)
+          .filter((id) => Number.isSafeInteger(id) && id > 0);
+        const excludedIds = new Set([
+          ...cart.map((item) => item.item_id),
+          ...extraIds,
+        ]);
         const response = await fetchRecommendations({
-          city, surface: 'cart_upsell', limit, cart,
+          city,
+          surface: 'cart_upsell',
+          limit,
+          cart,
           cartExperimentRequest: visit && {
-            cart_experiment: CART_RECOMMENDATION_EXPERIMENT, ...visit,
+            cart_experiment: CART_RECOMMENDATION_EXPERIMENT,
+            ...visit,
             excluded_item_ids: JSON.stringify([...excludedIds]),
           },
         });
-        if (pointId !== selectRecommendationPointId(get()) ||
-            currentCity !== useCitiesStore.getState().thisCity ||
-            mode !== getCartRecommendationMode() || (visit && visit.vid !== getVisitIds().vid)) {
+        if (
+          pointId !== selectRecommendationPointId(get()) ||
+          currentCity !== useCitiesStore.getState().thisCity ||
+          mode !== getCartRecommendationMode() ||
+          (visit && visit.vid !== getVisitIds().vid)
+        ) {
           return getEmptyRecommendationsResponse();
         }
-        const { recommendations, rec_uuid } = normalizeRecommendationsResponse(response, 'cart_upsell');
+        const { recommendations, rec_uuid } = normalizeRecommendationsResponse(
+          response,
+          'cart_upsell'
+        );
         const assignment = response?.cart_experiment;
-        const slotItemId = getExtraItemId(recommendations[assignment?.position - 1]);
-        const eligible = visit?.vid && rec_uuid && assignment?.experiment === CART_RECOMMENDATION_EXPERIMENT &&
-          ['control', 'treatment'].includes(assignment.variant) && Number.isInteger(assignment.position) && slotItemId > 0;
+        const slotItemId = getExtraItemId(
+          recommendations[assignment?.position - 1]
+        );
+        const eligible =
+          visit?.vid &&
+          rec_uuid &&
+          assignment?.experiment === CART_RECOMMENDATION_EXPERIMENT &&
+          ['control', 'treatment'].includes(assignment.variant) &&
+          Number.isInteger(assignment.position) &&
+          slotItemId > 0;
         const issued = eligible
-          ? recommendations.map((item, index) => ({ ...item, issued_position: index + 1 }))
+          ? recommendations.map((item, index) => ({
+              ...item,
+              issued_position: index + 1,
+            }))
           : recommendations;
         return {
-          recommendations: issued.filter(item => !excludedIds.has(getExtraItemId(item))),
+          recommendations: issued.filter(
+            (item) => !excludedIds.has(getExtraItemId(item))
+          ),
           rec_uuid,
-          ...(eligible && { cart_experiment: {
-            experiment: CART_RECOMMENDATION_EXPERIMENT, variant: assignment.variant,
-            position: assignment.position, item_id: slotItemId,
-          } }),
+          ...(eligible && {
+            cart_experiment: {
+              experiment: CART_RECOMMENDATION_EXPERIMENT,
+              variant: assignment.variant,
+              position: assignment.position,
+              item_id: slotItemId,
+            },
+          }),
         };
       },
 
@@ -2146,7 +2215,10 @@ export const useCartStore = reuseHotStore(
         set({
           cityExtras,
           ...getCartDisplayRows({
-            allItems: catalog.all_items, cityExtras, needDops: catalog.need_dop, items: reconciled.items,
+            allItems: catalog.all_items,
+            cityExtras,
+            needDops: catalog.need_dop,
+            items: reconciled.items,
           }),
           items: reconciled.items,
           itemsCount: reconciled.itemsCount,
@@ -2356,7 +2428,11 @@ export const useCartStore = reuseHotStore(
       // все товары которые есть на сайте
       setAllItems: (allItems) => {
         const cityExtras = getCityExtras(allItems);
-        set({ allItems, cityExtras, ...getCartDisplayRows({ ...get(), allItems, cityExtras }) });
+        set({
+          allItems,
+          cityExtras,
+          ...getCartDisplayRows({ ...get(), allItems, cityExtras }),
+        });
       },
 
       getNewPriceItems: async (city) => {
@@ -2369,18 +2445,28 @@ export const useCartStore = reuseHotStore(
         };
 
         let json = await api('zakazy', data);
-        if (!Array.isArray(json?.all_items) || get().cartMapRevision !== catalogRevision ||
-            useCitiesStore.getState().thisCity !== requestedCity) return;
+        if (
+          !Array.isArray(json?.all_items) ||
+          get().cartMapRevision !== catalogRevision ||
+          useCitiesStore.getState().thisCity !== requestedCity
+        )
+          return;
 
         const allItems = json.all_items;
         const cityExtras = getCityExtras(allItems);
         const reconciled = reconcileCartItems(get().items, allItems);
         set({
-          allItems, cityExtras,
+          allItems,
+          cityExtras,
           items: reconciled.items,
           itemsCount: reconciled.itemsCount,
           allPriceWithoutPromo: reconciled.total,
-          ...getCartDisplayRows({ ...get(), allItems, cityExtras, items: reconciled.items }),
+          ...getCartDisplayRows({
+            ...get(),
+            allItems,
+            cityExtras,
+            items: reconciled.items,
+          }),
         });
 
         if (Cookies.get('promo_name') && Cookies.get('promo_name').length > 0) {
@@ -3030,7 +3116,8 @@ export const useCartStore = reuseHotStore(
         const typeOrder = get().typeOrder;
 
         const orderAddr = get().orderAddr;
-        const xy = typeOrder === 'pic' ? null : getDeliveryCoordinates(orderAddr);
+        const xy =
+          typeOrder === 'pic' ? null : getDeliveryCoordinates(orderAddr);
         if (typeOrder !== 'pic' && !xy) {
           set({
             DBClick: false,
@@ -3627,6 +3714,40 @@ export const useCartStore = reuseHotStore(
 
       // подтверждение заказа
       trueOrderCash: async (token, point_id, order_id) => {
+        const paymentMethod = String(get().typePay?.id || '').toLowerCase();
+        const orderMeta = get().checkNewOrder?.order;
+        const numericOrderTypePay =
+          orderMeta?.type_pay !== undefined &&
+          orderMeta?.type_pay !== null &&
+          String(orderMeta.type_pay).trim() !== ''
+            ? Number(orderMeta.type_pay)
+            : NaN;
+        const isOrderMarkedOnline =
+          Number(orderMeta?.online_pay) === 1 ||
+          (!Number.isNaN(numericOrderTypePay) && numericOrderTypePay !== 1);
+        const hasActiveOnlinePayment = Boolean(
+          get().pendingSbpOrder ||
+          get().cardEmbeddedContext ||
+          get().cardHostedContext ||
+          (get().cardPreflightState && get().cardPreflightState !== 'idle')
+        );
+
+        if (
+          paymentMethod === 'online' ||
+          paymentMethod === 'sbp' ||
+          isOrderMarkedOnline ||
+          hasActiveOnlinePayment
+        ) {
+          useHeaderStoreNew
+            .getState()
+            .setActiveModalAlert(
+              true,
+              'Подтверждение оплаты при получении недоступно для онлайн-заказа.',
+              false
+            );
+          return false;
+        }
+
         if (get().DBClick === true) {
           return;
         } else {
@@ -4042,19 +4163,35 @@ export const useCartStore = reuseHotStore(
         const maxCount = get().check_max_count(id);
         if (getExtraCount(currentItems, id) >= maxCount) return;
 
-        const index = currentItems.findIndex((item) => !item.disabled && getExtraItemId(item) === id);
+        const index = currentItems.findIndex(
+          (item) => !item.disabled && getExtraItemId(item) === id
+        );
         const items = [...currentItems];
         if (index >= 0) {
           const item = items[index];
           items[index] = { ...item, count: Number(item.count) + 1 };
         } else {
-          const product = get().allItems?.find((item) => Number(item.id) === id);
+          const product = get().allItems?.find(
+            (item) => Number(item.id) === id
+          );
           if (!product) return;
-          items.push({ ...product, item_id: product.id, one_price: product.price, count: 1 });
+          items.push({
+            ...product,
+            item_id: product.id,
+            one_price: product.price,
+            count: 1,
+          });
         }
 
         const updated = index >= 0 ? items[index] : items[items.length - 1];
-        useProfileStore.getState().saveUserActions('plus_item', updated.name, updated.one_price, item_id);
+        useProfileStore
+          .getState()
+          .saveUserActions(
+            'plus_item',
+            updated.name,
+            updated.one_price,
+            item_id
+          );
         const itemsCount = get().itemsCount + 1;
         const promoInfo = get().promoInfo;
 
@@ -4156,7 +4293,9 @@ export const useCartStore = reuseHotStore(
         const promoInfo = get().promoInfo;
 
         const id = Number(item_id);
-        const firstIndex = items.findIndex((item) => !item.disabled && getExtraItemId(item) === id);
+        const firstIndex = items.findIndex(
+          (item) => !item.disabled && getExtraItemId(item) === id
+        );
         if (firstIndex < 0) return;
 
         const removeAll = type === 'zero';
@@ -4169,8 +4308,11 @@ export const useCartStore = reuseHotStore(
 
           const count = Number(item.count);
           itemsCount -= removeAll ? count : 1;
-          if (!removeAll && count > 1) remaining.push({ ...item, count: count - 1 });
-          useProfileStore.getState().saveUserActions('minus_item', item.name, item.one_price, item_id);
+          if (!removeAll && count > 1)
+            remaining.push({ ...item, count: count - 1 });
+          useProfileStore
+            .getState()
+            .saveUserActions('minus_item', item.name, item.one_price, item_id);
           return remaining;
         }, []);
 
@@ -4509,20 +4651,6 @@ export const useCartStore = reuseHotStore(
           set({
             free_drive: parseInt(promo_info.limits.free_drive),
           });
-
-          let check_free_drive = getLocalStorageItem('freeDrive');
-
-          if (
-            check_free_drive &&
-            check_free_drive.length > 0 &&
-            check_free_drive == '1722474061' &&
-            dayjs(new Date()).locale('ru').format('YYYY-MM-DD') <=
-              dayjs(new Date('2025-11-16')).locale('ru').format('YYYY-MM-DD')
-          ) {
-            set({
-              free_drive: 1,
-            });
-          }
 
           let all_price = 0,
             count_sale = 0,
