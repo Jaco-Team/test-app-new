@@ -3,6 +3,7 @@ import { YMaps, Map, Placemark } from '@pbe/react-yandex-maps';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useCartStore } from '@/components/store.js';
 import { BREAKPOINTS } from '@/utils/breakpoints';
+import { ensureYMapsLoaded } from '@/utils/yandexMapsLoader';
 
 const BRAND = '#cc0033';
 
@@ -50,6 +51,12 @@ export default function CartConfirmMap({ open = true, checkNewOrder }) {
   const readyRef = useRef(false);
 
   const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      void ensureYMapsLoaded();
+    }
+  }, [open]);
 
   const isMobileConfirmMap = useMediaQuery(`screen and (max-width: ${BREAKPOINTS.mobileMax}px)`);
   const [typePay] = useCartStore((s) => [s.typePay]);

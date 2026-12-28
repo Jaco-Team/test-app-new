@@ -15,14 +15,15 @@ export default React.memo(function OrderItem({order, template, getOrder}){
     <TableRow>
       <TableCell> 
         <div>
-          { parseInt(order.is_delete) == 1 ? <CloseIcon_old /> : parseInt(order.type_status) == 5 ? <CheckIcon /> : <ReloadIcon /> } {order.status_order}
+          { parseInt(order.is_delete) == 1 ? <CloseIcon_old /> : parseInt(order.type_status) == 5 ? <CheckIcon /> : <ReloadIcon /> }{' '}
+          <span>{order.status_order}</span>
         </div>
       </TableCell>
       <TableCell>{order.order_id}</TableCell>
       <TableCell>{order.date}</TableCell>
       <TableCell>{order.time}</TableCell>
       <TableCell>
-        { new Intl.NumberFormat('ru-RU').format(order.sum)} ₽
+        {`${new Intl.NumberFormat('ru-RU').format(order.sum ?? 0)} ₽`}
       </TableCell>
       <TableCell>
         <span onClick={ () => getOrder(template.this_module, template.city, template.token, order.order_id, order.point_id) }>Открыть</span>

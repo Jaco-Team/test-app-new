@@ -422,14 +422,6 @@ export default function MyApp({ Component, pageProps }) {
     pageProps?.statusCode !== 500 &&
     typeof city !== 'undefined' &&
     Boolean(pageProps?.data1?.page);
-  const yandexMapsSuggestKey = process.env.NEXT_PUBLIC_YANDEX_TOKEN_SUGGEST;
-  const yandexMapsScriptSrc = `https://api-maps.yandex.ru/2.1/?apikey=${encodeURIComponent(
-    process.env.NEXT_PUBLIC_YANDEX_TOKEN_MAP || ''
-  )}&lang=ru_RU${
-    yandexMapsSuggestKey
-      ? `&suggest_apikey=${encodeURIComponent(yandexMapsSuggestKey)}`
-      : ''
-  }`;
 
   useEffect(() => {
     const handleRouteChangeError = (error, url) => {
@@ -616,23 +608,6 @@ export default function MyApp({ Component, pageProps }) {
         id="telegram-pixel-sdk"
         src="https://telegram.org/js/pixel.js"
         strategy="lazyOnload"
-      />
-
-      {/* карты */}
-      <Script
-        id="ymaps"
-        strategy="afterInteractive"
-        src={yandexMapsScriptSrc}
-        onLoad={() => {
-          if (typeof window !== 'undefined') {
-            window.__JACO_YMAPS_FAILED = false;
-          }
-        }}
-        onError={() => {
-          if (typeof window !== 'undefined') {
-            window.__JACO_YMAPS_FAILED = true;
-          }
-        }}
       />
 
       {/* Top.Mail по городу */}

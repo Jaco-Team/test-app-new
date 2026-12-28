@@ -33,9 +33,14 @@ export default function OrdersList({ token, this_module, city }){
         </TableRow>
       </TableHead>
       <TableBody>
-        {orderList?.map( order =>
-          <OrderItem key={order.order_id} order={order} template={template} getOrder={getOrder} />
-        )}
+        {orderList?.map((order, idx) => (
+          <OrderItem
+            key={`${order?.point_id ?? ''}-${order?.order_id ?? idx}`}
+            order={order}
+            template={template}
+            getOrder={getOrder}
+          />
+        ))}
       </TableBody>
     </Table>
   )

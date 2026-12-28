@@ -19,6 +19,7 @@ import {
   VectorRightMobile,
 } from '@/ui/Icons.js';
 import { SwitchContactsMobile as MySwitch } from '@/ui/MySwitch.js';
+import { ensureYMapsLoaded } from '@/utils/yandexMapsLoader';
 
 export default function AddressModalMobile({ city }) {
   const ref2 = useRef();
@@ -91,6 +92,12 @@ export default function AddressModalMobile({ city }) {
     setCheck(false);
     setDomophome(true);
   }
+
+  useEffect(() => {
+    if (openModalAddress) {
+      void ensureYMapsLoaded();
+    }
+  }, [openModalAddress]);
 
   useEffect(() => {
     if (infoAboutAddr) {

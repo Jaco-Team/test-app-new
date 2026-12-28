@@ -32,7 +32,7 @@ export default function AkciiMobile({ initialBanners = [] }) {
 
   return (
     <div className="akciiMobile">
-      <span className="login">Выгодные предложения</span>
+      <h1 className="login">Выгодные предложения</h1>
       {akcijaBanners?.map((item, key) =>
         parseInt(item?.is_active_actii) === 1 ? (
           <AkciiItemMobile key={item.id} actia={item} />

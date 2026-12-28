@@ -15,6 +15,7 @@ vi.mock('../../components/useYandexMetrika', () => ({
   default: vi.fn(() => vi.fn()),
 }));
 vi.mock('@sentry/nextjs', () => ({ captureMessage: vi.fn() }));
+vi.mock('@/utils/checkoutSteps', () => ({ trackCheckoutStep: vi.fn() }));
 vi.mock('@/utils/metrika', () => ({
   reachGoal: vi.fn(),
   buildPurchasePayload: vi.fn((value) => value),

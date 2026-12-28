@@ -1,6 +1,9 @@
-const BACKGROUND_ACTIONS = new Set(['get_my_count_orders_promos']);
+const BACKGROUND_ACTIONS = new Set([
+  'get_my_count_orders_promos',
+  'save_user_actions_rec',
+]);
 
-export function apiErrorContext({ module, source, requestMeta, error }) {
+export function apiErrorContext({ module, source, requestMeta, attemptMeta, error }) {
   const status = error?.response?.status || null;
   const code = error?.code || null;
   const action = typeof requestMeta?.type === 'string' && /^[a-z0-9_]+$/i.test(requestMeta.type)
@@ -9,9 +12,15 @@ export function apiErrorContext({ module, source, requestMeta, error }) {
   const requestId = typeof rawId === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(rawId) ? rawId : null;
   const cancelled = code === 'ERR_CANCELED' || error?.__CANCEL__ === true;
   const failure = cancelled ? 'cancelled' : status ? 'http' : code === 'ECONNABORTED' || code === 'ETIMEDOUT' ? 'timeout' : 'network';
-  const background = BACKGROUND_ACTIONS.has(action);
+  const background = BACKGROUND_ACTIONS.has(action) || requestMeta?.background === true;
+  const meta = attemptMeta || error?.jacoAttemptMeta || null;
+  const suspendedBackgroundDrop =
+    background &&
+    !status &&
+    (meta?.visibilityState === 'hidden' ||
+      (Number(meta?.timeoutMs) > 0 && Number(meta?.durationMs) > Number(meta.timeoutMs) * 2.5));
   return {
-    skip: cancelled,
+    skip: cancelled || suspendedBackgroundDrop,
     level: background && !status ? 'warning' : 'error',
     tags: {
       kind: 'api_request_failed', api_module: module || 'root', api_source: source,

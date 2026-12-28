@@ -60,6 +60,10 @@ alwaysApply: true
   разрешены только `pages/feedback/**`, `modules/cafeFeedback/**`,
   `public/cafe-feedback/**`, связанная документация и env-пример.
   Для этого слайса Storybook и существующий `clientFeedback` не изменять.
+- Одобренное пользователем исключение для production SEO-правок `H1`/`H2` на SSR
+  (акции и страница «О нас»): разрешены `pages/[city]/akcii/[name].js`,
+  `modules/akcii/**`, `modules/about/pc/aboutPC.js`, `components/store.js`,
+  `styles/akcii/**` и `tests/seo/**`.
 - Новый код — только в `stories/{app,pages,widgets,features,entities,shared}`; в `stories/legacy` ничего не добавляем.
 - Направление зависимостей FSD: `app -> pages -> widgets -> features -> entities -> shared`.
 - Брейкпоинты: Mobile `320-667`, Tablet `668-990` (отдельный вариант, не растянутый!), Desktop `991+`.

@@ -381,7 +381,11 @@ export default function AkciiItemMobile({ actia, is_one_actia }) {
 
       <Grid className="DescItemMobile">
         <Grid className="FirstItemMobile">
-          <Typography className="title" variant="h5" component="span">
+          <Typography
+            className="title"
+            variant="h5"
+            component={is_one_actia ? 'h1' : 'h2'}
+          >
             {data?.banner?.title}
           </Typography>
 
@@ -398,7 +402,11 @@ export default function AkciiItemMobile({ actia, is_one_actia }) {
 
         <Grid className="SecondItemMobile">
           {data?.openBannerItems?.length > 0 ? (
-            <Typography variant="h5" component="h2" className="itemTitle">
+            <Typography
+              variant="h5"
+              component={is_one_actia ? 'h2' : 'h3'}
+              className="itemTitle"
+            >
               Состав
             </Typography>
           ) : (
@@ -406,7 +414,7 @@ export default function AkciiItemMobile({ actia, is_one_actia }) {
           )}
 
           <div className="List">
-            {data?.openBannerItems.map((item, key) => (
+            {data?.openBannerItems?.map((item, key) => (
               <CartItemPromo
                 key={key}
                 data_key={key}

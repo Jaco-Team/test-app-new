@@ -27,7 +27,11 @@ import {
 } from '@/utils/streetAddress';
 
 import useYandexMetrika from './useYandexMetrika';
-import { getClientNetworkContext } from '@/utils/clientMonitoring';
+import {
+  getClientNetworkContext,
+  waitForYMapsReady,
+} from '@/utils/clientMonitoring';
+import { ensureYMapsLoaded } from '@/utils/yandexMapsLoader';
 import {
   reachGoal,
   reachGoalMain,
@@ -41,6 +45,7 @@ import {
 } from '@/utils/paidOrderConfirmation';
 import { createOrderHistoryActions } from '@/utils/orderHistory';
 import { getVisitIds, trackUmami } from '@/utils/umami';
+import { trackCheckoutStep } from '@/utils/checkoutSteps';
 import {
   CART_RECOMMENDATION_EXPERIMENT,
   getCartRecommendationMode,
@@ -189,12 +194,25 @@ function withYMapsReady(callback, extra = {}) {
 
   const ymapsApi = window.ymaps;
 
-  if (!ymapsApi || typeof ymapsApi.ready !== 'function') {
-    captureMapStateIssue('Yandex Maps API is unavailable', extra);
-    return false;
+  if (ymapsApi && typeof ymapsApi.ready === 'function') {
+    ymapsApi.ready(callback);
+    return true;
   }
 
-  ymapsApi.ready(callback);
+  void ensureYMapsLoaded()
+    .then(() => waitForYMapsReady())
+    .then((ready) => {
+      if (ready && window.ymaps && typeof window.ymaps.ready === 'function') {
+        window.ymaps.ready(callback);
+        return;
+      }
+
+      const network = getClientNetworkContext();
+      if (network.online !== false) {
+        captureMapStateIssue('Yandex Maps API is unavailable', extra);
+      }
+    });
+
   return true;
 }
 
@@ -537,8 +555,9 @@ async function fetchRecommendations({
     cart: JSON.stringify(cart),
     limit,
     ...cartExperimentRequest,
+    __background: true,
     __disableRetry: true,
-    __timeoutMs: 3000,
+    __timeoutMs: 4500,
   };
 
   try {
@@ -580,6 +599,7 @@ function sendRecommendationAction({
     city_id: getRecommendationCityId(city),
     item_id: itemId,
     position: Number(position) || 0,
+    __background: true,
     __disableRetry: true,
   };
 
@@ -2358,12 +2378,36 @@ export const useCartStore = reuseHotStore(
           };
 
           const json = await api('cart', data);
-          const promoInfo =
-            json && typeof json === 'object'
-              ? { ...json, text: promoResponseText(json) }
-              : json;
-
           useProfileStore.getState().saveUserActions('check_promo', promoName);
+
+          if (
+            !json ||
+            typeof json !== 'object' ||
+            json.transport_error ||
+            json.st === false
+          ) {
+            const errorRes = {
+              st: false,
+              text:
+                promoResponseText(json) ||
+                'Сервис временно недоступен. Проверьте интернет и попробуйте еще раз.',
+            };
+            const currentPromo = get().promoInfo;
+
+            if (
+              currentPromo?.limits &&
+              Cookies.get('promo_name') === promoName
+            ) {
+              const res = get().promoCheck();
+              set({ checkPromo: res });
+              return res;
+            }
+
+            set({ checkPromo: errorRes });
+            return errorRes;
+          }
+
+          const promoInfo = { ...json, text: promoResponseText(json) };
 
           set({
             promoInfo,
@@ -3438,6 +3482,13 @@ export const useCartStore = reuseHotStore(
             cardCheckoutAttemptActive: true,
           });
         }
+        const checkoutStep = {
+          token,
+          city: city_id,
+          typeOrder,
+          payment: paymentMethod,
+        };
+        void trackCheckoutStep('submitted', checkoutStep);
         let json;
         const creation = { token };
         set({ orderCreationInFlight: creation });
@@ -3453,6 +3504,11 @@ export const useCartStore = reuseHotStore(
           if (get().orderCreationInFlight === creation)
             set({ orderCreationInFlight: null });
         }
+        if (json?.st !== true)
+          void trackCheckoutStep('rejected', {
+            ...checkoutStep,
+            reason: json?.text,
+          });
 
         if (paymentMethod === 'online') {
           const pointId = Number(
@@ -4490,7 +4546,11 @@ export const useCartStore = reuseHotStore(
         // }
 
         if (promo_info) {
-          if (promo_info.status_promo === false) {
+          if (
+            promo_info.status_promo === false ||
+            promo_info.st === false ||
+            !promo_info.limits
+          ) {
             const promoMessage =
               promoResponseText(promo_info) ||
               'Промокод не найден. Возможно, его уже активировали.';
@@ -4508,35 +4568,29 @@ export const useCartStore = reuseHotStore(
             };
           }
 
-          if (promo_info.limits.date.min && promo_info.limits.date.max) {
-            if (
-              this_date >= promo_info.limits.date.min &&
-              this_date <= promo_info.limits.date.max
-            ) {
+          const limits = promo_info.limits;
+          const promoFalseText = promo_info?.promo_text?.false ?? '';
+
+          if (limits?.date?.min && limits?.date?.max) {
+            if (this_date >= limits.date.min && this_date <= limits.date.max) {
               // console.log('Промокод активен в эту дату.');
             } else {
               // console.log(promo_info?.promo_text?.false ?? 'Промокод не активен в эту дату.');
               return {
                 st: false,
-                text: promo_info.promo_text.false,
+                text: promoFalseText,
               };
             }
           }
 
-          if (
-            promo_info.limits.time.min != 0 &&
-            promo_info.limits.time.max != 0
-          ) {
-            if (
-              this_time >= promo_info.limits.time.min &&
-              this_time <= promo_info.limits.time.max
-            ) {
+          if (limits?.time && limits.time.min != 0 && limits.time.max != 0) {
+            if (this_time >= limits.time.min && this_time <= limits.time.max) {
               // console.log('Промокод активен в это время.');
             } else {
               // console.log(promo_info?.promo_text?.false ?? 'Промокод не активен в это время.');
               return {
                 st: false,
-                text: promo_info.promo_text.false,
+                text: promoFalseText,
               };
             }
           }
@@ -4557,24 +4611,20 @@ export const useCartStore = reuseHotStore(
           //   }
           // }
 
-          if (
-            promo_info.limits.summ.min != 0 ||
-            promo_info.limits.summ.max != 0
-          ) {
+          if (limits?.summ && (limits.summ.min != 0 || limits.summ.max != 0)) {
             if (
-              allPrice >= promo_info.limits.summ.min &&
-              (promo_info.limits.summ.max >= allPrice ||
-                promo_info.limits.summ.max == 0)
+              allPrice >= limits.summ.min &&
+              (limits.summ.max >= allPrice || limits.summ.max == 0)
             ) {
             } else {
-              if (allPrice < promo_info.limits.summ.min) {
+              if (allPrice < limits.summ.min) {
                 return {
                   st: false,
                   text: 'Эх, не хватает суммы для активации промокода! Может, добавим в корзину что-нибудь ещё?',
                 };
               }
 
-              if (allPrice > promo_info.limits.summ.max) {
+              if (allPrice > limits.summ.max) {
                 return {
                   st: false,
                   text: 'Ой, сумма заказа для этого промокода слишком большая. Пожалуйста, проверьте лимит промокода.',
@@ -4583,8 +4633,8 @@ export const useCartStore = reuseHotStore(
             }
           }
 
-          if (promo_info.limits.dows) {
-            if (parseInt(promo_info.limits.dows[this_dow]) == 0) {
+          if (limits?.dows) {
+            if (parseInt(limits.dows[this_dow]) == 0) {
               return {
                 st: false,
                 text: 'К сожалению, сегодня промокод не работает. Пожалуйста, проверьте дни работы промокода.',
@@ -4592,8 +4642,8 @@ export const useCartStore = reuseHotStore(
             }
           }
 
-          if (promo_info.limits.type_order) {
-            const promoTypeOrder = parseInt(promo_info.limits.type_order);
+          if (limits?.type_order) {
+            const promoTypeOrder = parseInt(limits.type_order);
 
             if (promoTypeOrder === 2 && type_order !== 1) {
               return {
@@ -4617,8 +4667,8 @@ export const useCartStore = reuseHotStore(
             }
           }
 
-          if (promo_info.limits.only_kassa) {
-            if (parseInt(promo_info.limits.only_kassa) == 1) {
+          if (limits?.only_kassa) {
+            if (parseInt(limits.only_kassa) == 1) {
               return {
                 st: false,
                 text: 'Вот незадача! Этот промокод действует только при заказе в кафе.',
@@ -4626,11 +4676,11 @@ export const useCartStore = reuseHotStore(
             }
           }
 
-          if (promo_info.limits.items.length > 0) {
+          if (Array.isArray(limits?.items) && limits.items.length > 0) {
             let check = 0;
             let this_item = null;
 
-            promo_info.limits.items.map((need_item) => {
+            limits.items.map((need_item) => {
               this_item = new_my_cart?.find(
                 (item) => item.item_id == need_item
               );
@@ -4640,16 +4690,16 @@ export const useCartStore = reuseHotStore(
               }
             });
 
-            if (promo_info.limits.items.length != check) {
+            if (limits.items.length != check) {
               return {
                 st: false,
-                text: promo_info.promo_text.false,
+                text: promoFalseText,
               };
             }
           }
 
           set({
-            free_drive: parseInt(promo_info.limits.free_drive),
+            free_drive: parseInt(limits?.free_drive) || 0,
           });
 
           let all_price = 0,
@@ -4658,9 +4708,10 @@ export const useCartStore = reuseHotStore(
 
           //скидка
           if (parseInt(promo_info.promo_action) == 1) {
+            const sale = promo_info?.sale || {};
             //товары
-            if (parseInt(promo_info.sale.cat_sale) == 1) {
-              count_sale = parseInt(promo_info.sale.count_sale);
+            if (parseInt(sale.cat_sale) == 1) {
+              count_sale = parseInt(sale.count_sale);
 
               my_cart?.forEach((el_cart, key_cart) => {
                 this_item = allItems?.find(
@@ -4668,12 +4719,13 @@ export const useCartStore = reuseHotStore(
                 );
 
                 if (
+                  this_item &&
                   parseInt(this_item.type) != 3 &&
                   parseInt(this_item.type) != 4
                 ) {
-                  promo_info.sale.sale_action?.forEach((el_promo) => {
+                  sale.sale_action?.forEach((el_promo) => {
                     if (parseInt(el_cart.item_id) == parseInt(el_promo)) {
-                      if (parseInt(promo_info.sale.type_price) == 1) {
+                      if (parseInt(sale.type_price) == 1) {
                         //рубли
 
                         if (count_sale > 0) {
@@ -4715,8 +4767,8 @@ export const useCartStore = reuseHotStore(
             }
 
             //категории
-            if (parseInt(promo_info.sale.cat_sale) == 2) {
-              count_sale = parseInt(promo_info.sale.count_sale);
+            if (parseInt(sale.cat_sale) == 2) {
+              count_sale = parseInt(sale.count_sale);
 
               my_cart?.forEach((el_cart, key_cart) => {
                 this_item = allItems?.find(
@@ -4724,12 +4776,13 @@ export const useCartStore = reuseHotStore(
                 );
 
                 if (
+                  this_item &&
                   parseInt(this_item.type) != 3 &&
                   parseInt(this_item.type) != 4
                 ) {
-                  promo_info.sale.sale_action?.forEach((el_promo) => {
+                  sale.sale_action?.forEach((el_promo) => {
                     if (parseInt(this_item.cat_id) == parseInt(el_promo)) {
-                      if (parseInt(promo_info.sale.type_price) == 1) {
+                      if (parseInt(sale.type_price) == 1) {
                         //рубли
 
                         if (count_sale > 0) {
@@ -4771,8 +4824,8 @@ export const useCartStore = reuseHotStore(
             }
 
             //все кроме допов и напитков
-            if (parseInt(promo_info.sale.cat_sale) == 3) {
-              count_sale = parseInt(promo_info.sale.count_sale);
+            if (parseInt(sale.cat_sale) == 3) {
+              count_sale = parseInt(sale.count_sale);
 
               my_cart?.forEach((el_cart, key_cart) => {
                 this_item = allItems?.find(
@@ -4780,10 +4833,11 @@ export const useCartStore = reuseHotStore(
                 );
 
                 if (
+                  this_item &&
                   parseInt(this_item.type) != 3 &&
                   parseInt(this_item.type) != 4
                 ) {
-                  if (parseInt(promo_info.sale.type_price) == 1) {
+                  if (parseInt(sale.type_price) == 1) {
                     //рубли
 
                     if (count_sale > 0) {
@@ -4821,8 +4875,8 @@ export const useCartStore = reuseHotStore(
             }
 
             //на самый деешвый товар в корзине ( кроме допов )
-            if (parseInt(promo_info.sale.cat_sale) === 444) {
-              count_sale = parseInt(promo_info.sale.count_sale);
+            if (parseInt(sale.cat_sale) === 444) {
+              count_sale = parseInt(sale.count_sale);
 
               // 1. Находим индекс самой дешёвой позиции,
               //    исключив type 3 и 4 (допы/напитки)
@@ -4833,7 +4887,8 @@ export const useCartStore = reuseHotStore(
                 const this_item = allItems?.find(
                   (it) => it.id == el_cart.item_id
                 );
-                if ([3, 4].includes(parseInt(this_item.type))) return; // пропускаем
+                if (!this_item || [3, 4].includes(parseInt(this_item.type)))
+                  return; // пропускаем
                 if (parseInt(el_cart.one_price) < minPrice) {
                   minPrice = parseInt(el_cart.one_price);
                   minIndex = idx;
@@ -4844,7 +4899,7 @@ export const useCartStore = reuseHotStore(
               if (minIndex > -1) {
                 const el_cart = my_cart[minIndex];
 
-                if (parseInt(promo_info.sale.type_price) === 1) {
+                if (parseInt(sale.type_price) === 1) {
                   // --- скидка фикс. суммой ---
                   let all_price =
                     parseInt(el_cart.one_price) * parseInt(el_cart.count) -
@@ -4867,8 +4922,8 @@ export const useCartStore = reuseHotStore(
             }
 
             //все
-            if (parseInt(promo_info.sale.cat_sale) == 7) {
-              count_sale = parseInt(promo_info.sale.count_sale);
+            if (parseInt(sale.cat_sale) == 7) {
+              count_sale = parseInt(sale.count_sale);
 
               my_cart?.forEach((el_cart, key_cart) => {
                 this_item = allItems?.find(
@@ -4879,7 +4934,7 @@ export const useCartStore = reuseHotStore(
                   parseInt(el_cart.all_price) > 0 &&
                   parseInt(el_cart.count) > 0
                 ) {
-                  if (parseInt(promo_info.sale.type_price) == 1) {
+                  if (parseInt(sale.type_price) == 1) {
                     //рубли
 
                     if (count_sale > 0) {
@@ -4933,7 +4988,7 @@ export const useCartStore = reuseHotStore(
 
             return {
               st: true,
-              text: promo_info.promo_text.true,
+              text: promo_info?.promo_text?.true ?? '',
             };
           }
 
@@ -4983,7 +5038,10 @@ export const useCartStore = reuseHotStore(
 
           //товар за цену
           if (parseInt(promo_info.promo_action) == 3) {
-            if (promo_info.items_on_price.length > 0) {
+            if (
+              Array.isArray(promo_info?.items_on_price) &&
+              promo_info.items_on_price.length > 0
+            ) {
               my_cart?.forEach((el_cart, key_cart) => {
                 promo_info?.items_on_price?.forEach((el_promo) => {
                   if (parseInt(el_cart.item_id) == parseInt(el_promo.id)) {
@@ -5016,7 +5074,7 @@ export const useCartStore = reuseHotStore(
 
           return {
             st: true,
-            text: promo_info.promo_text.true,
+            text: promo_info?.promo_text?.true ?? '',
           };
         } else {
           get().setDataPromoBasket();
@@ -5063,12 +5121,14 @@ export const useCartStore = reuseHotStore(
           !Array.isArray(json?.points) ||
           !center
         ) {
-          captureMapStateIssue('Cart map response is incomplete', {
-            source: 'useCartStore.getMapCart',
-            city,
-            module: this_module,
-            hasJson: Boolean(json),
-          });
+          if (!json?.transport_error) {
+            captureMapStateIssue('Cart map response is incomplete', {
+              source: 'useCartStore.getMapCart',
+              city,
+              module: this_module,
+              hasJson: Boolean(json),
+            });
+          }
 
           set({
             cartMapLoadState: 'error',
@@ -5338,9 +5398,9 @@ export const useContactStore = reuseHotStore(
       point: '',
       openModalChoose: false,
       location_user: null,
-      zones: null,
+      zones: [],
       center_map: null,
-      points_zone: null,
+      points_zone: [],
 
       polygon_options_default: {
         fillColor: 'rgba(53, 178, 80, 0.15)',
@@ -5422,6 +5482,10 @@ export const useContactStore = reuseHotStore(
         };
 
         const json = await api(this_module, data);
+
+        if (json?.transport_error || json?.st === false) {
+          return;
+        }
 
         if (!Array.isArray(json?.zones) || json.zones.length === 0) {
           captureMapStateIssue('Contacts map response does not contain zones', {
@@ -5528,9 +5592,11 @@ export const useContactStore = reuseHotStore(
       // изменение состояния точки по клику
       changePointClick: (addr) => {
         const disable = get().disable;
-        let zones = get().zones;
-        let points_zone = get().points_zone;
-        let myAddr = get().myAddr;
+        let zones = Array.isArray(get().zones) ? get().zones : [];
+        let points_zone = Array.isArray(get().points_zone)
+          ? get().points_zone
+          : [];
+        let myAddr = Array.isArray(get().myAddr) ? get().myAddr : [];
 
         if (
           !withYMapsReady(
@@ -5545,33 +5611,29 @@ export const useContactStore = reuseHotStore(
 
               zones = zones.map((item) => {
                 if (item.addr === addr) {
-                  item.image = img;
                   center = [item.xy_point.latitude, item.xy_point.longitude];
-                } else {
-                  item.image = 'default#image';
+                  return { ...item, image: img };
                 }
-                return item;
+                return { ...item, image: 'default#image' };
               });
 
               points_zone = points_zone.map((item) => {
                 if (disable) {
-                  if (item.addr === addr) {
-                    item.options = get().polygon_options_active;
-                  } else {
-                    item.options = get().polygon_options_default;
-                  }
+                  return {
+                    ...item,
+                    options:
+                      item.addr === addr
+                        ? get().polygon_options_active
+                        : get().polygon_options_default,
+                  };
                 }
                 return item;
               });
 
-              myAddr = myAddr.map((item) => {
-                if (item.addr === addr) {
-                  item.color = '#DD1A32';
-                } else {
-                  item.color = null;
-                }
-                return item;
-              });
+              myAddr = myAddr.map((item) => ({
+                ...item,
+                color: item.addr === addr ? '#DD1A32' : null,
+              }));
 
               let zoomSize;
 
@@ -5612,24 +5674,21 @@ export const useContactStore = reuseHotStore(
 
       // изменение состояния карты/точек при клике вне точек
       changePointNotHover: (event) => {
-        const type = event.get('target').getType();
+        const type = event?.get?.('target')?.getType?.();
 
         if (type === 'yandex#map') {
           const disable = get().disable;
-          const zones = get().zones;
-          const myAddr = get().myAddr;
-          let points_zone = get().points_zone;
-
-          zones?.forEach((item) => (item.image = 'default#image'));
-
-          points_zone = points_zone.map((item) => {
-            if (disable) {
-              item.options = get().polygon_options_default;
-            }
-            return item;
-          });
-
-          myAddr?.forEach((addr) => (addr.color = null));
+          const zones = (Array.isArray(get().zones) ? get().zones : []).map(
+            (item) => ({ ...item, image: 'default#image' })
+          );
+          const myAddr = (Array.isArray(get().myAddr) ? get().myAddr : []).map(
+            (addr) => ({ ...addr, color: null })
+          );
+          const points_zone = (
+            Array.isArray(get().points_zone) ? get().points_zone : []
+          ).map((item) =>
+            disable ? { ...item, options: get().polygon_options_default } : item
+          );
 
           set({ myAddr, zones, points_zone });
         }
@@ -5637,24 +5696,27 @@ export const useContactStore = reuseHotStore(
 
       // показывать/не показывать границы зон доставки
       disablePointsZone: () => {
-        set({ disable: !get().disable });
+        const nextDisable = !get().disable;
+        set({ disable: nextDisable });
 
-        let points_zone = get().points_zone;
+        const rawPointsZone = get().points_zone;
+        if (!Array.isArray(rawPointsZone) || rawPointsZone.length === 0) {
+          return;
+        }
+
         const myAddr = get().myAddr;
+        const chooseAddr = Array.isArray(myAddr)
+          ? myAddr.find((addr) => addr?.color)
+          : null;
 
-        points_zone = points_zone.map((item) => {
-          if (get().disable) {
-            const chooseAddr = myAddr?.find((addr) => addr?.color);
-            if (chooseAddr?.addr === item.addr) {
-              item.options = get().polygon_options_active;
-            } else {
-              item.options = get().polygon_options_default;
-            }
-          } else {
-            item.options = get().polygon_options_none;
-          }
-          return item;
-        });
+        const points_zone = rawPointsZone.map((item) => ({
+          ...item,
+          options: nextDisable
+            ? chooseAddr?.addr === item.addr
+              ? get().polygon_options_active
+              : get().polygon_options_default
+            : get().polygon_options_none,
+        }));
 
         set({ points_zone });
       },
@@ -6283,6 +6345,7 @@ export const useProfileStore = reuseHotStore(
             user_id: userToken,
             order_id,
             point_id,
+            __background: true,
           };
 
           const json = await api(this_module, data);
@@ -8145,43 +8208,60 @@ export const useHomeStore = reuseHotStore(
 
             //добавляет товар
             if (parseInt(new_banner.info.promo_action) == 2) {
-              new_banner.info.items_add.map((item, key) => {
-                let find_item = all_items?.find(
-                  (f_item) => parseInt(f_item.id) == parseInt(item.item_id)
-                );
+              const itemsAdd = Array.isArray(new_banner.info.items_add)
+                ? new_banner.info.items_add.map((item) => {
+                    const find_item = all_items?.find(
+                      (f_item) => parseInt(f_item.id) == parseInt(item.item_id)
+                    );
 
-                new_banner.info.items_add[key]['img_app'] = find_item?.img_app;
-              });
+                    return {
+                      ...item,
+                      img_app: find_item?.img_app ?? item?.img_app,
+                    };
+                  })
+                : [];
 
-              openBannerItems = new_banner.info.items_add;
+              new_banner.info = { ...new_banner.info, items_add: itemsAdd };
+              openBannerItems = itemsAdd;
             }
 
             //товар за цену
             if (parseInt(new_banner.info.promo_action) == 3) {
-              new_banner.info.items_on_price.map((item, key) => {
-                new_banner.info.items_on_price[key]['img_app'] =
-                  all_items?.find(
-                    (f_item) => parseInt(f_item.id) == parseInt(item.id)
-                  )['img_app'];
-              });
+              const itemsOnPrice = Array.isArray(new_banner.info.items_on_price)
+                ? new_banner.info.items_on_price.map((item) => {
+                    const find_item = all_items?.find(
+                      (f_item) => parseInt(f_item.id) == parseInt(item.id)
+                    );
 
-              openBannerItems = new_banner.info.items_on_price;
+                    return {
+                      ...item,
+                      img_app: find_item?.img_app ?? item?.img_app,
+                    };
+                  })
+                : [];
+
+              new_banner.info = {
+                ...new_banner.info,
+                items_on_price: itemsOnPrice,
+              };
+              openBannerItems = itemsOnPrice;
             }
 
             typePromo = new_banner.info.promo_action;
           } else {
-            new_banner?.item?.map((item, key) => {
-              let find_item = all_items?.find(
-                (f_item) => parseInt(f_item.id) == parseInt(item.item_id)
-              );
+            const bannerItems = Array.isArray(new_banner?.item)
+              ? new_banner.item.map((item) => {
+                  const find_item = all_items?.find(
+                    (f_item) => parseInt(f_item.id) == parseInt(item.item_id)
+                  );
 
-              if (find_item) {
-                new_banner.item[key] = find_item;
-              }
-            });
+                  return find_item ?? item;
+                })
+              : [];
 
+            new_banner.item = bannerItems;
             typePromo = 0;
-            openBannerItems = new_banner?.item ?? [];
+            openBannerItems = bannerItems;
           }
 
           return {

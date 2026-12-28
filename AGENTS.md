@@ -9,6 +9,10 @@
   `pages/feedback/**`, `modules/cafeFeedback/**`, `public/cafe-feedback/**`,
   its documentation, and its environment example. Do not change Storybook or
   the existing `modules/clientFeedback` flow for this feature.
+- User-approved exception: production SEO heading (`H1`/`H2`) SSR fixes for
+  promotions and the About page may change `pages/[city]/akcii/[name].js`,
+  `modules/akcii/**`, `modules/about/pc/aboutPC.js`, `components/store.js`,
+  `styles/akcii/**`, and `tests/seo/**`.
 
 ## Architecture Direction
 
@@ -67,7 +71,7 @@
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
