@@ -46,6 +46,7 @@ vi.mock('@/utils/metrika', () => ({
 }));
 vi.mock('@/utils/clientMonitoring', () => ({
   getClientNetworkContext: vi.fn(),
+  waitForYMapsReady: vi.fn(),
 }));
 vi.mock('zustand/middleware', async (original) => ({
   ...(await original()),
@@ -159,18 +160,16 @@ describe.each([375, 768, 1440])('старые платежи на ширине %
     'не показывает плашку на %s',
     async (path) => {
       await page.viewport(width, 900);
-      useCartStore
-        .getState()
-        .registerPaidOrder(
-          {
-            orderId: 607461,
-            pointId: 8,
-            city: 'samara',
-            method: 'online',
-            startedAt: Date.now() - 120000,
-          },
-          'browser-test-owner'
-        );
+      useCartStore.getState().registerPaidOrder(
+        {
+          orderId: 607461,
+          pointId: 8,
+          city: 'samara',
+          method: 'online',
+          startedAt: Date.now() - 120000,
+        },
+        'browser-test-owner'
+      );
       useCartStore.setState({
         paidConfirmationState: 'timeout',
         paidConfirmationMessage: 'Пока не удалось подтвердить заказ',

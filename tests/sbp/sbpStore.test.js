@@ -35,6 +35,8 @@ import {
   endPaymentFlow,
   trackPaymentClientEvent,
 } from '../../components/api.js';
+import { checkoutIdFor } from '@/utils/checkoutIdentity';
+import { trackCheckoutStep } from '@/utils/checkoutSteps';
 import {
   clearCardCheckoutRequest,
   readCardCheckoutRequest,
@@ -160,15 +162,21 @@ describe('адрес в запросе оформления доставки', (
         },
       });
 
+      const checkoutId = checkoutIdFor('samara');
       const result = await useCartStore
         .getState()
         .createOrder('user-token', 'samara');
 
       expect(result).toBe('wait_payment');
+      expect(trackCheckoutStep).toHaveBeenCalledWith(
+        'submitted',
+        expect.objectContaining({ checkoutId })
+      );
       expect(api).toHaveBeenCalledWith(
         'cart',
         expect.objectContaining({
           type: 'create_order_pre',
+          checkout_id: checkoutId,
           typeOrder: 0,
           point_id: 5,
           addr: JSON.stringify({ ...orderAddr, xy: [53.5, 49.3] }),

@@ -46,6 +46,7 @@ import {
 import { createOrderHistoryActions } from '@/utils/orderHistory';
 import { getVisitIds, trackUmami } from '@/utils/umami';
 import { trackCheckoutStep } from '@/utils/checkoutSteps';
+import { checkoutIdFor, clearCheckoutId } from '@/utils/checkoutIdentity';
 import {
   CART_RECOMMENDATION_EXPERIMENT,
   getCartRecommendationMode,
@@ -1898,6 +1899,7 @@ export const useCartStore = reuseHotStore(
       // очистить только данные оформления (чтобы не заказать на старый адрес)
       // товары НЕ трогаем
       clearCheckoutData: (opts = { touch: true }) => {
+        clearCheckoutId();
         get().cancelCardPayment();
         get().resetCardPreflight();
         set({
@@ -2224,6 +2226,7 @@ export const useCartStore = reuseHotStore(
       },
 
       applyCityCatalog: (catalog) => {
+        clearCheckoutId();
         get().cancelCardPayment();
         get().resetCardPreflight();
         set({ cartMapRevision: get().cartMapRevision + 1 });
@@ -3482,7 +3485,10 @@ export const useCartStore = reuseHotStore(
             cardCheckoutAttemptActive: true,
           });
         }
+        const checkoutId = checkoutIdFor(city_id);
+        if (checkoutId) data.checkout_id = checkoutId;
         const checkoutStep = {
+          checkoutId,
           token,
           city: city_id,
           typeOrder,
@@ -3809,6 +3815,7 @@ export const useCartStore = reuseHotStore(
       },
 
       clearCartData: () => {
+        clearCheckoutId();
         get().cancelCardPayment();
         get().resetCardPreflight();
         removeLocalStorageItem('setCart');
@@ -4377,6 +4384,7 @@ export const useCartStore = reuseHotStore(
           0
         );
 
+        if (!items.length) clearCheckoutId();
         set({ items, itemsCount, allPriceWithoutPromo });
 
         if (promoInfo) {

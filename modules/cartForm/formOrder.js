@@ -255,11 +255,15 @@ export default function FormOrder({ cityName, isCartPage = false }) {
       payment: typePay?.id,
       reason,
     });
-  const openedTracked = useRef(false);
+  const openedCity = useRef(null);
   const hasItems = Boolean(items?.length);
   useEffect(() => {
-    if (openedTracked.current || !thisCity || !hasItems) return;
-    openedTracked.current = true;
+    if (!thisCity || !hasItems) {
+      openedCity.current = null;
+      return;
+    }
+    if (openedCity.current === thisCity) return;
+    openedCity.current = thisCity;
     trackStep('opened');
   }, [thisCity, hasItems]);
   const visibleList = nameList === 'pay' ? paymentOptions : list;
