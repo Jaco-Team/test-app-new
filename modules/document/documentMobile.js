@@ -74,6 +74,12 @@ export default function DocumentPageMobile({ cityName }) {
               <ArrowRightMobile />
             </div>
           </Link>
+          <Link href={'/' + cityName + '/poluchateli_pd'}>
+            <div className="linkDocumentMobile">
+              <span>Получатели персональных данных</span>
+              <ArrowRightMobile />
+            </div>
+          </Link>
           <Link href={'/' + cityName + '/politika-legal'}>
             <div className="linkDocumentMobile">
               <span>Политика в отношении обработки метрических данных</span>

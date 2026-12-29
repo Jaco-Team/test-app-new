@@ -3,16 +3,11 @@ import React from 'react';
 import Grid from '@mui/material/Grid';
 import Link from 'next/link';
 
-import {
-  useHeaderStoreNew,
-  useCitiesStore,
-  useFooterStore,
-} from '@/components/store.js';
+import { useHeaderStoreNew, useFooterStore } from '@/components/store.js';
 
 import { reachGoal } from '@/utils/metrika';
 
-export default function DocsBreadcrumbs() {
-  const [thisCity] = useCitiesStore((state) => [state.thisCity]);
+export default function DocsBreadcrumbs({ cityName: thisCity }) {
   const [activePage] = useHeaderStoreNew((state) => [state?.activePage]);
   const [links] = useFooterStore((state) => [state.links]);
 
@@ -27,7 +22,7 @@ export default function DocsBreadcrumbs() {
           <span>Документы</span>
         </div>
 
-        {thisCity?.length == 0 ? null : (
+        {!thisCity ? null : (
           <ul>
             <li
               className={
@@ -87,6 +82,17 @@ export default function DocsBreadcrumbs() {
                 href={'/' + thisCity + '/legal'}
               >
                 Согласие на обработку персональных данных
+              </Link>
+            </li>
+
+            <li
+              className={activePage === 'poluchateli_pd' ? 'activeMarker' : ''}
+            >
+              <Link
+                className={activePage === 'poluchateli_pd' ? 'active' : ''}
+                href={'/' + thisCity + '/poluchateli_pd'}
+              >
+                Получатели персональных данных
               </Link>
             </li>
 

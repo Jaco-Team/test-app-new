@@ -173,7 +173,7 @@ export default function PageText({
           )}
         </Grid>
 
-        {!isMobilePageText ? <DocsBreadcrumbs /> : null}
+        {!isMobilePageText ? <DocsBreadcrumbs cityName={cityName} /> : null}
       </Grid>
     </Meta>
   );
