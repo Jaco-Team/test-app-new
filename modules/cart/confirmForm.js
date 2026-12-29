@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 
-
 import {
   useCartStore,
   useHeaderStoreNew,
@@ -42,22 +41,32 @@ const confirmOrderLabel = 'Подтвердить заказ';
 
 export default function ConfirmForm() {
   const { push } = useRouter();
-  const paidConfirmationState = useCartStore((state) => state.paidConfirmationState);
+  const paidConfirmationState = useCartStore(
+    (state) => state.paidConfirmationState
+  );
   const cardPreflightState = useCartStore((state) => state.cardPreflightState);
   const closeConfirmation = () => {
     const store = useCartStore.getState();
     store.setConfirmForm(false);
     const pending = store.pendingPaidOrder;
     const current = store.checkNewOrder?.order;
-    if (['online', 'sbp'].includes(store.typePay?.id) && pending &&
-        pending.pointId === Number(current?.point_id) && pending.orderId === Number(current?.order_id) &&
-        store.paidConfirmationState !== 'idle') void push(`/${pending.city}/zakazy`);
+    if (
+      ['online', 'sbp'].includes(store.typePay?.id) &&
+      pending &&
+      pending.pointId === Number(current?.point_id) &&
+      pending.orderId === Number(current?.order_id) &&
+      store.paidConfirmationState !== 'idle'
+    )
+      void push(`/${pending.city}/zakazy`);
   };
-  useEffect(() => () => {
-    const store = useCartStore.getState();
-    store.cancelCardPayment();
-    store.resetCardPreflight();
-  }, []);
+  useEffect(
+    () => () => {
+      const store = useCartStore.getState();
+      store.cancelCardPayment();
+      store.resetCardPreflight();
+    },
+    []
+  );
   const isMobileConfirm = useMediaQuery(
     `screen and (max-width: ${BREAKPOINTS.mobileMax}px)`
   );
@@ -135,6 +144,11 @@ export default function ConfirmForm() {
   }
 
   async function create_order() {
+    const paymentMethod = String(typePay?.id || '').toLowerCase();
+    if (paymentMethod === 'online' || paymentMethod === 'sbp') {
+      return;
+    }
+
     showLoad(true);
 
     //const res = await createOrder(token, thisCity, trueOrderCLose);
@@ -217,35 +231,56 @@ export default function ConfirmForm() {
     //}, 300);
   }
 
-  const [cardPaymentState, retryCardPayment, cardHostedFallback, payCardOnHostedPage] = useCartStore((state) => [
-    state.cardPaymentState, state.retryCardPayment, state.cardHostedFallback, state.payCardOnHostedPage,
+  const [
+    cardPaymentState,
+    retryCardPayment,
+    cardHostedFallback,
+    payCardOnHostedPage,
+  ] = useCartStore((state) => [
+    state.cardPaymentState,
+    state.retryCardPayment,
+    state.cardHostedFallback,
+    state.payCardOnHostedPage,
   ]);
-  const cardPaymentStatus = typePay?.id === 'online' ? (
-    <div role="status" aria-live="polite">
-      {paidConfirmationState !== 'idle' ? <PaidOrderStatus /> : null}
-      {cardPaymentState === 'loading' ? 'Загружаем форму оплаты…' : null}
-      {cardPaymentState === 'error' && paidConfirmationState === 'idle' ? (
-        <div className="cardPaymentFallback">
-          <p>
-            Не удалось открыть форму оплаты.
-            {cardHostedFallback ? ' Можно оплатить заказ на защищённой странице ЮKassa.' : ''}
-          </p>
-          {cardHostedFallback ? (
-            <button type="button" className="confirmBTN" onClick={() => { void payCardOnHostedPage(); }}>
-              Оплатить на сайте ЮKassa
+  const cardPaymentStatus =
+    typePay?.id === 'online' ? (
+      <div role="status" aria-live="polite">
+        {paidConfirmationState !== 'idle' ? <PaidOrderStatus /> : null}
+        {cardPaymentState === 'loading' ? 'Загружаем форму оплаты…' : null}
+        {cardPaymentState === 'error' && paidConfirmationState === 'idle' ? (
+          <div className="cardPaymentFallback">
+            <p>
+              Не удалось открыть форму оплаты.
+              {cardHostedFallback
+                ? ' Можно оплатить заказ на защищённой странице ЮKassa.'
+                : ''}
+            </p>
+            {cardHostedFallback ? (
+              <button
+                type="button"
+                className="confirmBTN"
+                onClick={() => {
+                  void payCardOnHostedPage();
+                }}
+              >
+                Оплатить на сайте ЮKassa
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className={
+                cardHostedFallback
+                  ? 'confirmBTN cardPaymentFallback__secondary'
+                  : 'confirmBTN'
+              }
+              onClick={() => retryCardPayment?.()}
+            >
+              Повторить загрузку формы оплаты
             </button>
-          ) : null}
-          <button
-            type="button"
-            className={cardHostedFallback ? 'confirmBTN cardPaymentFallback__secondary' : 'confirmBTN'}
-            onClick={() => retryCardPayment?.()}
-          >
-            Повторить загрузку формы оплаты
-          </button>
-        </div>
-      ) : null}
-    </div>
-  ) : null;
+          </div>
+        ) : null}
+      </div>
+    ) : null;
 
   const sbpStatus =
     typePay?.id === 'sbp' ? (
@@ -399,7 +434,12 @@ export default function ConfirmForm() {
   }
 
   if (typePay?.id === 'online' && cardPreflightState !== 'idle') {
-    return <CardPaymentPreflight open={openConfirmForm} onClose={closeConfirmation} />;
+    return (
+      <CardPaymentPreflight
+        open={openConfirmForm}
+        onClose={closeConfirmation}
+      />
+    );
   }
 
   return (
@@ -556,7 +596,6 @@ export default function ConfirmForm() {
             </div>
           ) : (
             <div className="container">
-
               <div className="line" />
               <span className="confirmHeader">{confirmOrderTitle}</span>
 
@@ -694,10 +733,7 @@ export default function ConfirmForm() {
           slotProps={{ timeout: 500 }}
         >
           <DialogContent>
-            <IconButton
-              className="closeButton"
-              onClick={closeConfirmation}
-            >
+            <IconButton className="closeButton" onClick={closeConfirmation}>
               <IconClose />
             </IconButton>
 
@@ -846,10 +882,7 @@ export default function ConfirmForm() {
           scroll="body"
         >
           <DialogContent>
-            <IconButton
-              className="closeButton"
-              onClick={closeConfirmation}
-            >
+            <IconButton className="closeButton" onClick={closeConfirmation}>
               <IconClose />
             </IconButton>
 

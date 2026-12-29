@@ -711,6 +711,10 @@ export function api(module = '', data = {}) {
   const payload = { ...requestData, ts: now };
   const bodyStr = qs.stringify(payload);
 
+  // ВАЖНО: ключ подписи попадает в публичный JS-бандл, поэтому валидный sig может
+  // вычислить любой скрипт. Это лишь проверка целостности формата запроса клиента,
+  // а не секрет, авторизация или защита от ботов. SmartCaptcha и серверный
+  // rate-limit на отправке СМС и формах обратной связи отключать нельзя.
   const sig = CryptoJS.HmacSHA256(now + bodyStr, 'jaco—food').toString(
     CryptoJS.enc.Hex
   );

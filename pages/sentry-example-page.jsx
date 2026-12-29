@@ -1,11 +1,11 @@
-import * as Sentry from "@sentry/nextjs";
-import Head from "next/head";
-import { useEffect, useState } from "react";
+import * as Sentry from '@sentry/nextjs';
+import Head from 'next/head';
+import { useEffect, useState } from 'react';
 
 class SentryExampleFrontendError extends Error {
   constructor(message) {
     super(message);
-    this.name = "SentryExampleFrontendError";
+    this.name = 'SentryExampleFrontendError';
   }
 }
 
@@ -14,10 +14,10 @@ export default function Page() {
   const [isConnected, setIsConnected] = useState(true);
 
   useEffect(() => {
-    Sentry.logger.info("Sentry example page loaded");
+    Sentry.logger.info('Sentry example page loaded');
     async function checkConnectivity() {
       const result = await Sentry.diagnoseSdkConnectivity();
-      setIsConnected(result !== "sentry-unreachable");
+      setIsConnected(result !== 'sentry-unreachable');
     }
     checkConnectivity();
   }, []);
@@ -47,7 +47,7 @@ export default function Page() {
         <h1>sentry-example-page</h1>
 
         <p className="description">
-          Click the button below, and view the sample error on the Sentry{" "}
+          Click the button below, and view the sample error on the Sentry{' '}
           <a
             target="_blank"
             rel="noopener"
@@ -55,7 +55,7 @@ export default function Page() {
           >
             Issues Page
           </a>
-          . For more details about setting up Sentry,{" "}
+          . For more details about setting up Sentry,{' '}
           <a
             target="_blank"
             rel="noopener"
@@ -217,4 +217,13 @@ export default function Page() {
       `}</style>
     </div>
   );
+}
+
+// Страница нужна CI-проверке sourcemap (docs/sentry-self-hosted.md), поэтому не удалена.
+export function getServerSideProps() {
+  if (process.env.NODE_ENV === 'production') {
+    return { notFound: true };
+  }
+
+  return { props: {} };
 }

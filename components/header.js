@@ -30,7 +30,7 @@ import SbpReturnHandler from '@/modules/cart/sbpReturnHandler';
 import Backdrop from '@mui/material/Backdrop';
 import CircularProgress from '@mui/material/CircularProgress';
 
-import { useCartStore, useHeaderStoreNew, useHomeStore } from './store.js';
+import { useHeaderStoreNew, useHomeStore } from './store.js';
 
 //import { initializeApp } from "firebase/app";
 //import { getAnalytics } from "firebase/analytics";
@@ -38,8 +38,6 @@ import { useCartStore, useHeaderStoreNew, useHomeStore } from './store.js';
 
 import { useRouter } from 'next/router';
 
-import dayjs from 'dayjs';
-import 'dayjs/locale/ru';
 import Cookies from 'js-cookie';
 import {
   getLocalStorageJson,
@@ -51,11 +49,6 @@ import { isCitySwitchActive } from '@/utils/switchCity';
 
 export default React.memo(function header({ city, city_list, cats }) {
   const router = useRouter();
-  const search =
-    typeof router.query?.type === 'string' ? router.query.type : '';
-
-  // console.log('search', search)
-  // console.log('searchParams', searchParams)
 
   // Initialize Firebase
 
@@ -74,7 +67,11 @@ export default React.memo(function header({ city, city_list, cats }) {
 
     const syncCity = () => {
       if (isCitySwitchActive()) return;
-      const action = savedCityAction(city, Cookies.get('city'), window.location);
+      const action = savedCityAction(
+        city,
+        Cookies.get('city'),
+        window.location
+      );
       if (action.redirect) {
         window.location.replace(action.redirect);
         return;
@@ -134,7 +131,6 @@ export default React.memo(function header({ city, city_list, cats }) {
     state.getItemsCat,
     state.category,
   ]);
-  const [setFreeDrive] = useCartStore((state) => [state.setFreeDrive]);
 
   useEffect(() => {
     if (typeof window != 'undefined') {
@@ -192,90 +188,6 @@ export default React.memo(function header({ city, city_list, cats }) {
       } catch (e) {}
     }
   }, [isAuth]);
-
-  useEffect(() => {
-    //1722474061 - 1
-    //1722834305 - 5
-    //1723464732 - 12
-    //1724005098 - 18
-    //if( search == 'pobeda_close' ){
-
-    if (!router.isReady) {
-      return;
-    }
-
-    if (
-      dayjs(new Date()).locale('ru').format('YYYY-MM-DD') >=
-        dayjs(new Date('2025-11-08')).locale('ru').format('YYYY-MM-DD') &&
-      dayjs(new Date()).locale('ru').format('YYYY-MM-DD') <=
-        dayjs(new Date('2025-11-16')).locale('ru').format('YYYY-MM-DD')
-    ) {
-      if (search == 'kuibisheva_close') {
-        let state = {},
-          title = '',
-          url = window.location.pathname;
-
-        window.history.pushState(state, title, url);
-
-        setFreeDrive(1);
-        setLocalStorageItem('freeDrive', '1722474061');
-      }
-    }
-
-    /*if( dayjs( new Date() ).locale('ru').format('YYYY-MM-DD') >= dayjs( new Date("2024-08-01") ).locale('ru').format('YYYY-MM-DD') && dayjs( new Date() ).locale('ru').format('YYYY-MM-DD') <= dayjs( new Date("2024-08-04") ).locale('ru').format('YYYY-MM-DD') ){
-        if( search == 'pobeda_close_1722474061' ){
-          let state = { },
-            title = '',
-            url = window.location.pathname;
-    
-          window.history.pushState(state, title, url)
-    
-          setFreeDrive(1);
-          setLocalStorageItem('freeDrive', '1722474061');
-        }
-      }
-
-      if( dayjs( new Date() ).locale('ru').format('YYYY-MM-DD') >= dayjs( new Date("2024-08-05") ).locale('ru').format('YYYY-MM-DD') && dayjs( new Date() ).locale('ru').format('YYYY-MM-DD') <= dayjs( new Date("2024-08-11") ).locale('ru').format('YYYY-MM-DD') ){
-        if( search == 'pobeda_close_1722834305' ){
-          let state = { },
-            title = '',
-            url = window.location.pathname;
-    
-          window.history.pushState(state, title, url)
-    
-          setFreeDrive(1);
-          setLocalStorageItem('freeDrive', '1722474061');
-        }
-      }
-
-      if( dayjs( new Date() ).locale('ru').format('YYYY-MM-DD') >= dayjs( new Date("2024-08-12") ).locale('ru').format('YYYY-MM-DD') && dayjs( new Date() ).locale('ru').format('YYYY-MM-DD') <= dayjs( new Date("2024-08-18") ).locale('ru').format('YYYY-MM-DD') ){
-        if( search == 'pobeda_close_1723464732' ){
-          let state = { },
-            title = '',
-            url = window.location.pathname;
-    
-          window.history.pushState(state, title, url)
-    
-          setFreeDrive(1);
-          setLocalStorageItem('freeDrive', '1722474061');
-        }
-      }
-
-      if( dayjs( new Date() ).locale('ru').format('YYYY-MM-DD') >= dayjs( new Date("2024-08-19") ).locale('ru').format('YYYY-MM-DD') && dayjs( new Date() ).locale('ru').format('YYYY-MM-DD') <= dayjs( new Date("2024-08-20") ).locale('ru').format('YYYY-MM-DD') ){
-        if( search == 'pobeda_close_1724005098' ){
-          let state = { },
-            title = '',
-            url = window.location.pathname;
-    
-          window.history.pushState(state, title, url)
-    
-          setFreeDrive(1);
-          setLocalStorageItem('freeDrive', '1722474061');
-        }
-      }*/
-
-    //}
-  }, [router.isReady, search]);
 
   return (
     <div className={roboto.variable} style={{ overflow: 'auto' }}>

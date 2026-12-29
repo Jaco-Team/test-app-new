@@ -3776,6 +3776,40 @@ export const useCartStore = reuseHotStore(
 
       // подтверждение заказа
       trueOrderCash: async (token, point_id, order_id) => {
+        const paymentMethod = String(get().typePay?.id || '').toLowerCase();
+        const orderMeta = get().checkNewOrder?.order;
+        const numericOrderTypePay =
+          orderMeta?.type_pay !== undefined &&
+          orderMeta?.type_pay !== null &&
+          String(orderMeta.type_pay).trim() !== ''
+            ? Number(orderMeta.type_pay)
+            : NaN;
+        const isOrderMarkedOnline =
+          Number(orderMeta?.online_pay) === 1 ||
+          (!Number.isNaN(numericOrderTypePay) && numericOrderTypePay !== 1);
+        const hasActiveOnlinePayment = Boolean(
+          get().pendingSbpOrder ||
+          get().cardEmbeddedContext ||
+          get().cardHostedContext ||
+          (get().cardPreflightState && get().cardPreflightState !== 'idle')
+        );
+
+        if (
+          paymentMethod === 'online' ||
+          paymentMethod === 'sbp' ||
+          isOrderMarkedOnline ||
+          hasActiveOnlinePayment
+        ) {
+          useHeaderStoreNew
+            .getState()
+            .setActiveModalAlert(
+              true,
+              'Подтверждение оплаты при получении недоступно для онлайн-заказа.',
+              false
+            );
+          return false;
+        }
+
         if (get().DBClick === true) {
           return;
         } else {
@@ -4675,20 +4709,6 @@ export const useCartStore = reuseHotStore(
           set({
             free_drive: parseInt(limits?.free_drive) || 0,
           });
-
-          let check_free_drive = getLocalStorageItem('freeDrive');
-
-          if (
-            check_free_drive &&
-            check_free_drive.length > 0 &&
-            check_free_drive == '1722474061' &&
-            dayjs(new Date()).locale('ru').format('YYYY-MM-DD') <=
-              dayjs(new Date('2025-11-16')).locale('ru').format('YYYY-MM-DD')
-          ) {
-            set({
-              free_drive: 1,
-            });
-          }
 
           let all_price = 0,
             count_sale = 0,

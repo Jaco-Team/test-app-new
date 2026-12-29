@@ -1470,11 +1470,55 @@ describe('подтверждение онлайн-заказа после вид
   });
 });
 
+describe('бесплатная доставка по промокоду', () => {
+  it.each([0, 1])(
+    'берёт free_drive = %s из ответа сервера и не учитывает метку архивной акции',
+    (freeDrive) => {
+      // Дата внутри срока акции 2025 года: раньше метка включала бесплатную доставку.
+      vi.setSystemTime(new Date('2025-11-10T12:00:00'));
+      window.localStorage.setItem('freeDrive', '1722474061');
+      useCartStore.setState({
+        items: [
+          { item_id: 1, name: 'Ролл', count: 1, one_price: 100, cat_id: 4 },
+        ],
+        allItems: [{ id: 1, price: 100, cat_id: 4 }],
+        promoInfo: {
+          status_promo: true,
+          promo_action: 0,
+          promo_text: { true: 'ok', false: '' },
+          limits: {
+            date: {},
+            time: { min: 0, max: 0 },
+            summ: { min: 0, max: 0 },
+            items: [],
+            free_drive: freeDrive,
+          },
+        },
+      });
+
+      expect(useCartStore.getState().promoCheck().st).toBe(true);
+      expect(useCartStore.getState().free_drive).toBe(freeDrive);
+      useCartStore.setState({
+        items: [],
+        allItems: [],
+        promoInfo: null,
+        free_drive: 0,
+      });
+    }
+  );
+});
+
 describe('подтверждение оплаты при получении', () => {
   it.each(['togliatti', 'samara'])(
     'сразу обновляет историю и счётчик в городе %s',
     async (city) => {
       useCitiesStore.setState({ thisCity: city });
+      useCartStore.setState({
+        typePay: { id: 'cash', name: 'Наличными' },
+        checkNewOrder: {
+          order: { order_id: 321, point_id: 2, online_pay: 0, type_pay: 1 },
+        },
+      });
       api.mockImplementation(async (module, data) => {
         if (data.type === 'order_true') return { st: true };
         if (data.type === 'get_my_orders_new_')
@@ -1495,4 +1539,75 @@ describe('подтверждение оплаты при получении', ()
       );
     }
   );
+
+  it.each(['online', 'sbp'])(
+    'не отправляет order_true при выбранном онлайн-способе оплаты %s',
+    async (method) => {
+      useCartStore.setState({
+        typePay: {
+          id: method,
+          name: method === 'sbp' ? 'СБП' : 'Картой на сайте',
+        },
+        checkNewOrder: null,
+      });
+
+      const result = await useCartStore
+        .getState()
+        .trueOrderCash('user-token', 2, 321);
+
+      expect(result).toBe(false);
+      expect(api).not.toHaveBeenCalledWith(
+        'cart',
+        expect.objectContaining({ type: 'order_true' })
+      );
+      expect(
+        useHeaderStoreNew.getState().setActiveModalAlert
+      ).toHaveBeenCalledWith(
+        true,
+        'Подтверждение оплаты при получении недоступно для онлайн-заказа.',
+        false
+      );
+    }
+  );
+
+  it('не отправляет order_true для черновика с online_pay = 1 и type_pay = 2', async () => {
+    useCartStore.setState({
+      typePay: { id: 'cash', name: 'Наличными' },
+      checkNewOrder: {
+        order: { order_id: 321, point_id: 2, online_pay: 1, type_pay: 2 },
+      },
+    });
+
+    const result = await useCartStore
+      .getState()
+      .trueOrderCash('user-token', 2, 321);
+
+    expect(result).toBe(false);
+    expect(api).not.toHaveBeenCalledWith(
+      'cart',
+      expect.objectContaining({ type: 'order_true' })
+    );
+  });
+
+  it('не отправляет order_true при активной сессии онлайн-оплаты СБП', async () => {
+    useCartStore.setState({
+      typePay: { id: 'cash', name: 'Наличными' },
+      pendingSbpOrder: {
+        orderId: 321,
+        pointId: 2,
+        city: 'samara',
+        method: 'sbp',
+      },
+    });
+
+    const result = await useCartStore
+      .getState()
+      .trueOrderCash('user-token', 2, 321);
+
+    expect(result).toBe(false);
+    expect(api).not.toHaveBeenCalledWith(
+      'cart',
+      expect.objectContaining({ type: 'order_true' })
+    );
+  });
 });

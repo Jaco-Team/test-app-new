@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
@@ -8,7 +9,10 @@ import Cookies from 'js-cookie';
 import { api } from '@/components/api';
 import Meta from '@/components/meta';
 import StructuredData from '@/components/structuredData';
-import { winterLogoSrc, winterThemeEnabled } from '@/modules/winterPreview/winterTheme';
+import {
+  winterLogoSrc,
+  winterThemeEnabled,
+} from '@/modules/winterPreview/winterTheme';
 import {
   organizationSchema,
   schemaGraph,
@@ -164,7 +168,7 @@ export default function CitySelectionPage({
             <div
               className={styles.description}
               data-testid="city-selection-description"
-              dangerouslySetInnerHTML={{ __html: content }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }}
             />
           </div>
 

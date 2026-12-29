@@ -63,7 +63,6 @@ import {
   trackPurchase,
 } from '@/utils/metrika';
 import {
-  getLocalStorageItem,
   removeLocalStorageItem,
   setLocalStorageItem,
 } from '@/utils/browserStorage';
@@ -322,18 +321,6 @@ export default function FormOrder({ cityName, isCartPage = false }) {
   }, [promoInfo]);
 
   useEffect(() => {
-    let check_free_drive = getLocalStorageItem('freeDrive');
-
-    if (
-      check_free_drive &&
-      check_free_drive.length > 0 &&
-      check_free_drive == '1722474061' &&
-      dayjs(new Date()).locale('ru').format('YYYY-MM-DD') <=
-        dayjs(new Date('2025-11-16')).locale('ru').format('YYYY-MM-DD')
-    ) {
-      setFreeDrive(1);
-    }
-
     if (orderAddr && orderAddr?.comment?.length > 0 && comment?.length == 0) {
       changeComment(orderAddr?.comment);
     }
@@ -359,18 +346,6 @@ export default function FormOrder({ cityName, isCartPage = false }) {
 
   useEffect(() => {
     check_need_dops();
-
-    let check_free_drive = getLocalStorageItem('freeDrive');
-
-    if (
-      check_free_drive &&
-      check_free_drive.length > 0 &&
-      check_free_drive == '1722474061' &&
-      dayjs(new Date()).locale('ru').format('YYYY-MM-DD') <=
-        dayjs(new Date('2025-11-16')).locale('ru').format('YYYY-MM-DD')
-    ) {
-      setFreeDrive(1);
-    }
 
     // if( addrList && addrList?.length > 0 && orderAddr ){
     //   let findAddr = addrList.find( addr => parseInt(addr?.id) == parseInt(orderAddr?.id) );
