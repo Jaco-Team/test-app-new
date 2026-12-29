@@ -129,9 +129,6 @@ export default React.memo(function FooterPC({ cityName, active_page, links }) {
             <Link href={'/' + cityName + '/legal'}>
               Согласие на обработку персональных данных
             </Link>
-            <Link href={'/' + cityName + '/poluchateli_pd'}>
-              Получатели ПД
-            </Link>
             <Link href={'/' + cityName + '/politika-legal'}>
               Политика в отношении обработки метрических данных
             </Link>

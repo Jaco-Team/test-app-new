@@ -85,17 +85,6 @@ export default function DocsBreadcrumbs({ cityName: thisCity }) {
               </Link>
             </li>
 
-            <li
-              className={activePage === 'poluchateli_pd' ? 'activeMarker' : ''}
-            >
-              <Link
-                className={activePage === 'poluchateli_pd' ? 'active' : ''}
-                href={'/' + thisCity + '/poluchateli_pd'}
-              >
-                Получатели персональных данных
-              </Link>
-            </li>
-
             <li>
               <Link
                 className={activePage === '' ? 'active' : ''}
