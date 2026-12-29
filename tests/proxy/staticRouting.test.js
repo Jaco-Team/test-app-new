@@ -1,4 +1,3 @@
-import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { unstable_doesMiddlewareMatch as doesProxyMatch } from 'next/experimental/testing/server';
@@ -134,7 +133,7 @@ describe('режим, сохранённый в Шефе', () => {
     [null, true],
     ['prefetch', false],
   ])(
-    'не выставляет небезопасные CORS-заголовки; только навигация продлевает действующий sid (%s)',
+    'не выставляет wildcard CORS при запросе данных; только навигация продлевает действующий sid (%s)',
     async (purpose, touchSession) => {
       const req = new NextRequest('https://jacofood.ru/samara', {
         headers: {
@@ -304,12 +303,48 @@ describe('страницы городов и уборки', () => {
   });
 });
 
-it('страницы не выставляют CORS-заголовки в getServerSideProps', () => {
-  const withCors = readdirSync('pages', { recursive: true }).filter(
-    (file) =>
-      /\.jsx?$/.test(file) &&
-      readFileSync(`pages/${file}`, 'utf8').includes('Access-Control-Allow-')
-  );
+describe('политика заголовков безопасности (#165)', () => {
+  it('не возвращает Access-Control-Allow-* в ответах proxy для страниц и внутренних маршрутов', async () => {
+    for (const req of [
+      pageRequest('/'),
+      pageRequest('/samara'),
+      pageRequest('/togliatti/menu/rolly'),
+      new NextRequest('http://0.0.0.0:3000/api/health'),
+    ]) {
+      const res = await proxy(req);
+      expect(res.headers.get('Access-Control-Allow-Origin')).toBeNull();
+      expect(res.headers.get('Access-Control-Allow-Credentials')).toBeNull();
+      expect(res.headers.get('Access-Control-Allow-Methods')).toBeNull();
+      expect(res.headers.get('Access-Control-Allow-Headers')).toBeNull();
+    }
+  });
 
-  expect(withCors).toEqual([]);
+  it('убирает установку wildcard CORS из всех SSR-страниц и next.config.mjs', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const rootDir = path.resolve(import.meta.dirname, '../..');
+    const nextConfigSrc = fs.readFileSync(
+      path.join(rootDir, 'next.config.mjs'),
+      'utf8'
+    );
+    expect(nextConfigSrc).toContain('poweredByHeader: false');
+    expect(nextConfigSrc).not.toMatch(
+      /Access-Control-Allow-(?:Origin|Credentials|Methods|Headers)/
+    );
+
+    const walk = (dir) =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((ent) => {
+        const full = path.join(dir, ent.name);
+        return ent.isDirectory() ? walk(full) : [full];
+      });
+    const pageFiles = walk(path.join(rootDir, 'pages')).filter((f) =>
+      /\.(?:js|jsx|ts|tsx)$/.test(f)
+    );
+    for (const file of pageFiles) {
+      const src = fs.readFileSync(file, 'utf8');
+      expect(src, path.relative(rootDir, file)).not.toMatch(
+        /Access-Control-Allow-(?:Origin|Credentials|Methods|Headers)/
+      );
+    }
+  });
 });

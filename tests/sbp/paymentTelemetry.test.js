@@ -12,6 +12,7 @@ vi.mock('@/utils/clientMonitoring', () => ({
 import axios from 'axios';
 import Cookies from 'js-cookie';
 import { api, trackPaymentClientEvent } from '../../components/api.js';
+import { checkoutIdFor, orderCheckoutData } from '@/utils/checkoutIdentity';
 
 function storage() {
   const values = new Map();
@@ -43,8 +44,17 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('начало онлайн-оплаты в Umami', () => {
   const flow = 'e37dab9d-3e46-4afe-b95e-adc25dc14c25';
-  const create = { type: 'create_order_pre', payment_flow_id: flow, point_id: 7 };
-  const retry = { type: 'retry_sbp_payment', payment_flow_id: flow, point_id: 7, order_id: 240 };
+  const create = {
+    type: 'create_order_pre',
+    payment_flow_id: flow,
+    point_id: 7,
+  };
+  const retry = {
+    type: 'retry_sbp_payment',
+    payment_flow_id: flow,
+    point_id: 7,
+    order_id: 240,
+  };
 
   beforeEach(() => {
     window.umami = { track: vi.fn() };
@@ -52,31 +62,119 @@ describe('начало онлайн-оплаты в Umami', () => {
 
   async function send(request, response) {
     axios.post.mockImplementation(async (_url, body) => ({
-      data: new URLSearchParams(body).get('type') === request.type ? response : {},
+      data:
+        new URLSearchParams(body).get('type') === request.type ? response : {},
     }));
     expect(await api('cart', request)).toEqual(response);
     return window.umami?.track;
   }
 
-  it.each([
-    [{ ...create, typePay: 'online' }, { st: true, check: { order: { point_id: 7, order_id: 240 } } }, 'card'],
-    [{ ...create, typePay: 'online', payment_confirmation: 'redirect' }, { st: true, order_id: 240 }, 'card'],
-    [{ ...create, typePay: 'pay_page' }, { st: true, order_id: 240 }, 'card'],
-    [{ ...create, typePay: 'sbp' }, { st: true, order_id: 240 }, 'sbp'],
-    [retry, { st: true, status: 'pending', confirmation_url: 'https://yoomoney.ru/test-payment' }, 'sbp'],
-  ])('связывает успешный ответ %j с заказом', async (request, response, method) => {
-    const track = await send({ ...request, token: 'private-test-token' }, response);
-    expect(track).toHaveBeenCalledExactlyOnceWith('checkout_payment_started', {
-      payment_flow_id: flow, point_id: 7, order_id: 240, payment_method: method,
-    });
+  it.each(['cash', 'sbp', 'online', 'pay_page'])(
+    'закрепляет checkout_id за заказом при оплате %s',
+    async (typePay) => {
+      const checkout_id = checkoutIdFor('samara');
+      const order_id = 666;
+      const track = await send(
+        { ...create, checkout_id, typePay },
+        { st: true, order_id }
+      );
+      expect(orderCheckoutData(7, order_id)).toEqual({ checkout_id });
+      expect(checkoutIdFor('samara')).not.toBe(checkout_id);
+      if (typePay === 'cash') expect(track).not.toHaveBeenCalled();
+      else
+        expect(track).toHaveBeenCalledWith(
+          'checkout_payment_started',
+          expect.objectContaining({ checkout_id })
+        );
+      await send(
+        { ...retry, order_id, payment_flow_id: 'next-attempt' },
+        {
+          st: true,
+          status: 'pending',
+          confirmation_url: 'https://yoomoney.ru/test-payment',
+        }
+      );
+      expect(track).toHaveBeenLastCalledWith(
+        'checkout_payment_started',
+        expect.objectContaining({
+          payment_flow_id: 'next-attempt',
+          checkout_id,
+        })
+      );
+    }
+  );
+
+  it('не закрепляет номер из отвергнутого запроса за корзиной', async () => {
+    const checkout_id = checkoutIdFor('samara');
+    await send(
+      { ...create, checkout_id, typePay: 'cash' },
+      { st: false, order_id: 667 }
+    );
+    expect(orderCheckoutData(7, 667)).toEqual({});
+    expect(checkoutIdFor('samara')).toBe(checkout_id);
   });
 
   it.each([
-    [{ ...create, typePay: 'cash' }, { st: true, order_id: 240 }],
+    [
+      { ...create, typePay: 'online' },
+      { st: true, check: { order: { point_id: 7, order_id: 240 } } },
+      'card',
+    ],
+    [
+      { ...create, typePay: 'online', payment_confirmation: 'redirect' },
+      { st: true, order_id: 240 },
+      'card',
+    ],
+    [{ ...create, typePay: 'pay_page' }, { st: true, order_id: 240 }, 'card'],
+    [{ ...create, typePay: 'sbp' }, { st: true, order_id: 240 }, 'sbp'],
+    [
+      retry,
+      {
+        st: true,
+        status: 'pending',
+        confirmation_url: 'https://yoomoney.ru/test-payment',
+      },
+      'sbp',
+    ],
+  ])(
+    'связывает успешный ответ %j с заказом',
+    async (request, response, method) => {
+      const track = await send(
+        { ...request, token: 'private-test-token' },
+        response
+      );
+      expect(track).toHaveBeenCalledExactlyOnceWith(
+        'checkout_payment_started',
+        {
+          payment_flow_id: flow,
+          point_id: 7,
+          order_id: 240,
+          payment_method: method,
+        }
+      );
+    }
+  );
+
+  it.each([
+    [
+      { ...create, typePay: 'cash' },
+      { st: true, order_id: 240 },
+    ],
     [{ ...create, typePay: 'sbp' }, { st: false }],
     [{ ...create, typePay: 'online', order_id: 240 }, { st: true }],
-    [{ ...create, typePay: 'sbp', point_id: 0 }, { st: true, order_id: 240 }],
-    [{ type: 'confirm_paid_order', payment_flow_id: flow, point_id: 7, order_id: 240 }, { st: true, status: 'confirmed' }],
+    [
+      { ...create, typePay: 'sbp', point_id: 0 },
+      { st: true, order_id: 240 },
+    ],
+    [
+      {
+        type: 'confirm_paid_order',
+        payment_flow_id: flow,
+        point_id: 7,
+        order_id: 240,
+      },
+      { st: true, status: 'confirmed' },
+    ],
     [retry, { st: true, status: 'processing' }],
     [retry, { st: true, status: 'succeeded' }],
     [retry, { st: true, status: 'pending' }],
@@ -99,7 +197,10 @@ describe('начало онлайн-оплаты в Umami', () => {
     await send(card, order);
     expect(track).toHaveBeenCalledTimes(1);
     await send(card, { st: true, order_id: 241 });
-    await send({ ...card, payment_flow_id: 'fcce7fe8-fb6b-473e-a63a-32f10cd6a57d' }, order);
+    await send(
+      { ...card, payment_flow_id: 'fcce7fe8-fb6b-473e-a63a-32f10cd6a57d' },
+      order
+    );
     expect(track).toHaveBeenCalledTimes(3);
   });
 });

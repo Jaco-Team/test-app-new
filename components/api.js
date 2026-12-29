@@ -6,6 +6,10 @@ import CryptoJS from 'crypto-js';
 import * as Sentry from '@sentry/nextjs';
 import { apiErrorContext } from '@/utils/apiErrorContext';
 import { getVisitIds, trackUmami } from '@/utils/umami';
+import {
+  bindCheckoutToOrder,
+  orderCheckoutData,
+} from '@/utils/checkoutIdentity';
 import { getLocalStorageItem } from '@/utils/browserStorage';
 import { deviceType } from '@/utils/deviceType';
 import {
@@ -304,8 +308,8 @@ function shouldTrackPaymentRequest(module, requestType, data = {}) {
   return true;
 }
 
-function trackCheckoutPaymentStarted(flowId, request, response, retrySbp) {
-  if (!flowId || response?.st !== true) return;
+function trackCheckoutOrder(flowId, request, response, retrySbp) {
+  if (response?.st !== true && !response?.payment_order) return;
   if (retrySbp && (response.status !== 'pending' || !response.confirmation_url))
     return;
 
@@ -327,6 +331,8 @@ function trackCheckoutPaymentStarted(flowId, request, response, retrySbp) {
   )
     return;
 
+  if (!retrySbp) bindCheckoutToOrder(request.checkout_id, pointId, orderId);
+  if (!flowId || response?.st !== true) return;
   const method =
     retrySbp || String(request.typePay).toLowerCase() === 'sbp'
       ? 'sbp'
@@ -334,6 +340,7 @@ function trackCheckoutPaymentStarted(flowId, request, response, retrySbp) {
   trackUmami(
     'checkout_payment_started',
     {
+      ...orderCheckoutData(pointId, orderId),
       payment_flow_id: flowId,
       point_id: pointId,
       order_id: orderId,
@@ -717,15 +724,11 @@ export function api(module = '', data = {}) {
   return postWithRetry({ module, body, data: requestConfig })
     .then(({ response }) => {
       if (
-        (trackPaymentRequest && requestType === 'create_order_pre') ||
+        (String(module).toLowerCase() === 'cart' &&
+          requestType === 'create_order_pre') ||
         retrySbp
       ) {
-        trackCheckoutPaymentStarted(
-          paymentFlowId,
-          safeData,
-          response.data,
-          retrySbp
-        );
+        trackCheckoutOrder(paymentFlowId, safeData, response.data, retrySbp);
       }
       if (trackAuthRequest) {
         const choosingChannel =

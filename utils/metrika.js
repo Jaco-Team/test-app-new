@@ -1,6 +1,7 @@
 import { useCitiesStore } from '@/components/store.js';
 import { getLocalStorageItem, setLocalStorageItem } from './browserStorage';
 import { trackUmami } from './umami';
+import { orderCheckoutData } from './checkoutIdentity';
 import { validRecommendationExperiment } from './recommendations';
 
 const MAIN_COUNTER_ID = 47085879;
@@ -292,11 +293,15 @@ export function buildPurchasePayload({ order, items, goalParams = {} }) {
 
   return {
     orderId: orderId || null,
-    recommendationExperiment: validRecommendationExperiment(order?.recommendationExperiment),
+    recommendationExperiment: validRecommendationExperiment(
+      order?.recommendationExperiment
+    ),
     goalParams: {
       ...(isObj(goalParams) ? goalParams : {}),
       ...(orderId ? { id: orderId, order_id: orderId } : {}),
-      ...(Number.isSafeInteger(pointId) && pointId > 0 ? { point_id: pointId } : {}),
+      ...(Number.isSafeInteger(pointId) && pointId > 0
+        ? { point_id: pointId }
+        : {}),
       revenue,
       ...(coupon ? { coupon } : {}),
     },
@@ -314,7 +319,12 @@ export function buildPurchasePayload({ order, items, goalParams = {} }) {
   };
 }
 
-export function trackPurchase({ orderId, goalParams, ecommerceData, recommendationExperiment }) {
+export function trackPurchase({
+  orderId,
+  goalParams,
+  ecommerceData,
+  recommendationExperiment,
+}) {
   if (typeof window === 'undefined') return false;
 
   const normalizedOrderId = normalizeId(
@@ -351,9 +361,10 @@ export function trackPurchase({ orderId, goalParams, ecommerceData, recommendati
     : null;
 
   const pointId = Number(safeGoalParams.point_id);
-  const purchaseKey = normalizedOrderId && Number.isSafeInteger(pointId) && pointId > 0
-    ? `${pointId}:${normalizedOrderId}`
-    : normalizedOrderId;
+  const purchaseKey =
+    normalizedOrderId && Number.isSafeInteger(pointId) && pointId > 0
+      ? `${pointId}:${normalizedOrderId}`
+      : normalizedOrderId;
   if (purchaseKey && shouldSkipPurchase(purchaseKey)) {
     return false;
   }
@@ -362,10 +373,15 @@ export function trackPurchase({ orderId, goalParams, ecommerceData, recommendati
     writePurchaseState(purchaseKey, 'pending');
   }
 
-  trackUmami('purchase', {
-    ...finalGoalParams,
-    ...validRecommendationExperiment(recommendationExperiment),
-  }, { onTrackerLoad: true });
+  trackUmami(
+    'purchase',
+    {
+      ...finalGoalParams,
+      ...orderCheckoutData(pointId, normalizedOrderId),
+      ...validRecommendationExperiment(recommendationExperiment),
+    },
+    { onTrackerLoad: true }
+  );
 
   let finalized = false;
   const finalize = () => {
