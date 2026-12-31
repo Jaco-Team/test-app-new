@@ -1,26 +1,21 @@
-import Start from './Start';
-import ResetPWD from './ResetPWD';
-import LoginSMS from './LoginSMS';
-import Create from './Create';
-import LoginSMSCode from './LoginSMSCode';
-import Finish from './Finish';
-import { MySwitch } from '@stories/shared/ui/switch/MySwitch';
-import './ModalAuthPC.scss';
+import { useState, type ComponentProps } from 'react';
+import { createAuthDemo, type AuthIntent } from '../../model/authDemo';
+import { AuthDialog } from './AuthDialog';
 
-export const ModalAuthPC = ({ typeLogin, data }: Record<string, any>) => {
-    const login = typeLogin === 'loginSMSCode' ? 'Проверочный код' : typeLogin === 'resetPWD' ? 'Новый пароль' : typeLogin === 'createPWD' ? 'Придумайте пароль' : typeLogin === 'finish' ? 'Всё получилось!' : typeLogin === 'loginSMS' ? 'Вход по СМС' : 'Авторизация';
-
-  return (
-    <div className="modalAuthPC">
-      <span className="authLogin">{login}</span>
-      {typeLogin === 'start' || typeLogin === 'create' ? <MySwitch type="auth" />: null}
-      {typeLogin === 'start' ? <Start {...data} /> : null}
-      {typeLogin === 'resetPWD' ? <ResetPWD {...data} /> : null}
-      {typeLogin === 'loginSMS' ? <LoginSMS {...data} /> : null}
-      {typeLogin === 'create' ? <Create {...data} /> : null}
-      {typeLogin === 'loginSMSCode' ? <LoginSMSCode {...data} /> : null}
-      {typeLogin === 'finish' ? <Finish /> : null}
-    </div>
-  );
+// Общая обёртка отдельных историй. Между открытиями сохраняется одна демосессия.
+// В журнал Storybook передаём только результат проверки маски, без номера и пароля.
+type ExampleProps = Omit<ComponentProps<typeof AuthDialog>, 'onComplete' | 'onAuthenticated'> & {
+  onComplete: () => void;
+  onSessionStarted: (intent: AuthIntent, masked: boolean, registered: boolean) => void;
 };
 
+export function ModalAuthPC({ onSessionStarted, ...props }: ExampleProps) {
+  const [auth] = useState(createAuthDemo);
+  const [open, setOpen] = useState(true);
+  return open ? (
+    <AuthDialog {...props} auth={auth}
+      onClose={() => { props.onClose(); setOpen(false); }}
+      onAuthenticated={(phone, intent) => onSessionStarted(intent, /^8 \(\d{3}\) \d{3}-\d{2}-\d{2}$/.test(phone), auth.isRegistered(phone))}
+      onComplete={() => { props.onComplete(); setOpen(false); }} />
+  ) : <button type="button" onClick={() => setOpen(true)}>Открыть вход</button>;
+}

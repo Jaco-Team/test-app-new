@@ -1,0 +1,86 @@
+@use '../../../../styles/settings' as site;
+
+.forms-example {
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+
+  &--rating { display: grid; justify-items: center; }
+
+  // У исходных переключателей размеры в vw. В узком образце обе половины
+  // должны оставаться доступными, даже когда окно Storybook очень широкое.
+  &--segments .MuiStack-root {
+    justify-content: center;
+    max-width: 100%;
+    .MuiSwitch-root {
+      max-width: 100%;
+      max-height: 64px;
+      font-size: min(5cqi, 4.2735vw);
+      @include site.tablet-only { font-size: min(5cqi, site.tablet-vw(30)); }
+      @include site.desktop-up { font-size: min(5cqi, #{site.$MyScale30}); }
+      .MuiSwitch-switchBase {
+        width: 50%;
+        height: 100%;
+        &.Mui-checked { transform: translateX(100%); }
+      }
+      .MuiSwitch-thumb { width: 100%; height: 100%; }
+      .MuiSwitch-track {
+        padding: 0;
+        &::before, &::after { flex: 1; text-align: center; }
+      }
+    }
+  }
+
+  &--toggle .MuiStack-root {
+    justify-content: space-between;
+    max-width: 100%;
+    > span { min-width: 0; overflow-wrap: anywhere; }
+    .MuiFormControlLabel-root { flex-shrink: 0; margin: 0; }
+  }
+
+  .MuiSwitch-root:has(input:focus-visible) {
+    outline: 2px solid #aa1023;
+    outline-offset: 3px;
+  }
+
+  // Ячейки кода из styles/header/loginFormMobile.scss и loginFormPC.scss.
+  &__confirmation {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    gap: 8px;
+    [role='status'] { color: var(--ds-muted); font-size: 13px; }
+  }
+
+  &__cells {
+    display: flex;
+    max-width: 100%;
+    gap: site.$MyScale16;
+    @include site.tablet-only { gap: site.tablet-vw(16); }
+    @include site.mobile-only { gap: site.$MyScale30_mobile; }
+  }
+
+  &__digit {
+    @include site.font30_500();
+    min-width: 0;
+    width: site.$MyScale80;
+    height: site.$MyScale90;
+    background: white;
+    color: #1f1f1f;
+    text-align: center;
+    border: 1.5px solid #d6d6d6;
+    border-radius: site.$MyScale16;
+    &:focus { border-color: var(--ds-red); }
+    @include site.tablet-only {
+      width: site.tablet-vw(80);
+      height: site.tablet-vw(90);
+      border-radius: site.tablet-vw(16);
+    }
+    @include site.mobile-only {
+      @include site.font50_500();
+      width: site.$MyScale160_mobile;
+      height: site.$MyScale180_mobile;
+      border-radius: site.$MyScale30_mobile;
+    }
+  }
+}

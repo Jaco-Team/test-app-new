@@ -1,82 +1,94 @@
-import './BannerList.scss';
-
-import { Navigation, Pagination, A11y, EffectCreative, Autoplay } from 'swiper/modules';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import type { Swiper as SwiperInstance } from 'swiper';
+import { ArrowIcon, NextIcon } from '@/ui/Icons';
+import { useHomeMobileLayout } from '@/utils/useHomeMobileLayout';
+import { Autoplay, A11y, Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
-
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
+import { PromoModal, type BannerActions } from '../banner-modal/PromoModal';
+import type { Banner } from './model/types';
+import { BannerMedia } from './BannerMedia';
+import './BannerList.scss';
 
-import { ArrowIcon, NextIcon } from '@stories/shared/Icons.js';
-import { BannerImg } from '@stories/entities/promotion/ui/promotion-image/BannerImg';
-import { JSX } from 'react';
-import { PromoModal } from '@stories/widgets/home/ui/banner-modal/PromoModal';
-import { useState } from 'react';
-import { Banner, bannerListProps } from './model/types';
+export function BannerList({ bannerList = [], paused, ...actions }: { bannerList?: Banner[]; paused?: boolean } & BannerActions) {
+  const [index, setIndex] = useState(0);
+  const [failed, setFailed] = useState<string>();
+  const current = bannerList[index];
+  const video = current?.type_illustration === 'video' && failed !== current.id;
+  const unavailable = useCallback(() => setFailed(current?.id), [current?.id]);
+  const [selected, setSelected] = useState<Banner | null>(null);
+  const mobile = useHomeMobileLayout();
+  const allowMotion = !useMediaQuery('(prefers-reduced-motion: reduce)', { noSsr: true });
+  const slider = useRef<SwiperInstance | null>(null);
+  const prevRef = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLDivElement>(null);
+  const multiple = bannerList.length > 1;
+  useEffect(() => {
+    const swiper = slider.current;
+    if (!swiper || swiper.destroyed || !multiple) return;
+    if (selected || paused || video || !allowMotion) swiper.autoplay.stop();
+    else if (!swiper.autoplay.running) swiper.autoplay.start();
+  }, [selected, paused, video, mobile, multiple, allowMotion]);
 
-export const BannerList: ({ bannerList }: bannerListProps) => JSX.Element = ({
-  bannerList,
-}) => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [item, setItem] = useState<Banner | null>(null);
+  if (!bannerList.length) return null;
+  const arrows = multiple && !mobile;
+
   return (
-    <div className="HomeImgPC">
-      <PromoModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title="Влюбиться по-новому"
-        subtitle="Филадельфия опалённая с молодым шпинатом"
-        badgeText="НОВИНКА"
-        price={529}
-        bannerImage={`https://storage.yandexcloud.net/site-home-img/${item?.img || ''}_3700x1000.jpg`}
-        productImage="https://mainimg.jacofood.ru/Filadelfiia_opalionnaia_732x732.webp"
-        productName="Филадельфия опалённая"
-        productDescription="Опалённый лосось, сливочный творожный сыр..."
-        marketingTitle={item?.title || ''}
-        marketingDescription={item?.text || ''}
-        endDate="31.05.2026"
-      />
+    <section className="home-banners" aria-label="Специальные предложения">
+      <div className={mobile ? 'BannerMobile' : 'BannerPC BannerFontPC'}>
       <Swiper
-        modules={[Autoplay, Navigation, Pagination, A11y, EffectCreative]}
-        spaceBetween={0}
-        slidesPerView={1}
-        loop={true}
-        autoplay={false}
-        speed={2500}
-        pagination={{ clickable: true }}
-        navigation={{
-          prevEl: '.swiper-button-prev',
-          nextEl: '.swiper-button-next',
+        onSwiper={(swiper) => { slider.current = swiper; setIndex(swiper.realIndex); }}
+        onSlideChange={swiper => setIndex(swiper.realIndex)}
+        key={String(mobile) + String(allowMotion) + bannerList.map(({ id }) => id).join(',')}
+        modules={[Autoplay, Navigation, Pagination, A11y]}
+        autoplay={multiple && allowMotion && {
+          delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true,
         }}
-        scrollbar={{ draggable: true }}
+        slidesPerView={1}
+        loop={multiple}
+        speed={allowMotion ? (mobile ? 300 : 2500) : 0}
+        navigation={arrows ? { prevEl: null, nextEl: null } : false}
+        onBeforeInit={(swiper) => {
+          if (arrows && typeof swiper.params.navigation === 'object') {
+            swiper.params.navigation.prevEl = prevRef.current;
+            swiper.params.navigation.nextEl = nextRef.current;
+          }
+        }}
+        pagination={multiple && { clickable: true }}
+        allowTouchMove={multiple}
+        a11y={{
+          prevSlideMessage: 'Предыдущий баннер',
+          nextSlideMessage: 'Следующий баннер',
+          paginationBulletMessage: 'Показать баннер {{index}}',
+        }}
       >
-        {bannerList.map((item, key) => (
-          <SwiperSlide
-            key={key}
-            data-swiper-autoplay="2000"
-            onClick={() => {
-              setItem(item);
-              setIsModalOpen(true);
-            }}
-          >
-            <BannerImg
-              img={
-                item.type_illustration === 'video'
-                  ? `https://storage.yandexcloud.net/site-home-img/${item.img}_video_1920x1080.mp4`
-                  : `https://storage.yandexcloud.net/site-home-img/${item.img}_3700x1000.jpg`
-              }
-              title={item.title}
-              type="banner"
-            />
+        {bannerList.map((banner) => (
+          <SwiperSlide key={banner.id}>
+            {({ isActive }) => (
+              <button
+                type="button"
+                className="home-banners__open"
+                tabIndex={isActive ? 0 : -1}
+                aria-label={banner.title}
+                onClick={() => setSelected(banner)}
+              >
+                <BannerMedia banner={banner} mobile={mobile} active={isActive} paused={paused || Boolean(selected)}
+                  onUnavailable={unavailable}
+                  onEnded={() => { if (multiple && !selected && !paused) slider.current?.slideNext(); }} />
+              </button>
+            )}
           </SwiperSlide>
         ))}
-        <div className="swiper-button-prev">
-          <ArrowIcon />
-        </div>
-        <div className="swiper-button-next">
-          <NextIcon />
-        </div>
+        {arrows && <div ref={prevRef} className="swiper-button-prev"><ArrowIcon /></div>}
+        {arrows && <div ref={nextRef} className="swiper-button-next"><NextIcon /></div>}
       </Swiper>
-    </div>
+      </div>
+      {selected && (
+        <PromoModal {...actions} banner={selected} isOpen onClose={() => setSelected(null)} />
+      )}
+    </section>
   );
-};
+}

@@ -1,0 +1,26 @@
+@use 'sass:meta';
+@use '../../styles/settings/colors';
+
+// Значения в каталоге и SCSS компонентов используют одни переменные.
+:export {
+  // Прикладные цвета из badge.js, ContactsMapCanvas, Orders и recommendations.scss.
+  color-badge-new: #f68d02;
+  color-badge-hit: #a63dd3;
+  color-badge-sale: #db0021;
+  color-badge-updated: #23b4b1;
+  color-badge-hot: #ff292d;
+  color-zone: #35b250;
+  color-zone-fill: rgba(53, 178, 80, 0.15);
+  color-zone-active: #dd1a32;
+  color-zone-active-fill: rgba(221, 26, 50, 0.15);
+  color-order-done: #64bd1f;
+  color-order-cancelled: #cc0033;
+  color-counter: #f2f2f2;
+  color-counter-hover: #e5e5e5;
+  color-counter-active: #ddd;
+  color-counter-surface: #fff;
+  color-price-hover: #eaeaea;
+  @each $name, $value in meta.module-variables('colors') {
+    #{$name}: $value;
+  }
+}

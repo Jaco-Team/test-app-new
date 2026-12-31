@@ -1,0 +1,134 @@
+@use '../../../global' as *;
+
+.ds-catalog {
+  --inter-font: 'Roboto', Arial, sans-serif;
+  --ds-muted: #62626c;
+  --ds-line: #e4e4e7;
+  --ds-red: #dd1a32;
+  color: #29292e;
+  font: 400 16px/1.45 var(--inter-font);
+  letter-spacing: normal;
+  // На широком экране оставляем место для трёх кнопок сайта шириной по 20,22vw.
+  width: min(100% - 96px, max(1240px, 70vw));
+  margin: 0 auto;
+  padding: 32px 0 72px;
+  @include tablet-only { width: calc(100% - 56px); padding-top: 24px; }
+  @include mobile-only { width: calc(100% - 32px); padding-top: 18px; }
+
+  :where(button, select, input, a):focus-visible {
+    outline: 2px solid #aa1023;
+    outline-offset: 3px;
+  }
+}
+
+.ds-heading {
+  margin-bottom: 32px;
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--ds-line);
+    font-weight: 500;
+    font-size: 15px;
+    > span { display: flex; align-items: center; gap: 9px; }
+    @include mobile-only { font-size: 13px; }
+  }
+  &__device {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ds-muted);
+    font-variant-numeric: tabular-nums;
+    @include mobile-only { font-size: 12px; }
+  }
+  > h1 {
+    margin: 32px 0 0;
+    font-size: clamp(32px, 4vw, 48px);
+    letter-spacing: -.03em;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+    @include mobile-only { margin-top: 24px; }
+  }
+  > p { margin: 10px 0 0; max-width: 76ch; color: var(--ds-muted); }
+}
+
+.ds-section {
+  margin: 36px 0 0;
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    h2 { font-size: clamp(21px, 2.2vw, 26px); line-height: 1.22; letter-spacing: -.02em; margin: 0; }
+    p { margin: 6px 0 0; font-size: 15px; color: var(--ds-muted); max-width: 85ch; }
+  }
+}
+
+.ds-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  @include tablet-only { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @include mobile-only { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
+.ds-specimen {
+  border-radius: 16px;
+  border: 1px solid var(--ds-line);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  &__preview {
+    min-height: 116px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    padding: 24px 16px;
+    flex: 1;
+    gap: 12px;
+  }
+  &__caption {
+    padding: 14px 18px;
+    border-top: 1px solid var(--ds-line);
+    background-color: #fafafb;
+    border-radius: 0 0 16px 16px;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    strong { font-weight: 500; font-size: 15px; }
+    p { margin: 4px 0 0; color: var(--ds-muted); }
+    code { display: block; margin-top: 4px; color: var(--ds-muted); font: 12px/1.5 monospace; }
+  }
+}
+
+.ds-copy {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  position: relative;
+  color: var(--ds-muted);
+  background: transparent;
+  cursor: pointer;
+  height: 34px;
+  width: 34px;
+  border: 0;
+  border-radius: 8px;
+  &:hover, &:focus-visible { background: #f2f2f4; color: #29292e; }
+  > span:not(:empty) {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    z-index: 3;
+    width: max-content;
+    max-width: 130px;
+    padding: 6px 10px;
+    font: 400 12px/1.4 var(--inter-font);
+    color: white;
+    background: #29292e;
+    border-radius: 6px;
+  }
+}

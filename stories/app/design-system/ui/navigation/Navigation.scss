@@ -1,0 +1,28 @@
+.ds-navigation-link {
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  color: #aa1023;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ds-icon-examples {
+  // Убираем позиционирование шапки и карты, сохраняя исходные стили их кнопок.
+  .home-header, .menuCatMobile, .menuCatMobile .menuCat, .home-header .headerNew,
+  .home-header .headerNew > div, .home-header .headerNew > div > div,
+  .store-contacts .contactsMapWrap, .store-contacts .contactsMapWrap .cafe-map {
+    display: grid;
+    place-items: center;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    background: none;
+    position: static;
+    overflow: visible;
+  }
+  .store-contacts .contactsMapWrap .cafe-map .cafe-pin { position: static; }
+  .home-header .headerNew::after { display: none; }
+}

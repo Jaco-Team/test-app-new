@@ -1,91 +1,49 @@
+@use 'sass:meta';
 @use '../../../../shared/global' as *;
 
-.BannerFull{
-  width: calcSize(2520) !important;
+.story-promotions {
+  @include meta.load-css('../../../../../styles/akcii/akciiPC');
+  @include meta.load-css('../../../../../styles/akcii/akciiMobile');
 
-  & .DescItem {
-    display: flex;
-    justify-content: space-between;
-    margin-top: calcSize(60);
-    margin-bottom: calcSize(60);
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #000;
+  font: 400 16px/normal var(--inter-font);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
 
-    & > .FirstItem{
-      width: calcSize(1080);
-      & > .title{
-        width: calcSize(1080);
-        height: calcSize(60);
-        @include MyFonts(50, 500);
-        line-height: calcSize(50);
-        margin-bottom: calcSize(30);
-        margin-left: calcSize(60);
-        display: block;
-      }
-      & .buttonPromo{
-        margin-left: calcSize(60);
-        margin-top: calcSize(30);
-        width: calcSize(420);
-        border-radius: calcSize(45);
-        border: calcSize(3) solid rgba(0, 0, 0, 0.2);
-        color: rgba(0, 0, 0, 0.6) !important;
-        height: calcSize(80);
-
-        @include MyFonts(30, 400);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        white-space: nowrap;
-
-        cursor: pointer;
-
-        &:hover {
-          background-color: #f2f2f2;
-          border: calcSize(2) solid #cccccc;
-        }
-        &:target {
-          background-color: #f2f2f2;
-          border: calcSize(2) solid #cccccc;
-        }
-        &:active {
-          background-color: #f2f2f2;
-          border: calcSize(2) solid #cccccc;
-        }
-      }
+  .akciiMobile.onePage { margin-top: max(100px, var(--home-header-height, 0px)); }
+  .offer-link, picture { display: block; width: 100%; }
+  .offer-link { color: inherit; }
+  .offer-dish {
+    position: relative;
+    .itemImg button {
+      @include reset-button;
+      width: 100%;
+      align-self: flex-start;
+      cursor: pointer;
+      &::after { content: ''; position: absolute; inset: 0; }
+      &:focus-visible::after { outline: 2px solid $ColorMain; }
     }
-    & > .SecondItem{
-      width: calcSize(1080);
-      & > .title{
-        @include MyFonts(50, 500);
-      }
-      & p, span{
-        @include MyFonts(30, 400);
-        line-height: calcSize(40);
-      }
-      & strong, b{
-        @include MyFonts(40, 500);
-        line-height: calcSize(40);
-      }
-    }
+    [role='group'] { position: relative; }
   }
 
-  & .ImgItem {
-    position: relative;
-    & img{
-      cursor: default;
-    }
-    & span {
-      left: calcSize(160);
-      bottom: calcSize(90);
-      position: absolute;
-      height: calcSize(80);
-      width: calcSize(400);
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-      @include MyFonts(30, 400);
-      color: #fff!important;
-      & svg {
-        width: calcSize(25);
-        height: calcSize(25);
+  .FullText button.offer-code {
+    @include reset-button;
+    cursor: pointer;
+    font-weight: 700 !important;
+    text-decoration: underline dotted;
+    text-underline-offset: .15em;
+  }
+
+  :focus-visible { @include focus-ring($ColorMain); }
+
+  @include mobile {
+    .akciiMobile .containerAcciaMobile .DescItemMobile .SecondItemMobile .List .offer-dish {
+      height: auto;
+      // Интервал между товарами задаёт сама строка.
+      .itemImg, .itemDesc, [role='group'] {
+        height: auto;
+        margin-bottom: 0;
       }
     }
   }

@@ -1,0 +1,27 @@
+@use 'sass:meta';
+
+@scope (body:has(> .home-vk)) {
+  @include meta.load-css('../../../../../styles/header/cityFormPC');
+  @include meta.load-css('../../../../../styles/header/cityFormMobile');
+}
+
+.home-vk {
+  --inter-font: 'Roboto', Arial, sans-serif;
+
+  .buttons { text-decoration: none; }
+  :focus-visible { outline: 2px solid #222; outline-offset: 3px; }
+
+  &#modalVKMobileMain .MuiDrawer-paper {
+    min-height: min(123.0769vw, 95dvh);
+    max-height: 95dvh;
+    overflow-y: auto;
+  }
+
+  .ContainerMain .closeButton {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0, 0, 0, .5);
+    svg { width: 24px; height: 24px; }
+  }
+}

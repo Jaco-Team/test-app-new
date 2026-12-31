@@ -1,0 +1,25 @@
+@use '../../../../../styles/settings' as site;
+
+.story-product-list .product-sample {
+  .CardItemPC[data-summary='true'] {
+    width: site.$MyScale600;
+    @include site.tablet-only { width: site.tablet-vw(660); }
+  }
+  .CardItemMobile[data-summary='true'] .CardContainer .CardInfoItem { width: site.$MyScale530_mobile; }
+  .CardItemPC, .CardItemMobile {
+    height: auto;
+    min-height: 0;
+    margin: 0 !important;
+    > div { background: transparent; }
+    .containerBTN { margin-top: 0; }
+  }
+  .CardItemMobile .CardContainer .CardInfoItem {
+    width: auto;
+    margin-inline: auto;
+    padding: 0;
+    .CardNameItem { margin-top: 0; min-height: 0; }
+  }
+  .CardItemPC > div .containerBTN > div, .containerBTNMobile > div {
+    box-shadow: 0 0 0 1px #e4e4e7;
+  }
+}

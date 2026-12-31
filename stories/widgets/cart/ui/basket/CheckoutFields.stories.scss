@@ -1,0 +1,12 @@
+@use 'sass:meta';
+
+@scope (body:has(.checkout-example)) {
+  @include meta.load-css('../../../../../styles/header/basketModalPC');
+  @include meta.load-css('../../../../../styles/cart/cartMobile');
+}
+
+.checkout-example {
+  --inter-font: 'Roboto', Arial, sans-serif;
+  &.CartMobile { margin-top: 0; }
+  .MuiDialog-paper .MuiDialogContent-root { height: auto; overflow-y: auto; padding-bottom: 4vw; }
+}

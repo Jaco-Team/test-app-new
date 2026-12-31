@@ -1,24 +1,42 @@
-import { ItemHome } from '@stories/entities/product/ui/product-card/ItemHome';
-
+import { memo } from 'react';
+import { useEventCallback } from '@mui/material';
+import { CatalogCard, ProductListFrame } from '@stories/entities/product/ui/product-card/ItemHome';
+import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
+import type { ProductRelations } from '@stories/entities/product/ui/product-modal/model/types';
 import './BoxItemHome.scss';
-import React, { useState } from 'react';
-import { placeholder_img } from '@/public/placeholder_img';
-import ProductModal from '@stories/entities/product/ui/product-modal/ProductModal';
 
-export const BoxItemHome = ({ cards }: Record<string, any>) => {
-  const [isOpenModal, setIsOpenModal] = useState(false);
+interface BoxItemHomeProps extends Omit<ProductRelations, 'onProductQuantityChange'> {
+  cards?: ProductItem[];
+  counts?: Record<string, number>;
+  onQuantityChange?: (id: string, count: number) => void;
+}
+
+const GridCard = memo(function GridCard({ product, mobile, count, onQuantityChange }: {
+  product: ProductItem;
+  mobile: boolean;
+  count?: string;
+  onQuantityChange?: BoxItemHomeProps['onQuantityChange'];
+}) {
   return (
-    <>
-      <ProductModal
-        isOpen={isOpenModal}
-        onClose={() => setIsOpenModal(false)}
-        productImage="https://mainimg.jacofood.ru/Atlantida_set_585x585.jpg"
-      />
-      <div className="containerItemHomePC" onClick={() => setIsOpenModal(true)}>
-        {cards.map((item, key) => (
-          <ItemHome key={key} {...item} />
-        ))}
-      </div>
-    </>
+    <CatalogCard
+      {...product}
+      count={count}
+      mobile={mobile}
+      imageSizes="(max-width: 667px) 42.735vw, (max-width: 990px) 30vw, 21.66065vw"
+      onQuantityChange={onQuantityChange && ((quantity) => onQuantityChange(product.id, quantity))}
+    />
   );
-};
+});
+
+export function BoxItemHome({ cards = [], counts, onQuantityChange, ...relations }: BoxItemHomeProps) {
+  const changeQuantity = useEventCallback((id: string, count: number) => onQuantityChange?.(id, count));
+  return (
+    <ProductListFrame className="home-product-grid" relations={{ ...relations, onProductQuantityChange: onQuantityChange }}>
+      {(mobile) => cards.map((product) => (
+        <GridCard key={product.id} product={product} mobile={mobile}
+          count={counts ? String(counts[product.id] ?? 0) : product.count}
+          onQuantityChange={onQuantityChange && changeQuantity} />
+      ))}
+    </ProductListFrame>
+  );
+}

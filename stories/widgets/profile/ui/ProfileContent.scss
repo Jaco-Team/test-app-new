@@ -1,0 +1,157 @@
+@use 'sass:meta';
+@use '../../../shared/global' as *;
+@use '../../../../styles/settings' as site;
+
+.profile-content, .profile-dialog {
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #333;
+  font: 400 16px/normal var(--inter-font);
+  .profile-button {
+    @include reset-button;
+    @include interactive-control;
+    font: inherit;
+    text-align: inherit;
+    color: inherit;
+  }
+  :is(button, a):focus-visible { @include focus-ring($ColorMain); }
+  a { text-decoration: none; color: inherit; }
+}
+
+// Мобильные стили страниц содержат и правила для порталов Drawer/Dialog.
+@scope (.profile-content, body:has(> .profile-dialog)) {
+  @include meta.load-css('../../../../styles/profile/accountMobile');
+  @include meta.load-css('../../../../styles/profile/profileMobile');
+  @include meta.load-css('../../../../styles/profile/zakazyMobile');
+  @include meta.load-css('../../../../styles/profile/promokodyMobile');
+}
+@scope (body:has(> .profile-dialog)) {
+  @include meta.load-css('../../../../styles/profile/zakazy_modalOrder');
+  @include meta.load-css('../../../../styles/profile/zakazy_modalOrderDelete');
+}
+
+.profile-content {
+  @include meta.load-css('../../../../styles/docsBreadcrumbs');
+  @include meta.load-css('../../../../styles/profile/profilePC');
+  @include meta.load-css('../../../../styles/profile/promokodyPC');
+  @include meta.load-css('../../../../styles/profile/zakazyPC');
+
+  display: flow-root;
+  min-height: 60vh;
+  @include site.tablet-only { min-height: calc(100svh - var(--home-header-height)); }
+  .order-history-status {
+    padding: 12px 0;
+    font: 400 14px/1.45 var(--inter-font);
+    overflow-wrap: anywhere;
+  }
+  .profilePagePCWrap { flex-wrap: nowrap; column-gap: 24px; }
+  .profilePagePCWrap > .mainContainer {
+    min-width: 0;
+    margin-top: calc(#{site.$MyScale280} - var(--home-header-height, 0px)) !important;
+  }
+  .mainContainer { flex-shrink: 1; }
+  .mainContainer .headAddTable__ {
+    @include site.font30_400();
+    border: site.$MyScale3 solid #e5e5e5;
+    border-radius: site.$MyScale40;
+    text-align: center;
+    width: site.$MyScale300;
+    height: site.$MyScale80;
+  }
+  .addr_table td { overflow-wrap: anywhere; }
+  .Profile .log_out { justify-content: flex-end; }
+  .DocsBreadcrumbs.profile { margin-top: calc(#{site.$MyScale120} - var(--home-header-height, 0px)) !important; }
+  .promoCard { color: #000; }
+  .promoCard .title { box-sizing: content-box; }
+  .blockTable, .addr_table { overflow-x: auto; }
+  .blockTable td:first-child > div > svg { box-sizing: content-box; flex-shrink: 0; }
+  .zakazyList .zakazyHead, .zakazyList .profile-button { box-sizing: content-box; }
+  .zakazyList .profile-button { width: 100%; }
+  .zakazyList .profile-button:last-child { margin-bottom: 11.1111vw; }
+  .zakazyList .profile-button[data-status='cancelled'] { background: rgba(221,26,50,.07); }
+  .AddressMobile .containerSpan { width: 100%; overflow-wrap: anywhere; }
+  .ProfileMobile .profileData { max-width: 100%; }
+  :is(.AccountMobile, .AddressMobile, .ProfileMobile, .ZakazyMobile, .PromokodyMobile) {
+    display: flex;
+    margin-top: calc(#{site.$MyScale200_mobile} - var(--home-header-height, 0px));
+  }
+  @media (min-width: 668px) and (max-width: 1100px) {
+    .profilePagePCWrap > .DocsBreadcrumbs.profile {
+      margin-top: calc(#{site.tablet-vw(300)} - var(--home-header-height, 0px)) !important;
+    }
+    .profilePagePCWrap > .mainContainer {
+      margin-top: calc(#{site.tablet-vw(280)} - var(--home-header-height, 0px)) !important;
+    }
+    .mainContainer .headAddTable__ { width: site.tablet-vw(300); height: site.tablet-vw(80); }
+    .blockTable .MuiTableCell-root { padding-inline: .5vw; }
+    .Profile .main_data > div:last-child > div { margin-top: 0 !important; }
+  }
+}
+
+#ZakazyModalOrder .MuiDrawer-paper .ContainerZakazyModalOrder {
+  .Line { border: 0; padding: 0; cursor: pointer; }
+  .zakazy_dop_1, .zakazySum, .zakazyOrder { box-sizing: content-box; }
+  .zakazy_dop_2 {
+    // Маска и раскрытый адрес занимают одинаковую высоту даже при переносе на две строки.
+    box-sizing: content-box;
+    height: site.$MyScale130_mobile;
+    .pickup-address { max-width: 68.376068376068vw; }
+    > span, .pickup-address { max-height: 100%; overflow-y: auto; }
+    .svgEye {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      min-width: 24px;
+      min-height: 24px;
+      > svg:first-child { margin: 0; }
+    }
+    > span { min-width: 0; overflow-wrap: anywhere; }
+  }
+  .zakazy_dop_2 + .zakazyDivider { margin-bottom: 6.3247863247863vw; }
+  .zakazyOrder {
+    min-height: site.$MyScale80_mobile;
+    > span:nth-child(2) { height: auto; overflow-wrap: anywhere; }
+    &:has(+ :not(.zakazyOrder)) { margin-bottom: site.$MyScale100_mobile; }
+  }
+}
+
+.profile-dialog.modalOrderPC {
+  .header_cart_table > div, .header_addr_table > div, .header_btn > div { box-sizing: content-box; }
+  .header_addr_table > div:last-child .order_city {
+    box-sizing: content-box;
+    height: site.$MyScale100;
+    @include site.tablet-only { height: site.tablet-vw(100); }
+    > span { max-height: 100%; overflow-y: auto; overflow-wrap: anywhere; }
+  }
+}
+.profile-dialog {
+  .MuiDialogContent-root:has(.container) { padding: 0; }
+  .ContainerAccountModal .loginHeader { margin-bottom: 5.1282vw; }
+  .zakazySvgGroup {
+    width: 78.63vw;
+    &.pickup { width: 56.837606837607vw; }
+    .MuiLinearProgress-root { flex: 1; }
+    .zakazyCircle { background: rgba(0,0,0,.2); }
+    .zakazyCircle.active { background: #dd1a32; }
+  }
+  .header_btn div .profile-button {
+    @include site.font30_400();
+    text-align: center;
+    width: 100%;
+    height: 100%;
+  }
+  .header_btn div .profile-button { color: #c03 !important; }
+  .header_btn button:disabled { opacity: .5; cursor: default; }
+}
+
+.profile-content .PromokodyMobile .promoList .promoCardMobile:has(~ .promoCardMobile),
+.profile-content .PromokodyMobile .promoList .promoCardMobile + .promoCardMobile {
+  height: auto;
+  min-height: site.$MyScale560_mobile;
+  .promokodyName {
+    width: 90%;
+    height: auto;
+    min-height: site.$MyScale240_mobile;
+    text-align: center;
+    gap: 1.5vw;
+  }
+}

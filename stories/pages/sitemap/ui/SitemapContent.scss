@@ -1,0 +1,11 @@
+@use 'sass:meta';
+.store-sitemap {
+  @include meta.load-css('../../../../styles/sitemap');
+  display: flow-root;
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  margin-top: calc(0px - var(--home-header-height, 0px));
+  font: 400 16px/normal var(--inter-font, Roboto, Arial, sans-serif);
+  letter-spacing: normal;
+  -webkit-font-smoothing: auto;
+  a:focus-visible { outline: 2px solid #dd1a32; outline-offset: 3px; }
+}

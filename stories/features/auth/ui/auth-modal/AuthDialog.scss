@@ -1,0 +1,43 @@
+@use 'sass:meta';
+@use '../../../../shared/global' as *;
+
+@scope (body:has(> .home-auth)) {
+  @include meta.load-css('../../../../../styles/header/loginFormPC');
+  @include meta.load-css('../../../../../styles/header/loginFormMobile');
+}
+
+.home-auth {
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  line-height: normal;
+  letter-spacing: normal;
+  -webkit-font-smoothing: auto;
+
+  // MUI переводит фокус на само окно при открытии. Рамку оставляем элементам управления.
+  .MuiDialog-paper:focus, .MuiDrawer-paper:focus { outline: none; }
+  &.modalAuthPC {
+    display: block;
+    width: auto;
+    height: auto;
+
+    // На планшете у галочки внутри поля телефона абсолютная позиция.
+    .MuiDialog-paper .ContainerModalAuthPC .resetVerified .check_icon {
+      position: static !important;
+    }
+  }
+  button:not(.MuiButtonBase-root) {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    &:focus-visible { @include focus-ring($ColorMain); }
+    &[aria-disabled='true'] { cursor: default; }
+  }
+  button.Line::before { content: ''; display: block; height: 32px; transform: translateY(-45%); }
+  .loginBox button, button.eye_icon {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+}

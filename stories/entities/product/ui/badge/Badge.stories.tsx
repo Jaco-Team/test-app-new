@@ -1,65 +1,26 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { Badge } from './Badge';
 
-import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-export default {
+const meta = {
   title: 'Сущности / Товар / Тег',
   component: Badge,
   tags: ['autodocs'],
+  args: { type: 'hit', size: 'big' },
   argTypes: {
-    size: {
-      type: 'string',
-      description: 'Размер бейджа',
-      control: {
-        type: 'radio',
-      },
-      options: ['big', 'small']
-    },
-    view: {
-      type: 'string',
-      description: 'Тип устройства',
-    },
-    type: {
-      type: 'string',
-      description: 'Значение бейджа',
-      control: {
-        type: 'radio',
-      },
-      options: ['hit', 'new', 'sale']
-    },
+    size: { control: 'radio', options: ['big', 'small'] },
+    type: { control: 'radio', options: ['hit', 'new', 'sale', 'updated', 'hot'] },
   },
-};
+} satisfies Meta<typeof Badge>;
 
-const Template = (args) => <><Badge {...args} size={'small'} /><Badge {...args} size={'big'} /></>;
-export const Hit = Template.bind({});
-export const New = Template.bind({});
-export const Sale = Template.bind({});
+export default meta;
+type Story = StoryObj<typeof meta>;
 
-Hit.args = {
-  //size: 'big',
-  view: 'pc',
-  type: 'hit',
-};
-
-New.args = {
-  //size: 'big',
-  view: 'pc',
-  type: 'new',
-};
-
-Sale.args = {
-  //size: 'big',
-  view: 'pc',
-  type: 'sale',
-};
-
-export const Mobile = Template.bind({});
-Mobile.args = Hit.args;
-Mobile.globals = responsiveStoryGlobals.Mobile;
-
-export const Tablet = Template.bind({});
-Tablet.args = Hit.args;
-Tablet.globals = responsiveStoryGlobals.Tablet;
-
-export const Desktop = Template.bind({});
-Desktop.args = Hit.args;
-Desktop.globals = responsiveStoryGlobals.Desktop;
+export const Hit: Story = { name: 'Хит' };
+export const New: Story = { name: 'Новинка', args: { type: 'new' } };
+export const Sale: Story = { name: 'Скидка', args: { type: 'sale' } };
+export const Updated: Story = { name: 'Обновлено', args: { type: 'updated' } };
+export const Hot: Story = { name: 'Остро', args: { type: 'hot' } };
+export const Mobile: Story = { globals: responsiveStoryGlobals.Mobile };
+export const Tablet: Story = { globals: responsiveStoryGlobals.Tablet };
+export const Desktop: Story = { globals: responsiveStoryGlobals.Desktop };

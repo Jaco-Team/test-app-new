@@ -1,0 +1,10 @@
+@use 'sass:meta';
+
+// Диалог и меню MUI монтируются в отдельные порталы.
+@scope (body:has(> .home-city)) {
+  @include meta.load-css('../../../../styles/header/cityFormPC');
+}
+
+.home-city {
+  --inter-font: 'Roboto', Arial, sans-serif;
+}

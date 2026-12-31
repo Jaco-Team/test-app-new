@@ -13,12 +13,20 @@ export interface ProductItem {
   size_pizza: string;
   /** Количество кусочков/порций */
   count_part: string;
+  /** Подпись количества роллов в сете */
+  count_part_new?: string;
+  /** Состав сета, если он указан */
+  rollsData?: RollItem[];
+  recommendationIds?: string[];
+  calories?: number;
+  ingredients?: string;
+  nutrition?: RollItem['nutrition'];
   /** Вес в граммах */
   weight: string;
   /** Цена в рублях */
   price: string;
   /** Количество товара в корзине */
-  count: string;
+  count?: string;
   /** Ссылка (slug) на товар */
   link: string;
   /** Название изображения для приложения */
@@ -35,4 +43,20 @@ export interface ProductItem {
   is_updated: string;
   /** Массив тегов (ID тегов) */
   tags: number[];
+}
+
+export interface RollItem {
+  id: number;
+  name: string;
+  description: string;
+  image: string;
+  /** Масса порции в граммах. Пищевая ценность задана на 100 г. */
+  weight?: number;
+  calories?: number;
+  ingredients?: string;
+  nutrition?: {
+    proteins: number;
+    fats: number;
+    carbohydrates: number;
+  };
 }

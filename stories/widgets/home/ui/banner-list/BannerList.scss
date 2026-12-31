@@ -1,74 +1,41 @@
-@use '../../../../shared/global' as *;
+@use '../../../../../styles/settings' as site;
 
-.HomeImgPC {
-  & .swiper {
-    width: calcSize(2520);
-    height: calcSize(682);
-  }
-  & img {
-    border-radius: calcSize(80);
-    object-fit: contain;
-    image-rendering: auto;
-    width: calcSize(2520);
-    height: auto;
-    cursor: pointer;
-  }
+.home-banners {
+  min-width: 0;
+  isolation: isolate;
 
-  .swiper-pagination {
-    bottom: calcSize(32) !important;
-    display: flex;
-    justify-content: center;
-    & .swiper-pagination-bullet {
-      width: calcSize(16);
-      height: calcSize(16);
-      margin-right: calcSize(32) !important;
-      margin-left: 0 !important;
-      background-color: rgb(255, 255, 255);
-      opacity: 0.4;
-    }
-    & .swiper-pagination-bullet-active {
-      background-color: rgb(255, 255, 255);
-      opacity: 1;
-    }
-  }
-
-  .swiper-button-prev,
-  .swiper-button-prev {
-    width: calcSize(60) !important;
-    height: calcSize(682) !important;
-    top: 0 !important;
-    left: 0 !important;
-    z-index: 1 !important;
-    position: absolute !important;
+  // На сайте шапка fixed. В истории sticky уже занимает место в потоке.
+  .BannerPC .swiper {
+    width: 90.975vw;
+    margin-inline: site.$MyScale125;
     margin-top: 0 !important;
   }
+  .BannerMobile .item_banner_image { margin-top: 0; }
+  .BannerPC img { width: 100%; height: auto; border-radius: 1.1552346570397vw; }
+  .swiper-button-prev, .swiper-button-next { box-sizing: content-box; }
+  .swiper-pagination { pointer-events: none; }
+  .swiper-pagination-bullet { pointer-events: auto; }
+  .swiper :focus-visible { outline: 2px solid #222 !important; outline-offset: -3px; }
+  &__open {
+    display: block;
+    padding: 0;
+    width: 100%;
+    border: none;
+    font: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+}
 
-  & svg {
-    width: calcSize(50.67);
-    height: calcSize(50.67);
-    border-radius: calcSize(50);
-    background-color: rgba(0, 0, 0, 0.4);
-  }
+.home-banner {
+  display: block;
+}
 
-  .swiper-button-prev {
-    margin-left: calcSize(40) !important;
-  }
-  .swiper-button-next {
-    margin-right: calcSize(40) !important;
-  }
-
-  .swiper-button-next:after,
-  .swiper-button-prev:after {
-    content: '' !important;
-  }
-
-  .swiper-button-prev:focus,
-  .swiper-button-next:focus {
-    outline: none !important;
-  }
-
-  .swiper-button-prev:active,
-  .swiper-button-next:active {
-    outline: none !important;
-  }
+.home-banners, .home-promo-modal {
+  video { display: block; width: 100%; height: auto; object-fit: cover; pointer-events: none; }
+  .BannerPC video { border-radius: 1.1552346570397vw; }
+}
+.home-banners .swiper-button-prev, .home-banners .swiper-button-next {
+  &:hover { filter: brightness(.9); }
+  &:active { filter: brightness(.8); }
 }

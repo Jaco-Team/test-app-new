@@ -1,0 +1,808 @@
+{
+  "togliatti": {
+    "pages": [
+      {
+        "link": "about",
+        "name": "О компании"
+      },
+      {
+        "link": "publichnaya-oferta",
+        "name": "Публичная оферта"
+      },
+      {
+        "link": "politika-konfidencialnosti",
+        "name": "Политика конфиденциальности"
+      },
+      {
+        "link": "akcii",
+        "name": "Акции"
+      },
+      {
+        "link": "contacts",
+        "name": "Контакты"
+      },
+      {
+        "link": "jobs",
+        "name": "Вакансии"
+      },
+      {
+        "link": "instpayorders",
+        "name": "Правила оплаты товара"
+      },
+      {
+        "link": "legal",
+        "name": "Согласие на обработку персональных данных"
+      },
+      {
+        "link": "company-details",
+        "name": "Реквизиты"
+      },
+      {
+        "link": "menu",
+        "name": "Меню"
+      },
+      {
+        "link": "pamiatka_po_sohraneniiu_zdorovia",
+        "name": "Памятка по сохранению здоровья"
+      },
+      {
+        "link": "sitemap",
+        "name": "Карта сайта"
+      },
+      {
+        "link": "dostavka",
+        "name": "Доставка"
+      }
+    ],
+    "promotions": [
+      {
+        "name": "МАМБО: пицца Пепперони + сет Атлантида!",
+        "link": "mambo"
+      },
+      {
+        "name": "КОКОДЖАМБО: Ветчина и сыр + сет Мадагаскар + Гавайская",
+        "link": "kokodzhambo"
+      },
+      {
+        "name": "ЖАКОМБО: Пепперони + Сырная + Ветчина и сыр",
+        "link": "zhakombo"
+      },
+      {
+        "name": "ВКУСНО: сет Морской + пицца Мясная",
+        "link": "vkusno"
+      },
+      {
+        "name": "С днем рождения!",
+        "link": "s_dnem_rozhdeniia"
+      },
+      {
+        "name": "Конкурс отзывов ВКонтакте!",
+        "link": "konkurs_otzivov"
+      }
+    ]
+  },
+  "samara": {
+    "pages": [
+      {
+        "link": "jobs",
+        "name": "Вакансии"
+      },
+      {
+        "link": "rolly",
+        "name": "Роллы"
+      },
+      {
+        "link": "akcii",
+        "name": "Акции"
+      },
+      {
+        "link": "publichnaya-oferta",
+        "name": "Публичная оферта"
+      },
+      {
+        "link": "legal",
+        "name": "Согласие на обработку персональных данных"
+      },
+      {
+        "link": "company-details",
+        "name": "Реквизиты"
+      },
+      {
+        "link": "contacts",
+        "name": "Контакты"
+      },
+      {
+        "link": "politika-konfidencialnosti",
+        "name": "Политика конфиденциальности"
+      },
+      {
+        "link": "about",
+        "name": "О компании"
+      },
+      {
+        "link": "instpayorders",
+        "name": "Правила оплаты товара"
+      },
+      {
+        "link": "menu",
+        "name": "Меню"
+      },
+      {
+        "link": "pamiatka_po_sohraneniiu_zdorovia",
+        "name": "Памятка по сохранению здоровья"
+      },
+      {
+        "link": "sitemap",
+        "name": "Карта сайта"
+      },
+      {
+        "link": "dostavka",
+        "name": "Доставка"
+      }
+    ],
+    "promotions": [
+      {
+        "name": "МАМБО: сет Атлантида + Пепперони!",
+        "link": "mambo"
+      },
+      {
+        "name": "КОКОДЖАМБО: сет Мадагаскар + пицца Ветчина и сыр + пицца Гавайская",
+        "link": "kokodzhambo"
+      },
+      {
+        "name": "Вкусная паста по выгодной цене!",
+        "link": "3_pasty"
+      },
+      {
+        "name": "ЖАКОМБО: пиццы Пепперони + Ветчина и сыр + Сырная",
+        "link": "zhakombo"
+      },
+      {
+        "name": "ВКУСНО: сет Морской + сытная пицца Мясная!",
+        "link": "vkusno"
+      },
+      {
+        "name": "Поздравляем с днём рождения!",
+        "link": "s_dnem_rozhdeniia"
+      },
+      {
+        "name": "Конкурс отзывов ВКонтакте с вкусными призами!",
+        "link": "konkurs_otzivov"
+      }
+    ]
+  },
+  "category": [
+    {
+      "name": "Роллы",
+      "link": "rolly",
+      "parent_cat": [
+        {
+          "name": "Сеты",
+          "link": "sety",
+          "items": [
+            {
+              "link": "Amazoniia_set",
+              "name": "Амазония сет"
+            },
+            {
+              "link": "Atlantida_set",
+              "name": "Атлантида сет"
+            },
+            {
+              "link": "Vodopad_set",
+              "name": "Водопад сет"
+            },
+            {
+              "link": "Vulkan_set",
+              "name": "Вулкан сет"
+            },
+            {
+              "link": "Dominikana_set",
+              "name": "Доминикана сет"
+            },
+            {
+              "link": "Karnaval_set",
+              "name": "Карнавал сет"
+            },
+            {
+              "link": "Kiurasao_set",
+              "name": "Кюрасао сет"
+            },
+            {
+              "link": "Madagaskar_set",
+              "name": "Мадагаскар сет"
+            },
+            {
+              "link": "Madeira_set",
+              "name": "Мадейра сет"
+            },
+            {
+              "link": "Morskoi_set",
+              "name": "Морской сет"
+            },
+            {
+              "link": "Novogodnii_set",
+              "name": "Новогодний сет"
+            },
+            {
+              "link": "Siciliia_set",
+              "name": "Сицилия сет"
+            },
+            {
+              "link": "Skala_set",
+              "name": "Скала сет"
+            },
+            {
+              "link": "Tortuga_set",
+              "name": "Тортуга сет"
+            },
+            {
+              "link": "Tropiki_set",
+              "name": "Тропики сет"
+            },
+            {
+              "link": "IAmaika_set",
+              "name": "Ямайка сет"
+            }
+          ]
+        },
+        {
+          "name": "Фирменные роллы",
+          "link": "firmennye-rolly",
+          "items": [
+            {
+              "link": "Akvalang",
+              "name": "Акваланг"
+            },
+            {
+              "link": "Aloha",
+              "name": "Алоха"
+            },
+            {
+              "link": "Bonito_s_lososem",
+              "name": "Бонито с лососем"
+            },
+            {
+              "link": "Budda",
+              "name": "Будда"
+            },
+            {
+              "link": "Gavaii",
+              "name": "Гавайи"
+            },
+            {
+              "link": "Daiving",
+              "name": "Дайвинг"
+            },
+            {
+              "link": "Zakat",
+              "name": "Закат"
+            },
+            {
+              "link": "Kaliforniia_s_krevetkoi",
+              "name": "Калифорния с креветкой"
+            },
+            {
+              "link": "Kaliforniia_s_lososem",
+              "name": "Калифорния с лососем"
+            },
+            {
+              "link": "Kaliforniia_s_lososem_Liuks",
+              "name": "Калифорния с лососем Люкс"
+            },
+            {
+              "link": "Karavella",
+              "name": "Каравелла"
+            },
+            {
+              "link": "Korall",
+              "name": "Коралл"
+            },
+            {
+              "link": "Liana",
+              "name": "Лиана"
+            },
+            {
+              "link": "Maiami",
+              "name": "Майами"
+            },
+            {
+              "link": "Malibu",
+              "name": "Малибу"
+            },
+            {
+              "link": "Machete",
+              "name": "Мачете"
+            },
+            {
+              "link": "Parusnik",
+              "name": "Парусник"
+            },
+            {
+              "link": "Perlamutr",
+              "name": "Перламутр"
+            },
+            {
+              "link": "Pitaiia",
+              "name": "Питайя"
+            },
+            {
+              "link": "Rakushka",
+              "name": "Ракушка"
+            },
+            {
+              "link": "Roll_ZHako",
+              "name": "Ролл Жако"
+            },
+            {
+              "link": "Roll_ZHako_Liuks",
+              "name": "Ролл Жако Люкс"
+            },
+            {
+              "link": "Siorfing",
+              "name": "Сёрфинг"
+            },
+            {
+              "link": "Tartar_s_kopchionym_lososem",
+              "name": "Тартар с копчёным лососем"
+            },
+            {
+              "link": "Tartar_s_kopchionym_tuncom",
+              "name": "Тартар с копчёным тунцом"
+            },
+            {
+              "link": "Ukulele",
+              "name": "Укулеле"
+            },
+            {
+              "link": "Filadelfiia",
+              "name": "Филадельфия"
+            },
+            {
+              "link": "Filadelfiia_Lait",
+              "name": "Филадельфия Лайт"
+            },
+            {
+              "link": "Filadelfiia_Liuks",
+              "name": "Филадельфия Люкс"
+            },
+            {
+              "link": "Filadelfiia_s_kopchionym_lososem",
+              "name": "Филадельфия с копчёным лососем"
+            },
+            {
+              "link": "Filadelfiia_s_kopchionym_tuncom",
+              "name": "Филадельфия с копчёным тунцом"
+            },
+            {
+              "link": "Filadelfiia_s_krevetkoi",
+              "name": "Филадельфия с креветкой"
+            },
+            {
+              "link": "Flamingo",
+              "name": "Фламинго"
+            },
+            {
+              "link": "Flora",
+              "name": "Флора"
+            },
+            {
+              "link": "Cezar_s_krevetkoi",
+              "name": "Цезарь с креветкой"
+            },
+            {
+              "link": "Cezar_s_kuricei",
+              "name": "Цезарь с курицей"
+            },
+            {
+              "link": "Cezar_s_lososem",
+              "name": "Цезарь с лососем"
+            }
+          ]
+        },
+        {
+          "name": "Жареные роллы",
+          "link": "zharenye-rolly",
+          "items": [
+            {
+              "link": "Akvalang_zharenyi",
+              "name": "Акваланг жареный"
+            },
+            {
+              "link": "Gavaii_zharenyi",
+              "name": "Гавайи жареный"
+            },
+            {
+              "link": "Daiving_zharenyi",
+              "name": "Дайвинг жареный"
+            },
+            {
+              "link": "Zakat_zharenyi",
+              "name": "Закат жареный"
+            },
+            {
+              "link": "Kaliforniia_s_krevetkoi_zharenyi",
+              "name": "Калифорния с креветкой жареный"
+            },
+            {
+              "link": "Kaliforniia_s_lososem_zharenyi",
+              "name": "Калифорния с лососем жареный"
+            },
+            {
+              "link": "Korall_zharenyi",
+              "name": "Коралл жареный"
+            },
+            {
+              "link": "Machete_zharenyi",
+              "name": "Мачете жареный"
+            },
+            {
+              "link": "Siorfing_zharenyi",
+              "name": "Сёрфинг жареный"
+            },
+            {
+              "link": "Ukulele_zharenyi",
+              "name": "Укулеле жареный"
+            },
+            {
+              "link": "Filadelfiia_zharenyi",
+              "name": "Филадельфия жареный"
+            },
+            {
+              "link": "Cezar_s_krevetkoi_zharenyi",
+              "name": "Цезарь с креветкой жареный"
+            },
+            {
+              "link": "Cezar_s_kuricei_zharenyi",
+              "name": "Цезарь с курицей жареный"
+            },
+            {
+              "link": "Cezar_s_lososem_zharenyi",
+              "name": "Цезарь с лососем жареный"
+            }
+          ]
+        },
+        {
+          "name": "Запечённые роллы",
+          "link": "zapechyonnye-rolly",
+          "items": [
+            {
+              "link": "Akvalang_zapechionnyi_spaisi",
+              "name": "Акваланг запечённый спайси"
+            },
+            {
+              "link": "Akvalang_zapechionnyi_unagi",
+              "name": "Акваланг запечённый унаги"
+            },
+            {
+              "link": "Bonito_s_lososem_zapechennyi_spaisi",
+              "name": "Бонито с лососем запечённый спайси"
+            },
+            {
+              "link": "Bonito_s_lososem_zapechennyi",
+              "name": "Бонито с лососем запечённый унаги"
+            },
+            {
+              "link": "Budda_zapechionnyi_spaisi",
+              "name": "Будда запечённый спайси"
+            },
+            {
+              "link": "Budda_zapechionnyi_unagi",
+              "name": "Будда запечённый унаги"
+            },
+            {
+              "link": "Vezuvii_zapechionnyi_spaisi",
+              "name": "Везувий запечённый спайси"
+            },
+            {
+              "link": "Vezuvii_zapechionnyi_unagi",
+              "name": "Везувий запечённый унаги"
+            },
+            {
+              "link": "Daiving_zapechionnyi_spaisi",
+              "name": "Дайвинг запечённый спайси"
+            },
+            {
+              "link": "Daiving_zapechionnyi_unagi",
+              "name": "Дайвинг запечённый унаги"
+            },
+            {
+              "link": "Zakat_zapechionnyi_spaisi",
+              "name": "Закат запечённый спайси"
+            },
+            {
+              "link": "Zakat_zapechionnyi_unagi",
+              "name": "Закат запечённый унаги"
+            },
+            {
+              "link": "Kaliforniia_s_krevetkoi_zapechionnyi_spaisi",
+              "name": "Калифорния с креветкой запечённый спайси"
+            },
+            {
+              "link": "Kaliforniia_s_krevetkoi_zapechionnyi_unagi",
+              "name": "Калифорния с креветкой запечённый унаги"
+            },
+            {
+              "link": "Kaliforniia_s_lososem_zapechionnyi__unagi",
+              "name": "Калифорния с лососем запечённый  унаги"
+            },
+            {
+              "link": "Kaliforniia_s_lososem_zapechionnyi_spaisi",
+              "name": "Калифорния с лососем запечённый спайси"
+            },
+            {
+              "link": "Korall_zapechionnyi_spaisi",
+              "name": "Коралл запечённый спайси"
+            },
+            {
+              "link": "Korall_zapechionnyi_unagi",
+              "name": "Коралл запечённый унаги"
+            },
+            {
+              "link": "Lava_zapechionnyi_spaisi",
+              "name": "Лава запечённый спайси"
+            },
+            {
+              "link": "Lava_zapechionnyi_unagi",
+              "name": "Лава запечённый унаги"
+            },
+            {
+              "link": "Machete_zapechionnyi_spaisi",
+              "name": "Мачете запечённый спайси"
+            },
+            {
+              "link": "Machete_zapechionnyi_unagi",
+              "name": "Мачете запечённый унаги"
+            },
+            {
+              "link": "Siorfing_zapechionnyi_spaisi",
+              "name": "Сёрфинг запечённый спайси"
+            },
+            {
+              "link": "Siorfing_zapechionnyi_unagi",
+              "name": "Сёрфинг запечённый унаги"
+            },
+            {
+              "link": "Filadelfiia_zapechionnyi_spaisi",
+              "name": "Филадельфия запечённый спайси"
+            },
+            {
+              "link": "Filadelfiia_zapechionnyi_unagi",
+              "name": "Филадельфия запечённый унаги"
+            },
+            {
+              "link": "Cezar_s_krevetkoi_zapechionnyi_spaisi",
+              "name": "Цезарь с креветкой запечённый спайси"
+            },
+            {
+              "link": "Cezar_s_krevetkoi_zapechionnyi_unagi",
+              "name": "Цезарь с креветкой запечённый унаги"
+            },
+            {
+              "link": "Cezar_s_kuricei_zapechionnyi_spaisi",
+              "name": "Цезарь с курицей запечённый спайси"
+            },
+            {
+              "link": "Cezar_s_kuricei_zapechionnyi_unagi",
+              "name": "Цезарь с курицей запечённый унаги"
+            },
+            {
+              "link": "Cezar_s_lososem_zapechionnyi_spaisi",
+              "name": "Цезарь с лососем запечённый спайси"
+            },
+            {
+              "link": "Cezar_s_lososem_zapechionnyi_unagi",
+              "name": "Цезарь с лососем запечённый унаги"
+            }
+          ]
+        },
+        {
+          "name": "Классические роллы",
+          "link": "klassicheskie-rolly",
+          "items": [
+            {
+              "link": "Klassika_s_krevetkoi",
+              "name": "Классика с креветкой"
+            },
+            {
+              "link": "Klassika_s_lososem",
+              "name": "Классика с лососем"
+            },
+            {
+              "link": "Klassika_s_ogurcom",
+              "name": "Классика с огурцом"
+            },
+            {
+              "link": "Klassika_s_syrom",
+              "name": "Классика с сыром"
+            },
+            {
+              "link": "Klassika_s_ugriom",
+              "name": "Классика с угрём"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Пицца",
+      "link": "pizza",
+      "items": [
+        {
+          "link": "Burger-picca",
+          "name": "Бургер-пицца"
+        },
+        {
+          "link": "Vetchina_i_syr",
+          "name": "Ветчина и сыр"
+        },
+        {
+          "link": "Gavaiskaia",
+          "name": "Гавайская"
+        },
+        {
+          "link": "ZHulen",
+          "name": "Жульен"
+        },
+        {
+          "link": "Margarita",
+          "name": "Маргарита"
+        },
+        {
+          "link": "Miasnaia",
+          "name": "Мясная"
+        },
+        {
+          "link": "Ohotnichia",
+          "name": "Охотничья"
+        },
+        {
+          "link": "Pepperoni",
+          "name": "Пепперони"
+        },
+        {
+          "link": "Pepperoni_Liuks",
+          "name": "Пепперони Люкс"
+        },
+        {
+          "link": "Picca_ZHako",
+          "name": "Пицца Жако"
+        },
+        {
+          "link": "Ranch",
+          "name": "Ранч"
+        },
+        {
+          "link": "Syrnaia",
+          "name": "Сырная"
+        },
+        {
+          "link": "Tehasskaia_",
+          "name": "Техасская "
+        }
+      ]
+    },
+    {
+      "name": "Блюда",
+      "link": "zakuski",
+      "parent_cat": [
+        {
+          "name": "Паста",
+          "link": "pasta",
+          "items": [
+            {
+              "link": "Pasta_s_bekonom",
+              "name": "Паста с беконом"
+            },
+            {
+              "link": "Pasta_s_krevetkami",
+              "name": "Паста с креветками"
+            },
+            {
+              "link": "Pasta_s_kuricei",
+              "name": "Паста с курицей"
+            },
+            {
+              "link": "Pasta_s_kuricei_i_bekonom",
+              "name": "Паста с курицей и беконом"
+            }
+          ]
+        },
+        {
+          "name": "Салаты и закуски",
+          "link": "salaty",
+          "items": [
+            {
+              "link": "ZHako_salat",
+              "name": "Жако салат"
+            },
+            {
+              "link": "Kartofel_fri",
+              "name": "Картофель фри"
+            },
+            {
+              "link": "Liogkii_salat",
+              "name": "Лёгкий салат"
+            },
+            {
+              "link": "Tropicheskii_salat",
+              "name": "Тропический салат"
+            }
+          ]
+        },
+        {
+          "name": "Десерты",
+          "link": "desserts",
+          "items": [
+            {
+              "link": "Maffin_shokoladnyi",
+              "name": "Маффин шоколадный"
+            },
+            {
+              "link": "Prianik_imbirnyi_Varezhka",
+              "name": "Пряник имбирный Варежка"
+            },
+            {
+              "link": "CHizkeik_Niu-Iork",
+              "name": "Чизкейк Нью-Йорк"
+            },
+            {
+              "link": "CHizkeik_fistashkovyi_s_malinoi",
+              "name": "Чизкейк фисташковый с малиной"
+            },
+            {
+              "link": "CHizkeik_shokoladnyi",
+              "name": "Чизкейк шоколадный"
+            }
+          ]
+        },
+        {
+          "name": "Соусы",
+          "link": "sousy",
+          "items": [
+            {
+              "link": "Vasabi",
+              "name": "Васаби"
+            },
+            {
+              "link": "Vilka",
+              "name": "Вилка"
+            },
+            {
+              "link": "Imbir",
+              "name": "Имбирь"
+            },
+            {
+              "link": "Ostryi_spaisi_sous",
+              "name": "Острый спайси соус"
+            },
+            {
+              "link": "Palochki",
+              "name": "Палочки"
+            },
+            {
+              "link": "Sous_barbekiu_Heinz",
+              "name": "Соус барбекю Heinz"
+            },
+            {
+              "link": "Soevyi_sous_",
+              "name": "Соус соевый"
+            },
+            {
+              "link": "Sous_syrnyi_Heinz",
+              "name": "Соус сырный Heinz"
+            },
+            {
+              "link": "Unagi_sous",
+              "name": "Унаги соус"
+            },
+            {
+              "link": "Firmennyi_belyi_sous",
+              "name": "Фирменный белый соус"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

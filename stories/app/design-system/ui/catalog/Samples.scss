@@ -1,0 +1,73 @@
+@use '../../../../shared/global' as *;
+
+.ds-market-selector {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--ds-line);
+  border-radius: 12px;
+  background: white;
+  font: 500 16px var(--inter-font);
+  color: inherit;
+}
+
+.ds-market-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  button {
+    background: white;
+    color: inherit;
+    border: 1px solid var(--ds-line);
+    border-radius: 12px;
+    cursor: pointer;
+    padding: 10px 16px;
+    min-height: 42px;
+    font: 500 14px/1.35 var(--inter-font);
+    &:hover { background: #f7f7f8; }
+    &[aria-pressed='true'] {
+      color: #aa1023;
+      background: #fff1f2;
+      border-color: #efb4bf;
+    }
+  }
+  @include mobile-only {
+    gap: 6px;
+    button { padding: 9px 10px; font-size: 13px; }
+  }
+}
+
+// У исходных виджетов геометрия задана в единицах ширины окна.
+.ds-market-stage {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  &.store-home {
+    --home-header-height: 0px;
+    .menuCatMobile { top: 0; }
+  }
+  .store-home__loading { margin-inline: var(--home-side); }
+}
+
+.ds-market-photos {
+  .ResponsiveImage { width: min(150px, 100%); }
+}
+
+.ds-market-motion {
+  --motion-area: 25%;
+  width: var(--motion-area);
+  min-height: 200px;
+  @include tablet-only { --motion-area: 33.333%; }
+  @include mobile-only { --motion-area: 100%; }
+  .home-product-grid {
+    display: block;
+    > article { width: 100% !important; }
+  }
+  &[data-motion='start'] article {
+    animation: none;
+    opacity: 0;
+    transform: scale(.9);
+  }
+  &[data-motion='end'] article { animation: none; }
+}

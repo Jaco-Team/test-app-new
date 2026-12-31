@@ -1,21 +1,35 @@
-import { BannerFullPC } from '@stories/widgets/promotions/ui/promotion-detail/BannerFullPC';
+import { useState, type ReactNode } from 'react';
+import { useBasket } from '@stories/widgets/cart/model/useBasket';
+import { promotionCatalog, type Promotion } from '@stories/widgets/promotions/model/fixtures';
+import { PromotionsContent } from './PromotionsContent';
 
-import './AkciiPagePC.scss';
+interface PromotionsPageProps {
+  header?: ReactNode;
+  footer?: ReactNode;
+  promotions?: Promotion[];
+  city?: string;
+  slug?: string;
+  showScrollTop?: boolean;
+  onApply?: (code: string) => boolean;
+}
 
-export const AkciiPagePC = ({ header, actia, footer }: Record<string, any>) => {
-  const bannerList = Array.from({ length: 4 }, () => actia);
+export function AkciiPagePC({
+  header, footer, city = 'Тольятти', promotions: offers, slug, showScrollTop, onApply,
+}: PromotionsPageProps) {
+  const [selected, setSelected] = useState<string>();
+  const { cart, changeQuantity, applyPromo } = useBasket(promotionCatalog(city), {}, city);
 
   return (
     <>
-      {header ? null : null}
-      <div className="akciiPC">
-        <span className="login">Выгодные предложения</span>
-        {bannerList?.map((item, key) => (
-          <BannerFullPC key={key} {...item} />
-        ))}
-      </div>
-      {footer ? null : null}
+      {header}
+      <PromotionsContent
+        offers={offers} slug={selected ?? slug} city={city}
+        onSelect={(value) => { setSelected(value); window.scrollTo(0, 0); }}
+        onApply={onApply ?? applyPromo} counts={cart.counts}
+        onQuantityChange={changeQuantity}
+        showScrollTop={showScrollTop}
+      />
+      {footer}
     </>
   );
-};
-
+}

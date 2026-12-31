@@ -1,38 +1,19 @@
-export interface RelatedProduct {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  image: string;
-  rollsCount: number;
-  piecesCount: number;
-  weight: number;
+import type { ProductItem } from '../../product-card/model/types';
+
+export type { RollItem } from '../../product-card/model/types';
+
+export interface ProductRelations {
+  catalog?: ProductItem[];
+  recommendations?: ProductItem[];
+  allergensUrl?: string;
+  onProductQuantityChange?: (id: string, value: number) => void;
 }
 
-export interface RollItem {
-  id: number;
-  name: string;
-  description: string;
-  image: string;
-  calories?: number;
-  ingredients?: string;
-  nutrition?: {
-    proteins: number;
-    fats: number;
-    carbohydrates: number;
-  };
-}
-
-export interface ProductModalProps {
+export interface ProductModalProps extends ProductRelations {
+  /** Ограничение для отдельного просмотра адаптивных изображений. */
+  heroMaxWidth?: number;
   isOpen: boolean;
   onClose: () => void;
-  productImage?: string;
-  productName?: string;
-  rollsCount?: number;
-  piecesCount?: number;
-  weight?: number;
-  productDescription?: string;
-  price?: number;
-  relatedProducts?: RelatedProduct[];
-  rollsData?: RollItem[];
+  product: ProductItem;
+  onQuantityChange: (value: number) => void;
 }

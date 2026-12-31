@@ -1,344 +1,194 @@
-import React, { useEffect, useState } from 'react';
-import './ProductModal.scss';
+import { useId, useRef, useState, type ReactNode } from 'react';
+import { Dialog, DialogContent, Grid, IconButton, SwipeableDrawer, Typography, useMediaQuery } from '@mui/material';
+import { IconClose, IconInfo, IconInfoWhiteMobile } from '@/ui/Icons';
 import { placeholder_img } from '@/public/placeholder_img';
-import { createProductImageSources } from '@stories/entities/product/model/productImage';
-import { ModalItemValue } from '@stories/entities/product/ui/nutrition/ModalItemValue';
-import {
-  ProductModalProps,
-  RollItem,
-} from '@stories/entities/product/ui/product-modal/model/types';
+import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import { allergensUrl as defaultAllergensUrl } from '@stories/shared/lib/storybook/siteLinks';
 import { ResponsiveImage } from '@stories/shared/ui/responsive-image/ResponsiveImage';
+import { createProductImageSources } from '../../model/productImage';
+import { ProductBadges } from '../badge/Badge';
+import { ProductAction } from '../product-card/ProductAction';
+import { Composition, Details } from './Composition';
+import { Nutrition } from './Nutrition';
+import { Recommendations } from './Recommendations';
+import type { ProductModalProps } from './model/types';
+import './ProductModal.scss';
 
-const defaultRollsData: RollItem[] = [
-  {
-    id: 1,
-    name: 'Цезарь с курицей запечённый унаги',
-    description:
-      'Куринное филе, запечённое со специями, салат айсберг, творожный сыр, румяная сырная шапочка с унаги и кунжутом',
-    image: 'https://mainimg.jacofood.ru/Filadelfiia_Lait_732x732.jpg',
-    calories: 191,
-    ingredients:
-      'куриное филе, салат айсберг, творожный сыр, соус с сыром, соус унаги, кунжут',
-    nutrition: {
-      proteins: 7.1,
-      fats: 8.0,
-      carbohydrates: 22.9,
-    },
-  },
-  {
-    id: 2,
-    name: 'Филадельфия Лайт',
-    description:
-      'Нежное сочетание тающего во рту слабосолёного лосося и творожного сыра с приятным сливочным послевкусием',
-    image: 'https://mainimg.jacofood.ru/Filadelfiia_Lait_732x732.jpg',
-    calories: 175,
-    ingredients: 'слабосолёный лосось, творожный сыр',
-    nutrition: {
-      proteins: 5.9,
-      fats: 9.6,
-      carbohydrates: 16.3,
-    },
-  },
-  {
-    id: 3,
-    name: 'Аквиланг запечённый унаги',
-    description:
-      'Отборная креветка, нежный творожный сыр, румяная сырная шапочка с сладким унаги и ароматным кунжутом',
-    image: 'https://mainimg.jacofood.ru/Filadelfiia_Lait_732x732.jpg',
-    calories: 220,
-    ingredients:
-      'отборная креветка, творожный сыр, соус с сыром, соус унаги, кунжут',
-    nutrition: {
-      proteins: 6.7,
-      fats: 11.7,
-      carbohydrates: 22.1,
-    },
-  },
-  {
-    id: 4,
-    name: 'Калифорния с лососем Люкс',
-    description: 'Классический ролл с лососем, авокадо и огурцом в икре тобико',
-    image: 'https://mainimg.jacofood.ru/Filadelfiia_Lait_732x732.jpg',
-    calories: 185,
-    ingredients: 'лосось, авокадо, огурец, икра тобико, рис, нори',
-    nutrition: {
-      proteins: 6.2,
-      fats: 7.5,
-      carbohydrates: 24.3,
-    },
-  },
-];
+type Section = 'start' | 'set' | 'value';
 
-export const ProductModal: React.FC<ProductModalProps> = ({
-  isOpen,
-  onClose,
-  productImage = '/images/sushi-product.jpg',
-  productName = 'Атлантида сет',
-  rollsCount = 4,
-  piecesCount = 32,
-  weight = 1129,
-  productDescription = 'Цезарь с курицей запечённый унаги, Филадельфия Лайт, Аквиланг запечённый унаги, Калифорния с лососем Люкс',
-  price = 1429,
-  rollsData = defaultRollsData,
-}) => {
-  const [activeView, setActiveView] = useState<'main' | 'rolls' | 'nutrition'>(
-    'main'
+function Sheet({ id, title, onClose, children }: {
+  id: string;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <SwipeableDrawer
+      anchor="bottom"
+      open
+      onClose={onClose}
+      onOpen={() => {}}
+      disableSwipeToOpen
+      id={id}
+      className="story-product-dialog"
+      slotProps={{ paper: { role: 'dialog', 'aria-label': title } }}
+    >
+      {children}
+    </SwipeableDrawer>
   );
-  const [nutritionView, setNutritionView] = useState<'per100' | 'perDish'>(
-    'per100'
+}
+
+export function ProductModal(props: ProductModalProps) {
+  return props.isOpen ? <ProductView key={props.product.id} {...props} /> : null;
+}
+
+// На сайте modalCardItemPC / Mobile открывают modal_item_PC / Mobile поверх
+// состава сета. Второй диалог использует тот же шаблон без рекомендаций.
+function ProductView({
+  product: initial, catalog = [], recommendations, allergensUrl = defaultAllergensUrl, onClose,
+  onQuantityChange, onProductQuantityChange, heroMaxWidth,
+}: ProductModalProps) {
+  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, { noSsr: true });
+  const titleId = useId();
+  const content = useRef<HTMLDivElement>(null);
+  const compositionTrigger = useRef<HTMLButtonElement>(null);
+  const [section, setSection] = useState<Section>('start');
+  const [wholeDish, setWholeDish] = useState(false);
+  const [childId, setChildId] = useState<string>();
+  const [selectedId, setSelectedId] = useState<string>();
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const related = (id: string) => id === initial.id ? initial
+    : catalog.find((item) => item.id === id) || recommendations?.find((item) => item.id === id);
+  const product = (selectedId && related(selectedId)) || initial;
+  const count = counts[product.id] ?? (Number(product.count) || 0);
+  const child = childId && related(childId);
+  const changeRelated = (id: string, value: number) => {
+    if (id === initial.id) onQuantityChange(value);
+    else if (onProductQuantityChange) onProductQuantityChange(id, value);
+    else setCounts((current) => ({ ...current, [id]: value }));
+  };
+  const back = () => {
+    if (!mobile && section === 'set') compositionTrigger.current?.focus({ preventScroll: true });
+    setSection('start');
+  };
+  const suggested = recommendations ?? product.recommendationIds?.flatMap((id) => related(id) ?? []) ?? [];
+  const recommended = suggested.filter((item) => item.id !== product.id).slice(0, mobile ? 6 : 8);
+  const showRecommendations = section === 'start' && count > 0 && recommended.length > 0;
+  const carousel = showRecommendations && (
+    <Recommendations key={product.id}
+      products={recommended.map((item) => ({ ...item, count: String(counts[item.id] ?? related(item.id)?.count ?? 0) }))}
+      onSelect={(id) => {
+        setSelectedId(id);
+        setWholeDish(false);
+        content.current?.scrollTo({ top: 0, behavior: 'instant' });
+        content.current?.focus();
+      }}
+      onChange={changeRelated}
+    />
   );
-
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (activeView !== 'main') {
-          setActiveView('main');
-        } else {
-          onClose();
-        }
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden';
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen, activeView, onClose]);
-
-  const handleOverlayClick = () => {
-    if (activeView !== 'main') {
-      setActiveView('main');
-    } else {
-      onClose();
-    }
-  };
-
-  const handleRollsClick = () => {
-    setActiveView('rolls');
-  };
-
-  const handleInfoClick = () => {
-    setActiveView('nutrition');
-  };
-
-  const handleBack = () => {
-    setActiveView('main');
-  };
-
-  const handleNutritionToggle = (view: 'per100' | 'perDish') => {
-    setNutritionView(view);
-  };
-
-  if (!isOpen) return null;
-
-  const heroImage = createProductImageSources(productImage, 'hero');
-
-  const renderMainView = () => (
-    <>
-      <div className="ProductModal-image">
-        <ResponsiveImage
-          {...heroImage}
-          alt={productName}
-          width={732}
-          height={732}
-          fallbackSrc={placeholder_img}
-          loading="eager"
-          fetchPriority="high"
-          className="ProductModal-image-main"
-        />
-      </div>
-
-      <div className="ProductModal-content">
-        <h2 className="ProductModal-title">{productName}</h2>
-
-        <div className="ProductModal-meta">
-          <div className="ProductModal-meta-text">
-            <span
-              className="ProductModal-meta-link"
-              onClick={handleRollsClick}
-              role="button"
-              tabIndex={0}
-              onKeyPress={(e) => e.key === 'Enter' && handleRollsClick()}
-            >
-              {rollsCount} ролла
-            </span>
-            <span className="ProductModal-meta-divider">|</span>
-            <span className="ProductModal-meta-item">{piecesCount} шт.</span>
-            <span className="ProductModal-meta-divider">|</span>
-            <span className="ProductModal-meta-item">{weight} г</span>
-          </div>
-          <button
-            className="ProductModal-info-btn"
-            onClick={handleInfoClick}
-            aria-label="Информация"
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <circle
-                cx="10"
-                cy="10"
-                r="9"
-                stroke="rgba(0, 0, 0, 0.2)"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M10 6.5V7"
-                stroke="rgba(0, 0, 0, 0.2)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M10 9V14"
-                stroke="rgba(0, 0, 0, 0.2)"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-        </div>
-
-        <p className="ProductModal-description">{productDescription}</p>
-
-        <button className="ProductModal-price-btn">
-          {new Intl.NumberFormat('ru-RU').format(price)} ₽
-        </button>
-      </div>
-    </>
-  );
-
-  const renderRollsView = () => (
-    <div className="ProductModal-rolls-view">
-      <div className="ProductModal-rolls-header">
-        <h2 className="ProductModal-rolls-title">
-          Сет состоит из {rollsCount} роллов:
-        </h2>
-        <button
-          className="ProductModal-back-btn"
-          onClick={handleBack}
-          aria-label="Назад"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M15 18L9 12L15 6"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-      </div>
-
-      <div className="ProductModal-rolls-list">
-        {rollsData.map((roll, index) => {
-          const rollImage = createProductImageSources(roll.image, 'thumbnail');
-
-          return (
-            <div key={roll.id} className="ProductModal-roll-item">
-              <span className="ProductModal-roll-number">{index + 1}.</span>
-              <div className="ProductModal-roll-image">
-                <ResponsiveImage
-                  {...rollImage}
-                  alt={roll.name}
-                  width={366}
-                  height={366}
-                  fallbackSrc={placeholder_img}
-                />
-              </div>
-              <div className="ProductModal-roll-content">
-                <h3 className="ProductModal-roll-name">{roll.name}</h3>
-                <p className="ProductModal-roll-description">
-                  {roll.description}
-                </p>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+  const image = (
+    <div className={`ProductModal-image ${mobile ? 'ImgModalCardMobile' : 'ImgItem'}`}
+      style={mobile && heroMaxWidth ? { maxWidth: heroMaxWidth, maxHeight: heroMaxWidth, marginInline: 'auto' } : undefined}>
+      <ResponsiveImage
+        {...createProductImageSources(product.img_app, 'hero')}
+        alt={product.name}
+        width={732}
+        height={732}
+        fallbackSrc={placeholder_img}
+        loading="eager"
+        fetchPriority="high"
+        className="ProductModal-image-main"
+      />
+      <ProductBadges product={product} mobile={mobile} />
     </div>
   );
-
-  const renderNutritionView = () => (
-    <div className="ProductModal-nutrition-view">
-      <div className="ProductModal-nutrition-header">
-        <h2 className="ProductModal-nutrition-title">
-          Таблица пищевой ценности
-        </h2>
-      </div>
-
-      <p className="ProductModal-nutrition-subtitle">
-        Полное описание состава блюда, калорийности и возможных аллергенов можно{' '}
-        <a href="#" className="ProductModal-nutrition-link">
-          скачать в формате PDF
-        </a>
-      </p>
-
-      <div className="ProductModal-nutrition-toggle">
-        <button
-          className={`ProductModal-nutrition-toggle-btn ${nutritionView === 'per100' ? 'active' : ''}`}
-          onClick={() => handleNutritionToggle('per100')}
-        >
-          на 100 г
+  const details = (
+    <div className={mobile ? 'DopModalCardMobile' : 'dop'}>
+      <Details product={product} mobile={mobile} expanded={section === 'set'} triggerRef={compositionTrigger}
+        onOpen={() => setSection(section === 'set' ? 'start' : 'set')} />
+      {!['17', '237', '351'].includes(product.id) && (
+        <button type="button" className="dop_icon story-product-control" aria-label="Пищевая ценность"
+          aria-expanded={section === 'value'} onClick={() => setSection(section === 'value' ? 'start' : 'value')}>
+          {mobile ? <IconInfoWhiteMobile /> : <IconInfo fill={section === 'value' ? '#dd1a32' : 'rgba(0,0,0,0.2)'} />}
         </button>
-        <button
-          className={`ProductModal-nutrition-toggle-btn ${nutritionView === 'perDish' ? 'active' : ''}`}
-          onClick={() => handleNutritionToggle('perDish')}
-        >
-          на всё блюдо
-        </button>
-      </div>
-
-      <div className="ProductModal-nutrition-list">
-        {rollsData.map((roll, index) => (
-          <ModalItemValue
-            number={index + 1}
-            kkal={roll.calories}
-            tmp_desc={roll.ingredients}
-            protein={roll.nutrition?.proteins}
-            fat={roll.nutrition?.fats}
-            carbohydrates={roll.nutrition?.carbohydrates}
-            title={roll.name}
-          />
-        ))}
-      </div>
+      )}
     </div>
   );
+  const action = (
+    <ProductAction item={product} count={count} changeQuantity={(value) => changeRelated(product.id, value)}
+      mobile={mobile} modal disabled={section !== 'start'} />
+  );
+  const panel = section === 'set'
+    ? <Composition product={product} mobile={mobile} catalog={catalog} onSelect={setChildId} onClose={back} />
+    : <Nutrition product={product} mobile={mobile} allergensUrl={allergensUrl}
+        whole={wholeDish} onModeChange={setWholeDish} onClose={back} />;
+  const desc = product.marc_desc || product.tmp_desc || '';
+  const withRecommendations = (name: string) => showRecommendations ? `${name} ${name}_hasRecommendations` : name;
 
   return (
-    <div className="ProductModal-overlay" onClick={handleOverlayClick}>
-      <button
-        className="ProductModal-close"
-        onClick={activeView !== 'main' ? handleBack : onClose}
-        aria-label="Закрыть"
-      >
-        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-          <circle cx="20" cy="20" r="20" fill="rgba(0, 0, 0, 0.5)" />
-          <path
-            d="M13 13L27 27"
-            stroke="white"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M27 13L13 27"
-            stroke="white"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
-
-      <div className="ProductModal" onClick={(e) => e.stopPropagation()}>
-        {renderMainView()}
-        {activeView === 'rolls' && renderRollsView()}
-        {activeView === 'nutrition' && renderNutritionView()}
-      </div>
-    </div>
+    <>
+      {mobile ? (
+        <>
+          <Sheet title={product.name} id="modalCardItemMobile" onClose={onClose}>
+            <button type="button" className="containerLine story-modal-handle" onClick={onClose} aria-label="Закрыть">
+              <span className="lineModalCardMobile" />
+            </button>
+            <div className="ContainerModalCardMobile ProductModal" ref={content} tabIndex={-1}>
+              <div className="ItemModalCardMobile">
+                <div className="ItemContainer">
+                  {image}
+                  <div className="TitleModalCardMobile" style={{ height: product.name.length > 26 ? '13.6752137vw' : '6.8376068vw' }}>
+                    <span>{product.name}</span>
+                  </div>
+                  {details}
+                  <div className="DescModalCardMobile" style={{ minHeight: desc.length > 131 ? '23.931624vw' : desc.length > 89 ? '15.384615vw' : '10.25641vw' }}>
+                    <span>{desc}</span>
+                  </div>
+                  {carousel}
+                </div>
+              </div>
+              <div className="blockShadowModalCardItem" />
+              {action}
+            </div>
+          </Sheet>
+          {section !== 'start' && (
+            <Sheet title={section === 'set' ? 'Состав сета' : 'Пищевая ценность'}
+              id={section === 'set' ? 'modalCardItemMobileSet' : 'modalCardItemMobileValue'} onClose={back}>
+              {panel}
+            </Sheet>
+          )}
+        </>
+      ) : (
+        <Dialog open className="modalCardItemPC story-product-dialog" scroll="body" aria-labelledby={titleId}
+          onClose={section === 'start' ? onClose : back}>
+          <DialogContent ref={content} tabIndex={-1} className={withRecommendations('modalDialogContent')}
+            style={{ background: section === 'start' ? '#fff' : '#e6e6e6' }}>
+            <div className={`ProductModal ModalFontPC ${withRecommendations('modalItemPC')}`}>
+              <IconButton className="closeButton" onClick={onClose} aria-label="Закрыть"><IconClose /></IconButton>
+              <Grid container>
+                {section === 'start' ? image : panel}
+                <Grid className={withRecommendations('SecondItem')}>
+                  <Typography id={titleId} variant="h5" component="h1" className="ItemTitleStart">{product.name}</Typography>
+                  {details}
+                  <Typography variant="h5" component="div" className="desc ItemDescStart">
+                    {product.marc_desc_full || product.tmp_desc}
+                  </Typography>
+                  {carousel && <div className="RecommendationModalCardPCInline">{carousel}</div>}
+                  {action}
+                </Grid>
+              </Grid>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+      {child && (
+        <ProductModal isOpen product={{ ...child, count: String(counts[child.id] ?? child.count ?? 0) }}
+          catalog={catalog} recommendations={[]} allergensUrl={allergensUrl} onClose={() => setChildId(undefined)}
+          onQuantityChange={(value) => changeRelated(child.id, value)}
+          onProductQuantityChange={changeRelated} />
+      )}
+    </>
   );
-};
+}
 
 export default ProductModal;

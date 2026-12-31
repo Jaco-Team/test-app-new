@@ -1,0 +1,62 @@
+@use '../../global' as *;
+@use '../../styles/settings/colors' as colors;
+@use '../../../../styles/settings' as site;
+
+.site-button {
+  --inter-font: 'Roboto', Arial, sans-serif;
+  &:focus-visible { @include focus-ring($ColorMain); }
+
+  // Кнопки подтверждения и выхода из профиля.
+  &.MuiButton-root {
+    width: site.$MyScale560;
+    max-width: 100%;
+    padding: 0;
+    border-radius: 999px;
+    text-transform: none;
+    @include tablet-only { width: site.tablet-vw(560); }
+    @include mobile-only { width: site.$MyScale650_mobile; }
+
+    > span { @include site.font30_400(); color: inherit !important; }
+    @include mobile-only {
+      > span { @include site.font50_500(); }
+    }
+
+    &.site-button--primary, &.site-button--secondary {
+      height: site.$MyScale80;
+      @include tablet-only { height: site.tablet-vw(80); }
+      @include mobile-only { height: site.$MyScale120_mobile; }
+    }
+    &.site-button--secondary:not(:disabled) {
+      color: colors.$color-action;
+      border: site.$MyScale3 solid currentColor;
+      @include tablet-only { border-width: site.tablet-vw(3); }
+      @include mobile-only { border-width: site.$MyScale3_mobile; }
+    }
+
+    &.site-button--checkout {
+      // Пропорции корзины при ширине экрана 1920 px. Отменяем минимум из basketPC.scss.
+      height: auto !important;
+      aspect-ratio: 388.16 / 66;
+      &:not(:disabled) { background: colors.$color-action; }
+
+      // Расширяем только область нажатия.
+      &::before {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        top: 50%;
+        height: 44px;
+        transform: translateY(-50%);
+      }
+    }
+  }
+
+  &--text {
+    @include reset-button;
+    @include interactive-control;
+    min-height: 44px;
+    color: $ColorMain;
+    font: 500 16px/1.25 var(--inter-font);
+    &:disabled { color: #999; cursor: default; }
+  }
+}

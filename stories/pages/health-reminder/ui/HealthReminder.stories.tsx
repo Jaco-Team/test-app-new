@@ -1,18 +1,13 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import article from '../content/health-reminder.html?raw';
+import { DocumentReader } from '@stories/widgets/docs/ui/DocumentReader';
+import { reminder } from '@stories/widgets/docs/model/documents';
 
-function HealthReminderPreview({ city }: { city: 'Тольятти' | 'Самара' }) {
-  return (
-    <main lang="ru" style={{ maxWidth: 820, margin: '0 auto', padding: '16px clamp(16px, 4vw, 40px) 48px' }}>
-      <link rel="stylesheet" href="/health-reminder/health-reminder.css" />
-      <h1>Памятка по сохранению здоровья {city}</h1>
-      <div dangerouslySetInnerHTML={{ __html: article }} />
-      <a href="https://storage.yandexcloud.net/site-other-data/health_reminder_jaco.pdf?response-content-disposition=attachment%3B%20filename%3Dhealth_reminder_jaco.pdf">
-        Скачать памятку в PDF
-      </a>
-    </main>
-  );
+function HealthReminderPreview({ city }: { city: string }) {
+  const [slug, select] = useState(reminder);
+  return <DocumentReader city={city} slug={slug} onSelect={select} />;
 }
 
 const meta = {
@@ -32,4 +27,11 @@ export const Desktop: Story = {
   name: 'Компьютер',
   args: { city: 'Самара' },
   globals: responsiveStoryGlobals.Desktop,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const summary = canvas.getByText('Текстовая версия памятки');
+    await userEvent.click(summary);
+    await expect(summary.closest('details')).toHaveAttribute('open');
+    await expect(canvas.getByRole('link', { name: 'Скачать памятку в PDF' })).toHaveAttribute('href', expect.stringContaining('health_reminder_jaco.pdf'));
+  },
 };

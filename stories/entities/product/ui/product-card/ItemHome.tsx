@@ -1,64 +1,108 @@
-import './ItemHome.scss';
+import { createContext, use, useId, useState, type ReactNode } from 'react';
+import Grid from '@mui/material/Grid';
+import { ProductAction } from './ProductAction';
+import { ProductSummary } from './ProductSummary';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { placeholder_img } from '@/public/placeholder_img';
-import { createProductImageSources } from '@stories/entities/product/model/productImage';
+import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
 import { ResponsiveImage } from '@stories/shared/ui/responsive-image/ResponsiveImage';
-import { Badge } from '../badge/Badge';
-import { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
+import { createProductImageSources } from '../../model/productImage';
+import { ProductBadges } from '../badge/Badge';
+import { ProductModal } from '../product-modal/ProductModal';
+import type { ProductRelations } from '../product-modal/model/types';
+import type { ProductItem } from './model/types';
+import './ItemHome.scss';
 
-export const ItemHome = ({
-  name,
-  img_app,
-  weight,
-  marc_desc,
-  price,
-  count,
-  is_new,
-  is_hit,
-  count_part,
-}: ProductItem) => {
-  const itemCount = Number.parseInt(count || '0', 10) || 0;
-  const itemPrice = Number.parseInt(price || '0', 10) || 0;
-  const productImage = createProductImageSources(img_app, 'card');
+interface ItemHomeProps extends ProductItem {
+  relations?: ProductRelations;
+  onQuantityChange?: (quantity: number) => void;
+  imageSizes?: string;
+}
 
+const ListRelations = createContext<ProductRelations | undefined>(undefined);
+
+interface ProductListFrameProps {
+  className: string;
+  relations?: ProductRelations;
+  children: (mobile: boolean) => ReactNode;
+}
+
+export function ProductListFrame({ className, relations, children }: ProductListFrameProps) {
+  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, { noSsr: true });
+  const container = mobile ? 'ContainerCardItemMobile' : 'ContainerCardItemPC';
   return (
-    <div className={['ItemHomePc', itemCount > 0 ? 'active' : ''].join(' ')}>
-      <div className="BlockIMG">
-        <ResponsiveImage
-          {...productImage}
-          alt={name}
-          width={585}
-          height={585}
-          fallbackSrc={placeholder_img}
-        />
-
-        {parseInt(is_new) == 0 ? (
-          parseInt(is_hit) == 0 ? null : (
-            <Badge size={'big'} type={'hit'} view={'pc'} />
-          )
-        ) : (
-          <Badge size={'big'} type={'new'} view={'pc'} />
-        )}
-      </div>
-
-      <div className="content-wrapper">
-        <span className="title">{name}</span>
-        <span className="weight">
-          {count_part} ролла | {count_part} шт. | {weight} г
-        </span>
-        <span className="description">{marc_desc}</span>
-
-        {itemCount > 0 ? (
-          <div className="btn_count">
-            <button className="minus">–</button>
-            <span>{count}</span>
-            <button className="plus">+</button>
-          </div>
-        ) : (
-          <button className="btn_price">
-            {new Intl.NumberFormat('ru-RU').format(itemPrice)} ₽
-          </button>
-        )}
-      </div>
+    <div className="story-product-list">
+      <ListRelations.Provider value={relations}>
+        <div className={`${container} ${className}`}>{children(mobile)}</div>
+      </ListRelations.Provider>
     </div>
   );
-};
+}
+
+// Разметка modules/home/cardItem/cardItem{Pc,Mobile}.js. Корзина и диалог
+// управляются локально, без стора приложения, метрики и A/B-эксперимента.
+export function CatalogCard({ mobile, relations, onQuantityChange, imageSizes, ...item }: ItemHomeProps & { mobile: boolean }) {
+  const [isOpen, setOpen] = useState(false);
+  const [localCount, setLocalCount] = useState<number>();
+  // Только открытая карточка подписывается на изменения каталога для рекомендаций.
+  const modalRelations = isOpen ? relations ?? use(ListRelations) : undefined;
+  const descriptionId = useId();
+  const image = createProductImageSources(item.img_app, 'card');
+  const count = (onQuantityChange ? undefined : localCount) ?? (Number(item.count) || 0);
+  const changeQuantity = onQuantityChange ?? setLocalCount;
+  const info = (
+    <>
+      <ProductSummary item={item} mobile={mobile} descriptionId={descriptionId} />
+      <ProductAction item={item} mobile={mobile} count={count} changeQuantity={changeQuantity} />
+    </>
+  );
+
+  return (
+    <article className={mobile ? 'CardItemMobileMotion' : 'CardItemPCMotion'} aria-label={item.name}>
+      <Grid
+        className={`ItemHomePc ${mobile ? 'CardItemMobile' : 'CardItemPC'}${count > 0 ? ' active' : ''}`}
+        sx={{ display: 'flex' }}
+      >
+        <div className={mobile ? 'CardContainer' : undefined}>
+          <button
+            type="button"
+            className="story-product-open"
+            aria-haspopup="dialog"
+            aria-label={`Открыть ${item.name}`}
+            aria-describedby={descriptionId}
+            onClick={() => setOpen(true)}
+          />
+          <div className={mobile ? 'CardImg' : 'imgItem'}>
+            <ResponsiveImage
+              {...image}
+              sizes={imageSizes ?? image.sizes}
+              alt={item.name}
+              width={585}
+              height={585}
+              fallbackSrc={placeholder_img}
+            />
+            <ProductBadges product={item} mobile={mobile} />
+          </div>
+          {mobile ? <div className="CardInfoItem">{info}</div> : info}
+        </div>
+      </Grid>
+      {isOpen && (
+        <ProductModal
+          {...modalRelations}
+          isOpen
+          onClose={() => setOpen(false)}
+          product={{ ...item, count: String(count) }}
+          onQuantityChange={changeQuantity}
+        />
+      )}
+    </article>
+  );
+}
+
+export function ItemHome(props: ItemHomeProps) {
+  return (
+    <ProductListFrame className="story-single-product">
+      {(mobile) => <CatalogCard {...props} mobile={mobile} />}
+    </ProductListFrame>
+  );
+}

@@ -1,0 +1,18 @@
+.store-contacts.ds-city-sample {
+  &, .Contact_, .Contact_ .Contact, .ContactsMobile, .ContactsMobile .ContactsMobileContainer {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0;
+    position: static;
+    background: transparent;
+    box-shadow: none;
+  }
+  .ContactsMobile .ContactsMobileContainer .ContactPoint {
+    box-sizing: border-box;
+    margin: 0;
+    width: 100%;
+  }
+}

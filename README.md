@@ -84,9 +84,8 @@ New Storybook work belongs in:
 - `stories/entities`
 - `stories/shared`
 
-Do not add new work to `stories/legacy`. Migrate legacy stories into FSD layers
-and index only FSD story locations from `.storybook/main.mjs`; legacy and old
-top-level helper stories stay on disk as reference.
+Only the six FSD layers are indexed by `.storybook/main.mjs`. Start with
+[the storefront](stories/app/storefront/README.md) to review complete flows.
 
 ## Development Notes
 
@@ -101,15 +100,15 @@ top-level helper stories stay on disk as reference.
 
 - `AGENTS.md`: project instructions for Codex.
 - `stories/README_FSD.md`: FSD Storybook structure.
-- `STORYBOOK_REDESIGN_TODO.md`: staged redesign todo.
+- `STORYBOOK_REDESIGN_TODO.md` contains the original migration plan.
 
 ## Migration Status
 
-The current Storybook migration is parallel to the app runtime. Legacy Storybook concepts are being moved into new FSD TypeScript paths under `stories/`, while `stories/legacy` stays available as reference until each slice is refactored and verified. New Header/Footer Storybook styles should use module-system Sass via `@use` and must not import legacy Sass with deprecated `@import`.
+The storefront runs independently of the Next.js app. The [comparison with the site](stories/app/storefront/audit/README.md) tracks remaining gaps. Use Sass `@use` for new header and footer styles.
 
 ## Storybook Static
 
-`storybook-static` is a generated static Storybook build. It can be used as a reference for previously built legacy stories, but source migration should happen from `stories/legacy` into typed FSD files under `stories/`.
+`storybook-static` is a generated snapshot. Run `npm run storybook` to review the current source, or build a fresh snapshot with `npm run build-storybook -- --output-dir .codex/storybook-static`.
 
 ## Learn More
 

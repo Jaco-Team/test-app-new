@@ -1,0 +1,25 @@
+@use 'sass:meta';
+
+.ds-catalog {
+  @include meta.load-css('../../../../styles/recommendations');
+
+  // Оставляем у образца только нижнюю часть карточки с её исходной шириной.
+  .RecommendationModalCardMobile.ds-recommendation-action[data-recommendation-variant] {
+    --recommendation-card-height: auto;
+    --recommendation-card-padding: 6px 10px;
+    --recommendation-button-gap: 0px;
+    margin: 0;
+    width: var(--recommendation-card-width);
+
+    .RecommendationModalCardMobileItem {
+      cursor: default;
+      box-shadow: none;
+    }
+  }
+
+  .ds-recommendations-link {
+    color: var(--ds-red);
+    font-size: 15px;
+    text-underline-offset: 3px;
+  }
+}

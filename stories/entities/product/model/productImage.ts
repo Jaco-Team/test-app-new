@@ -27,10 +27,9 @@ export const PRODUCT_IMAGE_PROFILES: Record<
 > = {
   card: {
     widths: ITEM_IMAGE_WIDTHS_BY_ROLE.card,
-    // Mirrors ItemHome.scss: 220/870vw (<=800), 450*0.09765625vw
-    // (<=1000), then 600/2770vw. Keep this FSD layout separate from legacy.
+    // Отдельная карточка. В каталоге ширину источников определяет сетка.
     sizes:
-      '(max-width: 800px) 25.28736vw, (max-width: 1000px) 43.94531vw, 21.66065vw',
+      '(max-width: 800px) 25.28736vw, (max-width: 990px) 43.94531vw, 21.66065vw',
     fallbackWidth: 585,
   },
   hero: {

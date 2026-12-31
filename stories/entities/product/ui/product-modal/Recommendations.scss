@@ -1,0 +1,6 @@
+@use '../../../../../styles/recommendationToast';
+
+// На сайте картинка смешивается с фоном самой карточки, включая выбранное состояние.
+.RecommendationModalCardMobileImage .ResponsiveImage {
+  background: transparent;
+}

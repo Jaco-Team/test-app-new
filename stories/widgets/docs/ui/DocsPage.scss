@@ -1,0 +1,85 @@
+@use 'sass:meta';
+
+.store-documents {
+  @include meta.load-css('../../../../styles/pageText/pageTextMobile');
+  @include meta.load-css('../../../../styles/pageText/pageTextPC');
+  @include meta.load-css('../../../../styles/legal');
+  @include meta.load-css('../../../../styles/jobs');
+  @include meta.load-css('../../../../styles/about/documentMobile');
+  @include meta.load-css('../../../../styles/docsBreadcrumbs');
+
+  display: flow-root;
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #000;
+  margin-top: calc(0px - var(--home-header-height, 0px));
+  font: 400 16px/normal var(--inter-font, Roboto, Arial, sans-serif);
+  letter-spacing: normal;
+  -webkit-font-smoothing: auto;
+
+  // В приложении MUI загружает gap после стилей pageTextPC.
+  .pageTextPCWrap { column-gap: 0; }
+
+  // Витрина отрисовывает подвал снаружи, на сайте он входит в min-height.
+  .companyDetailsTabletPage { min-height: 0; }
+
+  .document-content {
+    overflow-wrap: anywhere;
+
+    img { max-width: 100%; }
+  }
+
+  .pageDocumentMobile { display: flex; }
+  .linkDocumentMobile { box-sizing: content-box; }
+
+  @media (min-width: 668px) {
+    .pageDocumentMobile {
+      margin-top: 100px !important;
+
+      .containerDocumentMobile {
+        margin: 20px 0 64px;
+
+        .listDocumentMobile a .linkDocumentMobile {
+          width: min(80vw, 780px);
+          min-height: 60px;
+          height: auto;
+          border-bottom-width: 1px;
+
+          span { font-size: 18px !important; width: auto; margin: 12px; }
+          svg { width: 10px; height: 18px; margin-right: 14px; }
+        }
+      }
+    }
+  }
+
+  .pageTextPCWrap .download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: lowercase;
+    text-decoration: none;
+    padding: 0;
+    background-color: #dd1a32;
+    border-radius: 1.44404vw;
+    width: 12.2166vw;
+    height: 2.88809vw;
+    margin-left: 3.5vw;
+
+    .download_text { color: #fff; font-size: 1.08303vw; }
+
+    @media (min-width: 668px) and (max-width: 990px) {
+      border-radius: 2.04545vw;
+      width: 17.2969vw;
+      height: 4.09091vw;
+      margin-left: 4.95455vw;
+      .download_text { font-size: 2.04545vw; }
+    }
+
+    @media (max-width: 667px) {
+      width: 55.5556vw;
+      height: 10.2564vw;
+      border-radius: 5.12821vw;
+      margin: 8.54701vw auto 29.0598vw;
+      .download_text { font-size: 4.2735vw; }
+    }
+  }
+}

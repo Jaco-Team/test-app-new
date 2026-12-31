@@ -1,4 +1,3 @@
-/** @type { import('@storybook/nextjs').Preview } */
 import { ThemeProvider, CssBaseline, createTheme } from '@mui/material';
 import { withThemeFromJSXProvider } from '@storybook/addon-themes';
 
@@ -52,8 +51,6 @@ const viewports = {
   },
 };
 
-// import '@fontsource/material-icons';
-
 const theme = createTheme({
   palette: {
     primary: {
@@ -69,6 +66,7 @@ const theme = createTheme({
   },
 });
 
+/** @type { import('@storybook/nextjs-vite').Preview } */
 const preview = {
   parameters: {
     controls: {
@@ -88,7 +86,19 @@ const preview = {
     viewport: {
       options: viewports,
     },
-    //layout: 'centered',
+    options: {
+      storySort: {
+        order: [
+          'Витрина', ['Сайт', ['Главная', '*'], 'Личный кабинет', 'Вход и оформление'],
+          'Дизайн-система', [
+            'Обзор', 'Типографика', 'Цвета', 'Иконки', 'Кнопки', 'Формы', 'Элементы', 'Окна и панели',
+            'Навигация', 'Сборка карточки', 'Каталог', 'Рекомендации', 'Акции', 'Корзина', 'Оформление',
+            'Оплата', 'Авторизация', 'Личный кабинет', 'Отзыв о заказе', 'Контакты', 'Контент', 'Служебные экраны',
+          ],
+          'Страницы', ['Главная', '*'], 'Виджеты', 'Фичи', 'Сущности', 'Общие элементы',
+        ],
+      },
+    },
   },
 
   initialGlobals: {

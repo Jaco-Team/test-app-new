@@ -1,96 +1,71 @@
+import { useState } from 'react';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import type { Meta, StoryObj } from '@storybook/react';
+import { expect, fn } from 'storybook/test';
+import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
+import { birthdayPromotion, comboPromotion, promotions } from '../../model/fixtures';
 import { BannerFullPC } from './BannerFullPC';
 
-import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-export default {
-  title: 'Акции / Акция',
+const meta = {
+  title: 'Виджеты / Акции / Условия акции',
   component: BannerFullPC,
   tags: ['autodocs'],
-  argTypes: {
-    title: {
-      type: 'string',
-      description: 'Имя для картинки',
-    },
-    img: {
-      type: 'string',
-      description: 'Название картинки',
-    },
-    text: {
-      type: 'string',
-      description: 'Описание акции',
-    },
-    typePromo: {
-      type: 'string',
-      description: 'Тип промика',
-    },
-    count: {
-      type: 'number',
-      description: 'Количество товара',
-    },
-    type: {
-      type: 'string',
-      description: 'Компонент сайта где размещена акция',
-    },
+  parameters: { layout: 'fullscreen' },
+  args: {
+    promotion: comboPromotion, city: 'Тольятти', mobile: false, counts: {},
+    onApply: fn(() => true), onSelect: fn(), onQuantityChange: fn(),
+  },
+  argTypes: { mobile: { control: false } },
+  render: function Offer(args) {
+    const [counts, setCounts] = useState(args.counts);
+    const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, { noSsr: true });
+    return (
+      <div className="story-promotions">
+        <div className={mobile ? 'akciiMobile' : 'akciiPC'}>
+          <BannerFullPC
+            {...args} mobile={mobile} counts={counts}
+            onQuantityChange={(id, n) => {
+              setCounts((current) => ({ ...current, [id]: n }));
+              args.onQuantityChange(id, n);
+            }}
+          />
+        </div>
+      </div>
+    );
+  },
+} satisfies Meta<typeof BannerFullPC>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Banner: Story = { name: 'Баннер' };
+export const Purchase: Story = {
+  name: 'Добавление и удаление товара из состава',
+  play: async ({ canvas, userEvent, args }) => {
+    const add = { name: 'Добавить Атлантида сет в корзину' };
+    await userEvent.click(canvas.getByRole('button', add));
+    await expect(args.onQuantityChange).toHaveBeenCalledWith('172', 1);
+    await expect(canvas.getByRole('status', { name: 'В корзине Атлантида сет' })).toHaveTextContent('1');
+    await userEvent.click(canvas.getByRole('button', { name: 'Уменьшить количество Атлантида сет' }));
+    await expect(args.onQuantityChange).toHaveBeenLastCalledWith('172', 0);
+    await expect(canvas.getByRole('button', add)).toHaveFocus();
   },
 };
-
-const Template = (args) => <BannerFullPC {...args} />;
-export const Banner = Template.bind({});
-export const Page = Template.bind({});
-
-Banner.args = {
-  title: 'НОВОЕ КОМБО: пицца Пепперони + сет Атлантида!',
-  img: 'https://storage.yandexcloud.net/site-home-img/Kombo1_Tlt_3700x1000.jpg',
-  text: '<p><strong>КОМБО: пицца Пепперони + сет Атлантида!</strong><br>Получите большой набор вкусных блюд всего за <strong>1365 ₽</strong>:<br>- пицца Пепперони<br>- ролл Филадельфия Лайт<br>- ролл Калифорния с лососем Люкс<br>- ролл Акваланг запечённый унаги<br>- ролл Цезарь с курицей запечённый унаги</p>\n<p>Чтобы воспользоваться предложением:<br>Введите промокод <strong>МАМБО</strong> в специальном поле для промокода. Товары автоматически добавятся в корзину.<br>Откройте для себя многообразие вкусовых сочетаний!<br>Пусть каждый найдёт блюдо по душе!</p>\n<p><strong>Акция действует ежедневно</strong> до 29.02.2024 г. на доставку, самовывоз и заказы в кафе. Возможны изменения или приостановление акции. Один промокод можно применить неограниченное количество раз. Промокод не суммируется с другими акциями.</p>',
-  typePromo: 2,
-  count: 0,
-  items: [
-    {
-      title: 'Водопад сет',
-      img_app: 'Cezar_s_kuricei_zapechionnyi_unagi',
-      desc: 'Сёрфинг запечённый, Цезарь с курицей, Цезарь с курицей запечённый, Каравелла, Ролл Жако',
-      price: '1129',
-    },
-    {
-      title: 'Цезарь с курицей запечённый унаги',
-      img_app: 'Cezar_s_kuricei_zapechionnyi_unagi',
-      desc: 'Куриное филе, запечённое со специями, салат айсберг, творожный сыр, румяная сырная шапочка с унаги и кунжутом',
-      price: '229',
-    },
-  ],
-  type: 'banner',
+export const LongText: Story = {
+  name: 'Длинное описание и товар в корзине',
+  args: { promotion: promotions.find(({ slug }) => slug === 'VKUSNO')!, counts: { '238': 3 } },
 };
-
-Page.args = {
-  title: 'НОВОЕ КОМБО: пицца Пепперони + сет Атлантида!',
-  img: 'https://storage.yandexcloud.net/site-home-img/Kombo1_Tlt_3700x1000.jpg',
-  text: '<p><strong>КОМБО: пицца Пепперони + сет Атлантида!</strong><br>Получите большой набор вкусных блюд всего за <strong>1365 ₽</strong>:<br>- пицца Пепперони<br>- ролл Филадельфия Лайт<br>- ролл Калифорния с лососем Люкс<br>- ролл Акваланг запечённый унаги<br>- ролл Цезарь с курицей запечённый унаги</p>\n<p>Чтобы воспользоваться предложением:<br>Введите промокод <strong>МАМБО</strong> в специальном поле для промокода. Товары автоматически добавятся в корзину.<br>Откройте для себя многообразие вкусовых сочетаний!<br>Пусть каждый найдёт блюдо по душе!</p>\n<p><strong>Акция действует ежедневно</strong> до 29.02.2024 г. на доставку, самовывоз и заказы в кафе. Возможны изменения или приостановление акции. Один промокод можно применить неограниченное количество раз. Промокод не суммируется с другими акциями.</p>',
-  typePromo: 2,
-  count: 0,
-  items: [
-    {
-      title: 'Водопад сет',
-      img_app: 'Cezar_s_kuricei_zapechionnyi_unagi',
-      desc: 'Сёрфинг запечённый, Цезарь с курицей, Цезарь с курицей запечённый, Каравелла, Ролл Жако',
-      price: '1129',
-    },
-    {
-      title: 'Цезарь с курицей запечённый унаги',
-      img_app: 'Cezar_s_kuricei_zapechionnyi_unagi',
-      desc: 'Куриное филе, запечённое со специями, салат айсберг, творожный сыр, румяная сырная шапочка с унаги и кунжутом',
-      price: '229',
-    },
-  ],
-  type: 'page',
+export const Page: Story = {
+  name: 'Отдельная страница',
+  args: { promotion: birthdayPromotion, standalone: true },
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getByRole('heading', { level: 1, name: birthdayPromotion.title })).toBeVisible();
+    await expect(canvas.getByRole('heading', { level: 2, name: 'Состав' })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Добавить Ролл Жако в корзину' }));
+    await expect(args.onQuantityChange).toHaveBeenCalledWith('42', 1);
+  },
 };
-
-export const Mobile = Template.bind({});
-Mobile.args = Banner.args;
-Mobile.globals = responsiveStoryGlobals.Mobile;
-
-export const Tablet = Template.bind({});
-Tablet.args = Banner.args;
-Tablet.globals = responsiveStoryGlobals.Tablet;
-
-export const Desktop = Template.bind({});
-Desktop.args = Banner.args;
-Desktop.globals = responsiveStoryGlobals.Desktop;
+export const Mobile: Story = { globals: responsiveStoryGlobals.Mobile };
+export const Tablet: Story = { globals: responsiveStoryGlobals.Tablet };
+export const Desktop: Story = { globals: responsiveStoryGlobals.Desktop };

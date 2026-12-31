@@ -1,10 +1,14 @@
-@use '../../../shared/global' as *;
+@use '../../../../styles/settings' as site;
 
-.boxContactsPC {
+.store-contacts {
   position: relative;
-  margin-top: calcSize(128);
-  min-height: calcSize(900);
-  height: 85%;
-  z-index: 3;
-  mix-blend-mode: multiply;
+  display: flow-root;
+  margin-top: calc(0px - var(--home-header-height, 0px));
+  font: 400 16px/normal var(--inter-font, Roboto, Arial, sans-serif);
+  letter-spacing: normal;
+  -webkit-font-smoothing: auto;
+
+  @media (min-width: 668px) {
+    margin-bottom: -#{site.$MyScale50};
+  }
 }

@@ -1,0 +1,96 @@
+@use 'sass:meta';
+@use '../../../shared/global' as *;
+@use '../../../../styles/settings' as site;
+
+.home-header {
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #333;
+  background: #fff;
+  font: 400 16px/normal var(--inter-font);
+
+  button {
+    @include reset-button;
+    @include interactive-control;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    &:focus-visible { @include focus-ring($ColorMain); }
+  }
+}
+
+.home-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+
+  @include meta.load-css('../../../../styles/header/headerPC');
+
+  .headerNew, .headerMobile {
+    position: relative;
+    isolation: isolate;
+  }
+  &[data-scrolled='true'] .headerNew::after { opacity: 1; }
+
+  &__logo {
+    display: flex;
+    position: relative;
+    button { position: absolute; inset: 0; width: 100%; }
+  }
+
+  .headerNew {
+    nav { display: flex; align-items: center; }
+    .chooseCity { display: block; }
+    .accountMain { background: #f86f6f; }
+    .headerCat.link { box-sizing: content-box; }
+    .headerCat[aria-expanded='true'] svg { transform: rotate(180deg); }
+    .basketCat.max {
+      justify-content: space-evenly;
+      svg { flex-shrink: 0; }
+      span { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+    }
+  }
+
+}
+
+// У кнопки MenuItem нет вложенного Next Link, поэтому шрифт задаём самому пункту.
+.home-header .chooseHeaderCat .MuiMenuItem-root {
+  @include site.font30_400();
+  justify-content: center;
+  white-space: normal;
+  text-align: center;
+  &:hover { color: $ColorMain; }
+  &:focus-visible { @include focus-ring($ColorMain); }
+}
+
+@scope (.home-header, body:has(> .home-mobile-menu)) {
+  @include meta.load-css('../../../../styles/header/headerMobile');
+}
+
+.home-mobile-menu {
+  --inter-font: 'Roboto', Arial, sans-serif;
+  .MuiListItemButton-root {
+    padding: 0;
+    &.Mui-selected {
+      background: rgba(0, 0, 0, .03);
+      span { color: #dd1a32; }
+    }
+  }
+  .profile {
+    position: relative;
+    background: #f86f6f;
+    color: #fff !important;
+    .count_promo_order {
+      position: absolute;
+      right: -2px;
+      top: -2px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cc0033;
+      border: 2px solid #fff;
+    }
+  }
+  .Line { padding: 0; border: 0; cursor: pointer; }
+  .Line::before { content: ''; display: block; height: 32px; transform: translateY(-45%); }
+}

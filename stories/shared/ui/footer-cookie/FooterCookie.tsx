@@ -1,24 +1,31 @@
 import Link from 'next/link';
+import { useState } from 'react';
 
 import './FooterCookie.scss';
 
 interface FooterCookieProps {
   cityName: string;
+  onPolicy?: () => void;
 }
 
-export function FooterCookie({ cityName }: FooterCookieProps) {
+export function FooterCookie({ cityName, onPolicy }: FooterCookieProps) {
+  const [accepted, setAccepted] = useState(false);
+  if (accepted) return null;
+
   return (
     <div className="FooterLegal">
       <div className="containerLegal">
         <div className="text">
           <p>
-            Мы <Link className="link" href={`/${cityName}/politika-legal`}>используем</Link>{' '}
+            Мы <Link className="link" onClick={event => {
+              if (onPolicy) { event.preventDefault(); onPolicy(); }
+            }} href={`/${cityName}/politika-legal`}>используем</Link>{' '}
             файлы «Cookie» и метрическую систему «Яндекс.Метрика» для сбора и анализа информации о
             производительности и использовании сайта. Продолжая пользоваться сайтом, вы соглашаетесь
             на размещение файлов «Cookie» и обработку данных метрических систем.
           </p>
         </div>
-        <button className="buttonAccept" type="button">
+        <button className="buttonAccept" type="button" onClick={() => setAccepted(true)}>
           <span>Согласен</span>
         </button>
       </div>

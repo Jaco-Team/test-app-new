@@ -1,0 +1,14 @@
+@use 'sass:meta';
+@use '../../styles/settings/colors' as colors;
+
+@scope (body:has(> .story-modal-alert)) {
+  @include meta.load-css('../../../../styles/header/modalAlert');
+}
+
+.story-modal-alert {
+  --inter-font: 'Roboto', Arial, sans-serif;
+  .MuiDialogContent-root {
+    background: colors.$color-action;
+    &[data-success='true'] { background: colors.$color-success; }
+  }
+}

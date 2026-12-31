@@ -14,6 +14,7 @@ export interface ResponsiveImageProps {
   fallbackSrc: string;
   className?: string;
   loading?: 'eager' | 'lazy';
+  pending?: boolean;
   fetchPriority?: 'high' | 'low' | 'auto';
   onStateChange?: (state: ResponsiveImageState) => void;
 }
@@ -28,6 +29,7 @@ export const ResponsiveImage = ({
   fallbackSrc,
   className,
   loading = 'lazy',
+  pending = false,
   fetchPriority = 'auto',
   onStateChange,
 }: ResponsiveImageProps) => {
@@ -36,7 +38,7 @@ export const ResponsiveImage = ({
     value: ResponsiveImageState;
   }>({ source: src, value: src ? 'loading' : 'missing' });
 
-  const state =
+  const state = pending ? 'loading' :
     imageState.source === src ? imageState.value : src ? 'loading' : 'missing';
   const isFallback = state === 'error' || state === 'missing';
   const displayedSource = isFallback ? fallbackSrc : src;
@@ -72,7 +74,7 @@ export const ResponsiveImage = ({
         <span className="ResponsiveImage-skeleton" aria-hidden="true" />
       )}
 
-      <picture>
+      {!pending && <picture>
         {!isFallback &&
           sources.map((source) => (
             <source
@@ -94,7 +96,7 @@ export const ResponsiveImage = ({
           onLoad={handleLoad}
           onError={handleError}
         />
-      </picture>
+      </picture>}
     </span>
   );
 };

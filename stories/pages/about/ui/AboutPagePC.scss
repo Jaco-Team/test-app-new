@@ -1,46 +1,62 @@
+@use 'sass:meta';
+@use '../../../../styles/settings' as site;
 @use '../../../shared/global' as *;
 
-.aboutPC {
-  display: flex;
-  min-height: 70vh;
-  margin-top: calcSize(128);
-  mix-blend-mode: multiply;
+.story-about {
+  @include meta.load-css('../../../../styles/about/aboutPC');
+  @include meta.load-css('../../../../styles/docsBreadcrumbs');
 
-  & .aboutContainerPC {
-    display: flex;
-    flex-direction: column;
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  // В Storybook шапка sticky и уже занимает место в потоке.
+  margin-top: calc(-1 * var(--home-header-height, 0px));
+  color: #000;
+  font: 400 16px/normal var(--inter-font);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
 
-    & img {
-      border-radius: calcSize(40);
+  // На сайте расстояние между текстом и оглавлением задаёт spacing у Grid.
+  .aboutPagePCWrap { column-gap: var(--Grid-columnSpacing); }
+
+  .PAGEabout {
+    min-width: 0;
+    img { width: 100%; height: auto; }
+    section { scroll-margin-top: max(65px, var(--home-header-height, 0px)); }
+    // В приложении эти правила для галереи приходят из общего bannersPC.scss.
+    .swiper {
+      width: 100%;
+      height: auto;
+      margin-top: site.$MyScale128;
+      @include tablet { margin-top: site.tablet-vw(128); }
     }
-    & a {
-      text-decoration: none;
+    .swiper-scrollbar { display: none; }
+    .about-page__caption { text-align: center; }
+    .swiper .about-page__caption { font-weight: 300; }
+    .about-page__autoplay {
+      @include reset-button;
+      cursor: pointer;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 1;
       color: $ColorMain;
-    }
-
-    & h2 {
-      padding-top: calcSize(10);
-    }
-
-    @media (min-width: 961px) {
-      margin-top: calcSize(120);
-      margin-bottom: calcSize(140);
-      padding-top: 0;
-      margin-left: calcSize(125);
-      width: calcSize(1560);
-      padding-left: 0;
-
-      & h1,
-      h2 {
-        @include MyFonts(75, 700);
+      background: white;
+      padding: 8px;
+      border-radius: 12px;
+      @media (hover: hover) {
+        &:not(:focus-visible):not(:hover) { clip-path: inset(50%); }
       }
+    }
+    .about-gallery { position: relative; }
+    .about-gallery:hover .about-page__autoplay { clip-path: none; }
+    .arrow { width: fit-content; }
+  }
 
-      & p,
-      li,
-      span {
-        @include MyFonts(30, 400);
-        line-height: 1.5;
-      }
+  :focus-visible { @include focus-ring($ColorMain); }
+
+  @include mobile {
+    .PAGEabout {
+      // У стрелки уже есть собственный верхний отступ.
+      margin-top: max(64px, var(--home-header-height, 0px) - #{site.$MyScale40_mobile}) !important;
     }
   }
 }

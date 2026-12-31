@@ -1,30 +1,118 @@
-@use '../../../../shared/global' as *;
-
-.mapPC {
+.store-contacts .contactsMapWrap {
   position: relative;
-  min-height: calcSize(1890);
+  width: 100%;
+  height: 68.231046931408vw;
+  background: #e8eee8;
+  @media (min-width: 668px) and (max-width: 990px) { height: 85.9090909091vw; }
+  @media (max-width: 667px) { height: 100vw; margin-bottom: 10.25641025641vw; }
 
-  // ymaps в storybook не работает, сделал костыль для активной иконки, но не совсем работает
-  .my-img {
-    position: absolute;
-    left: calcSize(881);
-    top: calcSize(680);
-    //left: -12px;
-    //top: -20px;
-    width: 65px;
-    height: 65px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #da1a32;
-    outline: #da1a32 7px solid;
-    outline-offset: 0;
-    transition-duration: 1s;
-    & img {
-      width: 100%;
-      height: 100%;
-      transition-duration: 1s;
+  .contacts-yandex {
+    height: 100%;
+    .ContactsLocation { top: auto; bottom: 6%; border: 0; cursor: pointer; }
+  }
+
+  .cafe-map {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(#dedede 1px, transparent 1px) 0 0 / 16px 16px #fafafa;
+    & > svg { position: absolute; top: 50%; left: 50%; width: 1px; height: 1px; overflow: visible; }
+    polygon, button { cursor: pointer; }
+    button { padding: 0; border: 0; }
+    .ContactsLocation { top: auto; bottom: 6%; }
+
+    .cafe-map-link {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      font: 12px Roboto, Arial, sans-serif;
+      color: #333;
+      text-decoration: none;
+      padding: 6px;
+      background: white;
+      box-shadow: 0 1px 5px #0002;
     }
+
+    .cafe-pin {
+      position: absolute;
+      background: transparent;
+      border-radius: 50%;
+      color: #242424;
+      font: 500 clamp(10px, 1vw, 14px)/1.2 var(--inter-font, Roboto, Arial, sans-serif);
+      img { display: block; width: 65px; height: 65px; }
+
+      span {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        background: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        box-shadow: 0 1px 5px #0002;
+        display: none;
+      }
+      &[aria-pressed='true'] { outline: 7px solid #da1a32; background: #da1a32; }
+      &:focus-visible, &:hover {
+        z-index: 1;
+        span { display: block; color: #cc0033; }
+      }
+    }
+
+    .cafe-zoom {
+      position: absolute;
+      left: 2%;
+      top: 108px;
+      display: grid;
+      gap: min(17vw, 136px);
+      @media (max-width: 667px) { top: 8px; gap: 1px; }
+      button {
+        width: 36px;
+        height: 36px;
+        background: white;
+        font-size: 22px;
+        border-bottom: 1px solid #eee;
+      }
+    }
+  }
+}
+
+.store-contacts .contactsMapWrap {
+  &.map-pending { display: grid; place-items: center; }
+  > .ContactsLocation { position: absolute; top: auto; bottom: 6%; border: 0; cursor: pointer; }
+  .map-status, .map-result {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -100%);
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+  @media (min-width: 668px) {
+    .map-result { transform: translate(-15px, -50px); }
+  }
+  .map-status, .map-result span {
+    padding: 6px 12px;
+    max-width: 90vw;
+    font: 500 14px/1.35 Roboto, sans-serif;
+    background: white;
+    color: #333;
+    box-shadow: 0 1px 5px #0002;
+    border-radius: 12px;
+  }
+}
+
+.store-contacts.contacts-unavailable {
+  text-align: center;
+  padding: 10vw 16px;
+  button {
+    display: block;
+    margin: 15px auto;
+    border: 0;
+    background: transparent;
+    color: #cc0033;
+    font: inherit;
+    cursor: pointer;
   }
 }

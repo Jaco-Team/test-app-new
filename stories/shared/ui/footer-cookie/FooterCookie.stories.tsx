@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { responsiveStoryParameters } from '../../lib/storybook/responsive';
+import { responsiveStoryGlobals } from '../../lib/storybook/responsive';
 import { FooterCookie } from './FooterCookie';
 
 const meta = {
-  title: 'Shared/Footer/Cookie',
+  title: 'Общие элементы / Уведомление о cookie',
   component: FooterCookie,
   tags: ['autodocs'],
 } satisfies Meta<typeof FooterCookie>;
@@ -20,15 +20,15 @@ export const Default: Story = {
 
 export const Mobile: Story = {
   args: Default.args,
-  parameters: responsiveStoryParameters.Mobile,
+  globals: responsiveStoryGlobals.Mobile,
 };
 
 export const Tablet: Story = {
   args: Default.args,
-  parameters: responsiveStoryParameters.Tablet,
+  globals: responsiveStoryGlobals.Tablet,
 };
 
 export const Desktop: Story = {
   args: Default.args,
-  parameters: responsiveStoryParameters.Desktop,
+  globals: responsiveStoryGlobals.Desktop,
 };

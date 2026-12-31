@@ -1,87 +1,34 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { useState } from 'react';
+import { useMediaQuery } from '@mui/material';
+import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
+import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import type { Cafe } from '@stories/entities/contacts/model/locations';
 import { MenuContacts } from './MenuContacts';
 
-import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-export default {
-  title: 'Фичи / Контакты / Меню',
-  component: MenuContacts,
-  tags: ['autodocs'],
-  argTypes: {
-    city: {
-      type: 'string',
-      description: 'Название города',
-    },
-    phone: {
-      type: 'string',
-      description: 'Номер телефона в выбранном городе',
-    },
-    points: {
-      type: 'array',
-      description: 'Все точки выбранного города',
-    },
-    disable: {
-      type: 'boolean',
-      description: 'Показать зону доставки',
-    },
-    active: {
-      type: 'boolean',
-      description: 'Активный адрес точки',
-    },
-  },
-};
+function MenuPreview() {
+  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, { noSsr: true });
+  const [selected, select] = useState<Cafe>();
+  const [city, setCity] = useState('Тольятти');
+  const [showZones, toggle] = useState(true);
+  return (
+    <div className="store-contacts">
+      <div className={mobile ? 'ContactsMobile' : 'Contact_'}>
+        <MenuContacts city={city} selected={selected} showZones={showZones} onSelect={select}
+          onCityChange={(name) => { setCity(name); select(undefined); }} onToggle={() => toggle(!showZones)} />
+      </div>
+    </div>
+  );
+}
 
-const points = [
-  { addr: 'Ленинградская 47' },
-  { addr: 'Ворошилова 12а' },
-  { addr: 'Цветной 1' },
-  { addr: 'Матросова 32' },
-];
-
-const Template = (args) => <MenuContacts {...args} />;
-export const Default = Template.bind({});
-export const Long_title_city = Template.bind({});
-export const Active = Template.bind({});
-export const Disable = Template.bind({});
-
-Default.args = {
-  city: 'тольятти',
-  points,
-  phone: '8 (8482) 90-30-52',
-  disable: true,
-  active: false,
-};
-
-Long_title_city.args = {
-  city: 'Комсомольск-на-Амуре',
-  points,
-  phone: '8 (4217) 90-30-52',
-  disable: true,
-  active: false,
-};
-
-Active.args = {
-  city: 'Самара',
-  points,
-  phone: '8 (4217) 90-30-52',
-  disable: true,
-  active: true,
-};
-
-Disable.args = {
-  city: 'тольятти',
-  points,
-  phone: '8 (4217) 90-30-52',
-  disable: false,
-  active: true,
-};
-
-export const Mobile = Template.bind({});
-Mobile.args = Default.args;
-Mobile.globals = responsiveStoryGlobals.Mobile;
-
-export const Tablet = Template.bind({});
-Tablet.args = Default.args;
-Tablet.globals = responsiveStoryGlobals.Tablet;
-
-export const Desktop = Template.bind({});
-Desktop.args = Default.args;
-Desktop.globals = responsiveStoryGlobals.Desktop;
+const meta = {
+  title: 'Фичи/Контакты/Меню',
+  component: MenuPreview,
+  parameters: { layout: 'fullscreen' },
+} satisfies Meta<typeof MenuPreview>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+export const Default: Story = { name: 'Адреса кафе' };
+export const Mobile: Story = { name: 'Телефон', globals: responsiveStoryGlobals.Mobile };
+export const Tablet: Story = { name: 'Планшет', globals: responsiveStoryGlobals.Tablet };
+export const Desktop: Story = { name: 'Компьютер', globals: responsiveStoryGlobals.Desktop };

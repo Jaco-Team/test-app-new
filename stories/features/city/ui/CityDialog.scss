@@ -1,0 +1,11 @@
+.home-city {
+  // Соседняя история ModalCityPC задаёт геометрию самому блоку, на сайте её задаёт DialogContent.
+  .modalCityPC {
+    position: static;
+    width: auto;
+    height: auto;
+    background: none;
+    border-radius: 0;
+    img, div:nth-child(4) { position: static; }
+  }
+}

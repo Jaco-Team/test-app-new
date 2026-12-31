@@ -1,0 +1,65 @@
+@use 'sass:meta';
+@use '../../../../shared/global' as *;
+@use '../../../../../styles/settings' as site;
+
+.home-checkout-switch {
+  width: site.$MyScale800;
+  margin-bottom: site.$MyScale80;
+  &:focus-within { @include focus-ring($ColorMain); }
+
+  @include tablet-only {
+    width: site.tablet-vw(800);
+    margin-bottom: site.tablet-vw(80);
+  }
+  @include mobile-only {
+    width: site.$MyScale1010_mobile;
+    margin-bottom: site.$MyScale80_mobile;
+  }
+}
+
+// Выпадающие меню и выбор времени рендерятся в отдельных порталах MUI.
+@scope (body:has(> .home-checkout-menu)) {
+  @include meta.load-css('../../../../../styles/header/basketModalPC');
+  @include meta.load-css('../../../../../styles/cart/cartMenuMobile');
+}
+@scope (body:has(> .home-schedule)) {
+  @include meta.load-css('../../../../../styles/header/basketDataTimePicker');
+  @include meta.load-css('../../../../../styles/cart/cartDataTimePicker');
+}
+
+.home-checkout-menu, .home-schedule {
+  --inter-font: 'Roboto', Arial, sans-serif;
+  button.Line, button.embla_button { @include reset-button; @include interactive-control; }
+  button.Line::before { content: ''; display: block; height: 32px; transform: translateY(-45%); }
+  button:focus-visible, .embla__viewport:focus-visible { @include focus-ring($ColorMain); }
+}
+
+.home-schedule {
+  .schedule-empty {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+    align-self: center;
+    font: 400 clamp(12px, 1.1vw, 18px)/1.35 var(--inter-font);
+    padding: 8px;
+    z-index: 1;
+    button { display: block; margin: auto; font-size: inherit; }
+  }
+  --u: calc(100vw / 2770);
+  @include tablet-only { --u: calc(100vw / 2200); }
+
+  .embla__container { width: calc(360 * var(--u)); }
+  [aria-label="Дата"] .embla__slide { margin-left: calc(40 * var(--u)); }
+  .sandbox__carousel .embla_button {
+    &.previous { transform: rotate(90deg); bottom: calc(320 * var(--u)); }
+    &.next { transform: rotate(270deg); top: calc(320 * var(--u)); }
+    &:nth-child(n + 4) { left: calc(508 * var(--u)); }
+  }
+  .embla__slide { cursor: pointer; white-space: nowrap; }
+  @include mobile-only {
+    .embla__container { width: 42.73504274vw; }
+    .embla__slide { margin-left: 3.41880342vw; }
+    [aria-label="Дата"] .embla__slide { margin-left: 3.41880342vw; }
+  }
+}

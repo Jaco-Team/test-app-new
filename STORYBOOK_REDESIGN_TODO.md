@@ -1,5 +1,7 @@
 # Storybook FSD TypeScript Migration Todo
 
+> Historical migration plan. The legacy stories have been removed. See the [current structure](stories/README_FSD.md) and [remaining differences from the site](stories/app/storefront/audit/README.md).
+
 ## Scope
 
 - The current product is a legacy JS/JSX Next.js app.

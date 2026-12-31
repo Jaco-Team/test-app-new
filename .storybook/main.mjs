@@ -6,13 +6,11 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 /** @type { import('@storybook/nextjs-vite').StorybookConfig } */
 const config = {
   stories: [
-    '../stories/{app,pages}/**/*.stories.@(js|jsx|mjs|ts|tsx|mdx)',
-    '../stories/{widgets,features,entities}/**/ui/**/*.stories.@(js|jsx|mjs|ts|tsx|mdx)',
-    '../stories/shared/{ui,IconPC,MyMenu,MyTextLink}/**/*.stories.@(js|jsx|mjs|ts|tsx|mdx)',
+    '../stories/{app,pages}/**/*.stories.@(ts|tsx|mdx)',
+    '../stories/{widgets,features,entities,shared}/**/ui/**/*.stories.@(ts|tsx|mdx)',
   ],
 
   addons: [
-    '@storybook/addon-onboarding',
     '@storybook/addon-links',
     'storybook/viewport',
     '@chromatic-com/storybook',
@@ -25,7 +23,9 @@ const config = {
     options: {},
   },
 
-  docs: {},
+  features: {
+    sidebarOnboardingChecklist: false,
+  },
 
   staticDirs: ['../public'],
 

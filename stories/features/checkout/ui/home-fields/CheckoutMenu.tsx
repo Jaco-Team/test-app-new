@@ -1,0 +1,99 @@
+import { Button, List, ListItem, ListItemButton,
+  Menu, MenuItem, SwipeableDrawer, Typography } from '@mui/material';
+import { HomeBasketModalPC, HomeCartMobile } from '@/ui/Icons';
+
+const titles = {
+  city: 'Выберите город',
+  cafe: 'Выберите кафе',
+  address: 'Выберите адрес',
+  time: 'Дата и время',
+  payment: 'Способ оплаты',
+  comment: 'Сообщение курьеру',
+};
+export type MenuField = keyof typeof titles;
+export interface Option {
+  name: string;
+  label?: string;
+  shortName?: string;
+  info?: string;
+  main?: boolean;
+}
+
+interface MenuProps {
+  mobile: boolean;
+  anchor: HTMLButtonElement;
+  field: MenuField;
+  options: Option[];
+  selected: string;
+  onClose: () => void;
+  onSelect: (name: string) => void;
+  onComment: (comment: string) => void;
+}
+
+// Списки из modules/cartForm/formOrder.js и modules/cart/cartMenuMobile.js.
+export function CheckoutMenu({ mobile, anchor, field, options, selected, onSelect, onClose, onComment }: MenuProps) {
+  const title = titles[field];
+  const address = field === 'address';
+  const message = field === 'comment';
+  function content(option: Option) {
+    return (
+      <div style={{ flexDirection: 'column' }}>
+        <div style={{ flexDirection: 'row' }}>
+          <span>
+            {option.shortName && <><span style={{ textTransform: 'uppercase' }}>{option.shortName}</span>, </>}
+            {option.label ?? option.name}
+          </span>
+          {option.main && <span className="circle" aria-label="Основной адрес">
+            {mobile ? <HomeCartMobile /> : <HomeBasketModalPC fill="#000" fillOpacity="0.6" />}
+          </span>}
+        </div>
+        {option.info && <span className="dopAddrInfo">{option.info}</span>}
+      </div>
+    );
+  }
+  if (!mobile) {
+    return (
+      <Menu id="basketChooseModal" className="home-checkout-menu" open anchorEl={anchor} onClose={onClose}
+        slotProps={{ list: { 'aria-label': title } }}>
+        {options.map((option) => (
+          <MenuItem key={option.name} selected={selected === option.name} onClick={() => onSelect(option.name)}>
+            {content(option)}
+          </MenuItem>
+        ))}
+      </Menu>
+    );
+  }
+  return (
+    <SwipeableDrawer anchor="bottom" open disableSwipeToOpen onClose={onClose} onOpen={() => {}}
+      id="cartMenuMobile" className="home-checkout-menu" slotProps={{ paper: { 'aria-label': title } }}>
+      <div className="ContainerCartList">
+        <button type="button" className="Line" aria-label="Закрыть" onClick={onClose} />
+        <div className="loginHeader" style={{ marginBottom: message ? '7.094017vw' : '2.222222vw' }}>
+          <Typography component="span">{title}</Typography>
+        </div>
+        {message ? (
+          <div className="CartMessage">
+            <textarea autoFocus aria-label={title} value={selected} onChange={(event) => onComment(event.target.value)}
+              maxLength={80} rows={2} />
+          </div>
+        ) : (
+          <List aria-label={title} style={{ marginBottom: address ? '5.128205vw' : '19.82906vw' }}>
+            {options.map((option) => (
+              <ListItem key={option.name}>
+                <ListItemButton className="containerDiv" selected={selected === option.name} onClick={() => onSelect(option.name)}>
+                  {field === 'cafe' ? <div className="containerSpan"><span>{option.name}</span></div> : content(option)}
+                </ListItemButton>
+              </ListItem>
+            ))}
+          </List>
+        )}
+        {(address || message) && (
+          <Button className="CartButton" variant="contained"
+            onClick={() => address ? onSelect('Добавить новый адрес') : onClose()}>
+            <span>{address ? 'Добавить новый' : 'Готово'}</span>
+          </Button>
+        )}
+      </div>
+    </SwipeableDrawer>
+  );
+}

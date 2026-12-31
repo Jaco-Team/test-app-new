@@ -1,0 +1,23 @@
+@use 'sass:meta';
+@use 'sass:string';
+@use '../../../../styles/settings' as site;
+
+.site-text {
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  margin: 0;
+  color: site.$colorText;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+// Sass считает дефисы и подчёркивания равнозначными. В API сохраняем имена из settings.scss.
+@each $name, $mixin in meta.module-mixins('site') {
+  @if string.index($name, 'font') == 1 and $name != 'font-three-mode' {
+    $variant: '';
+    @each $part in string.split($name, '-') {
+      @if $variant != '' { $variant: $variant + '_'; }
+      $variant: $variant + $part;
+    }
+    .site-text--#{$variant} { @include meta.apply($mixin); }
+  }
+}

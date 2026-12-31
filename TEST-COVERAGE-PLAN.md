@@ -1,6 +1,8 @@
 # План покрытия Storybook
 
-## Текущее состояние
+> Это исходный план до очистки Storybook. Актуальные проверки описаны в [руководстве по витрине](stories/app/storefront/README.md), расхождения с сайтом собраны в [реестре](stories/app/storefront/audit/README.md).
+
+## Состояние на момент составления плана
 
 - Новый слой Storybook лежит в FSD-структуре `stories/{shared,entities,features,widgets,pages}`.
 - Legacy-истории остаются отдельно в `stories/legacy` только как reference для сверки переноса.

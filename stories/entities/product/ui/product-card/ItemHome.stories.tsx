@@ -1,105 +1,61 @@
-import React from 'react';
-
+import type { Meta, StoryObj } from '@storybook/react';
+import { expect } from 'storybook/test';
+import { sampleGroups, sampleProduct, sampleProductForCdn } from '../../model/fixtures';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { ItemHome } from './ItemHome';
 
-export default {
+const meta = {
   title: 'Сущности / Товар / Карточка',
   component: ItemHome,
-  tags: ['autodocs'],
-  argTypes: {
-    name: {
-      type: 'string',
-      description: 'Название товара',
-    },
-    img_app: {
-      type: 'string',
-      description: 'Название картинки',
-    },
-    weight: {
-      type: 'string',
-      description: 'Объемы',
-    },
-    marc_desc: {
-      type: 'string',
-      description: 'Описание или состав товара',
-    },
-    price: {
-      type: 'string',
-      description: 'Стоимость товара',
-    },
-    count: {
-      type: 'string',
-      description: 'Количество в корзине',
-    },
-    is_new: {
-      type: 'string',
-      description: 'Значение бейджа Новинка',
-    },
-    is_hit: {
-      type: 'string',
-      description: 'Значение бейджа Хит',
-    },
+  args: {
+    ...sampleProduct('221'),
+    relations: { catalog: sampleGroups.flatMap((group) => group.items) },
+  },
+} satisfies Meta<typeof ItemHome>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  name: 'Фото с CDN',
+  args: sampleProductForCdn('298'),
+};
+export const LocalPhoto: Story = { name: 'Локальное фото' };
+export const Active: Story = { name: 'В корзине', args: { count: '1' } };
+export const Purchase: Story = {
+  name: 'Добавление, удаление и возврат фокуса',
+  args: { count: '0' },
+  play: async ({ canvas, args, userEvent }) => {
+    const add = { name: `Добавить ${args.name} в корзину` };
+    await userEvent.click(canvas.getByRole('button', add));
+    await expect(canvas.getByRole('status', { name: `В корзине ${args.name}` })).toHaveTextContent('1');
+    await expect(canvas.getByRole('button', { name: `Увеличить количество ${args.name}` })).toHaveFocus();
+    await userEvent.click(canvas.getByRole('button', { name: `Уменьшить количество ${args.name}` }));
+    await expect(canvas.queryByRole('status')).toBeNull();
+    await expect(canvas.getByRole('button', add)).toHaveFocus();
   },
 };
-
-const Template = (args) => <ItemHome {...args} />;
-
-export const Default = Template.bind({});
-export const PlaceholderImg = Template.bind({});
-export const Active = Template.bind({});
-export const PlaceholderImgActive = Template.bind({});
-export const LongText = Template.bind({});
-export const Badge = Template.bind({});
-
-Default.args = {
-  name: 'Водопад сет',
-  img_app: 'Vodopad_set',
-  count_part: '40',
-  weight: '1 311',
-  marc_desc:
-    'Сёрфинг запечённый, Цезарь с курицей, Цезарь с курицей запечённый, Каравелла, Ролл Жако',
-  price: '1129',
-  count: '0',
-  is_new: '0',
-  is_hit: '0',
+export const Limit: Story = {
+  name: 'Предел количества — 99',
+  args: { count: '98' },
+  play: async ({ canvas, args, userEvent }) => {
+    const plus = canvas.getByRole('button', { name: `Увеличить количество ${args.name}` });
+    await userEvent.click(plus);
+    await expect(canvas.getByRole('status', { name: `В корзине ${args.name}` })).toHaveTextContent('99');
+    await expect(plus).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: `Уменьшить количество ${args.name}` })).toBeEnabled();
+  },
 };
-Active.args = {
-  ...Default.args,
-  count: '1',
+export const PlaceholderImg: Story = { name: 'Без фото', args: { img_app: '' } };
+export const PlaceholderImgActive: Story = {
+  name: 'В корзине без фото',
+  args: { img_app: '', count: '1' },
 };
-PlaceholderImgActive.args = {
-  ...Default.args,
-  img_app: '',
-  count: '1',
+export const LongText: Story = {
+  name: 'Длинное описание',
+  args: { ...sampleProduct('63'), rollsData: undefined },
 };
-PlaceholderImg.args = {
-  ...Default.args,
-  img_app: '',
-};
-LongText.args = {
-  ...Default.args,
-  name: 'Цезарь с курицей запечённый унаги',
-  img_app: 'Cezar_s_kuricei_zapechionnyi_unagi',
-  count_part: '8',
-  weight: '287',
-  marc_desc:
-    'Куриное филе, запечённое со специями, салат айсберг, творожный сыр, румяная сырная шапочка с унаги и кунжутом и еще текст и еще какой-то текст',
-  price: '229',
-};
-Badge.args = {
-  ...Default.args,
-  is_new: '1',
-};
-
-export const Mobile = Template.bind({});
-Mobile.args = Default.args;
-Mobile.globals = responsiveStoryGlobals.Mobile;
-
-export const Tablet = Template.bind({});
-Tablet.args = Default.args;
-Tablet.globals = responsiveStoryGlobals.Tablet;
-
-export const Desktop = Template.bind({});
-Desktop.args = Default.args;
-Desktop.globals = responsiveStoryGlobals.Desktop;
+export const Badge: Story = { name: 'Новинка', args: { is_new: '1' } };
+export const Mobile: Story = { globals: responsiveStoryGlobals.Mobile };
+export const Tablet: Story = { globals: responsiveStoryGlobals.Tablet };
+export const Desktop: Story = { globals: responsiveStoryGlobals.Desktop };

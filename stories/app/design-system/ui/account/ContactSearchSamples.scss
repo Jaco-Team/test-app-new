@@ -1,0 +1,30 @@
+.ds-contact-map {
+  margin-inline: calc(50% - 50vw);
+
+  .Contact_ { margin-top: 0 !important; }
+}
+
+.ds-contact-search {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  .store-contacts {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    margin: 0;
+  }
+  .contactsMapSearch {
+    position: relative;
+    inset: auto;
+    max-width: 100%;
+  }
+  .ds-specimen__preview {
+    align-content: start;
+    background: #fafafa;
+    border-radius: 16px 16px 0 0;
+    font-size: 14px;
+  }
+  .ds-specimen__caption { background: white; }
+}

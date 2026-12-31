@@ -1,0 +1,14 @@
+@use 'sass:meta';
+@use '../../../../shared/global' as *;
+
+@scope (body:has(> .home-receipt-email)) {
+  @include meta.load-css('../../../../../styles/cart/cartMailForm');
+}
+
+.home-receipt-email {
+  --inter-font: 'Roboto', Arial, sans-serif;
+
+  button.line { @include reset-button; @include interactive-control; }
+  button.line::before { content: ''; display: block; height: 32px; transform: translateY(-45%); }
+  button:focus-visible { @include focus-ring($ColorMain); }
+}

@@ -1,38 +1,38 @@
-import { BoxItemHome } from './BoxItemHome';
-import * as ItemHome from '@stories/entities/product/ui/product-card/ItemHome.stories';
-import banner from '../../../../fixtures/banners.togliatti.json';
-
+import type { Meta, StoryObj } from '@storybook/react';
+import { expect, within } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-export default {
+import { sampleProduct } from '@stories/entities/product/model/fixtures';
+import { BoxItemHome } from './BoxItemHome';
+
+const cards = ['40', '41', '168', '42', '29', '47', '33', '48'].map(sampleProduct);
+
+const meta = {
   title: 'Виджеты / Главная / Список товаров',
   component: BoxItemHome,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'fullscreen',
-  },
-  argTypes: {
-    cards: {
-      type: 'object',
-      description: 'Данные по умолчанию для карточки товара ПК',
-    },
+  args: { cards },
+} satisfies Meta<typeof BoxItemHome>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const { name } = cards[1];
+    const trigger = canvas.getByRole('button', { name: `Открыть ${name}` });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(await body.findByRole('dialog', { name }));
+    await userEvent.click(dialog.getByRole('button', { name: `Добавить ${name} в корзину` }));
+    await expect(dialog.getByRole('status')).toHaveTextContent('1');
+    await userEvent.keyboard('{Escape}');
+    await expect(trigger).toHaveFocus();
+    const card = within(canvas.getByRole('article', { name }));
+    await expect(card.getByRole('status')).toHaveTextContent('1');
+    await userEvent.click(card.getByRole('button', { name: `Уменьшить количество ${name}` }));
+    await expect(card.queryByRole('status')).not.toBeInTheDocument();
   },
 };
-
-const Template = (args) => <BoxItemHome {...args} />;
-export const Default = Template.bind({});
-
-Default.args = {
-  cards: banner.itemsList,
-};
-
-export const Mobile = Template.bind({});
-Mobile.args = Default.args;
-Mobile.globals = responsiveStoryGlobals.Mobile;
-
-export const Tablet = Template.bind({});
-Tablet.args = Default.args;
-Tablet.globals = responsiveStoryGlobals.Tablet;
-
-export const Desktop = Template.bind({});
-Desktop.args = Default.args;
-Desktop.globals = responsiveStoryGlobals.Desktop;
+export const Mobile: Story = { globals: responsiveStoryGlobals.Mobile };
+export const Tablet: Story = { globals: responsiveStoryGlobals.Tablet };
+export const Desktop: Story = { globals: responsiveStoryGlobals.Desktop };

@@ -1,13 +1,48 @@
+@use 'sass:meta';
+@use '../../../../styles/settings' as site;
 @use '../../../shared/global' as *;
 
-.homePC {
-  min-height: 50vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  .containerBanner {
-    width: calcSize(2520);
-    margin-top: calcSize(128);
+.store-home {
+  @include meta.load-css('../../../../styles/home/deliveryTitle');
+  @include meta.load-css('../../../../styles/home/preFooterText');
+  &__main { display: flow-root; }
+  &__menu {
+    min-height: 40vh;
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: var(--home-header-height);
+  }
+  &__section {
+    outline: none;
+    margin-inline: var(--home-side);
+    scroll-margin-top: var(--catalog-offset);
+  }
+  &__notice {
+    padding: clamp(56px, 10vw, 130px) 0;
+    text-align: center;
+    button {
+      @include reset-button;
+      @include interactive-control;
+      padding: 12px 24px;
+      border-radius: 24px;
+      background: $ColorMain;
+      color: #fff;
+    }
+  }
+  &__loading {
+    display: grid;
+    gap: 20px;
+    padding-top: 24px;
+    span { min-height: 135px; background: #f5f5f5; border-radius: 20px; }
+  }
+  @include up-tablet {
+    &__section:first-of-type { padding-top: site.tablet-vw(35.2); }
+    &__section:last-of-type { padding-bottom: #{site.tablet-vw(60)}; }
+    &__loading { grid-template-columns: repeat(3, 1fr); span { min-height: 320px; } }
+  }
+  @include desktop {
+    &__section:first-of-type { padding-top: site.$MyScale32; }
+    &__section:last-of-type { padding-bottom: site.$MyScale60; }
+    &__loading { grid-template-columns: repeat(4, 1fr); span { min-height: 350px; } }
   }
 }

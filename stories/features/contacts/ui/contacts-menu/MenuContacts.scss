@@ -1,149 +1,88 @@
-@use '../../../../shared/global' as *;
+@use 'sass:meta';
 
-.сontactPC {
-  background: #ffffff;
-  box-shadow: calcSize(10) calcSize(20) calcSize(40) calcSize(15)
-    rgba(0, 0, 0, 0.15);
-  border-radius: calcSize(80);
-  z-index: 1;
-  position: absolute;
-  top: calcSize(60);
-  right: calcSize(125);
-  width: calcSize(800);
-  display: flex;
-  flex-direction: column;
-  padding: calcSize(91) calcSize(100) calcSize(72) calcSize(100);
+.store-contacts, .ContactsModalChoose {
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
 
-  & .chooseCity {
-    width: calcSize(600);
-    height: calcSize(90);
-    border-radius: calcSize(45);
-    white-space: nowrap;
-    border: calcSize(2) solid rgba(0, 0, 0, 0.25);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+:where(.store-contacts, body:has(> .ContactsModalChoose)) {
+  @include meta.load-css('../../../../../styles/contacts/contactsPC');
+  @include meta.load-css('../../../../../styles/contacts/contactsMobile');
+
+  .Contact_ .Contact { box-sizing: content-box; }
+  .ContactsMobile .ContactPoint, .ContactsMobile .ContactsPhone { box-sizing: content-box; }
+
+  // На сайте поля наследуют content-box, а кнопки включают отступы в заданную ширину.
+  .contactsMapSearch, .contactsMapSearchRow, .contactsMapSearchSuggest, .contactsMapSearchMessage {
+    box-sizing: content-box;
+  }
+  .contactsMapSearch button { box-sizing: border-box; }
+  .ContactsMobile .ContactPoint, .ContactsModalChoose button {
+    background: transparent;
+    padding: 0;
     cursor: pointer;
-    position: relative;
+  }
+  .ContactsModalChoose button { border: 0; }
+  .ContactsPhone { text-decoration: none; }
 
-    & span {
-      @include MyFonts(50, 500);
+  .zone-toggle {
+    box-sizing: border-box;
+    appearance: none;
+    cursor: pointer;
+    width: 4.3322vw;
+    height: 2.16606vw;
+    padding: .180505415vw;
+    margin: 0 16px 0 0;
+    border-radius: 2vw;
+    background-color: #dd1a324d;
+
+    &::before {
+      content: '';
+      display: block;
+      width: 1.80505415vw;
+      height: 100%;
+      background: white;
+      border-radius: 50%;
+      transition: transform .3s;
+    }
+    &:checked { background-color: #57dc35; }
+    &:checked::before { transform: translateX(2.16606vw); }
+
+    @media (max-width: 667px) {
+      width: 12.820512820513vw;
+      height: 7.6923076923077vw;
+      border-radius: 3.8461538461538vw;
+      padding: .42735042735043vw;
+      margin: 0;
+      &::before { width: 6.83760684vw; }
+      &:checked::before { transform: translateX(5.1282051282051vw); }
+    }
+  }
+}
+
+.store-contacts .Contact_ .Contact .listAddrPoint ul > div > div { height: auto; }
+.store-contacts .ContactsMobile .ContactPoint {
+  .spanContainer {
+    min-width: 0;
+    span:first-child { flex: none; }
+    span:last-child {
+      display: block;
+      height: auto;
       white-space: nowrap;
       text-overflow: ellipsis;
       overflow: hidden;
-      width: calcSize(500);
-      margin-left: calcSize(50);
-      -webkit-mask-image: linear-gradient(
-        to right,
-        #f2f2f2 50%,
-        rgba(255, 255, 255, 0) 90%
-      );
-      mask-image: linear-gradient(
-        to right,
-        #f2f2f2 50%,
-        rgba(255, 255, 255, 0) 90%
-      );
-      &:first-letter {
-        text-transform: capitalize;
-      }
-    }
-
-    & svg {
-      position: absolute;
-      right: calcSize(38.02);
-      width: calcSize(25);
-      height: calcSize(25);
-    }
-
-    &:hover {
-      background-color: rgba(0, 0, 0, 0.05);
     }
   }
+  .svgContainer { flex: none; }
+}
 
-  & .listAddr {
-    margin-top: calcSize(60);
-
-    & h2 {
-      @include MyFonts(30, 400);
-      height: calcSize(50);
-      margin: 0;
-    }
-
-    & ul {
-      padding: 0;
-      margin: 0;
-
-      & li {
-        list-style: none;
-        display: flex;
-        align-items: center;
-        margin-top: calcSize(40);
-
-        & svg {
-          width: calcSize(50);
-          height: calcSize(66);
-          & > g > path:first-child {
-            fill-opacity: 1;
-            fill: $ColorMain;
-          }
-        }
-
-        & span {
-          @include MyFonts(40, 400);
-          margin-left: calcSize(40);
-          cursor: pointer;
-          &:hover {
-            color: #dd1a32;
-          }
-        }
-      }
-      & li:last-child {
-        margin-bottom: calcSize(72);
-      }
-    }
-  }
-
-  & .divider {
-    height: calcSize(2);
-    width: calcSize(600);
-    background-color: #e5e5e5;
-  }
-
-  & .listInfo {
-    margin-top: calcSize(50);
-    & *:nth-child(3) {
-      margin-top: calcSize(20);
-    }
-    & *:nth-child(4) {
-      margin-bottom: calcSize(40);
-    }
-    & span {
-      @include MyFonts(30, 400);
-      height: calcSize(50);
-      line-height: calcSize(50);
-      display: block;
-    }
-    & h2 {
-      @include MyFonts(60, 500);
-      height: calcSize(100);
-      line-height: calcSize(100);
-      margin: 0;
-    }
-  }
-
-  & .switch {
-    height: calcSize(100);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: calcSize(28);
-
-    & > span {
-      @include MyFonts(30, 400);
-    }
-
-    & > label {
-      margin-right: 0;
-    }
+.ContactsModalChoose .MuiDialog-container .MuiDialog-paper .MuiDialogContent-root ul li {
+  height: auto;
+  min-height: 13.93vw;
+  .containerDiv {
+    height: auto;
+    min-height: inherit;
+    padding-block: 2vw;
+    text-align: left;
+    .spanLast { flex: none; max-width: 30%; }
   }
 }
