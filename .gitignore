@@ -2,6 +2,9 @@
 
 # dependencies
 /node_modules
+/stories/node_modules/
+/stories/storybook-static/
+/stories/.storybook/storybook.lock
 /.pnp
 .pnp.js
 

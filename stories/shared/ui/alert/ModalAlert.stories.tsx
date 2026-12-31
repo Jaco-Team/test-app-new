@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from 'react';
 import { Button } from '@mui/material';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { responsiveStoryGlobals } from '../../lib/storybook/responsive';
 import { ModalAlert } from './ModalAlert';

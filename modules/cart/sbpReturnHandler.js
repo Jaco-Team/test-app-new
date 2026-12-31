@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
-import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
+import { PaymentReturnNoticeView } from '@stories/features/checkout/ui/payment/PaymentReturnNoticeView';
 import { api, trackPaymentClientEvent } from '@/components/api';
 import {
   useCartStore,
@@ -178,9 +177,7 @@ export default function SbpReturnHandler({ city }) {
         (returnInfo.legacy && order.method !== 'sbp'))
     ) {
       refreshHistory();
-      setNotice({
-        text: 'Вы вернулись с оплаты. Актуальный статус ваших заказов указан в истории ниже.',
-      });
+      setNotice({ status: 'history' });
       cleanReturn();
       return;
     }
@@ -245,76 +242,14 @@ export default function SbpReturnHandler({ city }) {
   )
     return null;
   return (
-    <Alert
-      severity={
-        (
-          activeNotice
-            ? activeNotice.status === 'confirmed'
-            : state === 'confirmed'
-        )
-          ? 'success'
-          : 'info'
-      }
-      variant="outlined"
-      icon={false}
-      role="status"
+    <PaymentReturnNoticeView
+      signedIn={!loginRequired}
+      confirmed={(activeNotice ? activeNotice.status : state) === 'confirmed'}
       onClose={() => setDismissed(true)}
-      closeText="Закрыть уведомление"
-      sx={{
-        position: 'fixed',
-        zIndex: 1500,
-        top: 112,
-        left: '50%',
-        transform: 'translateX(-50%)',
-        width: 'min(560px, calc(100vw - 32px))',
-        boxSizing: 'border-box',
-        px: 2,
-        py: 1.5,
-        alignItems: 'center',
-        border: '1px solid #e5e7eb',
-        borderRadius: '14px',
-        bgcolor: '#fff',
-        color: '#30343a',
-        boxShadow: '0 12px 36px rgba(24, 29, 35, 0.18)',
-        fontFamily: 'var(--inter-font)',
-        fontSize: 14,
-        lineHeight: 1.45,
-        '& .MuiAlert-message': { flex: 1, minWidth: 0, py: 0 },
-        '& .MuiAlert-action': { alignItems: 'center', p: 0, ml: 1 },
-        '& .MuiIconButton-root': { width: 34, height: 34, color: '#5c626a' },
-        '@media (min-width: 668px) and (max-width: 990px)': {
-          top: 96,
-          width: 'min(520px, calc(100vw - 32px))',
-        },
-        '@media (max-width: 667px)': {
-          top: 'calc(76px + env(safe-area-inset-top, 0px))',
-          width: 'calc(100vw - 24px)',
-          px: 1.5,
-          py: 1.25,
-          borderRadius: '12px',
-        },
-      }}
+      busy={activeNotice?.busy}
+      onRetry={activeNotice?.reference ? () => verifySeparateReference(activeNotice.reference) : undefined}
     >
-      {loginRequired ? (
-        'Войдите в аккаунт, чтобы проверить оплату заказа.'
-      ) : activeNotice ? (
-        <>
-          {activeNotice.text}
-          {activeNotice.reference && (
-            <Button
-              disabled={activeNotice.busy}
-              sx={{ fontSize: 14, minHeight: 40 }}
-              onClick={() => {
-                void verifySeparateReference(activeNotice.reference);
-              }}
-            >
-              Проверить ещё раз
-            </Button>
-          )}
-        </>
-      ) : (
-        <PaidOrderStatus />
-      )}
-    </Alert>
+      {activeNotice ? activeNotice.text : <PaidOrderStatus />}
+    </PaymentReturnNoticeView>
   );
 }

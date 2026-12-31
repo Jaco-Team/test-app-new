@@ -1,7 +1,8 @@
 import { loadHeaderCategories } from '@/utils/serverHeaderCategories';
 import React, { useEffect } from 'react';
 
-import dynamic from 'next/dynamic';
+import ContactsPage from '@/modules/contacts/page';
+import { normalizeLocations } from '@stories/entities/contacts/model/normalizeLocations';
 
 import Footer from '@/components/footer.js';
 import StructuredData from '@/components/structuredData';
@@ -11,8 +12,6 @@ import {
   schemaGraph,
   webPageSchema,
 } from '@/utils/structuredData';
-const ContactsPage = dynamic(() => import('@/modules/contacts/page'));
-const LoadMap = dynamic(() => import('@/components/loadMap'));
 
 import { api } from '@/components/api';
 import {
@@ -89,9 +88,7 @@ export default function Contacts(props) {
 
   return (
     <div className={roboto.variable}>
-      {city == '' ? false : <LoadMap city={city} />}
-
-      <ContactsPage page={page} city={city} />
+      <ContactsPage page={page} city={city} cities={cities} locations={props.data1.locations} />
       <StructuredData data={props.data1.schema} />
 
       <Footer cityName={city} active_page={this_module} links={links} />
@@ -130,6 +127,8 @@ export async function getServerSideProps({ req, res, query }) {
     api('contacts', { type: 'get_addr_zone_web', city_id: city }),
   ]);
 
+  data1.locations = normalizeLocations(locations);
+  if (!data1.locations) res.setHeader('Cache-Control', 'no-store');
   data1.links = footer?.page || {};
   data1.city = city;
   data1.schema = schemaGraph(

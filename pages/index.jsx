@@ -1,6 +1,4 @@
-import Image from 'next/image';
-import { sanitizeHtml } from '@/utils/sanitizeHtml';
-import Link from 'next/link';
+import { cities, CitySelectionContent } from '@stories/pages/city-selection/ui/CitySelectionContent';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 
@@ -9,10 +7,6 @@ import Cookies from 'js-cookie';
 import { api } from '@/components/api';
 import Meta from '@/components/meta';
 import StructuredData from '@/components/structuredData';
-import {
-  winterLogoSrc,
-  winterThemeEnabled,
-} from '@/modules/winterPreview/winterTheme';
 import {
   organizationSchema,
   schemaGraph,
@@ -26,33 +20,11 @@ import {
 } from '@/utils/browserStorage';
 import { reachGoalMain } from '@/utils/metrika';
 
-import styles from './index.module.scss';
-
 const FALLBACK_PAGE = {
   title: 'Жако — доставка роллов и пиццы в Самаре и Тольятти',
   description:
     'Жако — доставка роллов и пиццы в Самаре и Тольятти. Выберите город, чтобы открыть актуальное меню, узнать условия доставки и посмотреть акции.',
-  page_h: 'Выберите город доставки',
-  content:
-    '<p>Мы доставляем роллы и пиццу в Самаре и Тольятти. Выберите город, чтобы увидеть актуальное меню, цены, акции и условия доставки.</p>',
 };
-
-const cities = [
-  {
-    name: 'Тольятти',
-    link: 'togliatti',
-    href: '/togliatti',
-    goal: 'click_mainpage_tlt',
-    description: 'Открыть меню и условия доставки в Тольятти',
-  },
-  {
-    name: 'Самара',
-    link: 'samara',
-    href: '/samara',
-    goal: 'click_mainpage_smr',
-    description: 'Открыть меню и условия доставки в Самаре',
-  },
-];
 
 const getPageField = (page, field) => {
   const value = String(page?.[field] ?? '').trim();
@@ -99,8 +71,6 @@ export default function CitySelectionPage({
   const [showCookieNotice, setShowCookieNotice] = useState(false);
   const title = getPageField(page, 'title');
   const description = getPageField(page, 'description');
-  const heading = getPageField(page, 'page_h');
-  const content = getPageField(page, 'content');
 
   useEffect(() => {
     setShowCookieNotice(!getLocalStorageItem('setCookie'));
@@ -144,73 +114,14 @@ export default function CitySelectionPage({
       <Meta title={title} description={description} canonicalPath="/" />
       <StructuredData data={schema} />
 
-      <main
-        className={`${styles.page} ${
-          showCookieNotice ? styles.pageWithCookieNotice : ''
-        } ${roboto.variable}`}
-      >
-        <section
-          className={styles.panel}
-          aria-labelledby="city-selection-title"
-        >
-          <Image
-            className={styles.logo}
-            src={winterThemeEnabled ? winterLogoSrc : '/Jaco-Logo-PC.png'}
-            width={250}
-            height={winterThemeEnabled ? 72 : 60}
-            preload
-            alt="Жако"
-          />
-
-          <div className={styles.intro}>
-            <p className={styles.eyebrow}>Доставка роллов и пиццы</p>
-            <h1 id="city-selection-title">{heading}</h1>
-            <div
-              className={styles.description}
-              data-testid="city-selection-description"
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }}
-            />
-          </div>
-
-          <nav className={styles.cityList} aria-label="Выбор города">
-            {cities.map((city) => (
-              <Link
-                className={styles.cityLink}
-                href={`${city.href}${urlSuffix}`}
-                key={city.href}
-                onClick={() => selectCity(city)}
-              >
-                <span className={styles.cityName}>{city.name}</span>
-                <span className={styles.cityDescription}>
-                  {city.description}
-                </span>
-                <span className={styles.arrow} aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            ))}
-          </nav>
-        </section>
-      </main>
-
-      {showCookieNotice ? (
-        <aside
-          className={`${styles.cookieNotice} ${roboto.variable}`}
-          aria-label="Информация об использовании cookie"
-          data-testid="cookie-notice"
-        >
-          <p>
-            Мы <Link href="/togliatti/politika-legal">используем</Link> файлы
-            «Cookie» и метрическую систему «Яндекс.Метрика» для сбора и анализа
-            информации о производительности и использовании сайта. Продолжая
-            пользоваться сайтом, вы соглашаетесь на размещение файлов «Cookie» и
-            обработку данных метрических систем.
-          </p>
-          <button type="button" onClick={acceptCookies}>
-            Согласен
-          </button>
-        </aside>
-      ) : null}
+      <CitySelectionContent
+        page={page}
+        urlSuffix={urlSuffix}
+        fontClassName={roboto.variable}
+        showCookieNotice={showCookieNotice}
+        onAccept={acceptCookies}
+        onSelect={selectCity}
+      />
     </>
   );
 }

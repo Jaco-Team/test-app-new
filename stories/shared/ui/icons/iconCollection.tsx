@@ -4,7 +4,7 @@ import AcUnitRounded from '@mui/icons-material/AcUnitRounded';
 import AirRounded from '@mui/icons-material/AirRounded';
 import ArrowBackIosNew from '@mui/icons-material/ArrowBackIosNew';
 import ArticleRounded from '@mui/icons-material/ArticleRounded';
-import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined';
 import ChevronLeftRounded from '@mui/icons-material/ChevronLeftRounded';
 import CleaningServicesRounded from '@mui/icons-material/CleaningServicesRounded';
 import Close from '@mui/icons-material/Close';
@@ -193,7 +193,7 @@ const muiIcons: Record<string, [typeof Close, Category, string]> = {
   ExpandMore: [ExpandMore, 'cart', 'Развернуть подробности'],
   Money: [Money, 'cart', 'Наличные'],
   Close: [Close, 'feedback', 'Закрыть отзыв'],
-  CheckCircleOutline: [CheckCircleOutline, 'feedback', 'Отзыв отправлен'],
+  CheckCircleOutlined: [CheckCircleOutlined, 'feedback', 'Отзыв отправлен'],
   StarRounded: [StarRounded, 'feedback', 'Звезда оценки'],
   StarBorderRounded: [StarBorderRounded, 'feedback', 'Пустая звезда'],
   ChevronLeftRounded: [ChevronLeftRounded, 'feedback', 'Назад к оценке'],

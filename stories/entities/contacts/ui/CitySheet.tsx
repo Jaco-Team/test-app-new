@@ -1,17 +1,16 @@
 import { useId, type ReactNode } from 'react';
-import { MenuItem, MenuList, SwipeableDrawer, Typography } from '@mui/material';
-import { cities } from '../model/locations';
-import './CitySheet.scss';
+import { MenuItem, MenuList, SwipeableDrawer, Typography } from '@/ui/PageMaterial';
 
 interface CitySheetProps {
   city: string;
+  cities: string[];
   confirmation?: ReactNode;
   onSelect: (name: string) => void;
   onClose: () => void;
 }
 
 // При первом визите в этой же панели сначала показывается подтверждение города.
-export function CitySheet({ city, confirmation, onSelect, onClose }: CitySheetProps) {
+export function CitySheet({ city, cities, confirmation, onSelect, onClose }: CitySheetProps) {
   const title = useId();
   return (
     <SwipeableDrawer

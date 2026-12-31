@@ -26,7 +26,7 @@ export function Toggle({ type, checked }: ToggleProps) {
     <ThemeProvider theme={{ ...theme, components: { ...theme.components,
       MuiSwitch: { defaultProps: { slotProps: { input: { 'aria-label': label } } } },
     } }}>
-      <Stack direction="row" alignItems="center" gap={2} sx={{ maxWidth: '90vw' }}>
+      <Stack direction="row" sx={{ alignItems: 'center', gap: 2, maxWidth: '90vw' }}>
         {(type === 'subscription' || type === 'address') && <span>{label}</span>}
         <Switch checked={active} onClick={() => setActive(current => !current)} />
       </Stack>

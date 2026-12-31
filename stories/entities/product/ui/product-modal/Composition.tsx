@@ -1,8 +1,6 @@
 import { Fragment, useState, type Ref } from 'react';
-import Typography from '@mui/material/Typography';
-import { placeholder_img } from '@/public/placeholder_img';
-import { ResponsiveImage } from '@stories/shared/ui/responsive-image/ResponsiveImage';
-import { createProductImageSources } from '../../model/productImage';
+import { Typography } from '@/ui/PageMaterial';
+import type { RenderProductImage } from './model/types';
 import { productDetails } from '../../model/productInfo';
 import type { ProductItem } from '../product-card/model/types';
 
@@ -42,11 +40,12 @@ interface CompositionProps {
   product: ProductItem;
   mobile: boolean;
   catalog: ProductItem[];
+  renderImage: RenderProductImage;
   onSelect: (id: string) => void;
   onClose: () => void;
 }
 
-export function Composition({ product, catalog, mobile, onSelect, onClose }: CompositionProps) {
+export function Composition({ product, catalog, mobile, onSelect, onClose, renderImage }: CompositionProps) {
   const [shadow, setShadow] = useState(false);
   const rows = product.rollsData ?? [];
   const content = rows.map((roll, index) => {
@@ -61,14 +60,7 @@ export function Composition({ product, catalog, mobile, onSelect, onClose }: Com
             <span className="ItemDesk">{index + 1}.</span>
           </div>
           <div className={`ProductModal-roll-image ${mobile ? 'ImgSet' : 'itemImg'}`}>
-            <ResponsiveImage
-              {...createProductImageSources(roll.image, 'thumbnail')}
-              sizes={mobile ? '31.6239vw' : '(max-width: 990px) 10.9091vw, 8.6643vw'}
-              alt={roll.name}
-              width={366}
-              height={366}
-              fallbackSrc={placeholder_img}
-            />
+            {renderImage({ src: roll.image, alt: roll.name, role: 'thumbnail', mobile })}
           </div>
           <div className="itemDesc">
             <Typography className="ItemName" variant={mobile ? 'body1' : 'h5'} component="span">{roll.name}</Typography>

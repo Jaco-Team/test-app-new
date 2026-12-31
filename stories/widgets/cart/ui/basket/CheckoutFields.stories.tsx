@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from 'react';
 import { Dialog, DialogContent, Typography, useMediaQuery } from '@mui/material';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, within } from 'storybook/test';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
 import { confirmInput } from '@stories/shared/lib/storybook/confirmInput';

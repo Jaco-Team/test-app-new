@@ -7,10 +7,10 @@
   margin: 0 $MyScale40_mobile;
 
   & .login {
-    height: $MyScale200_mobile;
-    width: $MyScale600_mobile;
+    min-height: $MyScale200_mobile;
+    overflow-wrap: anywhere;
     margin-top: $MyScale320_mobile;
-    margin-right: 0;
+    margin-right: $MyScale44_mobile;
     margin-bottom: $MyScale120_mobile;
     @include font70_500();
     margin-left: $MyScale44_mobile;
@@ -30,7 +30,7 @@
     justify-content: center;
     margin-bottom: $MyScale40_mobile;
     background-color: rgba(0, 0, 0, 0.03);
-    border-radius: 0 0 $MyScale40_mobile $MyScale40_mobile;
+    border-radius: $MyScale40_mobile;
 
     & .DescItemMobile {
       display: flex;

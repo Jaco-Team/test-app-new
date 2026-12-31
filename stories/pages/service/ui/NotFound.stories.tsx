@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { NotFound } from './NotFound';
@@ -6,7 +6,7 @@ import { NotFound } from './NotFound';
 const meta = {
   title: 'Страницы / Сервисные / Страница не найдена',
   component: NotFound,
-  args: { goBack: fn(), onHome: fn() },
+  args: { homeHref: '/togliatti', goBack: fn(), onHome: fn() },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof NotFound>;
 
@@ -21,7 +21,9 @@ export const Navigation: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Назад/ }));
     await expect(args.goBack).toHaveBeenCalledOnce();
-    await userEvent.click(canvas.getByRole('link', { name: 'На главную' }));
+    const home = canvas.getByRole('link', { name: 'На главную' });
+    await expect(home).toHaveAttribute('href', args.homeHref);
+    await userEvent.click(home);
     await expect(args.onHome).toHaveBeenCalledOnce();
   },
 };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { placeholder_img } from '@/public/placeholder_img';
 import { homeFixture } from '@stories/pages/home/model/fixtures';

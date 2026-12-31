@@ -45,7 +45,7 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); });
 
 describe('страница ЮKassa в форме подтверждения, когда встроенная форма не открылась', () => {
-  it.each([375, 1440])('предлагает оплату на сайте ЮKassa рядом с повтором на ширине %s', async (width) => {
+  it.each([375, 768, 1440])('предлагает оплату на сайте ЮKassa рядом с повтором на ширине %s', async (width) => {
     await page.viewport(width, 900);
     await act(async () => root.render(<ConfirmForm />));
     expect(getByRole(document.body, 'button', { name: 'Повторить загрузку формы оплаты' })).toBeTruthy();
@@ -62,5 +62,28 @@ describe('страница ЮKassa в форме подтверждения, к�
     await act(async () => update({ cardPaymentState: 'loading', cardHostedFallback: null }));
     expect(queryByRole(document.body, 'button', { name: 'Оплатить на сайте ЮKassa' })).toBeNull();
     expect(document.body.textContent).toContain('Загружаем форму оплаты');
+    const target = document.getElementById('payment-form-confirm');
+    expect(target).toBeTruthy();
+    await act(async () => update({ cardPaymentState: 'ready' }));
+    expect(document.getElementById('payment-form-confirm')).toBe(target);
   });
+});
+
+it.each([375, 768, 1440])('СБП на ширине %s открывается только с готовой ссылкой', async (width) => {
+  await page.viewport(width, 900);
+  const redirect = vi.fn();
+  update({ typePay: { id: 'sbp', name: 'СБП на сайте' }, sbpPaymentState: 'ready', startSbpRedirect: redirect });
+  await act(async () => root.render(<ConfirmForm />));
+  const pay = () => queryByRole(document.body, 'button', { name: 'Оплатить СБП' });
+  expect(pay()).toBeNull();
+  expect(document.getElementById('payment-form-confirm')).toBeNull();
+  await act(async () => update({ sbpPaymentUrl: 'https://example.test/pay' }));
+  await act(async () => pay().click());
+  expect(redirect).toHaveBeenCalledTimes(1);
+  await act(async () => update({ sbpPaymentState: 'pending' }));
+  expect(pay()).toBeNull();
+  expect(document.body.textContent).toContain('Ожидаем подтверждения в приложении банка');
+  await act(async () => update({ sbpPaymentState: 'error' }));
+  expect(document.body.textContent).toContain('Не удалось открыть оплату СБП');
+  expect(pay()).toBeNull();
 });

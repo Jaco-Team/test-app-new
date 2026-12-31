@@ -2,6 +2,9 @@
   "name": "test-app-new",
   "version": "1.1.45",
   "private": true,
+  "workspaces": [
+    "stories"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,8 +13,10 @@
     "images:benchmark": "node tests/product-images/tools/benchmark-product-images.mjs",
     "start": "next start",
     "lint": "eslint . --quiet || true",
-    "typecheck": "tsc --noEmit",
-    "test:storybook": "vitest --project storybook",
+    "typecheck": "npm run typecheck:site && npm run typecheck:storybook",
+    "typecheck:site": "tsc --noEmit",
+    "typecheck:storybook": "npm run typecheck --workspace @jaco/storybook --",
+    "test:storybook": "npm run test:storybook --workspace @jaco/storybook --",
     "test:core": "node --test utils/cityCart.test.mjs utils/cityPageRoute.test.mjs utils/routeQuery.test.mjs && vitest run --config tests/city-switch/vitest.config.mjs && vitest run --config tests/cleaning/vitest.config.mjs && vitest run --config tests/sbp/vitest.config.mjs && npm run test:resources",
     "test:resources": "vitest run --config tests/proxy/vitest.config.mjs && vitest run --config tests/monitoring/vitest.config.mjs && vitest run --config tests/analytics/vitest.config.mjs",
     "test:backend-contract": "node --test tests/contracts/site-catalog.test.mjs",
@@ -23,11 +28,11 @@
     "prepare": "husky",
     "oxc": "npx oxlint@latest",
     "win": "next dev -p 3008",
-    "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build",
+    "storybook": "npm run storybook --workspace @jaco/storybook --",
+    "build-storybook": "npm run build-storybook --workspace @jaco/storybook --",
     "deploy:local": "next build && pm2 startOrRestart ecosystem.config.js --env local",
     "deploy:dev": "next build && pm2 startOrRestart ecosystem.config.js --env development",
-    "deploy:prod": "HUSKY=0 npm ci --no-audit --no-fund && next build && pm2 startOrRestart ecosystem.config.js --env production"
+    "deploy:prod": "HUSKY=0 npm ci --workspaces=false --no-audit --no-fund && next build && pm2 startOrRestart ecosystem.config.js --env production"
   },
   "browserslist": {
     "production": [
@@ -48,9 +53,9 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@fontsource/material-icons": "^5.3.1",
-    "@fontsource/roboto": "^5.3.1",
-    "@fontsource/roboto-condensed": "^5.3.1",
+    "@fontsource/material-icons": "^6.0.0",
+    "@fontsource/roboto": "^6.0.1",
+    "@fontsource/roboto-condensed": "^6.0.1",
     "@maskito/core": "^5.7.0",
     "@maskito/kit": "^5.7.0",
     "@maskito/react": "^5.7.0",
@@ -63,19 +68,19 @@
     "@next/third-parties": "16.5.3",
     "@pbe/react-yandex-maps": "npm:@limpopo113/react-yandex-maps@1.2.5",
     "@react-spring/web": "^10.1.2",
-    "@sentry/browser": "11.29.0",
+    "@sentry/browser": "11.30.0",
     "@sentry/cli": "4.9.0",
-    "@sentry/nextjs": "11.29.0",
-    "@sentry/react": "11.29.0",
+    "@sentry/nextjs": "11.30.0",
+    "@sentry/react": "11.30.0",
     "@yandex/smart-captcha": "2.9.1",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "crypto-js": "^4.2.0",
     "css-mediaquery": "^0.1.2",
     "date-fns": "^4.4.0",
     "dayjs": "^1.11.23",
     "embla-carousel-react": "8.6.0",
     "embla-carousel-wheel-gestures": "8.1.0",
-    "framer-motion": "^13.4.1",
+    "framer-motion": "^15.0.4",
     "js-cookie": "^3.0.8",
     "lodash": "^4.18.1",
     "lodash.debounce": "^4.0.8",
@@ -97,40 +102,35 @@
     "sanitize-html": "^2.19.0",
     "sass": "^1.109.0",
     "sharp": "^0.35.6",
-    "styled-components": "^5.3.11",
-    "swiper": "^12.2.0",
-    "typescript": "^5.9.3",
+    "styled-components": "^6.7.0",
+    "swiper": "^14.6.0",
+    "typescript": "^6.0.3",
     "ua-parser-js": "^2.0.11",
     "use-long-press": "^3.3.0",
     "use-sync-external-store": "^1.7.0",
     "yandex-metrica-ab-react": "^1.7.0",
-    "zustand": "^5.0.15"
+    "zustand": "^5.1.1"
   },
   "overrides": {
-    "@pbe/react-yandex-maps": "npm:@limpopo113/react-yandex-maps@1.2.5"
+    "@pbe/react-yandex-maps": "npm:@limpopo113/react-yandex-maps@1.2.5",
+    "@sentry/bundler-plugins@11.30.0": {
+      "glob": "15.0.15"
+    }
   },
   "devDependencies": {
-    "@chromatic-com/storybook": "^5.6.1",
     "@playwright/test": "^1.66.1",
-    "@storybook/addon-docs": "^10.6.11",
-    "@storybook/addon-links": "^10.6.11",
-    "@storybook/addon-onboarding": "^10.6.11",
-    "@storybook/addon-themes": "^10.6.11",
-    "@storybook/addon-vitest": "^10.6.11",
-    "@storybook/nextjs-vite": "^10.6.11",
-    "@vitest/browser": "4.1.12",
-    "@vitest/browser-playwright": "4.1.12",
-    "@vitest/runner": "4.1.12",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/user-event": "^14.6.15",
+    "@vitest/browser": "5.1.2",
+    "@vitest/browser-playwright": "5.1.2",
     "cross-env": "^10.1.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
-    "eslint-plugin-storybook": "^10.6.11",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
-    "storybook": "^10.6.11",
-    "vitest": "4.1.12"
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=20.9.0"

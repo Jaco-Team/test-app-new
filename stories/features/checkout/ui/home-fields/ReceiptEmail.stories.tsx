@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@mui/material';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, within } from 'storybook/test';
 import { useHomeMobileLayout } from '@/utils/useHomeMobileLayout';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';

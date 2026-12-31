@@ -1,16 +1,15 @@
 import { loadHeaderCategories } from '@/utils/serverHeaderCategories';
 import React, { useEffect } from 'react';
 
-import dynamic from 'next/dynamic';
-
 import Footer from '@/components/footer.js';
+import Meta from '@/components/meta.js';
 import StructuredData from '@/components/structuredData';
+import { AboutContent } from '@stories/pages/about/ui/AboutContent';
 import {
   breadcrumbSchema,
   schemaGraph,
   webPageSchema,
 } from '@/utils/structuredData';
-const AboutPage = dynamic(() => import('@/modules/about/aboutPage'));
 
 import { roboto } from '@/ui/Font.js';
 import {
@@ -96,7 +95,9 @@ export default React.memo(function About(props) {
 
   return (
     <div className={roboto.variable}>
-      <AboutPage page={page} cityName={city} />
+      <Meta title={page?.title ?? ''} description={page?.description ?? ''} robots={page?.robots}>
+        <AboutContent city={city} title={page?.page_h} sectionPrefix="" />
+      </Meta>
       <StructuredData data={schema} />
 
       <Footer cityName={city} active_page={'about'} links={links} />
@@ -130,13 +131,6 @@ export async function getServerSideProps({ req, res, query }) {
 
   data1.city = city;
 
-  const rawContent = data1?.page?.content ?? '';
-  const patchedContent = rawContent.replace(
-    /<a href=\"\//g,
-    `<a href="/${city}/`
-  );
-  data1.page = { ...(data1.page ?? {}), content: patchedContent };
-
   const footer = await api('contacts', {
     type: 'get_page_info',
     city_id: city,
@@ -152,6 +146,10 @@ export async function getServerSideProps({ req, res, query }) {
   );
 
   data1.headerCategories = await loadHeaderCategories(city, data1.cats);
+
+  // Текст и фотографии остаются в AboutContent. Старый HTML из CMS клиенту не нужен.
+  const { page_h = '', title = '', description = '', robots = '' } = data1.page;
+  data1.page = { page_h, title, description, robots };
 
   return { props: { data1 } };
 }

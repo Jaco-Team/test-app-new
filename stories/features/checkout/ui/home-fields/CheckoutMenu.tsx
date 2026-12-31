@@ -1,5 +1,5 @@
 import { Button, List, ListItem, ListItemButton,
-  Menu, MenuItem, SwipeableDrawer, Typography } from '@mui/material';
+  Menu, MenuItem, SwipeableDrawer, Typography } from '@/ui/PageMaterial';
 import { HomeBasketModalPC, HomeCartMobile } from '@/ui/Icons';
 
 const titles = {
@@ -21,17 +21,18 @@ export interface Option {
 
 interface MenuProps {
   mobile: boolean;
-  anchor: HTMLButtonElement;
+  anchor?: HTMLButtonElement;
+  className?: string;
   field: MenuField;
   options: Option[];
   selected: string;
   onClose: () => void;
   onSelect: (name: string) => void;
-  onComment: (comment: string) => void;
+  onComment?: (comment: string) => void;
 }
 
 // Списки из modules/cartForm/formOrder.js и modules/cart/cartMenuMobile.js.
-export function CheckoutMenu({ mobile, anchor, field, options, selected, onSelect, onClose, onComment }: MenuProps) {
+export function CheckoutMenu({ mobile, anchor, field, options, selected, onSelect, onClose, onComment, className = 'home-checkout-menu' }: MenuProps) {
   const title = titles[field];
   const address = field === 'address';
   const message = field === 'comment';
@@ -53,7 +54,7 @@ export function CheckoutMenu({ mobile, anchor, field, options, selected, onSelec
   }
   if (!mobile) {
     return (
-      <Menu id="basketChooseModal" className="home-checkout-menu" open anchorEl={anchor} onClose={onClose}
+      <Menu id="basketChooseModal" className={className} open anchorEl={anchor} onClose={onClose}
         slotProps={{ list: { 'aria-label': title } }}>
         {options.map((option) => (
           <MenuItem key={option.name} selected={selected === option.name} onClick={() => onSelect(option.name)}>
@@ -65,15 +66,15 @@ export function CheckoutMenu({ mobile, anchor, field, options, selected, onSelec
   }
   return (
     <SwipeableDrawer anchor="bottom" open disableSwipeToOpen onClose={onClose} onOpen={() => {}}
-      id="cartMenuMobile" className="home-checkout-menu" slotProps={{ paper: { 'aria-label': title } }}>
+      id="cartMenuMobile" className={className} slotProps={{ paper: { role: 'dialog', 'aria-label': title } }}>
       <div className="ContainerCartList">
-        <button type="button" className="Line" aria-label="Закрыть" onClick={onClose} />
+        <button type="button" className="Line" style={{ border: 0, padding: 0 }} aria-label="Закрыть" onClick={onClose} />
         <div className="loginHeader" style={{ marginBottom: message ? '7.094017vw' : '2.222222vw' }}>
           <Typography component="span">{title}</Typography>
         </div>
         {message ? (
           <div className="CartMessage">
-            <textarea autoFocus aria-label={title} value={selected} onChange={(event) => onComment(event.target.value)}
+            <textarea autoFocus aria-label={title} value={selected} onChange={(event) => onComment?.(event.target.value)}
               maxLength={80} rows={2} />
           </div>
         ) : (

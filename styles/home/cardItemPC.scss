@@ -435,7 +435,7 @@
     flex-direction: column;
     min-height: 0;
 
-    & h1 {
+    & .ItemTitleStart {
       margin-bottom: 0.72202vw;
     }
 
@@ -1179,7 +1179,7 @@
       margin: tablet-vw(200) tablet-vw(80) tablet-vw(200) 0;
       height: tablet-vw(920);
 
-      & h1 {
+      & .ItemTitleStart {
         margin-bottom: tablet-vw(20);
       }
 

@@ -1,3 +1,4 @@
+import { CardPayment, SbpPayment } from '@stories/features/checkout/ui/payment/PaymentConfirmation';
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 
@@ -242,65 +243,19 @@ export default function ConfirmForm() {
     state.cardHostedFallback,
     state.payCardOnHostedPage,
   ]);
-  const cardPaymentStatus =
-    typePay?.id === 'online' ? (
-      <div role="status" aria-live="polite">
-        {paidConfirmationState !== 'idle' ? <PaidOrderStatus /> : null}
-        {cardPaymentState === 'loading' ? 'Загружаем форму оплаты…' : null}
-        {cardPaymentState === 'error' && paidConfirmationState === 'idle' ? (
-          <div className="cardPaymentFallback">
-            <p>
-              Не удалось открыть форму оплаты.
-              {cardHostedFallback
-                ? ' Можно оплатить заказ на защищённой странице ЮKassa.'
-                : ''}
-            </p>
-            {cardHostedFallback ? (
-              <button
-                type="button"
-                className="confirmBTN"
-                onClick={() => {
-                  void payCardOnHostedPage();
-                }}
-              >
-                Оплатить на сайте ЮKassa
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className={
-                cardHostedFallback
-                  ? 'confirmBTN cardPaymentFallback__secondary'
-                  : 'confirmBTN'
-              }
-              onClick={() => retryCardPayment?.()}
-            >
-              Повторить загрузку формы оплаты
-            </button>
-          </div>
-        ) : null}
-      </div>
-    ) : null;
-
-  const sbpStatus =
-    typePay?.id === 'sbp' ? (
-      <div className="sbpPaymentAction" role="status" aria-live="polite">
-        {sbpPaymentState === 'processing'
-          ? 'Банк подтвердил платёж. Ожидаем подтверждения заказа.'
-          : sbpPaymentState === 'canceled' || sbpPaymentState === 'error'
-            ? 'Не удалось открыть оплату СБП. Для новой попытки оформите заказ заново.'
-            : 'Проверьте заказ и перейдите к оплате через СБП.'}
-        {sbpPaymentState === 'ready' && sbpPaymentUrl && (
-          <button
-            type="button"
-            className="confirmBTN"
-            onClick={() => startSbpRedirect()}
-          >
-            Оплатить СБП
-          </button>
-        )}
-      </div>
-    ) : null;
+  const payment = typePay?.id === 'online' ? (
+    <CardPayment
+      state={cardPaymentState}
+      confirmation={paidConfirmationState !== 'idle' ? <PaidOrderStatus /> : null}
+      onRetry={retryCardPayment ? () => retryCardPayment() : undefined}
+      onHosted={cardHostedFallback ? () => payCardOnHostedPage() : undefined}
+    />
+  ) : typePay?.id === 'sbp' ? (
+    <SbpPayment
+      state={sbpPaymentState}
+      onPay={sbpPaymentUrl ? () => startSbpRedirect() : undefined}
+    />
+  ) : null;
 
   // const openFormOrder = () => {
   //   setConfirmForm(false);
@@ -582,11 +537,6 @@ export default function ConfirmForm() {
                   </div>
                 ) : null}
 
-                {/* <div className="ContainerCart" style={{width: '100%'}}>
-                  <div className="Line"></div>
-                  <div id="payment-form-confirm" />
-                </div> */}
-
                 {/* { typePay?.id == 'online' || typePay?.id == 'sbp' ? false : */}
                 <button className="confirmBTN" onClick={() => create_order()}>
                   {confirmOrderLabel}
@@ -708,15 +658,7 @@ export default function ConfirmForm() {
                 </div>
               ) : null}
 
-              {typePay?.id === 'online' && (
-                <div className="ContainerCart" style={{ width: '100%' }}>
-                  <div className="Line"></div>
-                  <div id="payment-form-confirm" />
-                </div>
-              )}
-
-              {cardPaymentStatus}
-              {sbpStatus}
+              {payment}
 
               {/* { typePay?.id == 'online' || typePay?.id == 'sbp' ? false :
                 <button className="confirmBTN" onClick={ () => create_order() }>{confirmOrderLabel}</button>
@@ -859,11 +801,6 @@ export default function ConfirmForm() {
                 </div>
               ) : null}
 
-              {/* <div className="ContainerCart" style={{width: '100%'}}>
-                  <div className="Line"></div>
-                  <div id="payment-form-confirm" />
-                </div> */}
-
               {/* { typePay?.id == 'online' || typePay?.id == 'sbp' ? false : */}
               <button className="confirmBTN" onClick={() => create_order()}>
                 {confirmOrderLabel}
@@ -999,15 +936,7 @@ export default function ConfirmForm() {
               </div>
             ) : null}
 
-            {typePay?.id === 'online' && (
-              <div className="ContainerCart" style={{ width: '100%' }}>
-                <div className="Line"></div>
-                <div id="payment-form-confirm" />
-              </div>
-            )}
-
-            {cardPaymentStatus}
-            {sbpStatus}
+            {payment}
 
             {/* { typePay?.id == 'online' || typePay?.id == 'sbp' ? false :
                 <button className="confirmBTN" onClick={ () => create_order() }>{confirmOrderLabel}</button>

@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "types": ["node", "vite/client"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "noEmit": true,
+    "paths": {
+      "@/*": ["../*"],
+      "@stories/*": ["./*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "vitest.config.mts"],
+  "exclude": ["node_modules", "storybook-static"]
+}

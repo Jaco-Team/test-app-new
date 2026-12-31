@@ -1,17 +1,18 @@
 import { useState, type ChangeEvent } from 'react';
-import { IconButton, InputAdornment, TextField, ThemeProvider, useTheme } from '@mui/material';
+import { IconButton, InputAdornment, TextField } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFnsV3';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { ruRU } from '@mui/x-date-pickers/locales';
 import { ru } from 'date-fns/locale';
 import { subYears } from 'date-fns';
 import AuthCode from 'react-auth-code-input';
 import { EyeHide_modalOrder, EyeShow_modalOrder } from '@/ui/Icons';
-import MyTextInput from '@/ui/MyTextInput';
-import MyAutocomplete from '@/ui/MyAutocomplete';
+import MyTextInput from '@stories/shared/ui/text-input/MyTextInput';
+import MyAutocomplete from '@stories/shared/ui/text-input/MyAutocomplete';
 import { isValidEmail } from '@/utils/email';
 import { useHomeMobileLayout } from '@/utils/useHomeMobileLayout';
+import { BirthdayField } from './BirthdayField';
 
 // Управление видимостью из modules/header/modalAuth/start.js.
 export function PasswordSample({ revealed = false }: { revealed?: boolean }) {
@@ -59,24 +60,17 @@ export function CodeSample() {
 const streets = ['ул. Юбилейная, 40', 'ул. Революционная, 52', 'ул. Мира, 61', 'ул. Ленина, 90'];
 
 // Контролируемый режим MyAutocomplete из modules/profile/profile/modalAddr.jsx.
-// Доступное имя задаём через тему, поскольку компонент не принимает label.
 export function StreetSample() {
   const [value, setValue] = useState('');
-  const theme = useTheme();
   const mobile = useHomeMobileLayout();
   const data = streets.filter(street => street.toLowerCase().includes(value.trim().toLowerCase()))
     .map(name => ({ name }));
   return (
-    <ThemeProvider theme={{ ...theme, components: { ...theme.components,
-      MuiTextField: { defaultProps: { label: 'Улица и номер дома', size: 'small' } },
-      MuiAutocomplete: { defaultProps: { clearText: 'Очистить' } },
-    } }}>
-      <MyAutocomplete data={data} val={null} inputValue={value} onInputValueChange={setValue}
-        onChange={(selected: { name: string }) => setValue(selected.name)}
-        onCommit={() => setValue(current => current.trim())}
-        func={setValue} placeholder="Начните вводить улицу" variant={mobile ? 'outlined' : 'standard'}
-        matches={mobile} inputAdornment={null} className={undefined} name="street" />
-    </ThemeProvider>
+    <MyAutocomplete data={data} inputValue={value} onInputValueChange={setValue}
+      onChange={selected => setValue(selected.name)}
+      onCommit={() => setValue(current => current.trim())}
+      label="Улица и номер дома" placeholder="Начните вводить улицу"
+      variant={mobile ? 'outlined' : 'standard'} matches={mobile} name="street" />
   );
 }
 
@@ -90,7 +84,8 @@ export function BirthdaySample() {
       <MobileDatePicker label="Дата рождения" format="d MMMM yyyy" value={value} onChange={setValue}
         minDate={subYears(today, 100)} maxDate={subYears(today, 10)} views={['year', 'month', 'day']}
         orientation="portrait" fixedWeekNumber={6} closeOnSelect={false}
-        slotProps={{ textField: { fullWidth: true, size: 'small' }, actionBar: { actions: ['cancel', 'accept'] } }} />
+        slots={{ field: BirthdayField }}
+        slotProps={{ actionBar: { actions: ['cancel', 'accept'] } }} />
     </LocalizationProvider>
   );
 }

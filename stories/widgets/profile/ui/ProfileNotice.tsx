@@ -1,15 +1,14 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton } from '@mui/material';
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton } from '@/ui/PageMaterial';
 import { IconClose } from '@/ui/Icons';
 import styles from '@/modules/profile/securityIncidentNotice/SecurityIncidentNotice.module.scss';
 
 const TITLE_ID = 'security-incident-notice-title';
 const DESCRIPTION_ID = 'security-incident-notice-description';
 
-// Текст и разметка SecurityIncidentNotice. Подтверждение сохраняется только в демосессии.
-export function ProfileNotice({ closeNotice }: { closeNotice: () => void }) {
+export function ProfileNotice({ open = true, closeNotice }: { open?: boolean; closeNotice: () => void }) {
   return (
     <Dialog
-      open
+      open={open}
       onClose={closeNotice}
       scroll="paper"
       aria-labelledby={TITLE_ID}

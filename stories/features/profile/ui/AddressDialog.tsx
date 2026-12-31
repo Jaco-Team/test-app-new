@@ -1,3 +1,4 @@
+import { cities } from '@stories/entities/contacts/model/locations';
 import { useRef, useState } from 'react';
 import { Button, Dialog, DialogContent, IconButton, MenuItem, SwipeableDrawer, TextField } from '@mui/material';
 import { EditPencilMobile, HomeCartMobile, HomeModalAddrIcon, IconClose, PencilModalAddrIcon, VectorRightMobile } from '@/ui/Icons';
@@ -7,7 +8,8 @@ import { CitySheet } from '@stories/entities/contacts/ui/CitySheet';
 import { newAddress, streets, type Address } from '@stories/entities/profile/model/demo';
 import { AddressMap } from './AddressMap';
 import { suggestions } from '@stories/entities/profile/model/suggestions';
-import { AddressChoices, AddressSearch } from './AddressSearch';
+import { SelectAddress } from '@stories/entities/contacts/ui/SelectAddress';
+import { AddressSearch } from './AddressSearch';
 import { ProfileSwitch } from './PersonalData';
 import './Addresses.scss';
 
@@ -198,10 +200,11 @@ export function AddressDialog({ mobile, address, addresses, loadState = 'ready',
       onClose={onClose} slotProps={{ paper: { 'aria-label': title } }}>
       <DialogContent><div className="container">{close}<div className="mainGrid">{map}{form}</div></div></DialogContent>
     </Dialog>}
-    {mobile && panel === 'city' && <CitySheet city={draft.city} onClose={() => setPanel(null)} onSelect={changeCity} />}
+    {mobile && panel === 'city' && <CitySheet cities={cities} city={draft.city} onClose={() => setPanel(null)} onSelect={changeCity} />}
     {mobile && panel === 'street' && search}
     {notice && <ModalAlert message={notice} onClose={() => setNotice('')} />}
-    {matches.length > 0 && <AddressChoices city={draft.city} options={matches} mobile={mobile}
-      onSelect={value => { setMatches([]); verify(value); }} onClose={() => setMatches([])} />}
+    {matches.length > 0 && <SelectAddress
+      list={matches.map(street => ({ street, addressLine: `${draft.city}, ${street}` }))}
+      onSelect={({ street }) => { setMatches([]); verify(street); }} onClose={() => setMatches([])} />}
   </>;
 }

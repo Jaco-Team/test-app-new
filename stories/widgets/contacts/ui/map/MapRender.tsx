@@ -1,13 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { useMediaQuery } from '@mui/material';
+import { useMediaQuery } from '@/ui/PageMaterial';
 import { LocationMapMobile } from '@/ui/Icons';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
 import { MapSearch } from '@stories/features/contacts/ui/map-search/MapSearch';
-import type { MapResult } from '@stories/features/contacts/ui/map-search/addresses';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
-import { locations, type Cafe } from '@stories/entities/contacts/model/locations';
+import type { Cafe, MapResult } from '@stories/entities/contacts/model/contacts';
 import type { MapProps } from './model/types';
-import './MapRender.scss';
 
 const ContactsMapCanvas = lazy(() => import('./ContactsMapCanvas'));
 
@@ -26,20 +23,17 @@ function viewport(center: number[], zoom: number, shift: number) {
 }
 
 export function MapRender(props: MapProps) {
-  const { city, selected, showZones, onSelect, onlineMap, onDeselect, scenario } = props;
+  const { center, cafes: points, selected, showZones, onSelect, onlineMap, onDeselect } = props;
   const [unavailable, setUnavailable] = useState(false);
   const offline = useCallback(() => setUnavailable(true), []);
   const connected = onlineMap && !unavailable && Boolean(process.env.NEXT_PUBLIC_YANDEX_TOKEN_MAP);
-  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, { noSsr: true });
-  const tablet = useMediaQuery(`(min-width: ${BREAKPOINTS.regularMin}px) and (max-width: ${BREAKPOINTS.regularMax}px)`, { noSsr: true });
+  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`);
+  const tablet = useMediaQuery(`(min-width: ${BREAKPOINTS.regularMin}px) and (max-width: ${BREAKPOINTS.regularMax}px)`);
   const [zoom, setZoom] = useState(0);
-  const { points: defaults, center } = locations(city);
-  const points = props.cafes ?? defaults;
   const [result, setResult] = useState<MapResult>();
   const [locating, setLocating] = useState(false);
-  const [denied, setDenied] = useState(false);
+  const locationRequest = useRef(0);
   const pending = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(pending.current), []);
   const [focusAddress, setFocusAddress] = useState(false);
   const target = mobile || focusAddress ? result : undefined;
   const focus = target?.coord ?? selected?.coord ?? center;
@@ -47,7 +41,7 @@ export function MapRender(props: MapProps) {
   function clearLocation() {
     window.clearTimeout(pending.current);
     setLocating(false);
-    setDenied(false);
+    locationRequest.current++;
     setFocusAddress(false);
     if (mobile) setResult(undefined);
   }
@@ -58,44 +52,51 @@ export function MapRender(props: MapProps) {
     else onDeselect?.();
   }
 
-  function locate() {
+  async function locate() {
     choose();
+    const request = locationRequest.current;
     setLocating(true);
-    pending.current = window.setTimeout(() => {
-      setLocating(false);
-      if (scenario === 'denied') return setDenied(true);
-      // Тестовая позиция вблизи центра схемы. Сайт убирает метку через пять минут.
-      setResult({ addr: 'Вы находитесь здесь', coord: [center[0] + .009, center[1] - .015] });
+    try {
+      const coord = await props.locate();
+      if (request !== locationRequest.current) return;
+      setResult({ addr: 'Вы находитесь здесь', coord });
       pending.current = window.setTimeout(() => setResult(undefined), 300000);
-    }, 750);
+    } catch {
+      if (request === locationRequest.current) props.onLocationError();
+    } finally {
+      if (request === locationRequest.current) setLocating(false);
+    }
   }
+
   useEffect(() => {
-    // Поиск дома и геопозиция работают на разных макетах карты.
-    window.clearTimeout(pending.current);
+    // При смене макета и города игнорируем запоздалый ответ геолокации.
     setResult(undefined);
     setLocating(false);
-    setDenied(false);
     setFocusAddress(false);
+    return () => {
+      locationRequest.current++;
+      window.clearTimeout(pending.current);
+    };
   }, [mobile]);
   useEffect(() => {
     if (selected) clearLocation();
   }, [selected]);
-  const small = useMediaQuery('(max-width: 600px)', { noSsr: true });
+  const small = useMediaQuery('(max-width: 600px)');
   const level = target ? 11.5 : tablet ? 10.9 : small ? 11 : selected ? 12 : 11.5;
   const shift = tablet && !target ? .08 : 0;
   const position = viewport(focus, level + zoom, shift);
   const [markerX, markerY] = result ? position(result.coord) : [0, 0];
-  if (scenario === 'pending') return <div className="contactsMapWrap map-pending" role="status">Загружаем карту…</div>;
+  if (props.pending) return <div className="contactsMapWrap map-pending" role="status">Загружаем карту…</div>;
   return (
     <div className="contactsMapWrap">
-      {!mobile && <MapSearch city={city} onResult={value => {
+      {!mobile && <MapSearch suggest={props.suggest} onResult={value => {
         setZoom(0);
         setFocusAddress(!!value);
         setResult(value);
       }} />}
       {connected ? (
         <Suspense fallback={<div role="status">Загружаем карту…</div>}>
-          <ContactsMapCanvas {...props} onSelect={choose} onDeselect={choose} result={result}
+          <ContactsMapCanvas key={mobile ? 'mobile' : 'wide'} {...props} onSelect={choose} onDeselect={choose} result={result}
             mobile={mobile} focus={focus} shift={shift} level={level} onUnavailable={offline} />
         </Suspense>
       ) : (
@@ -139,8 +140,6 @@ export function MapRender(props: MapProps) {
         <button type="button" className="ContactsLocation" aria-label="Моё местоположение"
           disabled={locating} onClick={locate}><LocationMapMobile /></button>
         {locating && <div className="map-status" role="status">Определяем местоположение…</div>}
-        {denied && <ModalAlert message="Не удалось определить местоположение. Нет доступа к геопозиции."
-          onClose={() => setDenied(false)} />}
       </>}
     </div>
   );

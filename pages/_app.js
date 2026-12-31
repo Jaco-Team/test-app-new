@@ -5,11 +5,13 @@ import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import '@fontsource/roboto/900.css';
 import '@fontsource/roboto-condensed/500.css';
+import 'swiper/css';
 
 import '../styles/globals.scss';
 
 import '../styles/akcii/akciiPC.scss';
 import '../styles/akcii/akciiMobile.scss';
+import '@stories/widgets/promotions/ui/promotion-detail/PromotionControls.scss';
 
 import '../styles/cart/cartMobile.scss';
 import '../styles/cart/cartMenuMobile.scss';
@@ -30,6 +32,8 @@ import '../styles/jobs.scss';
 
 import '../styles/contacts/contactsMobile.scss';
 import '../styles/contacts/contactsPC.scss';
+import '../stories/features/contacts/ui/contacts-menu/ContactControls.scss';
+import '../stories/widgets/contacts/ui/map/MapRender.scss';
 
 import '../styles/home/cardItemPC.scss';
 import '../styles/home/cardItemMobile.scss';
@@ -46,9 +50,11 @@ import '../styles/header/loginFormMobile.scss';
 
 import '../styles/header/cityFormPC.scss';
 import '../styles/header/cityFormMobile.scss';
+import '../stories/entities/contacts/ui/CitySheetControls.scss';
 
 import '../styles/header/headerPC.scss';
 import '../styles/header/headerMobile.scss';
+import '@stories/widgets/header/ui/HeaderControls.scss';
 
 import '../styles/header/basketPC.scss';
 import '../styles/header/basketModalPC.scss';
@@ -76,13 +82,14 @@ import '../styles/docsBreadcrumbs.scss';
 import '../styles/footer/footerPC.scss';
 import '../styles/footer/footerMobile.scss';
 
-import '../styles/header/modalAlert.scss';
-import '../styles/header/modalSelect.scss';
+import '@stories/shared/ui/alert/ModalAlert.scss';
+import '@stories/entities/contacts/ui/SelectAddress.scss';
 
 import '../styles/header.scss';
 import '../styles/badge_item.scss';
 
 import '../styles/home/filter.scss';
+import '@stories/widgets/home/ui/banner-modal/PromoModal.scss';
 
 import '../styles/cart/cartConfirmForm.scss';
 import '../styles/cart/cartMailForm.scss';
@@ -90,6 +97,7 @@ import '../styles/cart/cartMailForm.scss';
 import '../styles/sitemap.scss';
 import '../styles/recommendations.scss';
 import '../styles/recommendationLayout.scss';
+import '@stories/entities/product/ui/product-modal/ProductControls.scss';
 import '../styles/recommendationToast.scss';
 
 import { useEffect, useRef, useState } from 'react';
@@ -103,6 +111,8 @@ import {
 } from 'yandex-metrica-ab-react';
 
 import Header from '@/components/header';
+import ProductModal from '@/modules/home/cardItem/ProductModal';
+import { AppErrorFallback } from '@stories/pages/service/ui/AppErrorFallback';
 import RecommendationToast from '@/modules/recommendations/recommendationToast';
 import { useProfileStore } from '@/components/store';
 import {
@@ -324,88 +334,6 @@ function MetricaSMR2() {
         }}
       />
     </>
-  );
-}
-
-function AppErrorFallback({ city, resetError }) {
-  const homeHref = city ? `/${city}` : '/';
-
-  return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: '24px',
-        background:
-          'radial-gradient(1200px 600px at 10% -10%, rgba(204, 0, 51, 0.08), transparent 60%), #f7f7f8',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: '560px',
-          width: '100%',
-          background: '#ffffff',
-          border: '1px solid #e5e7eb',
-          borderRadius: '20px',
-          boxShadow: '0 18px 40px rgba(15, 23, 42, 0.08)',
-          padding: '28px 24px',
-          textAlign: 'center',
-        }}
-      >
-        <h1 style={{ margin: '0 0 12px', fontSize: '28px' }}>
-          Страница загрузилась с ошибкой
-        </h1>
-        <p style={{ margin: '0 0 20px', color: '#6b7280', lineHeight: 1.5 }}>
-          Похоже, часть скриптов или данных не успела загрузиться из-за
-          нестабильного соединения. Попробуйте обновить страницу.
-        </p>
-
-        <div
-          style={{
-            display: 'flex',
-            gap: '12px',
-            justifyContent: 'center',
-            flexWrap: 'wrap',
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              resetError();
-              if (typeof window !== 'undefined') {
-                window.location.reload();
-              }
-            }}
-            style={{
-              border: 'none',
-              borderRadius: '999px',
-              background: '#cc0033',
-              color: '#ffffff',
-              padding: '12px 18px',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            Обновить страницу
-          </button>
-
-          <a
-            href={homeHref}
-            style={{
-              borderRadius: '999px',
-              border: '1px solid #d1d5db',
-              color: '#111827',
-              padding: '12px 18px',
-              fontWeight: 700,
-              textDecoration: 'none',
-            }}
-          >
-            На главную
-          </a>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -632,6 +560,7 @@ export default function MyApp({ Component, pageProps }) {
           key={pageProps?.data1?.city || 'standalone'}
           {...pageProps}
         />
+        <ProductModal />
       </ClientMetricaProvider>
       <RecommendationToast />
     </>
@@ -641,7 +570,13 @@ export default function MyApp({ Component, pageProps }) {
     <ThemeProvider theme={theme}>
       <Sentry.ErrorBoundary
         fallback={({ resetError }) => (
-          <AppErrorFallback city={city} resetError={resetError} />
+          <AppErrorFallback
+            city={city}
+            resetError={() => {
+              resetError();
+              window.location.reload();
+            }}
+          />
         )}
         beforeCapture={(scope) => {
           scope.setTag('surface', 'app-root');

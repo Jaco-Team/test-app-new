@@ -216,7 +216,8 @@
   }
 }
 
-#modalCardItemMobile {
+#modalCardItemMobile,
+#modalCardItemMobileRoll {
   & .MuiDrawer-paper {
     max-height: calc(100% - $MyScale200_mobile);
     border-radius: $MyScale80_mobile $MyScale80_mobile 0 0;
@@ -884,7 +885,7 @@
 
             & .SetItem {
               display: flex;
-              height: $MyScale360_mobile;
+              min-height: $MyScale360_mobile;
               margin-bottom: $MyScale10_mobile;
 
               & .ImgSet {
@@ -916,9 +917,9 @@
                 flex-direction: column;
                 justify-content: flex-start;
 
-                & span:first-child {
+                & > .ItemName {
                   width: 100%;
-                  height: $MyScale100_mobile;
+                  min-height: $MyScale100_mobile;
                   display: flex;
                   align-items: center;
                   @include font44_500();
@@ -955,18 +956,12 @@
                   }
                 }
 
-                & span:last-child {
+                & > .ItemDesk {
                   width: 100%;
-                  height: $MyScale120_mobile;
-                  display: flex;
-                  align-items: center;
+                  min-height: $MyScale120_mobile;
                   @include font35_400();
                   color: rgba(0, 0, 0, 0.6) !important;
-                  -webkit-line-clamp: 5;
-                  display: -webkit-box;
-                  -webkit-box-orient: vertical;
-                  overflow: hidden;
-                  line-height: $MyScale40_mobile;
+                  line-height: max(1.15em, $MyScale40_mobile);
                 }
               }
             }

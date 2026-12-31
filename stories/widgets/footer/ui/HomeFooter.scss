@@ -1,56 +1,10 @@
 @use 'sass:meta';
-@use '../../../shared/global' as *;
-@use '../../../../styles/settings' as site;
 
+// В Next.js эти же стили загружаются в pages/_app.js.
 .home-footer {
-  display: contents;
   --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font: 400 16px/normal var(--inter-font);
 
-  button { @include reset-button; @include interactive-control; }
-  a:focus-visible, button:focus-visible { @include focus-ring($ColorMain); }
-
   @include meta.load-css('../../../../styles/footer/footerPC');
   @include meta.load-css('../../../../styles/footer/footerMobile');
-
-  // Размеры из inline-стилей modules/footer. Уведомление о cookie управляется страницей.
-  .footerPC {
-    min-height: calc(1250 / 2770 * 100vw);
-    margin-top: site.$MyScale50;
-    .ContainerPCFooter { width: calc(2500 / 2770 * 100vw); }
-
-    @include tablet-only {
-      min-height: site.tablet-vw(992.8);
-      .ContainerPCFooter { width: calc(100% - #{site.tablet-home-side-total()}); }
-    }
-  }
-
-  .ArrowPC, .containerArrowBasket { z-index: 4 !important; }
-  .containerArrowBasket {
-    bottom: var(--home-arrow-offset, 37.094017vw);
-    width: 10.25641vw;
-    left: 86.324786vw;
-    &:has(.BasketFooterMobile) {
-      width: 64.529914529915vw;
-      left: 32.051282051282vw;
-    }
-  }
-
-  .footerMobile {
-    min-height: 165.299145vw;
-    .ContainerMobileFooter {
-      margin-bottom: 13.675213675214vw !important;
-      .row {
-        margin-bottom: site.$MyScale140_mobile;
-        .column:first-child {
-          box-sizing: content-box;
-          margin-right: site.$MyScale35_mobile;
-          padding-left: site.$MyScale10_mobile;
-          width: 36.752136752137vw;
-        }
-        .column a:last-child { margin-bottom: 0; }
-      }
-      .row + .row { margin-bottom: site.$MyScale20_mobile; }
-    }
-  }
 }

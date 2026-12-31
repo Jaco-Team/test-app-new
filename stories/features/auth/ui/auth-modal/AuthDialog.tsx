@@ -4,7 +4,7 @@ import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
 import { Check, CheckAuthMobile, EyeHide_modalOrder, EyeShow_modalOrder, IconClose } from '@/ui/Icons';
 import { SwitchAuthPC, SwitchAuthMobile } from '@/ui/MySwitch';
-import MyTextInput, { FormattedInputs } from '@/ui/MyTextInput';
+import MyTextInput, { FormattedInputs } from '@stories/shared/ui/text-input/MyTextInput';
 import type { AuthIntent } from '../../model/authDemo';
 import { useAuthForm, type AuthFormProps } from '../../model/useAuthForm';
 import { AuthCodeStep, AuthDelivery } from './AuthDelivery';

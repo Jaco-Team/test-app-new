@@ -39,6 +39,8 @@ export default memo(function HeaderLogo({ city, activePage, mobile = false }) {
     return (
       <ScrollLink
         className={className}
+        href={'/' + city}
+        aria-label="Жако — к началу страницы"
         to={mobile ? 'BannerMobile' : 'BannerPC'}
         isDynamic
         smooth={false}
@@ -50,7 +52,7 @@ export default memo(function HeaderLogo({ city, activePage, mobile = false }) {
   }
 
   return (
-    <Link href={'/' + city} className={className}>
+    <Link href={'/' + city} className={className} aria-label="Жако — на главную">
       {logo}
     </Link>
   );

@@ -12,15 +12,11 @@
   color: #000;
   font: 400 16px/normal var(--inter-font);
   letter-spacing: normal;
-  overflow-wrap: anywhere;
 
   // На сайте расстояние между текстом и оглавлением задаёт spacing у Grid.
   .aboutPagePCWrap { column-gap: var(--Grid-columnSpacing); }
 
   .PAGEabout {
-    min-width: 0;
-    img { width: 100%; height: auto; }
-    section { scroll-margin-top: max(65px, var(--home-header-height, 0px)); }
     // В приложении эти правила для галереи приходят из общего bannersPC.scss.
     .swiper {
       width: 100%;
@@ -29,29 +25,7 @@
       @include tablet { margin-top: site.tablet-vw(128); }
     }
     .swiper-scrollbar { display: none; }
-    .about-page__caption { text-align: center; }
-    .swiper .about-page__caption { font-weight: 300; }
-    .about-page__autoplay {
-      @include reset-button;
-      cursor: pointer;
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      z-index: 1;
-      color: $ColorMain;
-      background: white;
-      padding: 8px;
-      border-radius: 12px;
-      @media (hover: hover) {
-        &:not(:focus-visible):not(:hover) { clip-path: inset(50%); }
-      }
-    }
-    .about-gallery { position: relative; }
-    .about-gallery:hover .about-page__autoplay { clip-path: none; }
-    .arrow { width: fit-content; }
   }
-
-  :focus-visible { @include focus-ring($ColorMain); }
 
   @include mobile {
     .PAGEabout {

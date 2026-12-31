@@ -1,10 +1,8 @@
 import { useEffect, useId, useState } from 'react';
-import { Dialog, DialogContent, LinearProgress } from '@mui/material';
-import { CloseButton } from '../button/SiteButton';
+import { Dialog, DialogContent, LinearProgress } from '@/ui/PageMaterial';
+import { CloseButton } from '../button/CloseButton';
 import { useHomeMobileLayout } from '@/utils/useHomeMobileLayout';
-import './ModalAlert.scss';
 
-// Уведомление modules/header/alert.js. В Storybook время до закрытия фиксировано.
 export function ModalAlert({ message, success = false, paused = false, onClose }: {
   message: string;
   success?: boolean;

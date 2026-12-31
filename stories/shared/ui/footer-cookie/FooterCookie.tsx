@@ -1,19 +1,20 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-import './FooterCookie.scss';
+import styles from './FooterCookie.module.scss';
 
 interface FooterCookieProps {
   cityName: string;
+  onAccept?: () => void;
   onPolicy?: () => void;
 }
 
-export function FooterCookie({ cityName, onPolicy }: FooterCookieProps) {
+export function FooterCookie({ cityName, onPolicy, onAccept }: FooterCookieProps) {
   const [accepted, setAccepted] = useState(false);
   if (accepted) return null;
 
   return (
-    <div className="FooterLegal">
+    <div className={`FooterLegal ${styles.notice}`}>
       <div className="containerLegal">
         <div className="text">
           <p>
@@ -25,7 +26,7 @@ export function FooterCookie({ cityName, onPolicy }: FooterCookieProps) {
             на размещение файлов «Cookie» и обработку данных метрических систем.
           </p>
         </div>
-        <button className="buttonAccept" type="button" onClick={() => setAccepted(true)}>
+        <button className="buttonAccept" type="button" onClick={() => { setAccepted(true); onAccept?.(); }}>
           <span>Согласен</span>
         </button>
       </div>

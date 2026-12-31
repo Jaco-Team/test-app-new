@@ -1,3 +1,4 @@
+import { CheckoutMenu } from '@stories/features/checkout/ui/home-fields/CheckoutMenu';
 import { useState, useEffect } from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { BREAKPOINTS } from '@/utils/breakpoints';
@@ -92,7 +93,7 @@ export default function CartMenuMobile({ cityName }) {
     typeOrder,
     userId: userInfo?.id,
   });
-  const visibleList = nameList === 'pay' ? paymentOptions : list;
+  const typePay = useCartStore((state) => state.typePay);
 
   useEffect(() => {
     if (!mobile && openMenuCart && nameList === 'pay') {
@@ -185,10 +186,25 @@ export default function CartMenuMobile({ cityName }) {
     }
   }, [addrList, nameList, thisCity]);
 
+  if (nameList === 'pay') {
+    if (!mobile || !openMenuCart) return null;
+    return (
+      <CheckoutMenu
+        mobile
+        className={roboto.variable}
+        field="payment"
+        options={paymentOptions.map((item) => ({ name: item.id, label: paymentLabel(item) }))}
+        selected={typePay?.id}
+        onSelect={(id) => chooseMenuItem(paymentOptions.find((item) => item.id === id))}
+        onClose={() => setActiveMenuCart(false, null)}
+      />
+    );
+  }
+
   return (
     <SwipeableDrawer
       anchor={'bottom'}
-      open={openMenuCart && (nameList !== 'pay' || mobile)}
+      open={openMenuCart}
       onClose={() => setActiveMenuCart(false, null)}
       onOpen={() => setActiveMenuCart(true, null)}
       id="cartMenuMobile"
@@ -214,11 +230,9 @@ export default function CartMenuMobile({ cityName }) {
                 ? 'Дата и время'
                 : nameList === 'addr'
                   ? 'Выберите адрес'
-                  : nameList === 'pay'
-                    ? 'Способ оплаты'
-                    : nameList === 'message'
-                      ? 'Сообщение курьеру'
-                      : ''}
+                  : nameList === 'message'
+                    ? 'Сообщение курьеру'
+                    : ''}
           </Typography>
         </div>
 
@@ -231,7 +245,7 @@ export default function CartMenuMobile({ cityName }) {
           </div>
         ) : nameList !== 'message' ? (
           <List>
-            {(visibleList ?? []).map((item, idx, arr) => {
+            {(list ?? []).map((item, idx, arr) => {
               const isLast = idx === (arr?.length ?? 0) - 1;
 
               return (
@@ -262,9 +276,7 @@ export default function CartMenuMobile({ cityName }) {
                                 {item.addr_name + ', '}
                               </span>
                             ) : null}
-                            {nameList === 'pay'
-                              ? paymentLabel(item)
-                              : item?.name}
+                            {item?.name}
                           </span>
                           {nameList === 'addr' && parseInt(item?.is_main) ? (
                             <span className="circle">

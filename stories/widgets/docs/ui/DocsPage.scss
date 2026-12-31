@@ -22,13 +22,6 @@
   // Витрина отрисовывает подвал снаружи, на сайте он входит в min-height.
   .companyDetailsTabletPage { min-height: 0; }
 
-  .document-content {
-    overflow-wrap: anywhere;
-
-    img { max-width: 100%; }
-  }
-
-  .pageDocumentMobile { display: flex; }
   .linkDocumentMobile { box-sizing: content-box; }
 
   @media (min-width: 668px) {
@@ -48,38 +41,6 @@
           svg { width: 10px; height: 18px; margin-right: 14px; }
         }
       }
-    }
-  }
-
-  .pageTextPCWrap .download {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-transform: lowercase;
-    text-decoration: none;
-    padding: 0;
-    background-color: #dd1a32;
-    border-radius: 1.44404vw;
-    width: 12.2166vw;
-    height: 2.88809vw;
-    margin-left: 3.5vw;
-
-    .download_text { color: #fff; font-size: 1.08303vw; }
-
-    @media (min-width: 668px) and (max-width: 990px) {
-      border-radius: 2.04545vw;
-      width: 17.2969vw;
-      height: 4.09091vw;
-      margin-left: 4.95455vw;
-      .download_text { font-size: 2.04545vw; }
-    }
-
-    @media (max-width: 667px) {
-      width: 55.5556vw;
-      height: 10.2564vw;
-      border-radius: 5.12821vw;
-      margin: 8.54701vw auto 29.0598vw;
-      .download_text { font-size: 4.2735vw; }
     }
   }
 }

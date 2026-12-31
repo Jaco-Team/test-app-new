@@ -1,18 +1,15 @@
 import { useId, useLayoutEffect, useState } from 'react';
-import { Button, Menu, MenuItem, Typography } from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import { cities } from '../model/locations';
-import './CityDropdown.scss';
+import { Button, KeyboardArrowDownIcon, KeyboardArrowUpIcon, Menu, MenuItem, Typography } from '@/ui/PageMaterial';
 
 interface CityDropdownProps {
   city: string;
+  cities: string[];
   label?: string;
   className: string;
   onSelect: (name: string) => void;
 }
 
-export function CityDropdown({ city, label = city, className, onSelect }: CityDropdownProps) {
+export function CityDropdown({ city, cities, label = city, className, onSelect }: CityDropdownProps) {
   const listId = useId();
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const [width, setWidth] = useState<number>();

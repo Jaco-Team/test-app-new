@@ -1,0 +1,21 @@
+@use '../../../../styles/header/modalSelect';
+@use '../../../shared/global' as *;
+
+.story-select-address {
+  --inter-font: 'Roboto', Arial, sans-serif;
+  &#modalSelectMobile .MuiDrawer-paper {
+    height: min(85vw, 90svh);
+    max-height: 90svh;
+  }
+  &.modalSelectPC .MuiDialog-paper {
+    height: min(360px, 85svh);
+    .MuiDialogContent-root { overflow-y: auto; padding: 24px; }
+    .container li { margin-bottom: 0; min-height: 42px; }
+  }
+  button.Line {
+    @include reset-button;
+    @include interactive-control;
+    &::before { content: ''; display: block; height: 32px; transform: translateY(-45%); }
+  }
+  :is(button, [role='button']):focus-visible { @include focus-ring($ColorMain); }
+}

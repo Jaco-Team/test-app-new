@@ -1,0 +1,9 @@
+@use 'sass:meta';
+
+// Слайдер и диалог используют одни и те же стили. MUI монтирует диалог в body.
+@scope (.home-banners, body:has(> .home-promo-modal)) {
+  @include meta.load-css('../../../../../styles/home/bannersPC');
+  @include meta.load-css('../../../../../styles/home/bannersMobile');
+}
+
+@include meta.load-css('./PromoModal');

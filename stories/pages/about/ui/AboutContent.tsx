@@ -1,47 +1,51 @@
 import { useEffect, useId, useState } from 'react';
-import { Grid, Typography, useMediaQuery } from '@mui/material';
+import { Grid, Typography, useMediaQuery } from '@/ui/PageMaterial';
+import Link from 'next/link';
 import { ArrowLeftMobile } from '@/ui/Icons';
 import { observeScrollSections } from '@/utils/sectionScrollSpy';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
 import { AboutIntro } from '@stories/widgets/about/ui/AboutIntro';
 import { aboutSections } from '@stories/widgets/about/ui/AboutSections';
-import './AboutPagePC.scss';
+import styles from './AboutContent.module.scss';
 
 interface AboutContentProps {
   city: string;
   onDocuments?: () => void;
   title?: string;
   showScrollTop?: boolean;
+  sectionPrefix?: string;
 }
 
-export function AboutContent({ city, onDocuments, title = 'О нас', showScrollTop }: AboutContentProps) {
-  const prefix = useId();
-  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, { noSsr: true });
-  const [active, setActive] = useState('');
-  const cityPath = city === 'Самара' ? 'samara' : 'togliatti';
+export function AboutContent({ city, onDocuments, title, showScrollTop, sectionPrefix }: AboutContentProps) {
+  const pageId = useId();
+  // На сайте сохраняем публичные якоря #tag1–#tag8. В историях несколько экземпляров могут быть рядом.
+  const prefix = sectionPrefix ?? `${pageId}-`;
+  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`);
+  const [active, setActive] = useState(prefix + aboutSections[0].id);
+  const cityPath = city === 'Самара' ? 'samara' : city === 'Тольятти' ? 'togliatti' : city;
   useEffect(() => {
     if (mobile) return;
-    return observeScrollSections(aboutSections.map(({ id }) => `${prefix}-${id}`), setActive);
+    return observeScrollSections(aboutSections.map(({ id }) => prefix + id), setActive);
   }, [mobile, prefix]);
 
   return (
-    <main className="story-about" id={prefix}>
+    <main className={`story-about ${styles.content}`} id={pageId}>
       <Grid container spacing={3} className="aboutPagePCWrap" style={{ width: '100%', margin: 0 }}>
         <Grid className="PAGEabout" style={{ paddingBottom: 15 }}>
           <Grid size={12} className="about">
             {mobile && (
-              <a
+              <Link
                 href={`/${cityPath}/document`} className="arrow" aria-label="Назад к документам"
                 onClick={onDocuments && ((event) => { event.preventDefault(); onDocuments(); })}
               >
                 <ArrowLeftMobile aria-hidden="true" />
-              </a>
+              </Link>
             )}
-            <Typography variant="h1">{title}</Typography>
+            <Typography variant="h1">{title?.trim() || 'О нас'}</Typography>
             <AboutIntro />
           </Grid>
           {aboutSections.map(({ id, title, Content }) => (
-            <Grid key={id} size={12} component="section" id={`${prefix}-${id}`} tabIndex={-1}>
+            <Grid key={id} size={12} component="section" id={prefix + id} tabIndex={-1}>
               <Typography variant="h2">{title}</Typography>
               <Content />
             </Grid>
@@ -52,7 +56,7 @@ export function AboutContent({ city, onDocuments, title = 'О нас', showScrol
                 Мы искренне надеемся, что наше знакомство перерастёт в крепкую дружбу. С Жако — всегда легко!
               </strong>
             </p>
-            {showScrollTop && <a href={`#${prefix}`}>Наверх ↑</a>}
+            {showScrollTop && <a href={`#${pageId}`}>Наверх ↑</a>}
           </Grid>
         </Grid>
         {!mobile && (
@@ -61,7 +65,7 @@ export function AboutContent({ city, onDocuments, title = 'О нас', showScrol
               <span>О компании</span>
               <ul>
                 {aboutSections.map(({ id, title }) => {
-                  const target = `${prefix}-${id}`;
+                  const target = prefix + id;
                   return (
                     <li key={id}>
                       <a

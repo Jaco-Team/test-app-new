@@ -1,8 +1,9 @@
+import { addressSuggestions } from '@stories/features/contacts/ui/map-search/addresses';
 import { useState, type ComponentProps } from 'react';
 import { useHomeMobileLayout } from '@/utils/useHomeMobileLayout';
 import { CatalogPage, CatalogSection, Specimen } from '@stories/shared/lib/storybook/catalog/Catalog';
 import { MapSearch } from '@stories/features/contacts/ui/map-search/MapSearch';
-import { ContactsContent } from '@stories/pages/contacts/ui/ContactsContent';
+import { ContactsPage } from '@stories/pages/contacts/ui/ContactsPage';
 import './ContactSearchSamples.scss';
 
 type Example = { title: string; initial?: ComponentProps<typeof MapSearch>['initial'] };
@@ -19,7 +20,8 @@ function Sample({ title, initial }: Example) {
   const [address, setAddress] = useState('');
   return <Specimen title={title} code="MapSearch">
     <div className="store-contacts">
-      <MapSearch city="Тольятти" initial={initial} onResult={result => setAddress(result?.addr ?? '')} />
+      <MapSearch suggest={query => addressSuggestions('Тольятти', query)} initial={initial}
+        initialOptions={initial?.state === 'suggestions' ? addressSuggestions('Тольятти', initial.value) : []} onResult={result => setAddress(result?.addr ?? '')} />
     </div>
     {address && <span role="status">Найдено · {address}</span>}
   </Specimen>;
@@ -37,7 +39,7 @@ export function ContactSearchSamples() {
         </div>
       </CatalogSection>}
       <CatalogSection title="На карте" description="Тольятти и Самара · тестовый список адресов">
-        <div className="ds-contact-map"><ContactsContent city="Тольятти" /></div>
+        <div className="ds-contact-map"><ContactsPage city="Тольятти" /></div>
       </CatalogSection>
     </CatalogPage>
   );

@@ -23,7 +23,7 @@ export default defineConfig({
       }
     },
   }],
-  resolve: { alias: { '@': root } },
+  resolve: { alias: { '@': root, '@stories': root + 'stories' } },
   test: {
     environment: 'node',
     include: ['tests/seo/*.test.js'],

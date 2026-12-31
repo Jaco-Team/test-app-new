@@ -1,0 +1,79 @@
+:where(.store-contacts, body:has(> .ContactsModalChoose)) {
+  .Contact_ .Contact { box-sizing: content-box; }
+  .ContactsMobile .ContactPoint, .ContactsMobile .ContactsPhone { box-sizing: content-box; }
+
+  // На сайте поля наследуют content-box, а кнопки включают отступы в заданную ширину.
+  .contactsMapSearch, .contactsMapSearchRow, .contactsMapSearchSuggest, .contactsMapSearchMessage {
+    box-sizing: content-box;
+  }
+  .contactsMapSearch button { box-sizing: border-box; }
+  .ContactsMobile .ContactPoint, .ContactsModalChoose button {
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+  .ContactsModalChoose button { border: 0; }
+  .ContactsPhone { text-decoration: none; }
+
+  .zone-toggle {
+    box-sizing: border-box;
+    appearance: none;
+    cursor: pointer;
+    width: 4.3322vw;
+    height: 2.16606vw;
+    padding: .180505415vw;
+    margin: 0 16px 0 0;
+    border-radius: 2vw;
+    background-color: #dd1a324d;
+
+    &::before {
+      content: '';
+      display: block;
+      width: 1.80505415vw;
+      height: 100%;
+      background: white;
+      border-radius: 50%;
+      transition: transform .3s;
+    }
+    &:checked { background-color: #57dc35; }
+    &:checked::before { transform: translateX(2.16606vw); }
+
+    @media (max-width: 667px) {
+      width: 12.820512820513vw;
+      height: 7.6923076923077vw;
+      border-radius: 3.8461538461538vw;
+      padding: .42735042735043vw;
+      margin: 0;
+      &::before { width: 6.83760684vw; }
+      &:checked::before { transform: translateX(5.1282051282051vw); }
+    }
+  }
+}
+
+.store-contacts .Contact_ .Contact .listAddrPoint ul > div > div { height: auto; }
+.store-contacts .ContactsMobile .ContactPoint {
+  .spanContainer {
+    min-width: 0;
+    span:first-child { flex: none; }
+    span:last-child {
+      display: block;
+      height: auto;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+  }
+  .svgContainer { flex: none; }
+}
+
+.ContactsModalChoose .MuiDialog-container .MuiDialog-paper .MuiDialogContent-root ul li {
+  height: auto;
+  min-height: 13.93vw;
+  .containerDiv {
+    height: auto;
+    min-height: inherit;
+    padding-block: 2vw;
+    text-align: left;
+    .spanLast { flex: none; max-width: 30%; }
+  }
+}

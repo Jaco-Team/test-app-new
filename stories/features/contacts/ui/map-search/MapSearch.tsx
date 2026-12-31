@@ -1,54 +1,76 @@
 import { useEffect, useRef, useState } from 'react';
 import { parseAddressInput } from '@/utils/streetAddress';
-import { addressSuggestions, type AddressSuggestion, type MapResult } from './addresses';
+import type { AddressSuggestion, MapResult, Suggest } from '@stories/entities/contacts/model/contacts';
 
 const incomplete = 'Укажите улицу и номер дома';
 const notFound = 'Адрес не найден, или указан не точно';
 
 interface MapSearchProps {
-  city: string;
+  suggest: Suggest;
+  initialOptions?: AddressSuggestion[];
   onResult: (result?: MapResult) => void;
   initial?: { value: string; state: 'suggestions' | 'filled' | 'loading' | 'incomplete' | 'not-found' };
 }
 
-export function MapSearch({ city, onResult, initial }: MapSearchProps) {
+export function MapSearch({ suggest, onResult, initial, initialOptions = [] }: MapSearchProps) {
   const [query, setQuery] = useState(initial?.value ?? '');
-  const [options, setOptions] = useState<AddressSuggestion[]>(() =>
-    initial?.state === 'suggestions' ? addressSuggestions(city, initial.value) : []);
+  const [options, setOptions] = useState(initialOptions);
   const [selected, setSelected] = useState<AddressSuggestion>();
   const [error, setError] = useState(initial?.state === 'incomplete' ? incomplete : initial?.state === 'not-found' ? notFound : '');
   const [busy, setBusy] = useState(initial?.state === 'loading');
   const pending = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(pending.current), []);
+  const request = useRef(0);
+
+  function cancel() {
+    window.clearTimeout(pending.current);
+    request.current++;
+  }
+  useEffect(() => cancel, []);
 
   function update(text: string) {
-    window.clearTimeout(pending.current);
+    cancel();
     setBusy(false);
     setQuery(text);
     setError('');
     setSelected(undefined);
     setOptions([]);
     if (text.trim().length >= 2) {
-      pending.current = window.setTimeout(() => setOptions(addressSuggestions(city, text)), 300);
+      const id = request.current;
+      pending.current = window.setTimeout(async () => {
+        try {
+          const values = await suggest(text.trim());
+          if (id === request.current) setOptions(values);
+        } catch {
+          if (id === request.current) setError('Не удалось загрузить подсказки');
+        }
+      }, 300);
     }
   }
 
-  function search(option?: AddressSuggestion) {
-    if (!query.trim()) return;
-    window.clearTimeout(pending.current);
+  async function search(option?: AddressSuggestion) {
+    const text = query.trim();
+    if (!text) return;
+    cancel();
+    const id = request.current;
     setOptions([]);
-    if (option ? !option.result : !parseAddressInput(query)) {
-      setBusy(false);
-      setError(incomplete);
-      return;
-    }
     setError('');
     setBusy(true);
-    pending.current = window.setTimeout(() => {
-      setBusy(false);
-      if (option?.result) onResult(option.result);
-      else setError(notFound);
-    }, 350);
+    try {
+      const candidate = option ?? (text.length >= 2 ? (await suggest(text))[0] : undefined);
+      if (id !== request.current) return;
+      if (!candidate?.resolve) {
+        setError(!candidate && parseAddressInput(text) ? notFound : incomplete);
+        return;
+      }
+      const result = await candidate.resolve();
+      if (id !== request.current) return;
+      if (typeof result === 'string') setError(result || notFound);
+      else onResult(result);
+    } catch {
+      if (id === request.current) setError('Не удалось проверить адрес. Попробуйте ещё раз.');
+    } finally {
+      if (id === request.current) setBusy(false);
+    }
   }
 
   function select(option: AddressSuggestion) {
@@ -60,10 +82,10 @@ export function MapSearch({ city, onResult, initial }: MapSearchProps) {
   return (
     <form className="contactsMapSearch" onSubmit={event => {
       event.preventDefault();
-      if (!busy) search(selected ?? options[0] ?? addressSuggestions(city, query)[0]);
+      if (!busy) search(selected ?? options[0]);
     }} onKeyDown={event => {
       if (event.key !== 'Escape') return;
-      if (!busy) window.clearTimeout(pending.current);
+      if (!busy) cancel();
       setOptions([]);
     }}>
       <div className="contactsMapSearchRow">
@@ -77,8 +99,8 @@ export function MapSearch({ city, onResult, initial }: MapSearchProps) {
       </div>
       {options.length > 0 && (
         <div className="contactsMapSearchSuggest">
-          {options.map(option => (
-            <button type="button" key={option.name} onClick={() => select(option)}>
+          {options.map((option, index) => (
+            <button type="button" key={option.name + index} onClick={() => select(option)}>
               <strong>{option.name}</strong><span>{option.title}</span>
             </button>
           ))}

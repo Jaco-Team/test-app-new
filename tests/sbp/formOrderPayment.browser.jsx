@@ -4,6 +4,8 @@ import { getByRole, queryByRole, within } from '@testing-library/dom';
 import { page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FormOrder from '@/modules/cartForm/formOrder';
+import CartMenuMobile from '@/modules/cart/cartMenuMobile';
+import MailForm from '@/modules/cart/mailForm';
 
 const fixture = vi.hoisted(() => ({
   buyer: 1,
@@ -11,6 +13,8 @@ const fixture = vi.hoisted(() => ({
   cart: {},
   auth: 'auth',
   select: vi.fn(),
+  setUser: vi.fn(),
+  updateUser: vi.fn(),
   log: vi.fn(),
   requestAuth: vi.fn(),
 }));
@@ -30,6 +34,8 @@ vi.mock('@/components/store.js', () => ({
   useProfileStore: (select) =>
     select({
       userInfo: { id: fixture.buyer, mail: fixture.mail },
+      setUser: fixture.setUser,
+      updateUser: fixture.updateUser,
       getUserInfo: vi.fn(),
     }),
 }));
@@ -46,6 +52,8 @@ vi.mock('@/modules/recommendations/cartRecommendations', () => ({
 vi.mock('@/modules/recommendations/recommendationMobileList', () => ({
   default: () => null,
 }));
+vi.mock('@/modules/profile/address/modalAddressMobile', () => ({ default: () => null }));
+vi.mock('@/modules/profile/address/modalGetAddressMobile', () => ({ default: () => null }));
 vi.mock('@/ui/Font.js', () => ({ roboto: { variable: '' } }));
 vi.mock('@/ui/MyTextInput', () => ({ default: () => null }));
 vi.mock('@/ui/MySwitch.js', () => ({
@@ -60,6 +68,7 @@ vi.mock('@/ui/Icons.js', () => ({
   PointBasketModalPC: () => null,
   TimeBasketModalPC: () => null,
   CardBasketModalPC: () => null,
+  IconClose: () => null,
   MessageBasketModalPC: () => null,
 }));
 
@@ -230,4 +239,47 @@ it('после поворота не открывает меню повторн�
       name: 'СБП · через приложение банка',
     })
   ).toBeTruthy();
+});
+
+it('на телефоне выбор способа оплаты передаёт вариант из списка доступных способов и закрывает список', async () => {
+  await page.viewport(375, 812);
+  const close = vi.fn();
+  Object.assign(fixture.cart, { openMenuCart: true, nameList: 'pay', setActiveMenuCart: close });
+  await act(async () => root.render(<CartMenuMobile cityName="samara" />));
+  const sheet = within(getByRole(document.body, 'dialog', { name: 'Способ оплаты' }));
+  await act(async () => sheet.getByRole('button', { name: /СБП/ }).click());
+  expect(fixture.select).toHaveBeenCalledWith({ id: 'sbp', name: 'СБП на сайте' });
+  expect(close).toHaveBeenCalledWith(false, null);
+});
+
+function enterValue(input, value) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+it.each([375, 768, 1280])('почта для чека на ширине %s проверяется перед сохранением для текущего города', async (width) => {
+  await page.viewport(width, 900);
+  fixture.mail = 'invalid@';
+  Object.assign(fixture.cart, { openMailForm: true, setMailForm: vi.fn() });
+  await act(async () => root.render(<MailForm cityName="samara" />));
+  const form = within(getByRole(document.body, 'dialog', { name: 'Введите электронную почту' }));
+  const input = form.getByRole('textbox', { name: 'Электронная почта' });
+  const button = form.getByRole('button', { name: 'Сохранить' });
+  await act(async () => button.click());
+  expect(form.getByRole('alert').textContent).toContain('Введите корректный email');
+  expect(fixture.updateUser).not.toHaveBeenCalled();
+  await act(async () => enterValue(input, 'receipt@example.org'));
+  await act(async () => button.click());
+  expect(fixture.setUser).toHaveBeenCalledWith({ id: fixture.buyer, mail: 'receipt@example.org' });
+  expect(fixture.updateUser).toHaveBeenCalledWith('profile', 'samara', 'test-token');
+  expect(fixture.cart.setMailForm).toHaveBeenCalledWith(false);
+});
+
+it.each([375, 768, 1280])('для оплаты наличными поле сдачи на ширине %s передаёт только сумму', async (width) => {
+  await page.viewport(width, 900);
+  Object.assign(fixture.cart, { typePay: { id: 'cash', name: 'Наличными курьеру' }, setSdacha: vi.fn() });
+  await act(async () => root.render(<FormOrder cityName="samara" />));
+  const input = getByRole(host, 'textbox', { name: 'Сдача с суммы' });
+  await act(async () => enterValue(input, '02 000 ₽'));
+  expect(fixture.cart.setSdacha).toHaveBeenCalledWith('2000');
 });

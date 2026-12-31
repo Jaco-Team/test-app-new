@@ -4,6 +4,6 @@ import data from './locations.json';
 export const cities = ['Тольятти', 'Самара'];
 export const cityName = (city: string) => ['samara', 'Самара'].includes(city) ? 'Самара' : 'Тольятти';
 export const locations = (city: string) => cityName(city) === 'Самара' ? data.samara : data.togliatti;
-export type Cafe = typeof data.togliatti.points[number];
+export type { Cafe } from './contacts';
 
 export type MapScenario = 'default' | 'pending' | 'denied' | 'empty' | 'error' | 'long-list';

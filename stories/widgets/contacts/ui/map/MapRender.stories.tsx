@@ -1,13 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import type { Cafe } from '@stories/entities/contacts/model/locations';
+import { locations, type Cafe } from '@stories/entities/contacts/model/locations';
 import '@stories/features/contacts/ui/contacts-menu/MenuContacts.scss';
+import { demoMap } from './model/demo';
 import { MapRender } from './MapRender';
 
 function MapPreview({ city, showZones }: { city: string; showZones: boolean }) {
   const [selected, select] = useState<Cafe>();
-  return <div className="store-contacts"><MapRender city={city} selected={selected} showZones={showZones} onSelect={select} /></div>;
+  const { points, center } = locations(city);
+  return <div className="store-contacts"><MapRender {...demoMap(city)} center={center} cafes={points}
+    onLocationError={() => {}} selected={selected} showZones={showZones} onSelect={select} /></div>;
 }
 
 const meta = {

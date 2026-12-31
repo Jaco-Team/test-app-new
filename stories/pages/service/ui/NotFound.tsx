@@ -1,33 +1,41 @@
-import './NotFound.scss';
+import type { ElementType } from 'react';
+import styles from './NotFound.module.scss';
 
-export function NotFound({ goBack, onHome }: { goBack: () => void; onHome: () => void }) {
+interface NotFoundProps {
+  goBack: () => void;
+  homeHref: string;
+  onHome?: () => void;
+  Link?: ElementType;
+}
+
+export function NotFound({ goBack, homeHref, onHome, Link = 'a' }: NotFoundProps) {
   return (
-    <div className="site-not-found">
-      <main className="wrap" role="main" aria-labelledby="notfound-title">
-        <div className="card">
-          <div className="code">404</div>
-          <h1 id="notfound-title">Страница не найдена</h1>
-          <p className="desc">
-            К сожалению, такой страницы нет. Проверьте адрес или воспользуйтесь
-            кнопками ниже.
-          </p>
+    <main className={styles.wrap} role="main" aria-labelledby="notfound-title">
+      <div className={styles.card}>
+        <div className={styles.code}>404</div>
+        <h1 id="notfound-title">Страница не найдена</h1>
+        <p className={styles.desc}>
+          К сожалению, такой страницы нет. Проверьте адрес или воспользуйтесь
+          кнопками ниже.
+        </p>
 
-          <div className="actions">
-            <button
-              className="notFoundButton notFoundButtonSecondary"
-              onClick={goBack}
-            >
-              ← Назад
-            </button>
-            <a
-              href="/togliatti" onClick={(event) => { event.preventDefault(); onHome(); }}
-              className="notFoundButton notFoundButtonPrimary"
-            >
-              На главную
-            </a>
-          </div>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={`${styles.notFoundButton} ${styles.notFoundButtonSecondary}`}
+            onClick={goBack}
+          >
+            ← Назад
+          </button>
+          <Link
+            href={homeHref}
+            onClick={onHome && ((event) => { event.preventDefault(); onHome(); })}
+            className={`${styles.notFoundButton} ${styles.notFoundButtonPrimary}`}
+          >
+            На главную
+          </Link>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

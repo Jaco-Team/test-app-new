@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { PromotionsContent } from '@stories/pages/promotions/ui/PromotionsContent';
 import { BannerList } from '@stories/widgets/home/ui/banner-list/BannerList';

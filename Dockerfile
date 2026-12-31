@@ -7,7 +7,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS dependencies
 ENV HUSKY=0
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --workspaces=false
 
 FROM base AS builder
 COPY --from=dependencies /app/node_modules ./node_modules

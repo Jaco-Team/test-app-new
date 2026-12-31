@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { expect, waitFor } from 'storybook/test';
-import type { Meta, StoryObj } from '@storybook/react';
+import { expect, fireEvent, waitFor } from 'storybook/test';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { CatalogPage, CatalogSection } from '@stories/shared/lib/storybook/catalog/Catalog';
 import { AboutCafeLooks } from '@stories/widgets/about/ui/AboutCafeLooks';
@@ -58,11 +58,19 @@ export const Gallery: Story = {
     <div className="PAGEabout"><section><AboutCafeLooks /></section></div>
   </div></div>,
   play: async ({ canvas, userEvent }) => {
-    const control = await canvas.findByRole('button', { name: /показ фото/ });
-    const text = control.textContent;
-    await userEvent.click(control);
-    await waitFor(() => expect(control.textContent).not.toBe(text));
-    await userEvent.click(control);
+    const gallery = await canvas.findByLabelText('Интерьеры кафе');
+    gallery.scrollIntoView({ block: 'center' });
+    await userEvent.hover(gallery);
+    await expect(canvas.queryByRole('button', { name: /показ фото/ })).toBeNull();
+    const currentSlide = () => gallery.querySelector('.swiper-slide-active img');
+    await waitFor(() => expect(currentSlide()).toBeVisible());
+    const first = currentSlide();
+    // Swiper читает числовой keyCode, который userEvent.keyboard не заполняет.
+    await fireEvent.keyDown(gallery, { key: 'ArrowRight', keyCode: 39 });
+    await waitFor(() => {
+      expect(currentSlide()).toBeVisible();
+      expect(currentSlide()).not.toBe(first);
+    });
   },
 };
 export const Expand: Story = {

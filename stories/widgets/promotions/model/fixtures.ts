@@ -4,20 +4,8 @@ import type { ProductItem } from '@stories/entities/product/ui/product-card/mode
 import togliatti from './promotions.togliatti.json';
 import samara from './promotions.samara.json';
 
-export interface Promotion {
-  id: string;
-  slug: string;
-  title: string;
-  img: string;
-  mobileImg: string;
-  text: string;
-  promoCode?: string;
-  info?:
-    | { promo_action: 1; name: string }
-    | { promo_action: 2; name: string; items_add: ProductItem[] }
-    | { promo_action: 3; name: string; items_on_price: ProductItem[] };
-  items: ProductItem[];
-}
+import type { Promotion } from './types';
+export type { Promotion } from './types';
 
 const files = import.meta.glob<string | { src: string }>(
   ['../../../shared/lib/storybook/assets/banners/*', '../../../shared/lib/storybook/assets/birthday*.jpg'],

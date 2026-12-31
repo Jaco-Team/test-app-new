@@ -1,6 +1,6 @@
 import { useId, useState, type ChangeEvent } from 'react';
 import { Button, FormHelperText, Stack, ThemeProvider, useTheme } from '@mui/material';
-import { FormattedInputs } from '@/ui/MyTextInput';
+import { FormattedInputs } from '@stories/shared/ui/text-input/MyTextInput';
 import MyRadioGroup from '@/ui/MyRadioGroup';
 import { CatalogSection, Specimen, SpecimenGrid } from '../../lib/storybook/catalog/Catalog';
 import { CommentField } from '../text-input/CommentField';
@@ -42,10 +42,10 @@ function Comment({ cancel = false, initial = '', limit = false }: { cancel?: boo
     setValue(next);
     setError('');
   }
-  return <Stack width="100%" gap={1}>
+  return <Stack sx={{ width: '100%', gap: 1 }}>
     <CommentField label={cancel ? 'Опишите причину отмены' : 'Сообщение курьеру'} value={value}
       error={!!error} helperText={error || value.length + ' из ' + max} onChange={change} />
-    <Stack direction="row" flexWrap="wrap">
+    <Stack direction="row" sx={{ flexWrap: 'wrap' }}>
       {cancel && <Button onClick={() => setError(value.trim() ? '' : 'Укажите причину отмены заказа')}>Проверить</Button>}
       <Button onClick={() => change('')}>Очистить</Button>
     </Stack>
@@ -55,7 +55,7 @@ function Comment({ cancel = false, initial = '', limit = false }: { cancel?: boo
 function RequiredChoice() {
   const [value, choose] = useState('');
   const [checked, check] = useState(true);
-  return <Stack width="100%">
+  return <Stack sx={{ width: '100%' }}>
     <MyRadioGroup name={useId()} label="Как получить заказ?" value={value}
       options={[{ value: 'delivery', label: 'Доставка' }, { value: 'pickup', label: 'Самовывоз' },
         { value: 'cafe', label: 'В кафе', disabled: true }]}

@@ -1,5 +1,5 @@
 import { useMediaQuery } from '@mui/material';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, within } from 'storybook/test';
 import { sampleProduct } from '@stories/entities/product/model/fixtures';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';

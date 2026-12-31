@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ProductItem } from '../../product-card/model/types';
 
 export type { RollItem } from '../../product-card/model/types';
@@ -17,3 +18,12 @@ export interface ProductModalProps extends ProductRelations {
   product: ProductItem;
   onQuantityChange: (value: number) => void;
 }
+
+export type ProductSection = 'start' | 'set' | 'value';
+
+export type RenderProductImage = (image: {
+  src: string;
+  alt: string;
+  role: 'hero' | 'thumbnail';
+  mobile: boolean;
+}) => ReactNode;

@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import dynamic from 'next/dynamic';
 import Head from 'next/head';
 
 import Footer from '@/components/footer.js';
+import Meta from '@/components/meta.js';
 import StructuredData from '@/components/structuredData';
 import {
   useCartStore,
@@ -10,13 +10,13 @@ import {
   useHeaderStoreNew,
 } from '@/components/store.js';
 import { roboto } from '@/ui/Font.js';
-
-const DynamicPage = dynamic(() => import('@/modules/pageText'));
+import PageText from '@/modules/pageText';
+import { reminder } from '@stories/widgets/docs/model/navigation';
 
 export default function CityTextPage({ data1, slug, presentation }) {
   const { city, cities, page, all_items, free_items, need_dop, links, schema } =
     data1;
-  const isHealthReminder = slug === 'pamiatka_po_sohraneniiu_zdorovia';
+  const isHealthReminder = slug === reminder;
 
   const [
     setAllItems,
@@ -79,13 +79,15 @@ export default function CityTextPage({ data1, slug, presentation }) {
           <link rel="stylesheet" href="/health-reminder/health-reminder.css" />
         </Head>
       )}
-      <DynamicPage
-        page={page}
-        showHealthReminderDownload={isHealthReminder}
-        classNamePC={presentation.classNamePC}
-        classNameMobile={presentation.classNameMobile}
-        cityName={city}
-      />
+      <Meta title={page?.title ?? ''} description={page?.description ?? ''}>
+        <PageText
+          page={page}
+          slug={slug}
+          presentation={presentation}
+          cityName={city}
+          links={links}
+        />
+      </Meta>
       <StructuredData data={schema} />
     </>
   );

@@ -1,6 +1,9 @@
 import { loadHeaderCategories } from '@/utils/serverHeaderCategories';
 import React, { useEffect } from 'react';
-import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import Meta from '@/components/meta';
+import { normalizeSitemap } from '@stories/pages/sitemap/model/normalizeSitemap';
+import { SitemapView } from '@stories/pages/sitemap/ui/SitemapView';
 
 import { roboto } from '@/ui/Font.js';
 import { api } from '@/components/api.js';
@@ -15,8 +18,6 @@ import Footer from '@/components/footer.js';
 import { normalizeCity } from '@/utils/normalizeCity';
 import { getCookie } from '@/utils/getCookie';
 
-const DynamicPage = dynamic(() => import('@/modules/sitemap/sitemap'));
-
 export default React.memo(function SiteMap(props) {
   const {
     city,
@@ -25,9 +26,7 @@ export default React.memo(function SiteMap(props) {
     free_items = [],
     need_dop = [],
     links = {},
-    sitemap_pages = [],
-    sitemap_category = [],
-    sitemap_promotions = [],
+    sitemap,
     page,
   } = props.data1 || {};
 
@@ -77,17 +76,13 @@ export default React.memo(function SiteMap(props) {
     getCartLocalStorage();
 
     setActivePage('sitemap');
-  }, []);
+  }, [city]);
 
   return (
     <div className={roboto.variable}>
-      <DynamicPage
-        page={page}
-        city={city}
-        sitemap_pages={sitemap_pages}
-        sitemap_category={sitemap_category}
-        sitemap_promotions={sitemap_promotions}
-      />
+      <Meta title={page?.title} description={page?.description} robots={page?.robots}>
+        <SitemapView city={city} title={page?.page_h} Link={Link} {...sitemap} />
+      </Meta>
 
       <Footer cityName={city} links={links} active_page={'sitemap'} />
     </div>
@@ -118,36 +113,22 @@ export async function getServerSideProps({ req, res, query }) {
     return { redirect: { destination: `/${city}`, permanent: false } };
   }
 
-  const sitemap = await api('home', {
-    type: 'get_sitemap',
-    city_id: city,
+  const [sitemap, promotions, footer, headerCategories] = await Promise.all([
+    api('home', { type: 'get_sitemap', city_id: city }),
+    api('home', { type: 'get_banners', city_id: city, token: null }),
+    api('contacts', { type: 'get_page_info', city_id: city, page: 'info' }),
+    loadHeaderCategories(city, data1.cats),
+  ]);
+
+  // В клиентский HTML передаём только названия и ссылки, без содержимого баннеров.
+  data1.sitemap = normalizeSitemap({
+    pages: sitemap?.pages,
+    category: sitemap?.category,
+    promotions: promotions?.banners,
   });
-
-  data1.sitemap_pages = Array.isArray(sitemap?.pages) ? sitemap.pages : [];
-  data1.sitemap_category = Array.isArray(sitemap?.category)
-    ? sitemap.category
-    : [];
-
-  const promotions = await api('home', {
-    type: 'get_banners',
-    city_id: city,
-    token: null,
-  });
-
-  data1.sitemap_promotions = Array.isArray(promotions?.banners)
-    ? promotions.banners
-    : [];
-
-  const footer = await api('contacts', {
-    type: 'get_page_info',
-    city_id: city,
-    page: 'info',
-  });
-
   data1.links = footer?.page || {};
   data1.city = city;
-
-  data1.headerCategories = await loadHeaderCategories(city, data1.cats);
+  data1.headerCategories = headerCategories;
 
   return { props: { data1 } };
 }

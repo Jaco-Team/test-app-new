@@ -1,9 +1,5 @@
 import FormOrder from '@/modules/cartForm/formOrder';
-import PayForm from '@/modules/cart/payForm';
-import DataTimePicker from '@/modules/cartForm/dataTimePicker';
-import ConfirmForm from '@/modules/cart/confirmForm';
-import MailForm from '@/modules/cart/mailForm';
-import DopsForm from '@/modules/cart/dopsForm';
+import CheckoutDialogs from './CheckoutDialogs';
 
 import { useCartStore } from '@/components/store.js';
 
@@ -16,7 +12,7 @@ import Backdrop from '@mui/material/Backdrop';
 import { roboto } from '@/ui/Font.js';
 import { IconClose } from '@/ui/Icons.js';
 
-export default function BasketModalPC() {
+export default function BasketModalPC({ cityName, isCartPage }) {
   const [setActiveModalBasket, openModalBasket] = useCartStore((state) => [state.setActiveModalBasket, state.openModalBasket]);
 
   return (
@@ -42,11 +38,7 @@ export default function BasketModalPC() {
         </DialogContent>
       </Dialog>
 
-      <MailForm />
-      <DopsForm />
-      <ConfirmForm />
-      <DataTimePicker />
-      <PayForm />
+      {!isCartPage && <CheckoutDialogs cityName={cityName} />}
     </>
   );
 }

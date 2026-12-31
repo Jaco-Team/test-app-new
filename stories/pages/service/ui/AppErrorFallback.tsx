@@ -1,12 +1,12 @@
-// Экран восстановления из pages/_app.js. Действия ограничены текущим canvas.
 export function AppErrorFallback({ city, resetError, onHome }: {
-  city?: string; resetError: () => void; onHome: () => void;
+  city?: string; resetError: () => void; onHome?: () => void;
 }) {
   const homeHref = city ? `/${city}` : '/';
 
   return (
     <div
       style={{
+        boxSizing: 'border-box',
         minHeight: '100vh',
         display: 'grid',
         placeItems: 'center',
@@ -17,7 +17,8 @@ export function AppErrorFallback({ city, resetError, onHome }: {
     >
       <div
         style={{
-          maxWidth: '560px',
+          boxSizing: 'border-box',
+          maxWidth: '610px',
           width: '100%',
           background: '#ffffff',
           border: '1px solid #e5e7eb',
@@ -61,7 +62,7 @@ export function AppErrorFallback({ city, resetError, onHome }: {
 
           <a
             href={homeHref}
-            onClick={event => { event.preventDefault(); onHome(); }}
+            onClick={onHome && (event => { event.preventDefault(); onHome(); })}
             style={{
               borderRadius: '999px',
               border: '1px solid #d1d5db',

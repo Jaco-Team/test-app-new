@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import Button from '@mui/material/Button';
+import { Button } from '@/ui/PageMaterial';
 import { QuantityControl } from '@stories/shared/ui/quantity-control/QuantityControl';
 import { productPrice } from '../../model/productInfo';
 import type { ProductItem } from './model/types';

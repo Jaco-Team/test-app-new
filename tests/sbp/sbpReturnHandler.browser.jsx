@@ -52,7 +52,8 @@ vi.mock('zustand/middleware', async (original) => ({
   ...(await original()),
   persist: (initializer) => initializer,
 }));
-vi.mock('next/dynamic', () => ({ default: () => () => null }));
+// В браузере Vitest 5 оборачивает CommonJS-модуль next/dynamic в default.
+vi.mock('next/dynamic', () => ({ __esModule: true, default: () => () => null }));
 vi.mock('@/components/footer.js', () => ({ default: () => null }));
 vi.mock('@/ui/Font.js', () => ({ roboto: { variable: '' } }));
 

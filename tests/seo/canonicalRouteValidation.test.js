@@ -40,4 +40,21 @@ describe('канонический маршрут каталога', () => {
     expect(result.props.data1).toMatchObject({ city, category: 'firmennye-rolly' });
     expect(api).toHaveBeenCalledWith('home', { type: 'get_page_info', city_id: city, page: 'firmennye-rolly' });
   });
+
+  it.each(['samara', 'togliatti'])('отдаёт 404 для снятой с публикации категории /%s/menu/sushi', async (city) => {
+    api.mockResolvedValueOnce({ page: null }).mockResolvedValueOnce({ main_cat: [] });
+    const result = await getServerSideProps({
+      params: { city, category: 'sushi' },
+      res: { setHeader: vi.fn() },
+    });
+    expect(result).toEqual({ notFound: true });
+  });
+
+  it('не подменяет ошибку загрузки категории ответом 404', async () => {
+    api.mockResolvedValueOnce({ st: false }).mockResolvedValueOnce({ main_cat: [] });
+    await expect(getServerSideProps({
+      params: { city: 'samara', category: 'pizza' },
+      res: { setHeader: vi.fn() },
+    })).rejects.toThrow('CMS API unavailable');
+  });
 });

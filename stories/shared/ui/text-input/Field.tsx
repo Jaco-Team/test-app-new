@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CommentField } from './CommentField';
-import MyTextInput, { FormattedInputs } from '@/ui/MyTextInput';
+import MyTextInput, { FormattedInputs } from './MyTextInput';
 
 type FieldProps = {
   field: 'name' | 'phone' | 'comment';

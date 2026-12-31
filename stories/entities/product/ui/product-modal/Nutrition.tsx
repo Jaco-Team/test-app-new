@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Typography from '@mui/material/Typography';
+import { Typography } from '@/ui/PageMaterial';
 import type { ProductItem } from '../product-card/model/types';
 
 const calories = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
@@ -47,8 +47,8 @@ export function Nutrition({ product, mobile, allergensUrl, whole, onModeChange, 
     const weight = Number(item.weight ?? product.weight);
     const amount = (value: number) => whole ? (value * weight) / 100 : value;
     const finalRow = index === rows.length - 1;
-    const ingredients = item.ingredients || ('tmp_desc' in item ? item.tmp_desc : item.description);
-    const composition = `Состав: ${ingredients}`;
+    const ingredients = item.ingredients ?? ('tmp_desc' in item ? item.tmp_desc : item.description);
+    const composition = ingredients ? `Состав: ${ingredients}` : 'Состав не указан';
     return (
       <div key={`${item.id}-${index}`}
         className={mobile ? (many ? 'ValueItem' : 'ValueItemOne') : `ValueItem ${finalRow ? 'valueItemLastLong' : ''}`}
@@ -73,7 +73,7 @@ export function Nutrition({ product, mobile, allergensUrl, whole, onModeChange, 
                 <div key={key}>
                   <span className="ItemTitleValue">{title}</span>
                   <span className="dot" />
-                  <span className="ItemTitleValue">{grams.format(amount(item.nutrition[key]))} г</span>
+                  <span className="ItemTitleValue">{item.nutrition[key] == null ? '—' : `${grams.format(amount(item.nutrition[key]))} г`}</span>
                 </div>
               )) : <span className="ItemTitleValue">Нет данных о пищевой ценности</span>}
             </div>

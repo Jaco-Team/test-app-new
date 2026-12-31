@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { birthdayPromotion, comboPromotion, promotions } from '../../model/fixtures';
 import { BannerFullPC } from './BannerFullPC';
+import { usePromotionPreview } from './usePromotionPreview';
 
 const meta = {
   title: 'Виджеты / Акции / Условия акции',
@@ -14,22 +15,29 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   args: {
     promotion: comboPromotion, city: 'Тольятти', mobile: false, counts: {},
-    onApply: fn(() => true), onSelect: fn(), onQuantityChange: fn(),
+    onApply: fn(() => true), onSelect: fn(), onQuantityChange: fn(), onOpenProduct: fn(),
   },
   argTypes: { mobile: { control: false } },
   render: function Offer(args) {
     const [counts, setCounts] = useState(args.counts);
     const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, { noSsr: true });
+    const onQuantityChange = (id: string, n: number) => {
+      setCounts((current) => ({ ...current, [id]: n }));
+      args.onQuantityChange(id, n);
+    };
+    const { onOpenProduct, modal } = usePromotionPreview({ ...args, counts, onQuantityChange });
     return (
       <div className="story-promotions">
         <div className={mobile ? 'akciiMobile' : 'akciiPC'}>
           <BannerFullPC
             {...args} mobile={mobile} counts={counts}
-            onQuantityChange={(id, n) => {
-              setCounts((current) => ({ ...current, [id]: n }));
-              args.onQuantityChange(id, n);
+            onQuantityChange={onQuantityChange}
+            onOpenProduct={(item, gift) => {
+              args.onOpenProduct(item, gift);
+              onOpenProduct(item, gift);
             }}
           />
+          {modal}
         </div>
       </div>
     );

@@ -1,3 +1,4 @@
+import { PaymentStatusView } from '@stories/pages/service/ui/PaymentStatusView';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -15,7 +16,7 @@ import {
 
 export default function OnlyPayPage() {
   const searchParams = useSearchParams();
-  const token = searchParams.get('token');
+  const token = searchParams?.get('token');
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState('loading');
 
@@ -26,6 +27,13 @@ export default function OnlyPayPage() {
     let succeeded = false;
     let checkout;
     let renderDeadline;
+    const destroyWidget = () => {
+      const current = checkout;
+      checkout = undefined;
+      try {
+        current?.destroy();
+      } catch {}
+    };
     const paymentFlowId =
       getPaymentFlowId({ create: false }) || beginPaymentFlow();
     const eventBase = {
@@ -83,7 +91,7 @@ export default function OnlyPayPage() {
             }),
         });
         if (failed) {
-          checkout.destroy();
+          destroyWidget();
           return;
         }
         trackPaymentClientEvent('widget_constructed', {
@@ -91,7 +99,7 @@ export default function OnlyPayPage() {
           outcome: 'success',
         });
         checkout.on('success', () => {
-          if (cancelled) return;
+          if (cancelled || failed || succeeded) return;
           succeeded = true;
           clearTimeout(renderDeadline);
           setState('complete');
@@ -99,9 +107,7 @@ export default function OnlyPayPage() {
             ...eventBase,
             outcome: 'success',
           });
-          try {
-            checkout.destroy();
-          } catch {}
+          destroyWidget();
           endPaymentFlow();
         });
         checkout.on('fail', (error) =>
@@ -139,33 +145,15 @@ export default function OnlyPayPage() {
     return () => {
       cancelled = true;
       clearTimeout(renderDeadline);
-      try {
-        checkout?.destroy();
-      } catch {}
+      destroyWidget();
     };
   }, [token, attempt]);
 
   if (!token || token.length <= 8) return null;
   return (
-    <>
-      {state === 'loading' ? (
-        <p role="status">Загружаем форму оплаты…</p>
-      ) : null}
-      {state === 'error' ? (
-        <div role="alert">
-          <p>
-            Не удалось загрузить форму оплаты. Проверьте интернет и попробуйте
-            ещё раз.
-          </p>
-          <button
-            type="button"
-            onClick={() => setAttempt((value) => value + 1)}
-          >
-            Повторить
-          </button>
-        </div>
-      ) : null}
-      <div id="payment-form" />
-    </>
+    <PaymentStatusView
+      state={state}
+      onRetry={() => setAttempt((value) => value + 1)}
+    />
   );
 }

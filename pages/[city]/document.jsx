@@ -1,12 +1,8 @@
 import { loadHeaderCategories } from '@/utils/serverHeaderCategories';
 import React, { useEffect } from 'react';
 
-import dynamic from 'next/dynamic';
-
 import Footer from '@/components/footer.js';
-const DocumentPageMobile = dynamic(
-  () => import('@/modules/document/documentMobile')
-);
+import PageText from '@/modules/pageText';
 
 import { roboto } from '@/ui/Font.js';
 import {
@@ -22,7 +18,7 @@ import { normalizeCity } from '@/utils/normalizeCity';
 import { getCookie } from '@/utils/getCookie';
 
 export default React.memo(function Document(props) {
-  const { city, cats, cities, page, all_items, free_items, need_dop, links } =
+  const { city, cities, all_items, free_items, need_dop, links } =
     props.data1;
 
   const [
@@ -49,22 +45,11 @@ export default React.memo(function Document(props) {
       state.setThisCityList,
     ]);
 
-  const [setActivePage, matches] = useHeaderStoreNew((state) => [
-    state.setActivePage,
-    state.matches,
-  ]);
-
-  // useEffect(() => {
-  //   if (!matches) {
-  //     window.location.href = '/' + city;
-  //   }
-  // }, [matches]);
+  const setActivePage = useHeaderStoreNew((state) => state.setActivePage);
 
   useEffect(() => {
     if (thisCity != city) {
       setThisCity(city);
-      //setThisCityRu(cities.find((item) => item.link == city)['name']);
-
       const found = Array.isArray(cities)
         ? cities.find((item) => item?.link == city)
         : null;
@@ -90,13 +75,9 @@ export default React.memo(function Document(props) {
     setActivePage('document');
   }, []);
 
-  // if( !matches ){
-  //   return false;
-  // }
-
   return (
     <div className={roboto.variable}>
-      {matches ? <DocumentPageMobile page={page} cityName={city} /> : null}
+      <PageText cityName={city} slug="document" links={links} />
 
       <Footer cityName={city} active_page={'document'} links={links} />
     </div>

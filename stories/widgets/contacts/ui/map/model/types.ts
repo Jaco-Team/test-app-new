@@ -1,10 +1,13 @@
-import type { Cafe, MapScenario } from '@stories/entities/contacts/model/locations';
+import type { Cafe, Suggest } from '@stories/entities/contacts/model/contacts';
 
 export interface MapProps {
-  city: string;
-  cafes?: Cafe[];
+  center: number[];
+  cafes: Cafe[];
   onlineMap?: boolean;
-  scenario?: MapScenario;
+  pending?: boolean;
+  suggest: Suggest;
+  locate: () => Promise<number[]>;
+  onLocationError: () => void;
   onDeselect?: () => void;
   selected?: Cafe;
   showZones: boolean;

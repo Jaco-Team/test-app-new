@@ -41,6 +41,12 @@ describe('граница URL каталога', () => {
     expect(await getServerSideProps(context('samara', 'missing-page'))).toEqual({ notFound: true });
   });
 
+  it.each(['samara', 'togliatti'])('возвращает 404 для /%s/404 без загрузки текста ошибки из CMS', async (city) => {
+    api.mockClear();
+    expect(await getServerSideProps(context(city, '404'))).toEqual({ notFound: true });
+    expect(api).not.toHaveBeenCalled();
+  });
+
   it('не выдаёт ошибку API за отсутствующую страницу', async () => {
     api.mockResolvedValueOnce({ st: false });
     await expect(getServerSideProps(context('samara', 'legal'))).rejects.toThrow('CMS API unavailable');

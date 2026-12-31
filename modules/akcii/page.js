@@ -1,147 +1,122 @@
-import React, { useEffect, memo } from 'react';
-import { useHomeStore } from '@/components/store';
-
-import AkciiPC from './PC/akciiPC';
-import AkciiMobile from './mobile/akciiMobile';
-
-import ModalCardItemPC from '../home/cardItem/modalCardItemPC';
-import ModalItemPC from '../home/cardItem/modal_item_PC';
-import ModalCardItemMobile from '../home/cardItem/modalCardItemMobile';
-import ModalItemMobile from '../home/cardItem/modal_item_Mobile';
-
-import AkciiItemPC from './PC/akciiItemPC';
-import AkciiItemMobile from './mobile/akciiItemMobile';
-
-import Meta from '@/components/meta.js';
-import useMediaQuery from '@mui/material/useMediaQuery';
-import { BREAKPOINTS } from '@/utils/breakpoints';
-
+import React, { useEffect, useMemo, useRef } from 'react';
+import { useRouter } from 'next/router';
 import { useSearchParams } from 'next/navigation';
-//import { set } from 'lodash';
+import Meta from '@/components/meta';
+import { useCartStore, useCitiesStore, useHeaderStoreNew, useHomeStore } from '@/components/store';
+import { useMediaQuery } from '@/ui/PageMaterial';
+import { BREAKPOINTS } from '@/utils/breakpoints';
+import { updateRouteQuery } from '@/utils/routeQuery';
+import { getExtraItemId } from '@/utils/cartExtras';
+import { PromotionsView } from '@stories/pages/promotions/ui/PromotionsView';
+import { applyPromotionCode, changePromotionQuantity } from './promotionActions';
+import { promotionsFromBanners } from './promotionData';
+import productImage from './productImage';
 
-let click = false;
+const EMPTY_BANNERS = [];
 
-export default memo(function AkciiPage({ page, banner, initialBanners = [] }) {
-  const isMobileAkciiLayout = useMediaQuery(
-    `screen and (max-width: ${BREAKPOINTS.mobileMax}px)`
-  );
+function matchesBanner(current, initial) {
+  if (!current) return false;
+  if (!initial) return true;
+  if (current.city_id != null && initial.city_id != null && String(current.city_id) !== String(initial.city_id)) {
+    return false;
+  }
+  return current.id != null && initial.id != null
+    ? String(current.id) === String(initial.id)
+    : Boolean(initial.link) && current.link === initial.link;
+}
 
-  const [pageBanner, bannerList] = useHomeStore((state) => [
+export default function AkciiPage({ page, city, banner, initialBanners = EMPTY_BANNERS, allItems }) {
+  const router = useRouter();
+  const search = useSearchParams()?.get('akcia');
+  const mobile = useMediaQuery(`screen and (max-width: ${BREAKPOINTS.mobileMax}px)`);
+  const standalone = Boolean(page?.is_one_actia);
+  const isAuth = useHeaderStoreNew(state => state.isAuth);
+  const [pageBanner, bannerList, getBanners, catalog] = useHomeStore(state => [
     state.pageBanner,
-    state.bannerList,
+    state.bannersCity === city ? state.bannerList : null,
+    state.getBanners,
+    state.itemsCatCity === city ? state.CatsItems : null,
   ]);
-
-  const searchParams = useSearchParams();
-
-  const search = searchParams.get('akcia');
-
-  useEffect(() => {
-    if (bannerList.length > 0 && search?.length > 0) {
-      const targetEl = document.getElementById(`${search}`);
-      if (!targetEl) return;
-
-      const observer = new ResizeObserver(() => {
-        targetEl.scrollIntoView({ behavior: 'smooth', offset: 100 });
-      });
-      observer.observe(targetEl);
-
-      let state = {},
-        title = '',
-        url = window.location.pathname;
-
-      window.history.pushState(state, title, url);
-
-      return () => observer.disconnect();
-    }
-  }, [search, bannerList]);
+  const activeCity = useCitiesStore(state => state.thisCity);
+  const [cart, storeItems] = useCartStore(state => [state.items, state.allItems]);
+  const cityItems = activeCity === city && storeItems?.length ? storeItems : allItems;
+  const current = standalone && (matchesBanner(pageBanner, banner) ? pageBanner : banner);
+  const lastClick = useRef(null);
 
   useEffect(() => {
-    if (page?.is_one_actia == true && pageBanner && click == false) {
-      ymDataLayer.push({
-        ecommerce: {
-          promoClick: {
-            promotions: [
-              {
-                id: pageBanner?.id,
-                name: pageBanner?.title,
-                creative: pageBanner?.name,
-                position: 1,
-              },
-            ],
-          },
-        },
-      });
+    if (!standalone && city) getBanners('home', city);
+  }, [standalone, city, isAuth, getBanners]);
 
-      click = true;
+  const offers = useMemo(() => {
+    const banners = standalone
+      ? [current].filter(Boolean)
+      : (bannerList ?? initialBanners).filter(item =>
+          Number(item?.is_active_actii) === 1 && Number(item?.is_active) === 1
+        );
+    return promotionsFromBanners(banners, cityItems, catalog);
+  }, [standalone, current, bannerList, initialBanners, cityItems, catalog]);
 
-      setTimeout(() => {
-        click = false;
-      }, 3000);
-    }
-  }, [pageBanner]);
+  useEffect(() => {
+    if (!search || standalone) return;
+    const match = offers.find(offer => offer.slug.toLowerCase() === search.toLowerCase());
+    const target = match && document.getElementById(match.slug);
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth' });
+    router.replace(updateRouteQuery(router.asPath, 'akcia', null), undefined, { shallow: true, scroll: false });
+  }, [search, standalone, offers, router]);
 
-  //console.log('page', page)
-  //console.log('pageBanner', pageBanner, banner)
+  useEffect(() => {
+    if (!current) return;
+    const key = `${city}-${current.id ?? current.link}`;
+    if (lastClick.current === key) return;
+    lastClick.current = key;
+    const promotion = { id: current.id, name: current.title, creative: current.name, position: 1 };
+    window.ymDataLayer?.push({ ecommerce: { promoClick: { promotions: [promotion] } } });
+  }, [city, current]);
 
-  if (page?.is_one_actia == true) {
-    const isMatchingPageBanner =
-      Boolean(pageBanner) &&
-      (!banner ||
-        (banner?.id != null && pageBanner?.id != null
-          ? String(pageBanner.id) === String(banner.id)
-          : String(pageBanner?.link || '') === String(banner?.link || '')));
-    const currentBanner = isMatchingPageBanner
-      ? pageBanner
-      : (banner ?? pageBanner);
+  const counts = {};
+  for (const row of cart) {
+    if (row.disabled) continue;
+    const id = getExtraItemId(row);
+    counts[id] = (counts[id] || 0) + Number(row.count);
+  }
 
-    return (
-      <Meta
-        title={
-          currentBanner && currentBanner?.seo_title?.length > 0
-            ? currentBanner?.seo_title
-            : page?.title
-        }
-        description={
-          currentBanner && currentBanner?.seo_desc?.length > 0
-            ? currentBanner?.seo_desc
-            : page?.description
-        }
-        robots={page?.robots}
-      >
-        {isMobileAkciiLayout ? (
-          <div className="akciiMobile onePage" style={{ marginTop: 100 }}>
-            <AkciiItemMobile
-              actia={currentBanner}
-              is_one_actia={page?.is_one_actia}
-            />
-          </div>
-        ) : (
-          <div className="akciiPC onePage">
-            <AkciiItemPC
-              actia={currentBanner}
-              is_one_actia={page?.is_one_actia}
-            />
-          </div>
-        )}
-      </Meta>
-    );
+  function actionsFor(offer) {
+    const promoCity = offer.info?.city_id ?? city;
+    return {
+      city,
+      counts,
+      renderProductImage: productImage,
+      onOpenProduct: item => useHomeStore.getState().getItem('home', city, item.id),
+      onSelect: slug => router.push(`/${city}/akcii${slug ? '/' + encodeURIComponent(slug) : ''}`),
+      onApply(code) {
+        applyPromotionCode(code, promoCity, offer.title, 'akcii');
+        if (standalone && offer.info?.promo_action === 1) router.push('/' + city);
+      },
+      onQuantityChange(id, value) {
+        const item = offer.items.find(product => product.id === id);
+        if (!item) return;
+        changePromotionQuantity({
+          item, add: value > (counts[id] || 0), code: offer.info?.name,
+          city: promoCity, title: offer.title, source: 'akcii', mobile,
+        });
+      },
+    };
   }
 
   return (
-    <Meta title={page?.title ?? ''} description={page?.description ?? ''}>
-      {isMobileAkciiLayout ? (
-        <>
-          <AkciiMobile initialBanners={initialBanners} />
-          <ModalItemMobile />
-          <ModalCardItemMobile />
-        </>
-      ) : (
-        <>
-          <AkciiPC initialBanners={initialBanners} />
-          <ModalCardItemPC />
-          <ModalItemPC />
-        </>
-      )}
+    <Meta
+      title={current?.seo_title || page?.title}
+      description={current?.seo_desc || page?.description}
+      robots={page?.robots}
+    >
+      <PromotionsView
+        title={page?.page_h}
+        offers={offers}
+        standalone={standalone}
+        mobile={mobile}
+        actionsFor={actionsFor}
+      />
     </Meta>
   );
-});
+}

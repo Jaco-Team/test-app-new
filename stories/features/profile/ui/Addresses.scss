@@ -13,10 +13,6 @@
   .MuiDialogContent-root:has(.container) { padding: 0; }
 }
 
-@scope (body:has(> .address-choices)) {
-  @include meta.load-css('../../../../styles/header/modalSelect');
-}
-
 .profile-dialog.address-editor {
   .map {
     position: relative;
@@ -127,25 +123,12 @@ body:has(> .address-editor) > #modalCityMobileList {
   z-index: 1400;
   .MuiDrawer-paper { max-height: 92svh; overflow-y: auto; }
 }
-.address-search, .address-choices {
+.address-search {
   button.Line {
     border: 0;
     padding: 0;
     cursor: pointer;
     &::before { content: ''; display: block; height: 36px; transform: translateY(-45%); }
-  }
-}
-#modalSelectMobile.address-choices .MuiDrawer-paper {
-  height: min(85vw, 90svh);
-  max-height: 90svh;
-}
-.address-choices {
-  li .profile-button { width: 100%; min-height: 42px; }
-  &.modalSelectPC .MuiDialog-paper {
-    height: min(360px, 85svh);
-    .MuiDialogContent-root { overflow-y: auto; padding: 24px; }
-    .container li { margin-bottom: 0; }
-    .container li span { font: inherit; margin-bottom: 0; }
   }
 }
 

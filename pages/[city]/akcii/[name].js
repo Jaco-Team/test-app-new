@@ -1,7 +1,7 @@
 import { loadHeaderCategories } from '@/utils/serverHeaderCategories';
 import React, { useEffect } from 'react';
 
-import dynamic from 'next/dynamic';
+import AkciiPage from '@/modules/akcii/page';
 
 import Footer from '@/components/footer.js';
 import StructuredData from '@/components/structuredData';
@@ -11,7 +11,6 @@ import {
   promotionSchema,
   schemaGraph,
 } from '@/utils/structuredData';
-const DynamicHomePage = dynamic(() => import('@/modules/akcii/page.js'));
 
 import { roboto } from '@/ui/Font.js';
 import { api } from '@/components/api.js';
@@ -139,11 +138,14 @@ export default function Home(props) {
     }
   }, [city, act_name, getOneBanner]);
 
-  page.is_one_actia = true;
-
   return (
     <div className={roboto.variable}>
-      <DynamicHomePage page={page} city={city} banner={props.json.banner} />
+      <AkciiPage
+        page={{ ...page, is_one_actia: true }}
+        city={city}
+        allItems={all_items}
+        banner={props.json.banner}
+      />
       <StructuredData data={props.data1.schema} />
 
       <Footer cityName={city} active_page={this_module} links={links} />

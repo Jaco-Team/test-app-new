@@ -4,6 +4,9 @@
 .next
 .playwright-cli
 .storybook
+stories/.storybook
+stories/node_modules
+stories/storybook-static
 .codex
 coverage
 node_modules

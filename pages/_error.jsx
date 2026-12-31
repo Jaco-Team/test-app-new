@@ -1,19 +1,14 @@
-import * as Sentry from "@sentry/nextjs";
-import Error from "next/error";
+import * as Sentry from '@sentry/nextjs';
+import NextError from 'next/error';
+import { ServerError } from '@stories/pages/service/ui/ServerError';
 
-const CustomErrorComponent = (props) => {
-  console.log('CustomErrorComponent props', props);
-
-  return <Error statusCode={props.statusCode} />;
-};
+function CustomErrorComponent({ statusCode }) {
+  return <ServerError statusCode={statusCode} />;
+}
 
 CustomErrorComponent.getInitialProps = async (contextData) => {
-  // In case this is running in a serverless function, await this in order to give Sentry
-  // time to send the error before the lambda exits
   await Sentry.captureUnderscoreErrorException(contextData);
-
-  // This will contain the status code of the response
-  return Error.getInitialProps(contextData);
+  return NextError.getInitialProps(contextData);
 };
 
 export default CustomErrorComponent;

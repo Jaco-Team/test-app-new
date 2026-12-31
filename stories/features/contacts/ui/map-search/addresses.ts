@@ -3,8 +3,7 @@ import { cityName, locations } from '@stories/entities/contacts/model/locations'
 import { houses } from '@stories/entities/profile/model/demo';
 import { suggestions } from '@stories/entities/profile/model/suggestions';
 
-export type MapResult = { addr: string; coord: number[] };
-export type AddressSuggestion = { name: string; title: string; result?: MapResult };
+import type { AddressSuggestion } from '@stories/entities/contacts/model/contacts';
 
 function streetLabel(street: string) {
   const name = street.replace(/^ул\.\s*/i, '');
@@ -31,7 +30,10 @@ export function addressSuggestions(city: string, value: string): AddressSuggesti
     if (needsHouse && !result.some(option => option.name === street)) {
       result.push({ name: street, title });
     }
-    result.push({ name: street + ', ' + parsed.home, title, result: { addr, coord } });
+    result.push({ name: street + ', ' + parsed.home, title, resolve: async () => {
+      await new Promise(resolve => setTimeout(resolve, 350));
+      return { addr, coord };
+    } });
   }
   return result.slice(0, 7);
 }

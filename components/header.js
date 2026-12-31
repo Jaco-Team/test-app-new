@@ -5,30 +5,22 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 
 import { roboto } from '../ui/Font.js';
 
-import ModalCityPC from '@/modules/header/modalCity/modalCityPC.js';
-import ModalCityMobile from '@/modules/header/modalCity/modalCityMobile.js';
+import ModalCity from '@/modules/header/modalCity/ModalCity';
 import ModalAuth from '@/modules/header/modalAuth/page.js';
-import NavBarPC from '@/modules/header/navBar/navBarPC.js';
-import NavBarMobile from '@/modules/header/navBar/navBarMobile.js';
+import SiteHeader from '@/modules/header/navBar/SiteHeader';
 import BasketPC from '@/modules/header/basket/basketPC.js';
 import BasketModalPC from '@/modules/cart/basketModalPC.js';
 import ModalAddr from '@/modules/profile/profile/modalAddr.jsx';
 import ModalAlert from '@/modules/header/alert';
 import SelectAddress from '@/modules/header/selectAddress.js';
 
-import ModalActiveVK_pc from '@/modules/header/modalActiveVK/modalActiveVK_pc';
-import ModalActiveVK_mobile from '@/modules/header/modalActiveVK/modalActiveVK_mobile';
-
-import ModalPointClose_pc from '@/modules/header/modalPointClose/modalPointClose_pc';
-import ModalPointClose_mobile from '@/modules/header/modalPointClose/modalPointClose_mobile';
-
-import ModalSamaraEntranceWorks_pc from '@/modules/header/modalSamaraEntranceWorks/modalSamaraEntranceWorks_pc';
-import ModalSamaraEntranceWorks_mobile from '@/modules/header/modalSamaraEntranceWorks/modalSamaraEntranceWorks_mobile';
+import ModalActiveVK from '@/modules/header/modalActiveVK/ModalActiveVK';
+import ModalPointClose from '@/modules/header/modalPointClose/ModalPointClose';
+import ModalSamaraEntranceWorks from '@/modules/header/modalSamaraEntranceWorks/ModalSamaraEntranceWorks';
 import SecurityIncidentNotice from '@/modules/profile/securityIncidentNotice/SecurityIncidentNotice.jsx';
 import SbpReturnHandler from '@/modules/cart/sbpReturnHandler';
 
-import Backdrop from '@mui/material/Backdrop';
-import CircularProgress from '@mui/material/CircularProgress';
+import { BlockingLoader } from '@stories/shared/ui/blocking-loader/BlockingLoader';
 
 import { useHeaderStoreNew, useHomeStore } from './store.js';
 
@@ -47,14 +39,17 @@ import { BREAKPOINTS, LEGACY_BREAKPOINTS } from '@/utils/breakpoints';
 import { savedCityAction } from '@/utils/savedCity';
 import { isCitySwitchActive } from '@/utils/switchCity';
 
-export default React.memo(function header({ city, city_list, cats }) {
+export default React.memo(function Header(props) {
+  if (!props.city || !Array.isArray(props.city_list) || !props.city_list.length) return null;
+  return <HeaderShell {...props} />;
+});
+
+function HeaderShell({ city, city_list, cats }) {
   const router = useRouter();
 
   // Initialize Firebase
 
-  const currentCity = Array.isArray(city_list)
-    ? city_list.find((item) => item?.link == city)
-    : null;
+  const currentCity = city_list.find((item) => item?.link === city);
 
   const thisCityRU = currentCity?.name ?? '';
 
@@ -99,10 +94,6 @@ export default React.memo(function header({ city, city_list, cats }) {
     };
   }, [city, currentCityLink]);
 
-  if (!Array.isArray(city_list) || city_list.length === 0) {
-    return null;
-  }
-
   const matchesDev = useMediaQuery(
     `screen and (max-width: ${LEGACY_BREAKPOINTS.mobileMax}px)`
   );
@@ -127,10 +118,7 @@ export default React.memo(function header({ city, city_list, cats }) {
     state.isAuth,
     state.saveYToken,
   ]);
-  const [getItemsCat, category] = useHomeStore((state) => [
-    state.getItemsCat,
-    state.category,
-  ]);
+  const getItemsCat = useHomeStore((state) => state.getItemsCat);
 
   useEffect(() => {
     if (typeof window != 'undefined') {
@@ -200,31 +188,21 @@ export default React.memo(function header({ city, city_list, cats }) {
         strategy="afterInteractive"
       />
 
-      <Backdrop sx={{ color: '#fff', zIndex: 5000 }} open={isShowLoad}>
-        <CircularProgress color="inherit" />
-      </Backdrop>
+      {isShowLoad && <BlockingLoader />}
 
-      {isHeaderMobile ? (
+      <ModalCity city={thisCityRU} cities={city_list} />
+      <SiteHeader city={city} cityRu={thisCityRU} catList={cats} mobile={isHeaderMobile} />
+      {!isHeaderMobile && (
         <>
-          <NavBarMobile city={city} cityRu={thisCityRU} />
-          <ModalCityMobile />
-          <ModalActiveVK_mobile />
-          <ModalPointClose_mobile />
-          <ModalSamaraEntranceWorks_mobile city={city} />
-        </>
-      ) : (
-        <>
-          <NavBarPC city={city} cityRu={thisCityRU} catList={cats} />
-          <ModalCityPC />
           <BasketPC />
-          <BasketModalPC />
+          <BasketModalPC cityName={city} isCartPage={router.pathname === '/[city]/cart'} />
           <ModalAddr />
-          <ModalActiveVK_pc />
-          <ModalPointClose_pc />
-          <ModalSamaraEntranceWorks_pc city={city} />
         </>
       )}
 
+      <ModalActiveVK city={city} />
+      <ModalPointClose />
+      <ModalSamaraEntranceWorks city={city} />
       <ModalAuth city={city} />
       <ModalAlert />
       <SbpReturnHandler city={city} />
@@ -232,4 +210,4 @@ export default React.memo(function header({ city, city_list, cats }) {
       <SecurityIncidentNotice city={city} pathname={router.pathname} />
     </div>
   );
-});
+}

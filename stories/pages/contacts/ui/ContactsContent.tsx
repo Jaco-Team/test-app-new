@@ -1,53 +1,54 @@
-import { useMemo, useState } from 'react';
-import { Box, useMediaQuery } from '@mui/material';
+import { useState } from 'react';
+import { Box, useMediaQuery } from '@/ui/PageMaterial';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
-import { locations, type Cafe } from '@stories/entities/contacts/model/locations';
+import type { Cafe } from '@stories/entities/contacts/model/contacts';
 import { MenuContacts } from '@stories/features/contacts/ui/contacts-menu/MenuContacts';
 import { MapRender } from '@stories/widgets/contacts/ui/map/MapRender';
-import type { ContactsPageProps } from './model/types';
-import './ContactsPage.scss';
+import type { MapProps } from '@stories/widgets/contacts/ui/map/model/types';
 
-export function ContactsContent({ city: initialCity, onCityChange, onlineMap, scenario }: ContactsPageProps) {
-  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, { noSsr: true });
-  const narrow = useMediaQuery(`(max-width: ${BREAKPOINTS.regularMax}px)`, { noSsr: true });
-  const [retried, retry] = useState(false);
-  const [view, setView] = useState<{ city: string; selected?: Cafe | null; showZones: boolean }>({
-    city: initialCity, showZones: true,
+interface ContactsContentProps extends Omit<MapProps, 'selected' | 'onSelect' | 'onDeselect' | 'showZones'> {
+  title: string;
+  city: string;
+  cities: string[];
+  onCityChange: (city: string) => void;
+  onCall?: () => void;
+  onRetry?: () => void;
+}
+
+export function ContactsContent({
+  title, city, cities, onCityChange, onCall, onRetry, cafes, ...map
+}: ContactsContentProps) {
+  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`);
+  const narrow = useMediaQuery(`(max-width: ${BREAKPOINTS.regularMax}px)`);
+  const [view, setView] = useState<{ city: string; selected?: string | null; showZones: boolean }>({
+    city, showZones: true,
   });
-  const city = onCityChange ? initialCity : view.city;
 
-  // При смене города из шапки сбрасываем кафе и зоны, сохраняя кнопку для возврата фокуса.
+  // При смене города сбрасываем кафе и зоны, сохраняя кнопку для возврата фокуса.
   if (view.city !== city) setView({ city, showZones: true });
 
-  const cafes = useMemo(() => {
-    const { points } = locations(city);
-    if (scenario !== 'long-list') return points;
-    return points.map((point, index) => index ? point :
-      { ...point, addr: 'улица Героя Советского Союза А. Матросова, дом 32, корпус 1' });
-  }, [city, scenario]);
-  const props = {
-    city, cafes,
-    selected: view.selected === null ? undefined : view.selected ?? (narrow ? cafes[0] : undefined),
-    onSelect: (selected: Cafe) => setView({ ...view, selected }),
-    showZones: view.showZones,
-  };
-  if (!cafes.length || (!retried && (scenario === 'empty' || scenario === 'error'))) {
+  if (onRetry || !cafes.length) {
     return <div className="store-contacts contacts-unavailable">
-      <h1>{locations(city).title}</h1>
-      {scenario === 'error' ? <div role="alert">Не удалось загрузить список кафе.
-        <button type="button" onClick={() => retry(true)}>Повторить</button>
+      <h1>{title}</h1>
+      {onRetry ? <div role="alert">Не удалось загрузить список кафе.
+        <button type="button" onClick={onRetry}>Повторить</button>
       </div> : <p role="status">В этом городе пока нет доступных кафе.</p>}
     </div>;
   }
-  const menu = <MenuContacts {...props} onToggle={() => setView({ ...view, showZones: !view.showZones })}
-    onCityChange={onCityChange ?? ((name) => setView({ city: name, showZones: true }))} />;
+  const props = {
+    cafes,
+    selected: view.selected === undefined && narrow ? cafes[0] : cafes.find(cafe => cafe.addr === view.selected),
+    onSelect: (selected: Cafe) => setView({ ...view, selected: selected.addr }),
+    showZones: view.showZones,
+  };
+  const menu = <MenuContacts {...props} city={city} title={title} cities={cities} onCall={onCall}
+    onToggle={() => setView({ ...view, showZones: !view.showZones })} onCityChange={onCityChange} />;
 
   return (
     <div className="store-contacts" lang="ru">
       <Box className={mobile ? 'ContactsMobile' : 'Contact_'}>
         {!mobile && menu}
-        <MapRender key={city} {...props} onlineMap={onlineMap} scenario={scenario}
-          onDeselect={() => setView({ ...view, selected: null })} />
+        <MapRender key={city} {...props} {...map} onDeselect={() => setView({ ...view, selected: null })} />
         {mobile && menu}
       </Box>
     </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { expect } from 'storybook/test';
-import type { Meta, StoryObj } from '@storybook/react';
-import NextError from 'next/error';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { ServerError } from '@stories/pages/service/ui/ServerError';
 import { AppErrorFallback } from '@stories/pages/service/ui/AppErrorFallback';
 import { Cleaning } from '@stories/pages/service/ui/Cleaning';
 import { Storefront } from '../../../storefront/ui/Storefront';
@@ -27,7 +27,7 @@ function Sample({ item }: { item: typeof cases[number] }) {
   if ('path' in item) return <Storefront path={item.path} winter={!('snowfall' in item)} />;
   if ('pdf' in item) return <Cleaning location={item.pdf === 'missing' ? 'unknown' : 'kuybysheva-113'}
     documentSlug="guest-toilet" state={item.pdf === 'missing' ? undefined : item.pdf} />;
-  if (item.error === 'server') return <NextError statusCode={500} />;
+  if (item.error === 'server') return <ServerError statusCode={500} />;
   return <AppErrorFallback city="togliatti" resetError={() => setTarget('/togliatti/about')} onHome={() => setTarget('/togliatti')} />;
 }
 

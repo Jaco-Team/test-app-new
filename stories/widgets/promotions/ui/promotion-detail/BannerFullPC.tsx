@@ -1,15 +1,18 @@
-import { useState } from 'react';
-import { Grid, Typography } from '@mui/material';
+import { useState, type ReactNode } from 'react';
+import { Grid, Typography } from '@/ui/PageMaterial';
+import CdnPicture from '@/components/CdnPicture';
 import { sanitizeHtml } from '@/utils/sanitizeHtml';
-import type { Promotion } from '../../model/fixtures';
+import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
+import type { Promotion } from '../../model/types';
 import { PromotionProducts } from './PromotionProducts';
-import './BannerFullPC.scss';
 
 export interface PromotionActions {
   city: string;
   counts: Record<string, number>;
   onSelect: (slug: string) => void;
-  onApply: (code: string) => boolean;
+  onApply: (code: string) => boolean | void;
+  renderProductImage?: (item: ProductItem) => ReactNode;
+  onOpenProduct: (item: ProductItem, gift?: boolean) => void;
   onQuantityChange: (id: string, n: number) => void;
 }
 
@@ -35,7 +38,8 @@ function Terms({ promotion, onApply }: Pick<PromotionDetailProps, 'promotion' | 
         className="FullText"
         onClick={(event) => {
           if (promoCode && event.target instanceof HTMLButtonElement && event.target.classList.contains('offer-code')) {
-            setResult(onApply(promoCode));
+            const result = onApply(promoCode);
+            if (typeof result === 'boolean') setResult(result);
           }
         }}
         dangerouslySetInnerHTML={{ __html: markup }}
@@ -48,20 +52,22 @@ function Terms({ promotion, onApply }: Pick<PromotionDetailProps, 'promotion' | 
 }
 
 export function BannerFullPC({
-  promotion, standalone, city, mobile, onSelect, onApply, counts, onQuantityChange,
+  promotion, standalone, city, mobile, onSelect, onApply, counts, onQuantityChange, onOpenProduct, renderProductImage,
 }: PromotionDetailProps) {
   const { slug, title, img, mobileImg, info } = promotion;
   // Как в dataForActia, у скидки нет списка, у подарков и спеццен свои наборы блюд.
   const items = !info ? promotion.items : info.promo_action === 2 ? info.items_add
     : info.promo_action === 3 ? info.items_on_price : [];
   const [applied, setApplied] = useState<boolean>();
-  const cityPath = city === 'Самара' ? 'samara' : 'togliatti';
+  const cityPath = city === 'Самара' ? 'samara' : city === 'Тольятти' ? 'togliatti' : city;
   const Heading = standalone ? 'h1' : 'h2';
   const picture = (
-    <picture>
+    <CdnPicture>
+      {promotion.mobileWebp && <source type="image/webp" media="(max-width: 667px)" srcSet={promotion.mobileWebp} />}
       <source media="(max-width: 667px)" srcSet={mobileImg} />
+      {promotion.webp && <source type="image/webp" srcSet={promotion.webp} />}
       <img alt={title} src={img} width={mobile ? 1000 : 3700} height={mobile ? 500 : 1000} loading="lazy" />
-    </picture>
+    </CdnPicture>
   );
   const description = (
     <Grid className={mobile ? 'FirstItemMobile' : 'SecondItem'}>
@@ -78,11 +84,14 @@ export function BannerFullPC({
           Состав
         </Typography>
       )}
-      <PromotionProducts city={city} items={items} mobile={mobile} counts={counts}
+      <PromotionProducts renderProductImage={renderProductImage} onOpenProduct={onOpenProduct} items={items} mobile={mobile} counts={counts}
         gift={info?.promo_action === 2} onQuantityChange={onQuantityChange} />
       {info?.name && (
         <div className="containerBTN">
-          <button type="button" onClick={() => setApplied(onApply(info.name))}>Воспользоваться акцией</button>
+          <button type="button" onClick={() => {
+            const result = onApply(info.name);
+            if (typeof result === 'boolean') setApplied(result);
+          }}>Воспользоваться акцией</button>
           {applied !== undefined && (
             <p role={applied ? 'status' : 'alert'}>{applied ? 'Промокод активирован' : 'Не удалось применить промокод «' + info.name + '».'}</p>
           )}
@@ -93,13 +102,17 @@ export function BannerFullPC({
 
   return (
     <Grid container component="article" id={slug} className={mobile ? 'containerAcciaMobile' : 'containerAccia'}>
-      <a
-        className="offer-link" href={standalone ? `/${cityPath}/akcii` : `/${cityPath}/akcii/${slug}`}
+      {img && (slug || standalone ? <a
+        className="offer-link" href={standalone ? `/${cityPath}/akcii` : `/${cityPath}/akcii/${encodeURIComponent(slug)}`}
         aria-label={standalone ? 'Все акции' : undefined}
-        onClick={(event) => { event.preventDefault(); onSelect(standalone ? '' : slug); }}
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+          event.preventDefault();
+          onSelect(standalone ? '' : slug);
+        }}
       >
         {picture}
-      </a>
+      </a> : picture)}
       <Grid className={mobile ? 'DescItemMobile' : 'DescItem'}>
         {mobile ? description : composition}
         {mobile ? composition : description}

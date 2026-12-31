@@ -1,3 +1,5 @@
+import { PaymentMethodField } from '@stories/features/checkout/ui/home-fields/PaymentMethodField';
+import { CheckoutMenu } from '@stories/features/checkout/ui/home-fields/CheckoutMenu';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { preloadYooMoneyCheckoutWidget } from '@/utils/checkoutWidgetLoader';
 
@@ -17,7 +19,6 @@ import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import InputAdornment from '@mui/material/InputAdornment';
-import MoneyIcon from '@mui/icons-material/Money';
 
 import MyTextInput from '@/ui/MyTextInput';
 import CartItemMobile from '@/modules/cart/cartItemsMobile';
@@ -38,7 +39,6 @@ import {
   HomeBasketModalPC,
   PointBasketModalPC,
   TimeBasketModalPC,
-  CardBasketModalPC,
   MessageBasketModalPC,
 } from '@/ui/Icons.js';
 
@@ -96,6 +96,9 @@ export default function FormOrder({ cityName, isCartPage = false }) {
   ];
 
   const open = Boolean(anchorEl);
+  const mobilePaymentOpen = useCartStore(
+    (state) => state.openMenuCart && state.nameList === 'pay'
+  );
 
   const [openModalAddr, getOrderList, userInfo, getUserInfo] = useProfileStore(
     (state) => [
@@ -265,7 +268,6 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     openedCity.current = thisCity;
     trackStep('opened');
   }, [thisCity, hasItems]);
-  const visibleList = nameList === 'pay' ? paymentOptions : list;
 
   useEffect(() => {
     if (isMobileOrder && open && nameList === 'pay') {
@@ -835,6 +837,19 @@ export default function FormOrder({ cityName, isCartPage = false }) {
     />
   );
 
+  const paymentField = (
+    <PaymentMethodField
+      mobile={isMobileOrder}
+      pickup={typeOrder === 'pic'}
+      cash={typePay?.id === 'cash'}
+      expanded={isMobileOrder ? Boolean(mobilePaymentOpen) : open && nameList === 'pay'}
+      value={typePay?.name}
+      change={sdacha}
+      onOpen={(event) => openMenu(event, 'pay')}
+      onChange={setSdacha}
+    />
+  );
+
   return (
     <>
       {isMobileOrder ? (
@@ -954,51 +969,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
             </div>
           </Button>
 
-          <Button
-            className="CartChoose"
-            endIcon={<ArrowDownCartMobile />}
-            style={{
-              marginBottom:
-                typeOrder == 'pic' ? '6.8376068376068vw' : '3.4188034188034vw',
-            }}
-            onClick={(event) => openMenu(event, 'pay')}
-          >
-            <div>
-              <Typography component="span">
-                <CardBasketModalPC />
-              </Typography>
-              {typePay?.name ? (
-                <Typography component="span">{typePay?.name}</Typography>
-              ) : (
-                <Typography
-                  component="span"
-                  style={{ color: 'rgba(0, 0, 0, 0.4)' }}
-                >
-                  Способ оплаты
-                </Typography>
-              )}
-            </div>
-          </Button>
-
-          {typeOrder == 'pic' ? null : typePay?.id !== 'cash' ? null : (
-            <Button className="CartChoose">
-              <div>
-                <Typography component="span">
-                  <MoneyIcon />
-                </Typography>
-
-                <MyTextInput
-                  autoFocus
-                  type="text"
-                  value={sdacha ? sdacha : ''}
-                  func={(event) => setSdacha(event)}
-                  variant="outlined"
-                  className="sdacha"
-                  placeholder="Без сдачи"
-                />
-              </div>
-            </Button>
-          )}
+          {paymentField}
 
           {typeOrder == 'pic' ? null : (
             <Button
@@ -1366,65 +1337,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
               </div>
             </Button>
 
-            <Button
-              className="basketChoose"
-              style={{
-                marginBottom:
-                  typeOrder == 'pic'
-                    ? '2.8880866425993vw'
-                    : '1.4440433212996vw',
-              }}
-              onClick={(event) => openMenu(event, 'pay')}
-              endIcon={
-                open ? (
-                  nameList === 'pay' ? (
-                    <ArrowDownBasketModalPC
-                      style={{ transform: 'rotate(180deg)' }}
-                    />
-                  ) : (
-                    <ArrowDownBasketModalPC />
-                  )
-                ) : (
-                  <ArrowDownBasketModalPC />
-                )
-              }
-            >
-              <div>
-                <Typography component="span">
-                  <CardBasketModalPC />
-                </Typography>
-                {typePay?.name ? (
-                  <Typography component="span">{typePay?.name}</Typography>
-                ) : (
-                  <Typography
-                    component="span"
-                    style={{ color: 'rgba(0, 0, 0, 0.4)' }}
-                  >
-                    Способ оплаты
-                  </Typography>
-                )}
-              </div>
-            </Button>
-
-            {typeOrder == 'pic' ? null : typePay?.id !== 'cash' ? null : (
-              <Button className="basketChoose">
-                <div>
-                  <Typography component="span">
-                    <MoneyIcon />
-                  </Typography>
-
-                  <MyTextInput
-                    autoFocus
-                    type="number"
-                    value={sdacha ? sdacha : ''}
-                    func={(event) => setSdacha(event)}
-                    variant="outlined"
-                    className="sdacha"
-                    placeholder="Без сдачи"
-                  />
-                </div>
-              </Button>
-            )}
+            {paymentField}
 
             {typeOrder == 'pic' ? null : (
               <div className="basketMessage">
@@ -1499,17 +1412,29 @@ export default function FormOrder({ cityName, isCartPage = false }) {
             </Button>
           </div>
 
+          {open && nameList === 'pay' && (
+            <CheckoutMenu
+              mobile={false}
+              className={roboto.variable}
+              field="payment"
+              anchor={anchorEl}
+              options={paymentOptions.map((item) => ({ name: item.id, label: paymentLabel(item) }))}
+              selected={typePay?.id}
+              onSelect={(id) => chooseItem(paymentOptions.find((item) => item.id === id))}
+              onClose={() => setAnchorEl(null)}
+            />
+          )}
           <Menu
             id="basketChooseModal"
             className={roboto.variable}
             anchorEl={anchorEl}
-            open={open}
+            open={open && nameList !== 'pay'}
             onClose={() => {
               setAnchorEl(null);
               setList([]);
             }}
           >
-            {visibleList.map((item, key) => (
+            {list.map((item, key) => (
               <MenuItem key={key} onClick={() => chooseItem(item)}>
                 <div style={{ flexDirection: 'column' }}>
                   <div style={{ flexDirection: 'row' }}>
@@ -1521,7 +1446,7 @@ export default function FormOrder({ cityName, isCartPage = false }) {
                           </span>
                         ) : null
                       ) : null}
-                      {nameList === 'pay' ? paymentLabel(item) : item.name}
+                      {item.name}
                     </span>
                     {nameList === 'addr' && parseInt(item?.is_main) ? (
                       <span className="circle">

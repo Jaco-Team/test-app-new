@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor } from 'storybook/test';
 import { sampleGroups, sampleProduct } from '@stories/entities/product/model/fixtures';
 import { CatalogCard, ProductListFrame } from '@stories/entities/product/ui/product-card/ItemHome';

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Autocomplete, Dialog, DialogContent, IconButton, List, ListItem, SwipeableDrawer, TextField } from '@mui/material';
-import { IconClose } from '@/ui/Icons';
+import { Autocomplete, SwipeableDrawer, TextField } from '@mui/material';
 import { suggestions } from '@stories/entities/profile/model/suggestions';
 
 interface SearchProps {
@@ -40,7 +39,7 @@ export function AddressSearch({ mobile, options, value, error, onInput, onCommit
     slotProps={{ paper: { className: mobile ? 'autocompleteMobile' : 'autocompletePC' } }}
     renderInput={params => <TextField {...params} error={!!error}
       variant={mobile ? 'outlined' : 'standard'} placeholder={label}
-      inputProps={{ ...params.inputProps, 'aria-label': label }} />} />;
+      slotProps={{ ...params.slotProps, htmlInput: { ...params.slotProps.htmlInput, 'aria-label': label } }} />} />;
 
   if (!mobile) return <div className="street">{input}</div>;
   return <SwipeableDrawer open anchor="bottom" disableSwipeToOpen onClose={onClose} onOpen={() => {}}
@@ -53,31 +52,4 @@ export function AddressSearch({ mobile, options, value, error, onInput, onCommit
       {error && <div className="address-error" role="alert">{error}</div>}
     </div>
   </SwipeableDrawer>;
-}
-
-// modules/header/selectAddress.js
-export function AddressChoices({ mobile, city, options, onSelect, onClose }: {
-  mobile: boolean; city: string; options: string[]; onSelect: (street: string) => void; onClose: () => void;
-}) {
-  const title = 'Выбор адреса';
-  const list = <List>{options.map(option => <ListItem key={option}>
-    <button className="profile-button" type="button" onClick={() => onSelect(option)}>
-      <span>{city}, {option}</span>
-    </button>
-  </ListItem>)}</List>;
-  return mobile ? <SwipeableDrawer open anchor="bottom" disableSwipeToOpen onClose={onClose} onOpen={() => {}}
-    id="modalSelectMobile" className="profile-dialog address-choices"
-    slotProps={{ paper: { role: 'dialog', 'aria-label': title } }}>
-    <div className="ContainerList">
-      <button type="button" className="Line" aria-label="Закрыть варианты" onClick={onClose} />
-      <div className="loginHeader"><span>{title}</span></div>
-      {list}
-    </div>
-  </SwipeableDrawer> : <Dialog open className="profile-dialog address-choices modalSelectPC"
-    onClose={onClose} slotProps={{ paper: { 'aria-label': title } }}>
-    <DialogContent>
-      <IconButton className="iconBTN" onClick={onClose} aria-label="Закрыть варианты"><IconClose /></IconButton>
-      <div className="container"><span>{title}</span>{list}</div>
-    </DialogContent>
-  </Dialog>;
 }

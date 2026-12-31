@@ -13,8 +13,24 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Mobile: Story = { name: 'Телефон', globals: responsiveStoryGlobals.Mobile };
-export const Tablet: Story = { name: 'Планшет', globals: responsiveStoryGlobals.Tablet };
+export const Mobile: Story = {
+  name: 'Телефон',
+  globals: responsiveStoryGlobals.Mobile,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 1, name: 'Карта сайта' })).toBeVisible();
+    await expect(canvas.getByRole('link', { name: 'Сеты' })).toHaveAttribute('href', '/togliatti/menu/sety');
+  },
+};
+export const Tablet: Story = {
+  name: 'Планшет',
+  globals: responsiveStoryGlobals.Tablet,
+  args: { city: 'Самара' },
+  play: async ({ canvas, args }) => {
+    await userEvent.click(canvas.getByRole('link', { name: 'Акции' }));
+    await expect(args.onNavigate).toHaveBeenCalledWith('/samara/akcii');
+    await expect(canvas.getByRole('link', { name: 'Меню' })).toHaveAttribute('href', '/samara/menu');
+  },
+};
 export const Desktop: Story = {
   name: 'Компьютер',
   globals: responsiveStoryGlobals.Desktop,
@@ -24,5 +40,14 @@ export const Desktop: Story = {
     await expect(args.onNavigate).toHaveBeenCalledWith('/togliatti/contacts');
     await userEvent.click(canvas.getByRole('link', { name: 'Амазония сет' }));
     await expect(args.onNavigate).toHaveBeenCalledWith('/togliatti?item=Amazoniia_set');
+  },
+};
+
+export const Empty: Story = {
+  name: 'Без страниц, акций и категорий',
+  args: { empty: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('link')).toHaveLength(3);
+    await expect(canvas.queryByRole('list')).toBeNull();
   },
 };

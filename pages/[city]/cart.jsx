@@ -120,7 +120,7 @@ export async function getServerSideProps({ req, res, query }) {
   const data1 = await api('contacts', {
     type: 'get_page_info',
     city_id: city,
-    page: 'contacts',
+    page: 'cart',
   });
 
   if (!data1 || data1?.page == null) {

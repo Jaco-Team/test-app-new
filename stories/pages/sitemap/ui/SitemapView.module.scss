@@ -1,0 +1,14 @@
+@use '../../../shared/global' as *;
+
+.frame {
+  display: flow-root;
+  overflow-wrap: anywhere;
+
+  // В SSR одно дерево ссылок вместо двух контейнеров, скрываемых по очереди.
+  :global(.SitemapWrap.SitemapWrapMobile) {
+    display: flex;
+    @include mobile-only { margin: 0; }
+  }
+
+  :global(.SitemapTree) a:focus-visible { @include focus-ring($ColorMain); }
+}

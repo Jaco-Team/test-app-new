@@ -49,7 +49,7 @@ export function TagsSample() {
   return (
     <FormControl component="fieldset">
       <FormLabel component="legend">Что особенно понравилось?</FormLabel>
-      <Stack direction="row" flexWrap="wrap" gap={1} mt={1}>
+      <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mt: 1 }}>
         {['Вкус', 'Температура', 'Упаковка', 'Комплектация'].map(tag => {
           const active = selected.includes(tag);
           return <Chip key={tag} clickable label={tag} aria-pressed={active}

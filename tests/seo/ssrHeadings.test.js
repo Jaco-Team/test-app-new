@@ -7,19 +7,16 @@ const router = vi.hoisted(() => ({ asPath: '/togliatti/akcii/zhakombo', push: vi
 
 vi.mock('next/router', () => ({ useRouter: () => router }));
 vi.mock('next/head', () => ({ default: ({ children }) => children }));
+vi.mock('@/components/footer.js', () => ({ default: () => null }));
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('@mui/material/useMediaQuery', () => ({
   default: () => mediaState.isMobile,
 }));
-vi.mock('@/modules/home/cardItem/modalCardItemPC', () => ({ default: () => null }));
-vi.mock('@/modules/home/cardItem/modal_item_PC', () => ({ default: () => null }));
-vi.mock('@/modules/home/cardItem/modalCardItemMobile', () => ({ default: () => null }));
-vi.mock('@/modules/home/cardItem/modal_item_Mobile', () => ({ default: () => null }));
 
 import AkciiPage from '@/modules/akcii/page';
-import AboutPage from '@/modules/about/aboutPage';
+import AboutPage from '@/pages/[city]/about.jsx';
 import { useCartStore, useHomeStore } from '@/components/store';
 
 function extractTagTexts(html, tag) {
@@ -86,6 +83,7 @@ describe('SSR-заголовки H1/H2 для акций и страницы О 
         React.createElement(AkciiPage, {
           page: {
             title: 'Акции',
+            page_h: 'Заголовок списка акций',
             description: 'Все акции',
             is_one_actia: true,
           },
@@ -118,22 +116,24 @@ describe('SSR-заголовки H1/H2 для акций и страницы О 
   });
 
   it.each([
-    ['desktop/tablet', false],
-    ['mobile', true],
+    ['samara', false, 'Акции и скидки в Самаре'],
+    ['togliatti', true, 'Акции в Тольятти'],
   ])(
-    'рендерит ровно один H1 на странице списка акций (%s), а карточки выводит в H2',
-    (_mode, isMobile) => {
+    'использует page_h в списке акций %s, а карточки выводит в H2',
+    (city, isMobile, heading) => {
       mediaState.isMobile = isMobile;
-      router.asPath = '/togliatti/akcii';
+      router.asPath = `/${city}/akcii`;
 
       const html = renderToStaticMarkup(
         React.createElement(AkciiPage, {
-          page: { title: 'Акции Тольятти', description: 'Список акций' },
-          initialBanners: [zhakomboBanner, vkusnoBanner],
+          page: { title: 'Акции', description: 'Список акций', page_h: ` ${heading} ` },
+          city,
+          initialBanners: [{ ...zhakomboBanner, link: 'ZHAKOMBO' }, vkusnoBanner],
         })
       );
 
-      expect(extractTagTexts(html, 'h1')).toEqual(['Выгодные предложения']);
+      expect(extractTagTexts(html, 'h1')).toEqual([heading]);
+      expect(html).toContain(`href="/${city}/akcii/zhakombo"`);
       expect(extractTagTexts(html, 'h2')).toEqual([
         'ЖАКОМБО: Пепперони + Сырная + Ветчина и сыр',
         'ВКУСНО: ролл в подарок',
@@ -142,17 +142,24 @@ describe('SSR-заголовки H1/H2 для акций и страницы О 
     }
   );
 
-  it('рендерит H1 «О нас» в серверном HTML страницы /about', () => {
+  it('сохраняет непустой H1 списка акций при пустом page_h', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(AkciiPage, { city: 'samara', page: { page_h: '   ' } })
+    );
+    expect(extractTagTexts(html, 'h1')).toEqual(['Выгодные предложения']);
+  });
+
+  it('оставляет H1 «О нас», если у страницы нет page_h', () => {
     router.asPath = '/samara/about';
 
     const html = renderToStaticMarkup(
       React.createElement(AboutPage, {
-        page: { title: 'О компании Жако', description: 'О сети кафе Жако' },
-        cityName: 'samara',
+        data1: { city: 'samara', page: { title: 'О компании Жако', description: 'О сети кафе Жако' } },
       })
     );
 
     expect(extractTagTexts(html, 'h1')).toEqual(['О нас']);
+    expect(html.match(/id="tag[1-8]"/g)).toHaveLength(8);
     expect(html).toContain('Жако — сеть кафе с доставкой превосходной еды и оптимизма.');
   });
 });

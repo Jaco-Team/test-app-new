@@ -1,5 +1,4 @@
 @use 'sass:meta';
-@use '../../../../shared/global' as *;
 
 // Dialog и SwipeableDrawer создают порталы MUI в body, вне .store-home.
 :where(.store-home, .story-product-list, .story-product-dialog) {
@@ -13,98 +12,10 @@
 
 .story-product-dialog {
   @include meta.load-css('../../../../../styles/recommendations');
-  font: 400 16px/normal $Roboto;
-  letter-spacing: normal;
-  -webkit-font-smoothing: auto;
-  -moz-osx-font-smoothing: auto;
-
-  button:not(:disabled) { cursor: pointer; }
-  button:focus-visible { @include focus-ring($ColorMain); }
-
-  .story-product-control {
-    @include reset-button;
-  }
-
-  // В стилях сайта размеры ячеек БЖУ заданы без отступов и рамок.
-  :is(.ValueItem, .ValueItemOne) div {
-    box-sizing: content-box;
-  }
-
-  // На узком экране состав переносится, а число и «г» остаются вместе.
-  .ContainerModalCardMobileValue .itemValueRow {
-    > div:first-child {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-
-    > div:last-child {
-      min-width: min-content;
-      .ItemTitleValue { white-space: nowrap; }
-      .dot { min-width: 0.5em; }
-    }
-  }
-
-  .SetItem {
-    position: relative;
-    flex-shrink: 0;
-    // На сайте высота строки не включает отступы, в том числе нижний у последнего ролла.
-    box-sizing: content-box;
-  }
-
-  .FirstItem .Table .List .SetItem {
-    height: auto;
-
-    // Квадратная миниатюра задаёт высоту. Длинный текст может увеличить строку.
-    .itemDesc {
-      display: grid;
-      grid-template-rows: 1fr 1fr;
-      > span { height: auto; }
-    }
-  }
-
-  .story-open-roll {
-    @include absolute-fill;
-    @include reset-button;
-    width: 100%;
-    height: 100%;
-  }
-
-  .ProductModal-roll-image {
-    flex-shrink: 0;
-    align-self: center;
-  }
-
-  .ProductModal-roll-image .ResponsiveImage { background: transparent; }
-
-  .ContainerModalCardMobileSet {
-    // У шрифта есть нижний предел 13px, а ширина колонок продолжает уменьшаться.
-    .dop_text > span, .dop_text_set > span {
-      min-width: max-content;
-      white-space: nowrap;
-    }
-
-    @media (max-width: 374px) {
-      .dop_text > span { padding-inline: 5px; }
-      .SetItem { height: auto !important; }
-      .itemDesc > .ItemName { min-height: min-content; }
-      .itemDesc > .ItemDesk {
-        line-height: 1.15 !important;
-        min-height: 3lh;
-      }
-      .dop_text_set {
-        min-height: 15px;
-        > span:first-child { padding-right: 4px; }
-      }
-    }
-  }
-
-  .dop_text_value a { color: #dd1a32 !important; }
-  .blockShadowModalCardItem { pointer-events: none; }
-  .story-product-badges .badgecontainer { z-index: 3; }
-  .containerLine { z-index: 65; }
-  .story-modal-handle { padding: 0; border: 0; display: block; }
 }
 
 :where(body:has(> .story-product-dialog)) {
   @include meta.load-css('../../../../../styles/recommendationLayout');
 }
+
+@include meta.load-css('./ProductControls');

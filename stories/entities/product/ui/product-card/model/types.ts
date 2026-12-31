@@ -55,8 +55,8 @@ export interface RollItem {
   calories?: number;
   ingredients?: string;
   nutrition?: {
-    proteins: number;
-    fats: number;
-    carbohydrates: number;
+    proteins?: number;
+    fats?: number;
+    carbohydrates?: number;
   };
 }

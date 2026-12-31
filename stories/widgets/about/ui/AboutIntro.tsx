@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { AboutImage } from './AboutImage';
 
 export const AboutIntro = () => (
   <>
@@ -15,12 +15,12 @@ export const AboutIntro = () => (
       <br />У нас можно пообедать в кафе, заказать доставку или забрать самому
       (так выгоднее).
     </p>
-    <Image
+    <AboutImage
       alt="О кафе Жако"
       src="/about/new_main_min.png"
       width={4606}
       height={3456}
-      loading="eager"
+      preload
     />
     <p>Добро пожаловать в Жако!</p>
   </>

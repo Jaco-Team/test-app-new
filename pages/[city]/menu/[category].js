@@ -181,10 +181,10 @@ export async function getServerSideProps({ res, params, query }) {
     api('home', { type: 'get_items_cat', city_id: city }),
   ]);
 
-  if (!data1 || data1?.page == null) {
-    // console.log('!data1 || data1?.page')
-    return { redirect: { destination: `/${city}`, permanent: false } };
+  if (!data1 || data1.st === false) {
+    throw new Error('Unable to resolve menu category: CMS API unavailable');
   }
+  if (data1.page == null) return { notFound: true };
 
   // если бэк говорит, что категории нет — уводим на главную города,
   // но НЕ для '' и не для 'menu'

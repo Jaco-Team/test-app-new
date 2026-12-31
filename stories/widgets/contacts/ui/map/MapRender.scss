@@ -8,7 +8,6 @@
 
   .contacts-yandex {
     height: 100%;
-    .ContactsLocation { top: auto; bottom: 6%; border: 0; cursor: pointer; }
   }
 
   .cafe-map {
@@ -19,7 +18,6 @@
     & > svg { position: absolute; top: 50%; left: 50%; width: 1px; height: 1px; overflow: visible; }
     polygon, button { cursor: pointer; }
     button { padding: 0; border: 0; }
-    .ContactsLocation { top: auto; bottom: 6%; }
 
     .cafe-map-link {
       position: absolute;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { useHomeMobileLayout } from '@/utils/useHomeMobileLayout';
 import { CatalogPage, CatalogSection } from '@stories/shared/lib/storybook/catalog/Catalog';

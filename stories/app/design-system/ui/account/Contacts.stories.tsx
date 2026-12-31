@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import type { MapScenario } from '@stories/entities/contacts/model/locations';
-import { ContactsContent } from '@stories/pages/contacts/ui/ContactsContent';
+import { ContactsPage } from '@stories/pages/contacts/ui/ContactsPage';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { ContactSearchSamples } from './ContactSearchSamples';
 import { CaseGallery } from '../CaseGallery';
@@ -19,7 +19,7 @@ const cases: { label: string; group: string; scenario: MapScenario; city?: strin
 function ContactsGallery({ scenario = 'default' }: { scenario?: MapScenario }) {
   return <CaseGallery inline title="Контакты" examples={cases} initial={cases.find(item => item.scenario === scenario)}
     description="Проверьте поиск по улицам и домам, масштаб и выбор кафе. Во всех примерах используется резервная схема с тестовыми координатами.">
-    {item => <div className="ds-case-preview"><ContactsContent scenario={item.scenario} city={item.city ?? 'Тольятти'} /></div>}
+    {item => <div className="ds-case-preview"><ContactsPage scenario={item.scenario} city={item.city ?? 'Тольятти'} /></div>}
   </CaseGallery>;
 }
 

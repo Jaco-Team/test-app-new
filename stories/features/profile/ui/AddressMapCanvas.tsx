@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Map, Placemark, Polygon, YMaps } from '@pbe/react-yandex-maps';
+import { Map, Placemark, Polygon, YMaps, type useYMaps } from '@pbe/react-yandex-maps';
 import type ymaps from 'yandex-maps';
 import { locations } from '@stories/entities/contacts/model/locations';
 
@@ -14,7 +14,7 @@ export default function AddressMapCanvas({ city, house, onUnavailable }: {
   city: string; house?: string; onUnavailable: () => void;
 }) {
   const { center, points } = locations(city);
-  const [api, setApi] = useState<typeof ymaps>();
+  const [api, setApi] = useState<ReturnType<typeof useYMaps>>();
   const [position, setPosition] = useState<number[]>();
 
   useEffect(() => {

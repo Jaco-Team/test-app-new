@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, waitFor } from 'storybook/test';
 import { CatalogPage, CatalogSection, Specimen, SpecimenGrid } from '@stories/shared/lib/storybook/catalog/Catalog';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';

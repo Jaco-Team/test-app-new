@@ -1,12 +1,11 @@
 import { useId, useState, type ComponentType, type ReactNode } from 'react';
 import { Button, Stack, Typography } from '@mui/material';
-import MoneyIcon from '@mui/icons-material/Money';
+import { PaymentMethodField } from './PaymentMethodField';
 import { visuallyHidden } from '@mui/utils';
 import { SwitchBasketMobile, SwitchBasketPC } from '@/ui/MySwitch';
 import { CommentField } from '@stories/shared/ui/text-input/CommentField';
-import MyTextInput from '@/ui/MyTextInput';
 import {
-  ArrowDownBasketModalPC, ArrowDownCartMobile, CardBasketModalPC, CityBasketModalPC,
+  ArrowDownBasketModalPC, ArrowDownCartMobile, CityBasketModalPC,
   HomeBasketModalPC, MessageBasketModalPC, PointBasketModalPC, TimeBasketModalPC,
 } from '@/ui/Icons';
 import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
@@ -59,7 +58,6 @@ interface CheckoutFieldsProps {
 }
 
 type Popup = { field: MenuField; anchor: HTMLButtonElement } | 'schedule' | 'new-address' | 'pickup-map' | null;
-type InputEvent = { target: { value: string } };
 
 const plan = 'Запланировать дату и время';
 const pickupMap = 'Выбрать на карте';
@@ -219,9 +217,7 @@ export function CheckoutFields({
     const arrow = <Arrow aria-hidden="true" style={{ transform: expanded ? 'rotate(180deg)' : undefined }} />;
     const longComment = field === 'comment' && comment.length > 20;
     const inlineArrow = !mobile && field === 'address';
-    const style = field === 'payment'
-      ? { marginBottom: mobile ? (pickup ? '6.837607vw' : '3.418803vw') : (pickup ? '2.888087vw' : '1.444043vw') }
-      : field === 'comment' ? { marginBottom: '6.837607vw', height: longComment ? '23.931624vw' : '10.25641vw' } : undefined;
+    const style = field === 'comment' ? { marginBottom: '6.837607vw', height: longComment ? '23.931624vw' : '10.25641vw' } : undefined;
     return (
       <Button className={className} style={style} aria-haspopup={mobile || (onRequestAuth && field !== 'city') ? 'dialog' : 'menu'}
         aria-expanded={expanded} onClick={(event) => openMenu(field, event.currentTarget)}
@@ -241,7 +237,7 @@ export function CheckoutFields({
 
   return (
     <>
-      <Stack component="label" direction="row" alignItems="center" className="home-checkout-switch">
+      <Stack component="label" direction="row" sx={{ alignItems: 'center' }} className="home-checkout-switch">
         <span style={visuallyHidden}>Самовывоз</span>
         <Switch checked={pickup} onClick={() => patch({
           pickup: !pickup, payment: pickup ? '' : 'В кафе', change: '', time: initialCheckout.time,
@@ -252,18 +248,9 @@ export function CheckoutFields({
         : choice('address', <HomeBasketModalPC fill="#DD1A32" />, 'Выберите адрес')}
       {error && <ModalAlert message={error} onClose={() => setError('')} />}
       {choice('time', <TimeBasketModalPC />)}
-      {choice('payment', <CardBasketModalPC />, 'Способ оплаты')}
-      {!pickup && paymentType?.id === 'cash' && (
-        <div className={className}>
-          <div>
-            <Typography component="span"><MoneyIcon /></Typography>
-            <label style={visuallyHidden} htmlFor={inputId + '-change'}>Сдача с суммы</label>
-            <MyTextInput id={inputId + '-change'} type="text" inputMode="numeric" value={change}
-              func={(event: InputEvent) => patch({ change: event.target.value.replace(/\D/g, '').replace(/^0+/, '') })}
-              variant="outlined" className="sdacha" placeholder="Без сдачи" />
-          </div>
-        </div>
-      )}
+      <PaymentMethodField mobile={mobile} pickup={pickup} cash={paymentType?.id === 'cash'} expanded={menu?.field === 'payment'}
+        value={value.payment} change={change} onOpen={(event) => openMenu('payment', event.currentTarget)}
+        onChange={(change) => patch({ change })} />
       {!pickup && (mobile ? choice('comment', <MessageBasketModalPC />, 'Сообщение курьеру') : (
         <div className="basketMessage">
           <Typography component="span"><MessageBasketModalPC /></Typography>

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor } from 'storybook/test';
 import { getCleaningSchedule, getCleaningSchedulePaths } from '@/utils/cleaningSchedules';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';

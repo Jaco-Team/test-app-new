@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { HomeFooter } from './HomeFooter';
@@ -15,6 +15,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Desktop: Story = {
   globals: responsiveStoryGlobals.Desktop,
+  play: async ({ canvas, args, userEvent }) => {
+    const contacts = canvas.getByRole('link', { name: 'Контакты' });
+    await expect(contacts).toHaveAttribute('href', 'https://jacofood.ru/togliatti/contacts');
+    await userEvent.click(contacts);
+    await expect(args.onNavigate).toHaveBeenCalledWith('contacts');
+  },
 };
 
 export const Tablet: Story = {
@@ -24,6 +30,10 @@ export const Tablet: Story = {
 export const Mobile: Story = {
   globals: responsiveStoryGlobals.Mobile,
   args: { city: 'Самара' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Карта сайта' })).toHaveAttribute('href', 'https://jacofood.ru/samara/sitemap');
+    await expect(canvas.getByRole('link', { name: 'Мы ВКонтакте' })).toHaveAttribute('href', 'https://vk.com/jacofood_smr');
+  },
 };
 
 export const Arrow: Story = {

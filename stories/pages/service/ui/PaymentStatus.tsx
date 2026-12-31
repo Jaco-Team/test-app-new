@@ -1,3 +1,4 @@
+import { PaymentStatusView } from './PaymentStatusView';
 import { useEffect, useState } from 'react';
 import { PaymentForm } from '@stories/features/checkout/ui/payment/PaymentForm';
 
@@ -11,12 +12,10 @@ export function PaymentStatus({ loading = false, token = 'demo-error' }: { loadi
     return () => window.clearTimeout(timeout);
   }, [retrying]);
   if (!token || token.length <= 8 || finished) return null;
-  if (loading || retrying) return <p role="status">Загружаем форму оплаты…</p>;
-  if (token !== 'demo-error') return <PaymentForm onSuccess={() => setFinished(true)} />;
+  const state = loading || retrying ? 'loading' : token === 'demo-error' ? 'error' : 'ready';
   return (
-    <div role="alert">
-      <p>Не удалось загрузить форму оплаты. Проверьте интернет и попробуйте ещё раз.</p>
-      <button type="button" onClick={() => setRetrying(true)}>Повторить</button>
-    </div>
+    <PaymentStatusView state={state} onRetry={() => setRetrying(true)}>
+      <PaymentForm onSuccess={() => setFinished(true)} />
+    </PaymentStatusView>
   );
 }

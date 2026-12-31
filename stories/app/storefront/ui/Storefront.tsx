@@ -21,7 +21,7 @@ import type { ProfileScenario, ProfileSection } from '@stories/entities/profile/
 import { storefrontSessionKey, useDemoSession } from '@stories/entities/profile/model/useDemoSession';
 import type { AuthScenario } from '@stories/features/auth/model/authDemo';
 import { DocsContent, isDocumentPage } from '@stories/pages/docs/ui/DocsContent';
-import { ContactsContent } from '@stories/pages/contacts/ui/ContactsContent';
+import { ContactsPage } from '@stories/pages/contacts/ui/ContactsPage';
 import { SitemapContent } from '@stories/pages/sitemap/ui/SitemapContent';
 import { StoreLayout, type StoreActions } from '@stories/widgets/store-layout/ui/StoreLayout';
 import { ProductModal } from '@stories/entities/product/ui/product-modal/ProductModal';
@@ -104,7 +104,7 @@ export function Storefront({ path = '/togliatti', initialCounts, showCookie, win
     else go('menu/' + next.link);
   }
   const selectCity = (name: string) => go(name === 'Самара' ? '/samara' : '/togliatti');
-  const missing = <NotFound onHome={() => go('')} goBack={goBack} />;
+  const missing = <NotFound homeHref={base} onHome={() => go('')} goBack={goBack} />;
   if (!area) return <CitySelection showCookie={showCookie} onSelect={selectCity} onPolicy={() => go('politika-legal')} />;
   if (rest) return missing;
   if (area === 'cleaning' && getCleaningSchedule(screen, slug)) {
@@ -145,7 +145,7 @@ export function Storefront({ path = '/togliatti', initialCounts, showCookie, win
     if (screen === 'cart') return null;
     if (paymentReturn) return <main aria-label="История заказов" />;
     if (screen === 'about') return <AboutContent city={city} onDocuments={() => go('document')} />;
-    if (screen === 'contacts') return <ContactsContent city={city} onCityChange={actions.changeCity} onlineMap={import.meta.env.MODE !== 'test'} />;
+    if (screen === 'contacts') return <ContactsPage city={city} onCityChange={actions.changeCity} onlineMap={import.meta.env.MODE !== 'test'} />;
     if (screen === 'sitemap') return <SitemapContent city={city} onNavigate={go} />;
     if (screen === 'akcii') return <PromotionsContent city={city} slug={slug} onSelect={(id) => go(id ? 'akcii/' + id : 'akcii')}
       onApply={applyPromo} counts={cart.counts} onQuantityChange={changeQuantity} />;

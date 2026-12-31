@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { isSbpEnabled } from '@/utils/sbpPayment';
 import { sampleGroups } from '@stories/entities/product/model/fixtures';

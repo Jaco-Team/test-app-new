@@ -1,8 +1,11 @@
-import type { Cafe } from '@stories/entities/contacts/model/locations';
+import type { Cafe } from '@stories/entities/contacts/model/contacts';
 
 export interface MenuContactsProps {
   city: string;
-  cafes?: Cafe[];
+  cities: string[];
+  title: string;
+  cafes: Cafe[];
+  onCall?: () => void;
   selected?: Cafe;
   showZones: boolean;
   onSelect: (point: Cafe) => void;

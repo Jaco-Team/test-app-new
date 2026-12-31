@@ -1,7 +1,7 @@
 import { useState, type ComponentProps } from 'react';
 import HeaderSnowfall from '@/modules/winterPreview/HeaderSnowfall';
 import { navigate } from '@storybook/addon-links';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { authScenarios } from '@stories/features/auth/model/authDemo';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';

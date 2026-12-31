@@ -5,7 +5,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 
 export default defineConfig({
   root,
-  resolve: { alias: { '@': root } },
+  resolve: { alias: { '@': root, '@stories': root + 'stories' } },
   test: {
     environment: 'node',
     include: ['tests/sbp/*.test.js'],

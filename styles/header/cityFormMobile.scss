@@ -1,6 +1,7 @@
 @use '../settings' as *;
 
-#modalVKMobileMain {
+#modalVKMobileMain,
+#modalPointCloseMobile {
   & .MuiDrawer-paper {
     min-height: 123.07692307692vw;
     border-radius: $MyScale80_mobile $MyScale80_mobile 0 0;

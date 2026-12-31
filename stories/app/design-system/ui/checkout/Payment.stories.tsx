@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Dialog, DialogContent } from '@mui/material';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { useHomeMobileLayout } from '@/utils/useHomeMobileLayout';
 import { OrderPayment, type PaymentStep } from '@stories/features/checkout/ui/payment/OrderPayment';

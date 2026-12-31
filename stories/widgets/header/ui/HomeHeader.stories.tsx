@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { HomeHeader } from './HomeHeader';
@@ -44,8 +44,26 @@ export const Desktop: Story = {
     const rolls = canvas.queryByRole('button', { name: 'Роллы' });
     if (!rolls) return;
     await userEvent.click(rolls);
-    await userEvent.click(await canvas.findByRole('menuitem', { name: 'Сеты' }));
+    const sets = await canvas.findByRole('menuitem', { name: 'Сеты' });
+    await expect(sets.closest('[aria-hidden="true"]')).toBeNull();
+    await userEvent.click(sets);
     await expect(args.onCategory).toHaveBeenCalledWith('4');
+  },
+};
+
+export const Documents: Story = {
+  name: 'Переход к документам',
+  globals: responsiveStoryGlobals.Desktop,
+  args: { onDocument: fn() },
+  play: async ({ canvas, args, userEvent }) => {
+    const trigger = canvas.queryByRole('button', { name: 'Документы' });
+    if (!trigger) return;
+    await userEvent.click(trigger);
+    const document = await canvas.findByRole('menuitem', { name: 'Правила оплаты' });
+    await expect(document.closest('[aria-hidden="true"]')).toBeNull();
+    await userEvent.click(document);
+    await expect(args.onDocument).toHaveBeenCalledWith('instpayorders');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   },
 };
 

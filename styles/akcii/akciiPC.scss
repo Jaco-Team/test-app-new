@@ -11,10 +11,10 @@
   }
 
   & .login {
-    height: $MyScale256;
-    width: $MyScale1206;
+    min-height: $MyScale256;
+    overflow-wrap: anywhere;
     margin-top: $MyScale320;
-    margin-right: 0;
+    margin-right: $MyScale34;
     margin-bottom: $MyScale224;
     @include font120_500();
     margin-left: $MyScale34;
@@ -34,7 +34,7 @@
     justify-content: center;
     margin-bottom: $MyScale96;
     background-color: rgba(0, 0, 0, 0.03);
-    border-radius: 0 0 $MyScale32 $MyScale32;
+    border-radius: $MyScale32;
 
     & .DescItem {
       display: flex;
@@ -285,9 +285,9 @@
     }
 
     & .login {
-      height: tablet-vw(256);
-      width: tablet-vw(1206);
+      min-height: tablet-vw(256);
       margin-top: tablet-vw(320);
+      margin-right: tablet-vw(34);
       margin-bottom: tablet-vw(224);
       margin-left: tablet-vw(34);
     }
@@ -299,7 +299,7 @@
     & .containerAccia {
       scroll-margin-top: tablet-vw(100);
       margin-bottom: tablet-vw(96);
-      border-radius: 0 0 tablet-vw(32) tablet-vw(32);
+      border-radius: tablet-vw(32);
 
       & .DescItem {
         margin-top: tablet-vw(60);

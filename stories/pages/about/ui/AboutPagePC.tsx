@@ -17,7 +17,7 @@ export function AboutPagePC({ header, footer, onBack, page, showScrollTop, city 
       <AboutContent
         city={city}
         onDocuments={onBack}
-        title={page?.page_h?.trim() || 'О нас'}
+        title={page?.page_h}
         showScrollTop={showScrollTop}
       />
       {footer}

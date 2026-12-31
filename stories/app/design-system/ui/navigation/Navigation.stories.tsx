@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { CatalogPage, CatalogSection, Specimen, SpecimenGrid } from '@stories/shared/lib/storybook/catalog/Catalog';
 import { FooterCookie } from '@stories/shared/ui/footer-cookie/FooterCookie';

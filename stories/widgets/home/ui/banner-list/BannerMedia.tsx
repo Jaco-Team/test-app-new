@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import useMediaQuery from '@mui/material/useMediaQuery';
+import { useMediaQuery } from '@/ui/PageMaterial';
+import { CdnImage } from '@/components/CdnPicture';
 import type { Banner } from './model/types';
 
 interface BannerMediaProps {
@@ -50,7 +51,7 @@ export function BannerMedia({ banner, mobile, active, modal, paused, onEnded, on
         onError={() => setUnavailable(src)} onEnded={active ? onEnded : undefined} />
     );
   }
-  if (modal) return <img alt="" src={image} />;
+  if (modal) return <CdnImage alt="" src={image} />;
   return (
     <picture className="home-banner">
       {banner.imageWide && <source media="(min-width: 668px)" srcSet={banner.imageWide} />}

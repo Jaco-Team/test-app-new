@@ -1,6 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import { Button, IconButton } from '@mui/material';
-import { IconClose } from '@/ui/Icons';
+import { Button } from '@mui/material';
 import './SiteButton.scss';
 
 interface SiteButtonProps extends Omit<ComponentPropsWithoutRef<'button'>, 'color'> {
@@ -17,14 +16,4 @@ export function SiteButton({ variant = 'primary', type = 'button', children, cla
   );
 }
 
-export function CloseButton({ label = 'Закрыть', onClick, className = 'closeButton' }: {
-  label?: string;
-  onClick: () => void;
-  className?: string;
-}) {
-  return (
-    <IconButton className={className} aria-label={label} onClick={onClick}>
-      <IconClose />
-    </IconButton>
-  );
-}
+export { CloseButton } from './CloseButton';

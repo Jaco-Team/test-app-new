@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import { menu } from '@stories/widgets/docs/model/documents';
+import { allergensUrl } from '@stories/shared/lib/storybook/siteLinks';
+import { citySlug } from '@stories/widgets/docs/model/documents';
+import { menu } from '@stories/widgets/docs/model/navigation';
 import { DocsPage } from './DocsPage';
 
 const meta = {
@@ -11,7 +13,7 @@ const meta = {
   args: { city: 'Тольятти', slug: 'document' },
   argTypes: {
     city: { name: 'Город', control: 'select', options: ['Тольятти', 'Самара'] },
-    slug: { name: 'Страница', control: 'select', options: ['document', ...menu.filter((path) => path !== 'about' && !path.includes(':'))] },
+    slug: { name: 'Страница', control: 'select', options: ['document', ...menu.filter(path => path !== 'about' && path !== 'allergens')] },
   },
   render: (args) => <DocsPage key={args.slug} {...args} />,
 } satisfies Meta<typeof DocsPage>;
@@ -21,10 +23,22 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   name: 'Перечень документов',
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
+    const city = citySlug(args.city);
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('link', { name: 'Правила оплаты' }));
+    const menu = within(canvas.getByRole('navigation', { name: 'Документы' }));
+    const nutrition = menu.getByRole('link', { name: 'Калорийность, состав, БЖУ' });
+    await expect(nutrition).toHaveAttribute('href', allergensUrl);
+    await expect(nutrition).toHaveAttribute('target', '_blank');
+    await userEvent.click(menu.getByRole('link', { name: 'Правила оплаты' }));
     await expect(await canvas.findByRole('heading', { name: /Правила оплаты товара/ })).toBeVisible();
+    const active = canvas.queryByRole('link', { current: 'page' });
+    if (active) {
+      await expect(active).toHaveTextContent('Правила оплаты');
+      await expect(active).toHaveAttribute('href', `/${city}/instpayorders`);
+    } else {
+      await expect(canvas.getByRole('link', { name: 'Документы' })).toHaveAttribute('href', `/${city}/document`);
+    }
   },
 };
 export const Mobile: Story = { name: 'Телефон', globals: responsiveStoryGlobals.Mobile };

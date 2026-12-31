@@ -1,9 +1,5 @@
-@use 'sass:meta';
+@use '../../../../styles/header/modalAlert';
 @use '../../styles/settings/colors' as colors;
-
-@scope (body:has(> .story-modal-alert)) {
-  @include meta.load-css('../../../../styles/header/modalAlert');
-}
 
 .story-modal-alert {
   --inter-font: 'Roboto', Arial, sans-serif;

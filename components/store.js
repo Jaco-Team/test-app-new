@@ -2101,16 +2101,8 @@ export const useCartStore = reuseHotStore(
       },
 
       // установить размер сдачи при оплате наличными курьеру
-      setSdacha: (sdacha) => {
-        let val = sdacha.target.value.replace(/^0+/, '');
-
-        //let numbers = val.replace(/[^0-9]/gi, '');
-        //numbers = parseInt(numbers.replaceAll(',', ''));
-
-        set({
-          sdacha: val,
-        });
-
+      setSdacha: (value) => {
+        set({ sdacha: value });
         get().setCartLocalStorage();
       },
 
@@ -7133,6 +7125,24 @@ export const useCitiesStore = reuseHotStore(
   )
 );
 
+// Не добавляем вторую запись при открытии прямой ссылки и при переходах назад/вперёд.
+function setProductRoute(product, parent) {
+  const { pathname, search, hash } = window.location;
+  const slug = product?.link || null;
+  const state = slug ? { item_id: product.id, item_name: product.name, parent_id: parent?.id } : {};
+  if (new URLSearchParams(search).get('item') === slug) {
+    // У прямой ссылки исходная запись Next ещё не содержит id для popstate.
+    if (slug && !window.history.state?.item_id) {
+      window.history.replaceState({ ...window.history.state, ...state }, '');
+    }
+    return;
+  }
+  window.history.pushState(state, '', updateRouteQuery(pathname + search + hash, 'item', slug));
+}
+
+// Запоздалый ответ не должен открывать карточку поверх другой страницы или блюда.
+let productRequest = 0;
+
 export const useHomeStore = reuseHotStore(
   'home',
   createWithEqualityFn(
@@ -7184,25 +7194,18 @@ export const useHomeStore = reuseHotStore(
       // Состояние фильтра применяется при рендере каталога (cardItems.js).
       applyCurrentFilters: () => {},
 
-      // закрытие модалки товара в списке сетов
-      closeItemModal: () => {
-        let state = {},
-          title = '',
-          url = updateRouteQuery(
-            window.location.pathname +
-              window.location.search +
-              window.location.hash,
-            'item',
-            null
-          );
-
-        window.history.pushState(state, title, url);
-
+      resetProductDialogs: () => {
+        productRequest++;
         set({
-          openItemCard: false,
-          foodValue: false,
-          item_card: null,
+          isOpenModal: false, openItem: null, typeModal: 'start', openItemStack: [],
+          openItemCard: false, item_card: null, typeModal_dop: 'start', foodValue: false,
         });
+      },
+
+      closeItemModal: () => {
+        productRequest++;
+        setProductRoute(get().openItem);
+        set({ openItemCard: false, item_card: null, typeModal_dop: 'start', foodValue: false });
       },
 
       // сброс фильтра на главной странице
@@ -7867,6 +7870,7 @@ export const useHomeStore = reuseHotStore(
 
       // получение данных выбранного товара
       getItem: async (this_module, city, item_id, type, options = {}) => {
+        const request = ++productRequest;
         const recommendationsEnabled = isRecommendationsEnabled();
         const cartItemIds = recommendationsEnabled
           ? getCartItemIdsForRecommendations()
@@ -7885,6 +7889,13 @@ export const useHomeStore = reuseHotStore(
             itemId: item_id,
           }
         );
+
+        if (request !== productRequest) return;
+        if (!json?.id || !json?.name || json.st === false) {
+          if (type === 'set') get().closeItemModal();
+          else get().closeModal();
+          return;
+        }
 
         if (options?.withoutRecommendations || !recommendationsEnabled) {
           json = {
@@ -7909,6 +7920,7 @@ export const useHomeStore = reuseHotStore(
           };
         }
 
+        if (request !== productRequest) return;
         const currentStack = options?.forgetCurrentItem
           ? []
           : get().openItemStack || [];
@@ -7925,31 +7937,15 @@ export const useHomeStore = reuseHotStore(
               ]
             : currentStack;
 
-        if (json?.link && !options?.stackCurrentItem) {
-          let state = { item_id: item_id, item_name: json?.name },
-            title = json?.name,
-            url = updateRouteQuery(
-              window.location.pathname +
-                window.location.search +
-                window.location.hash,
-              'item',
-              json.link
-            );
-
-          window.history.pushState(state, title, url);
-        } else if (!options?.stackCurrentItem) {
-          if (type && type === 'set') {
-            get().closeItemModal();
-          } else {
-            get().closeModal();
-          }
+        if (!options?.stackCurrentItem) {
+          setProductRoute(json, type === 'set' ? currentOpenItem : null);
         }
 
         useProfileStore
           .getState()
           .saveUserActions('open_item_home', json?.name, json?.price, item_id);
 
-        ymDataLayer.push({
+        window.ymDataLayer?.push({
           ecommerce: {
             currencyCode: 'RUB',
             detail: {
@@ -7979,74 +7975,38 @@ export const useHomeStore = reuseHotStore(
           set({
             isOpenModal: true,
             openItem: json,
+            openItemCard: false,
+            item_card: null,
             typeModal: 'start',
             foodValue: false,
             openItemStack: nextStack,
           });
         }
-
-        //set({
-        // isOpenModal: true,
-        // openItem: json,
-        // typeModal: 'start',
-        //});
       },
 
-      // закрытие модального окна товара на главной странице
       closeModal: () => {
         const stack = get().openItemStack || [];
-
-        if (stack.length > 0) {
-          const prevItemState = stack[stack.length - 1];
-          const prevItem = prevItemState?.openItem || null;
-
-          if (prevItem?.link) {
-            let state = { item_id: prevItem?.id, item_name: prevItem?.name },
-              title = prevItem?.name,
-              url = updateRouteQuery(
-                window.location.pathname +
-                  window.location.search +
-                  window.location.hash,
-                'item',
-                prevItem.link
-              );
-
-            window.history.pushState(state, title, url);
-          }
-
-          set({
-            isOpenModal: true,
-            foodValue: prevItemState?.foodValue || false,
-            openItem: prevItem,
-            typeModal: prevItemState?.typeModal || 'start',
-            openItemStack: stack.slice(0, -1),
-          });
-
+        if (!stack.length) {
+          setProductRoute(null);
+          get().resetProductDialogs();
           return;
         }
 
-        let state = {},
-          title = '',
-          url = updateRouteQuery(
-            window.location.pathname +
-              window.location.search +
-              window.location.hash,
-            'item',
-            null
-          );
-
-        window.history.pushState(state, title, url);
-
+        productRequest++;
+        const previous = stack[stack.length - 1];
+        setProductRoute(previous.openItem);
         set({
-          isOpenModal: false,
-          foodValue: false,
-          openItem: null,
-          openItemStack: [],
+          isOpenModal: true,
+          foodValue: previous.foodValue || false,
+          openItem: previous.openItem,
+          typeModal: previous.typeModal || 'start',
+          openItemStack: stack.slice(0, -1),
         });
       },
 
       // навигация между модальными окнами товара
       navigate: (typeModal) => {
+        if (get().typeModal === 'set' && typeModal !== 'set') productRequest++;
         if (typeModal === 'value') {
           set({ typeModal, foodValue: true });
         } else {

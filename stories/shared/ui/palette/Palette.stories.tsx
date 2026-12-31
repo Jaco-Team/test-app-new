@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect } from 'storybook/test';
 import { CatalogPage, CatalogSection, CopyValue } from '../../lib/storybook/catalog/Catalog';
 import { responsiveStoryGlobals } from '../../lib/storybook/responsive';

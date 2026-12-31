@@ -3,30 +3,31 @@ import { Grid, ThemeProvider, useTheme } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFnsV3';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { ruRU } from '@mui/x-date-pickers/locales';
 import { ru } from 'date-fns/locale';
 import { subYears } from 'date-fns';
-import MyTextInput from '@/ui/MyTextInput';
+import MyTextInput from '@stories/shared/ui/text-input/MyTextInput';
 import { SwitchIOS, SwitchContactsMobile } from '@/ui/MySwitch';
 import AddressSwitch from '@/ui/Switch';
 import { EditPencilMobile, LockMobile, ProfileIconNew } from '@/ui/Icons';
 import { isValidEmail } from '@/utils/email';
 import type { customer } from '@stories/entities/profile/model/demo';
+import { BirthdayField } from '@stories/shared/ui/forms/BirthdayField';
 import './PersonalData.scss';
 
 type User = typeof customer;
 type Props = { user: User; mobile: boolean; onChange: (user: User) => void };
 type EditableField = 'name' | 'email';
 
-// Исходный переключатель не передаёт inputProps. Задаём доступное имя вложенному MuiSwitch.
+// Задаём доступное имя вложенному MuiSwitch через тему.
 export function ProfileSwitch({ mobile, address, label, checked, onClick }: {
   mobile: boolean; address?: boolean; label: string; checked: boolean; onClick: () => void;
 }) {
   const theme = useTheme();
   const Toggle = mobile ? SwitchContactsMobile : address ? AddressSwitch : SwitchIOS;
   return <ThemeProvider theme={{ ...theme, components: { ...theme.components,
-    MuiSwitch: { defaultProps: { inputProps: { 'aria-label': label } } },
+    MuiSwitch: { defaultProps: { slotProps: { input: { 'aria-label': label } } } },
   } }}>
     <Toggle checked={checked} onClick={onClick} />
   </ThemeProvider>;
@@ -45,7 +46,6 @@ function Birthday({ user, mobile, onChange }: Props) {
     localeText={{
       ...ruRU.components.MuiLocalizationProvider.defaultProps.localeText,
       okButtonLabel: 'Выбрать',
-      openDatePickerDialogue: () => 'Дата рождения',
     }}>
     <MobileDatePicker
       className="profile-birthday-input"
@@ -65,9 +65,9 @@ function Birthday({ user, mobile, onChange }: Props) {
       onAccept={(birthday, context) => {
         if (birthday && !context.validationError && !user.birthday) onChange({ ...user, birthday });
       }}
+      slots={{ field: BirthdayField }}
       slotProps={{
-        field: { shouldRespectLeadingZeros: true },
-        textField: { placeholder: mobile ? 'День рождения' : 'Выберите дату' },
+        field: { 'aria-placeholder': mobile ? 'День рождения' : 'Выберите дату' },
         toolbar: { toolbarFormat: 'd MMMM yyyy' },
         actionBar: { actions: ['cancel', 'accept'] },
         mobilePaper: { className: 'profile-birthday-window' },

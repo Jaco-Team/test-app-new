@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
 import { InputAdornment } from '@mui/material';
-import MyTextInput from '@/ui/MyTextInput';
+import MyTextInput from '@stories/shared/ui/text-input/MyTextInput';
 import { productPrice } from '@stories/entities/product/model/productInfo';
 import { promoIssue, type Cart } from '../../model/summary';
 

@@ -49,7 +49,13 @@ describe('очистка HTML из админки', () => {
   });
 
   it('используется во всех местах вывода HTML из админки', () => {
-    const files = ['pages/index.jsx'];
+    const files = [
+      'pages/index.jsx',
+      'stories/pages/city-selection/ui/CitySelectionContent.tsx',
+      'stories/widgets/docs/ui/DocumentContent.tsx',
+      'stories/widgets/home/ui/banner-modal/PromoPanel.tsx',
+      'stories/widgets/promotions/ui/promotion-detail/BannerFullPC.tsx',
+    ];
     for (const entry of readdirSync('modules', {
       recursive: true,
       withFileTypes: true,

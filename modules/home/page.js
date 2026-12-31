@@ -1,12 +1,7 @@
 import BannersMobile from './banners/bannersMobile';
 import BannersPC from './banners/bannersPC';
 import CardItems from './cardItem/cardItems.js';
-import ModalCardItemPC from './cardItem/modalCardItemPC.js';
-import ModalItemPC from './cardItem/modal_item_PC';
-import ModalCardItemMobile from './cardItem/modalCardItemMobile';
-import ModalItemMobile from './cardItem/modal_item_Mobile';
-import ModalBannerPC from './banners/modalBannersPC';
-import ModalBannerMobile from './banners/modalBannersMobile';
+import HomePromo from './banners/HomePromo';
 import MenuCatMobile from './menuCatMobile/menuCatMobile';
 import DeliveryTitle from './deliveryTitle/DeliveryTitle';
 import Filter from './filter/filter';
@@ -33,27 +28,15 @@ export default function HomePage({
             <BannersMobile />
             <DeliveryTitle text={page?.page_h} />
             <MenuCatMobile city={city} />
-            <ModalBannerMobile />
           </>
         ) : (
           <>
             <BannersPC />
             <DeliveryTitle text={page?.page_h} />
-            <ModalBannerPC />
           </>
         )}
 
-        {isHomeMobile ? (
-          <>
-            <ModalItemMobile />
-            <ModalCardItemMobile />
-          </>
-        ) : (
-          <>
-            <ModalItemPC />
-            <ModalCardItemPC />
-          </>
-        )}
+        <HomePromo city={city} />
 
         <Filter />
 

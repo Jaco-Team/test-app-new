@@ -4,6 +4,11 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 
 ## Getting Started
 
+Use Node.js 24 for local development and tests to match Docker and CI.
+Run `npm ci` at the repository root to install the site and the private
+[`@jaco/storybook` workspace](stories/package.json) from one lockfile.
+Vitest 5 supports Node.js `^22.12.0 || ^24.0.0 || >=26.0.0`.
+
 Base app:
 
 ```bash
@@ -20,6 +25,23 @@ Default local URLs:
 
 - App: `http://localhost:3000`
 - Storybook: `http://localhost:6007`
+
+## Workspace commands
+
+Run these commands from the repository root.
+
+| Command | Scope |
+| --- | --- |
+| `npm run typecheck` | Check the site and Storybook with their own TypeScript versions |
+| `npm run typecheck:site` | Check the site and its tests |
+| `npm run typecheck:storybook` | Check Storybook |
+| `npm run test:storybook -- --run` | Run stories in Chromium with Playwright |
+| `npm run build-storybook` | Build the workspace into `stories/storybook-static/` |
+| `npm run build` | Build the Next.js site |
+
+For a site-only installation, use `npm ci --workspaces=false` as in Docker.
+Keep the source tree intact. Some site tests import fixtures and image helpers
+from `stories/`. Run `npm ci` again to restore the full development environment.
 
 ## Docker
 
@@ -60,7 +82,7 @@ SITE_API_INTERNAL_BASE_URL=https://api2.jacochef.ru/site/public/index.php/
 - First transfer current design and behavior into Storybook.
 - Keep the base app unchanged during the Storybook transfer stage.
 - Use FSD + TypeScript for new Storybook work.
-- Later, rebuild the base app from Storybook components.
+- Next.js and Storybook share [components](stories/README_FSD.md#общие-компоненты-с-сайтом) for the city selection page and dialog, footer, promotions, banner dialog, CMS pages, documents menu, About and Contacts. Next.js handles routing and server data. The site keeps its existing menu, catalog, banner carousel and header navigation.
 - Final stage: migrate backend behavior from the custom implementation to Laravel.
 
 ## Storybook Breakpoints
@@ -84,17 +106,21 @@ New Storybook work belongs in:
 - `stories/entities`
 - `stories/shared`
 
-Only the six FSD layers are indexed by `.storybook/main.mjs`. Start with
+Only the six FSD layers are indexed by [the Storybook configuration](stories/.storybook/main.mjs). Start with
 [the storefront](stories/app/storefront/README.md) to review complete flows.
 
 ## Development Notes
+
+The `glob` override is scoped to `@sentry/bundler-plugins` 11.30.0.
+Versions 15.0.16–15.0.20 fail in Sentry's source map upload filter when it
+matches file paths. Recheck the filter when upgrading the Sentry packages.
 
 - Keep changes scoped and simple.
 - Prefer existing project patterns before adding abstractions.
 - Update README or task docs when workflow or project direction changes.
 - For Storybook behavior changes, add or run relevant automatic Storybook checks when practical.
 - Use Chrome MCP against the already-running local Storybook when visual or interaction verification is needed.
-- TypeScript is configured with `tsconfig.json`; legacy JS remains allowed during migration.
+- The site uses `tsconfig.json` and Storybook uses `stories/tsconfig.json`. Both allow legacy JS during migration.
 
 ## Existing Docs
 
@@ -108,7 +134,7 @@ The storefront runs independently of the Next.js app. The [comparison with the s
 
 ## Storybook Static
 
-`storybook-static` is a generated snapshot. Run `npm run storybook` to review the current source, or build a fresh snapshot with `npm run build-storybook -- --output-dir .codex/storybook-static`.
+The existing root `storybook-static/` is a historical snapshot. Run `npm run storybook` to review current source. Custom output paths are relative to `stories/`. To build a local snapshot under the repository root, use `npm run build-storybook -- --output-dir "$PWD/.codex/storybook-static"`.
 
 ## Learn More
 

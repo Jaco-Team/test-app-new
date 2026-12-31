@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { AboutImage } from './AboutImage';
 import { AboutCafeLooks } from './AboutCafeLooks';
 
 const AboutExcellentDishes = () => (
@@ -39,7 +39,7 @@ const AboutExcellentDishes = () => (
       </span>
     </p>
 
-    <Image
+    <AboutImage
       alt="Популярные блюда"
       src="/about/Populyarnye-blyuda1.jpg"
       width={2000}
@@ -118,7 +118,7 @@ const AboutWeOptimism = () => (
       </span>
     </p>
 
-    <Image
+    <AboutImage
       alt="Команда Жако"
       src="/about/IMG_5144.jpg"
       width={4541}
@@ -152,7 +152,7 @@ const AboutResponsibility = () => (
       </span>
     </p>
 
-    <Image
+    <AboutImage
       alt="Субботник Жако"
       src="/about/субботник.jpg"
       width={2560}

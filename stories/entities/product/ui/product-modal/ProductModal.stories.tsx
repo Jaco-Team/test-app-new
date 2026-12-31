@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { sampleGroups, sampleProduct, sampleProductForCdn } from '../../model/fixtures';
@@ -73,6 +73,8 @@ export const SetContents: Story = {
     const open = await body.findByRole('button', { name: `Открыть ${roll.name}` });
     await userEvent.click(open);
     const nested = within(await body.findByRole('dialog', { name: roll.name }));
+    await expect(canvasElement.ownerDocument.querySelector('.story-product-dialog h1')).toBeNull();
+    await expect(canvasElement.ownerDocument.querySelectorAll('#modalCardItemMobile').length).toBeLessThanOrEqual(1);
     await userEvent.click(nested.getByRole('button', { name: `Добавить ${roll.name} в корзину` }));
     await expect(nested.getByRole('status')).toHaveTextContent('1');
     await userEvent.keyboard('{Escape}');
@@ -118,6 +120,7 @@ const seaSet: Story = {
         expect(text.height).toBeGreaterThan(0);
         expect(title.top).toBeGreaterThanOrEqual(bounds.top - 1);
         expect(title.bottom).toBeLessThanOrEqual(text.top + 1);
+        expect(text.bottom).toBeLessThanOrEqual(description.getBoundingClientRect().bottom + 1);
         expect(description.getBoundingClientRect().bottom).toBeLessThanOrEqual(bounds.bottom + 1);
 
         if (list.classList.contains('ItemModalCardMobileSet')) {

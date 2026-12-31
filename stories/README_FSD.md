@@ -1,7 +1,11 @@
 # Структура Storybook
 
-Запустите `npm run storybook` и откройте [Витрина → Сайт → Главная](http://127.0.0.1:6007/?path=/story/витрина-сайт--home).
+В корне репозитория выполните `npm ci` на Node.js 24. Запустите `npm run storybook` и откройте [Витрина → Сайт → Главная](http://127.0.0.1:6007/?path=/story/витрина-сайт--home).
 Для проверки полного сценария оставайтесь внутри одной истории. В ней сохраняется общая корзина при переходах по сайту.
+
+У workspace `@jaco/storybook` свои [зависимости](./package.json), [настройки TypeScript](./tsconfig.json) и [тесты Vitest](./vitest.config.mts). Общий `package-lock.json` находится в корне. Для обновления одного пакета выполните `npm install --workspace @jaco/storybook --save-exact <пакет>@latest`. Для инструментов разработки добавьте `-D`. Проверьте изменения общего lock-файла и выполните `npm run typecheck` и `npm run test:storybook -- --run`.
+
+Vite подключает стили и ресурсы сайта, а общие компоненты при запуске в Storybook используют MUI из workspace. Адаптеры для импортов старой формы отзыва подключаются только в [конфигурации Vite](./.storybook/main.mjs).
 
 | Раздел | Слой | Содержимое |
 | --- | --- | --- |
@@ -55,9 +59,30 @@
 
 Именованные стили подключены из [настроек сайта](../styles/settings.scss). При добавлении стиля внесите его в [siteTextVariants](shared/ui/typography/SiteText.tsx). Цвета берутся из [общих переменных](shared/styles/settings/_colors.scss). Названия, категории и признак использования иконок из [ui/Icons.js](../ui/Icons.js), MUI и файлов обновляйте в [коллекции](shared/ui/icons/iconCollection.tsx).
 
+## Общие компоненты с сайтом
+
+| Компонент | На сайте | В Storybook |
+|---|---|---|
+| [CitySelectionContent](pages/city-selection/ui/CitySelectionContent.tsx) | [Стартовая страница /](../pages/index.jsx) сохраняет город, параметры ссылки и решение о cookie. При повторном визите открывает сохранённый город. | [CitySelection](pages/city-selection/ui/CitySelection.tsx) обрабатывает выбор внутри истории. |
+| [CityDialogContent](features/city/ui/CityDialogContent.tsx) | [ModalCity](../modules/header/modalCity/ModalCity.js) подтверждает город и вызывает `switchCity` при смене. | [CityDialog](features/city/ui/CityDialog.tsx) показывает подтверждение и список городов. |
+| [FooterContent](widgets/footer/ui/FooterContent.tsx) и [FooterCookie](shared/ui/footer-cookie/FooterCookie.tsx) | [Footer](../components/footer.js) передаёт ссылки города и запоминает согласие с cookie. На телефоне подключает корзину. | [HomeFooter](widgets/footer/ui/HomeFooter.tsx) получает переходы и сумму из витрины. |
+| [PromotionsView](pages/promotions/ui/PromotionsView.tsx) | [Страницы акций](../modules/akcii/page.js) получают данные города и связывают товары и промокоды с корзиной. | [PromotionsContent](pages/promotions/ui/PromotionsContent.tsx) использует локальные предложения. |
+| [PromoPanel](widgets/home/ui/banner-modal/PromoPanel.tsx) | [HomePromo](../modules/home/banners/HomePromo.js) открывает условия акции с баннера. Каталог и слайдер на страницах меню остаются прежними. | [PromoModal](widgets/home/ui/banner-modal/PromoModal.tsx) управляет локальными счётчиками и карточкой товара. |
+| [DocumentContent](widgets/docs/ui/DocumentContent.tsx) | [PageText](../modules/pageText.js) передаёт документ из CMS, ссылку на PDF, навигацию и обработчики аналитики. Меню «Документы» открывается на телефоне. | [DocumentReader](widgets/docs/ui/DocumentReader.tsx) загружает сохранённые тексты и обрабатывает переходы внутри истории. |
+| [AboutContent](pages/about/ui/AboutContent.tsx) | Сохраняет ссылки на разделы от `#tag1` до `#tag8`. | У каждого экземпляра в истории свой набор идентификаторов. |
+| [ContactsContent](pages/contacts/ui/ContactsContent.tsx) | [Страница контактов](../modules/contacts/page.js) передаёт данные кафе, поиск адреса, геолокацию и смену города. При недоступности карт показывается схема по координатам кафе и зон. | [ContactsPage](pages/contacts/ui/ContactsPage.tsx) подключает локальные данные и сценарии ошибок. |
+| [SitemapView](pages/sitemap/ui/SitemapView.tsx) | [Карта сайта](../pages/[city]/sitemap/index.jsx) собирает на сервере страницы, акции и меню выбранного города. | [SitemapContent](pages/sitemap/ui/SitemapContent.tsx) передаёт локальные данные через тот же [нормализатор](pages/sitemap/model/normalizeSitemap.ts). |
+| [CleaningSchedule](pages/service/ui/CleaningSchedule.tsx) | [График уборок](../pages/cleaning/[location]/[document].jsx) получает PDF для кафе и сохраняет прямую ссылку на документ, если просмотр недоступен. | [Cleaning](pages/service/ui/Cleaning.tsx) показывает пример PDF, загрузку и ошибку. |
+| [NotFound](pages/service/ui/NotFound.tsx), [ServerError](pages/service/ui/ServerError.tsx) и [AppErrorFallback](pages/service/ui/AppErrorFallback.tsx) | Сайт управляет переходами, повторной загрузкой и отправкой ошибок в Sentry. | Истории показывают страницы ошибок без отправки отчётов. |
+| [SelectAddress](entities/contacts/ui/SelectAddress.tsx) | [Выбор адреса](../modules/header/selectAddress.js) возвращает исходный объект из списка совпадений в хранилище профиля. | Окно используется отдельно и в форме адреса личного кабинета. |
+| [VkInvite](widgets/home/ui/vk-modal/VkInvite.tsx) и [служебные объявления](widgets/home/ui/service-notice/) | Модули сайта проверяют город, сроки и сохранённые отметки о просмотре. | В историях можно открыть объявления независимо от даты. |
+| [ModalAlert](shared/ui/alert/ModalAlert.tsx), [BlockingLoader](shared/ui/blocking-loader/BlockingLoader.tsx) и [ProfileNotice](widgets/profile/ui/ProfileNotice.tsx) | Сайт управляет показом уведомлений и индикатора загрузки, подтверждает прочтение сообщения о безопасности. | Состояния воспроизводятся без обращения к API пользователя. |
+
+Подключайте в Next.js общие компоненты напрямую. Импорты историй, демонстрационных данных и файлов с `?raw` оставляйте в обёртках Storybook. Для общих компонентов [PageMaterial](../ui/PageMaterial.ts) подключает MUI сайта в Next.js и MUI workspace в Vite. Для проверки серверной разметки выполните `npx vitest run --config tests/seo/vitest.config.mjs`.
+
 ## Добавление историй
 
-- Пишите компоненты и истории на TypeScript. Размещайте `*.stories.tsx` рядом с компонентами в `ui`. Истории индексируются в [конфигурации](../.storybook/main.mjs).
+- Пишите компоненты и истории на TypeScript. Размещайте `*.stories.tsx` рядом с компонентами в `ui`. Истории индексируются в [конфигурации](./.storybook/main.mjs).
 - Соблюдайте направление зависимостей `app → pages → widgets → features → entities → shared`. Для нового состояния используйте уже подключённый к витрине компонент.
 - Проверяйте телефон (320–667 px), отдельную версию для планшета (668–990 px) и десктоп (от 991 px).
 - Для проверки историй выполните `npm run test:storybook -- --run`, для проверки типов — `npm run typecheck`.
