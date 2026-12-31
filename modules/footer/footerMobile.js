@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { FooterContent } from '@stories/widgets/footer/ui/FooterContent';
 import { useCartStore, useHomeStore, useProfileStore } from '@/components/store';
+import { getHolidayHoursHeight } from '@/utils/holidayHours';
 import ModalOrderMobile from '@/modules/profile/zakazy/mobile/modalOrderMobile';
 import { reachGoal } from '@/utils/metrika';
 
@@ -24,8 +25,9 @@ function openCart() {
 
 function syncCategoryPosition() {
   const { cat_position, setMenuCatPosition } = useHomeStore.getState();
-  if (!cat_position && window.scrollY > 220) setMenuCatPosition(true);
-  if (cat_position && window.scrollY < 180) setMenuCatPosition(false);
+  const catalogScroll = window.scrollY - getHolidayHoursHeight();
+  if (!cat_position && catalogScroll > 220) setMenuCatPosition(true);
+  if (cat_position && catalogScroll < 180) setMenuCatPosition(false);
 }
 
 export default function FooterMobile(props) {

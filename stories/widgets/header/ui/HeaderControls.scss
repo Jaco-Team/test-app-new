@@ -74,7 +74,7 @@
 
 #headerMenuCat.home-mobile-menu {
   --inter-font: 'Roboto', Arial, sans-serif;
-  .MuiDrawer-paper { max-height: calc(100dvh - site.$MyScale200_mobile); }
+  .MuiDrawer-paper { max-height: calc(100dvh - site.$MyScale200_mobile - var(--holiday-offset, 0px)); }
   .MuiListItemButton-root {
     padding: 0;
     &.Mui-selected {

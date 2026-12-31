@@ -7,6 +7,7 @@ import { roboto } from '../ui/Font.js';
 
 import ModalCity from '@/modules/header/modalCity/ModalCity';
 import ModalAuth from '@/modules/header/modalAuth/page.js';
+import HolidayHours from '@/modules/header/HolidayHours';
 import SiteHeader from '@/modules/header/navBar/SiteHeader';
 import BasketPC from '@/modules/header/basket/basketPC.js';
 import BasketModalPC from '@/modules/cart/basketModalPC.js';
@@ -178,7 +179,8 @@ function HeaderShell({ city, city_list, cats }) {
   }, [isAuth]);
 
   return (
-    <div className={roboto.variable} style={{ overflow: 'auto' }}>
+    <div className={roboto.variable} style={{ overflow: 'auto', display: 'block' }}>
+      {(city === 'samara' || city === 'togliatti') && <HolidayHours />}
       <Script
         src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js"
         strategy="afterInteractive"

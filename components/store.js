@@ -44,6 +44,7 @@ import {
   paidCartKey,
 } from '@/utils/paidOrderConfirmation';
 import { createOrderHistoryActions } from '@/utils/orderHistory';
+import { getHolidayHoursHeight } from '@/utils/holidayHours';
 import { getVisitIds, trackUmami } from '@/utils/umami';
 import { trackCheckoutStep } from '@/utils/checkoutSteps';
 import { checkoutIdFor, clearCheckoutId } from '@/utils/checkoutIdentity';
@@ -7344,7 +7345,7 @@ export const useHomeStore = reuseHotStore(
         }
 
         window.scrollTo({
-          top: offsetPosition,
+          top: offsetPosition + getHolidayHoursHeight(),
           //top: 0,
           behavior: 'smooth',
         });

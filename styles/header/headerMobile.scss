@@ -56,7 +56,9 @@
   }
 
   & .MuiDrawer-paper {
+    top: var(--holiday-offset, 0px);
     margin-top: $MyScale200_mobile;
+    max-height: calc(100% - $MyScale200_mobile - var(--holiday-offset, 0px));
     background-color: #ffffff;
     //height: $MyScale1260_mobile;
     height: auto;
