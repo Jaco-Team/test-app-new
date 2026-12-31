@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test';
+import { textContrast } from '@stories/shared/lib/storybook/textContrast';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { Badge } from './Badge';
@@ -6,10 +8,17 @@ const meta = {
   title: 'Сущности / Товар / Тег',
   component: Badge,
   tags: ['autodocs'],
+  play: async ({ canvas }) => {
+    const label = canvas.getByText(/новинка|хит|скидка|обновлено|остро/i);
+    await expect(textContrast(label)).toBeGreaterThanOrEqual(4.5);
+  },
   args: { type: 'hit', size: 'big' },
   argTypes: {
     size: { control: 'radio', options: ['big', 'small'] },
-    type: { control: 'radio', options: ['hit', 'new', 'sale', 'updated', 'hot'] },
+    type: {
+      control: 'radio',
+      options: ['hit', 'new', 'sale', 'updated', 'hot'],
+    },
   },
 } satisfies Meta<typeof Badge>;
 

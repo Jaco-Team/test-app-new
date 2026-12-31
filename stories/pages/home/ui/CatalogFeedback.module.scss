@@ -1,0 +1,39 @@
+.notice {
+  padding: clamp(56px, 10vw, 130px) 0;
+  text-align: center;
+  button {
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+    padding: 12px 24px;
+    border-radius: 24px;
+    background: #dd1a32;
+    color: #fff;
+  }
+}
+.loading {
+  display: grid;
+  gap: 20px;
+  padding-top: 24px;
+  span {
+    min-height: 135px;
+    background: #f5f5f5;
+    border-radius: 20px;
+  }
+}
+@media (min-width: 668px) {
+  .loading {
+    grid-template-columns: repeat(3, 1fr);
+    span {
+      min-height: 320px;
+    }
+  }
+}
+@media (min-width: 991px) {
+  .loading {
+    grid-template-columns: repeat(4, 1fr);
+    span {
+      min-height: 350px;
+    }
+  }
+}

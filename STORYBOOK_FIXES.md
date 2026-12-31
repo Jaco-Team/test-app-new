@@ -49,7 +49,7 @@
 ## P2. Приведение Storybook к стабильному baseline
 
 - [ ] Исправить конфиг Storybook под ESM:
-  - `.storybook/main.js` -> `.storybook/main.mjs`
+  - `.storybook/main.js` -> `.storybook/main.ts`
   - `.storybook/preview.js` -> `.storybook/preview.mjs`
 - [ ] Убрать deprecated SCSS `@import` -> `@use/@forward`.
 - [ ] Нормализовать скрипты запуска Storybook (порт/CI без интерактивного выбора).
@@ -90,4 +90,3 @@
 - Новые дизайн-изменения не вносятся напрямую в legacy story-копии.
 - Для всех критичных экранов есть baseline в visual regression.
 - Команда в PR следует процессу: Storybook -> проект, а не наоборот.
-

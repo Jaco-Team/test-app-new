@@ -1,4 +1,4 @@
-import { getCleaningSchedule } from '@/utils/cleaningSchedules';
+import { getCleaningSchedule } from '@/site/shared/lib/cleaningSchedules';
 import { CleaningSchedule, type ViewerState } from './CleaningSchedule';
 
 interface CleaningProps {

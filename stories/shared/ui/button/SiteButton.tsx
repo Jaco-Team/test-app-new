@@ -1,16 +1,34 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import { Button } from '@mui/material';
-import './SiteButton.scss';
+import { Button } from '@/site/shared/ui/PageMaterial';
 
-interface SiteButtonProps extends Omit<ComponentPropsWithoutRef<'button'>, 'color'> {
+interface SiteButtonProps extends Omit<
+  ComponentPropsWithoutRef<'button'>,
+  'color'
+> {
   variant?: 'primary' | 'secondary' | 'checkout' | 'text';
 }
 
-export function SiteButton({ variant = 'primary', type = 'button', children, className = '', ...props }: SiteButtonProps) {
+export function SiteButton({
+  variant = 'primary',
+  type = 'button',
+  children,
+  className = '',
+  ...props
+}: SiteButtonProps) {
   const classes = `site-button site-button--${variant} ${className}`.trim();
-  if (variant === 'text') return <button type={type} className={classes} {...props}>{children}</button>;
+  if (variant === 'text')
+    return (
+      <button type={type} className={classes} {...props}>
+        {children}
+      </button>
+    );
   return (
-    <Button type={type} variant={variant === 'secondary' ? 'outlined' : 'contained'} className={classes} {...props}>
+    <Button
+      type={type}
+      variant={variant === 'secondary' ? 'outlined' : 'contained'}
+      className={classes}
+      {...props}
+    >
       <span>{children}</span>
     </Button>
   );

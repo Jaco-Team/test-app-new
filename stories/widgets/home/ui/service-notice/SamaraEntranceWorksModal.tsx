@@ -1,32 +1,29 @@
 import Image from 'next/image';
-import { Typography } from '@/ui/PageMaterial';
-import {
-  SAMARA_ENTRANCE_WORKS_PHOTO,
-  SAMARA_ENTRANCE_WORKS_PHOTO_HEIGHT,
-  SAMARA_ENTRANCE_WORKS_PHOTO_WIDTH,
-  SAMARA_ENTRANCE_WORKS_MODAL_TEXT,
-  SAMARA_ENTRANCE_WORKS_MODAL_TITLE,
-} from '@/utils/samaraEntranceWorksModal';
+import { Typography } from '@/site/shared/ui/PageMaterial';
 import { NoticeDialog, type NoticeProps } from './NoticeDialog';
+
+const title = 'Важная информация';
+const message =
+  'На Куйбышева ремонтируют вход. Зал и самовывоз временно недоступны. Доставка и остальные кафе работают в обычном режиме.';
 
 export function SamaraEntranceWorksModal(props: NoticeProps) {
   return (
-    <NoticeDialog {...props} variant="works" label={SAMARA_ENTRANCE_WORKS_MODAL_TITLE}>
+    <NoticeDialog {...props} variant="works" label={title}>
       <div className="modalSamaraEntranceWorks__photo">
         <Image
           alt="Входная группа на Куйбышева на ремонте"
-          src={SAMARA_ENTRANCE_WORKS_PHOTO}
-          width={SAMARA_ENTRANCE_WORKS_PHOTO_WIDTH}
-          height={SAMARA_ENTRANCE_WORKS_PHOTO_HEIGHT}
+          src="/images/samara-kuybysheva-entrance.jpg"
+          width={880}
+          height={500}
           loading="eager"
           sizes="(max-width: 667px) 92vw, (max-width: 990px) 31vw, 25vw"
         />
       </div>
       <div className="modalSamaraEntranceWorks__text">
         <Typography component="p" className="modalSamaraEntranceWorks__title">
-          {SAMARA_ENTRANCE_WORKS_MODAL_TITLE}
+          {title}
         </Typography>
-        <Typography component="span">{SAMARA_ENTRANCE_WORKS_MODAL_TEXT}</Typography>
+        <Typography component="span">{message}</Typography>
       </div>
     </NoticeDialog>
   );

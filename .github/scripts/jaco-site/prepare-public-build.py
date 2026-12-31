@@ -20,6 +20,9 @@ PUBLIC_KEYS = (
     "NEXT_PUBLIC_YANDEX_TOKEN_FIREBASE", "NEXT_PUBLIC_YANDEX_TOKEN_MAP",
     "NEXT_PUBLIC_YANDEX_TOKEN_SUGGEST", "NEXT_PUBLIC_SMARTCAPTCHA_SITE_KEY",
 )
+OPTIONAL_EVENT_KEYS = (
+    "NEXT_PUBLIC_TELEGRAM_ADD_TO_CART_EVENT_ID", "NEXT_PUBLIC_TELEGRAM_PURCHASE_EVENT_ID",
+)
 MAX_JSON_BYTES = 16384
 MAX_VALUE_CHARACTERS = 4096
 BUILD_KV_PATH = "projects/site/prod/frontend-build"
@@ -48,10 +51,13 @@ def _url(value: str, hosts: set[str], path_pattern: str) -> None:
 
 
 def validate_public_config(data: object) -> dict[str, str]:
-    if not isinstance(data, dict) or set(data) != set(PUBLIC_KEYS):
+    if not isinstance(data, dict) or not set(PUBLIC_KEYS) <= set(data) <= set(PUBLIC_KEYS + OPTIONAL_EVENT_KEYS):
         raise ValueError("PUBLIC_CONFIG_KEYS_MISMATCH")
     result = {}
-    for name in PUBLIC_KEYS:
+    # Отсутствующие параметры не меняют отпечаток уже утверждённого снимка.
+    for name in (*PUBLIC_KEYS, *OPTIONAL_EVENT_KEYS):
+        if name not in data:
+            continue
         value = data[name]
         if not isinstance(value, str) or len(value) > MAX_VALUE_CHARACTERS:
             raise ValueError("PUBLIC_CONFIG_VALUE_INVALID")
@@ -61,7 +67,12 @@ def validate_public_config(data: object) -> dict[str, str]:
         # Reject values that would change between fingerprint and Docker argv.
         if value != value.strip() or '"' in value or "," in value:
             raise ValueError("PUBLIC_CONFIG_BUILD_ARG_NORMALIZATION")
+        if name in OPTIONAL_EVENT_KEYS and value and not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value):
+            raise ValueError("PUBLIC_EVENT_ID_INVALID")
         result[name] = value
+    add, purchase = (result.get(name) for name in OPTIONAL_EVENT_KEYS)
+    if add and add == purchase:
+        raise ValueError("PUBLIC_EVENT_IDS_IDENTICAL")
     # A bounded allowlist is not proof of the approved release value.
     # The controller additionally pins the exact OpenBao version/fingerprint.
     _url(result["NEXT_PUBLIC_SITE_API_BASE_URL"], {"jacofood.ru"}, r"/backend/")
@@ -166,7 +177,7 @@ def write_github_env(path: Path, runner_temp: Path, values: dict[str, str]) -> N
         "VALIDATED_SOURCE_SHA", "VALIDATED_PUBLIC_CONFIG_SHA256",
         "VALIDATED_PUBLIC_CONFIG_VERSION", "VALIDATED_BUILD_REQUEST_ID",
     }
-    if set(values) != expected_names or any(
+    if not expected_names <= set(values) <= expected_names.union(OPTIONAL_EVENT_KEYS) or any(
         not isinstance(value, str) or any(character in value for character in "\r\n\0")
         for value in values.values()
     ):

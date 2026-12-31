@@ -1,8 +1,8 @@
-@use "../settings" as *;
+@use '../settings' as *;
 
 #CartMapPoints {
   z-index: 1400;
-  
+
   & .MuiDrawer-paper {
     max-height: calc(100% - $MyScale200_mobile);
     border-radius: $MyScale80_mobile $MyScale80_mobile 0 0;
@@ -15,6 +15,8 @@
       align-items: center;
 
       & .Line {
+        padding: 0;
+        border: 0;
         height: $MyScale10_mobile;
         width: $MyScale150_mobile;
         background: rgba(0, 0, 0, 0.2);

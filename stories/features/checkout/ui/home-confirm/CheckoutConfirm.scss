@@ -7,36 +7,4 @@
 
 .home-review {
   --inter-font: 'Roboto', Arial, sans-serif;
-
-  // Даже на низком экране остаются доступны длинный список и кнопка возврата.
-  &.cartConfirmFormPC_cash .MuiDialog-paper .MuiDialogContent-root,
-  &.cartConfirmFormMobile_cash .MuiDrawer-paper .container {
-    flex: 0 1 auto;
-    overflow-y: auto;
-    overflow-wrap: anywhere;
-    .confirmHeader { margin-inline: 0; }
-    .confirmHeaderBlock { flex-shrink: 0; width: 100%; }
-    .confirmMessage { height: auto; padding-block: 4px; }
-    .checkout-map { margin-bottom: 12px; }
-    .confirmTime { line-height: 1.3; }
-    .confirmScroll { flex: 0 0 auto; max-width: 100%; }
-    .cofirmTable div {
-      gap: 8px;
-      span:first-child { flex: 1; min-width: 0; }
-      span:last-child { white-space: nowrap; }
-    }
-    .confirmFooter { position: static; flex-shrink: 0; }
-    .confirmTotal span:last-child { white-space: nowrap; }
-    .confirmPromo { height: auto; min-height: 24px; }
-    .review-comment { white-space: pre-wrap; }
-    .confirmBTN:disabled {
-      background-color: #e6e6e6;
-      box-shadow: none;
-      color: #555 !important;
-      cursor: not-allowed;
-      min-height: 36px;
-      min-width: 170px;
-    }
-  }
-
 }

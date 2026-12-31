@@ -8,7 +8,12 @@ interface NotFoundProps {
   Link?: ElementType;
 }
 
-export function NotFound({ goBack, homeHref, onHome, Link = 'a' }: NotFoundProps) {
+export function NotFound({
+  goBack,
+  homeHref,
+  onHome,
+  Link = 'a',
+}: NotFoundProps) {
   return (
     <main className={styles.wrap} role="main" aria-labelledby="notfound-title">
       <div className={styles.card}>
@@ -29,7 +34,13 @@ export function NotFound({ goBack, homeHref, onHome, Link = 'a' }: NotFoundProps
           </button>
           <Link
             href={homeHref}
-            onClick={onHome && ((event) => { event.preventDefault(); onHome(); })}
+            onClick={
+              onHome &&
+              ((event: React.MouseEvent) => {
+                event.preventDefault();
+                onHome();
+              })
+            }
             className={`${styles.notFoundButton} ${styles.notFoundButtonPrimary}`}
           >
             На главную

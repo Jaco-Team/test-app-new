@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { placeholder_img } from '@/public/placeholder_img';
+import { placeholder_img } from '@/site/shared/media/placeholder';
 import {
   buildImageSrcSet,
   buildImageVariantUrl,
@@ -60,16 +60,18 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Загружено: Story = {};
+export const Loaded: Story = { name: 'Загружено' };
 
-export const Ошибка: Story = {
+export const Failed: Story = {
+  name: 'Ошибка',
   args: {
     src: 'https://mainimg.jacofood.ru/not-found_585x585.jpg',
     sources: [],
   },
 };
 
-export const ИзображениеОтсутствует: Story = {
+export const Missing: Story = {
+  name: 'Изображение отсутствует',
   args: {
     src: undefined,
     sources: [],

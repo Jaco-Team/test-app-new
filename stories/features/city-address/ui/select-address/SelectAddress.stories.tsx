@@ -8,14 +8,23 @@ function Example(props: ComponentProps<typeof SelectAddress>) {
   const [open, setOpen] = useState(true);
   const [selected, setSelected] = useState('');
   return open ? (
-    <SelectAddress {...props}
+    <SelectAddress
+      {...props}
       onSelect={(address) => {
         props.onSelect(address);
         setSelected(address.addressLine);
         setOpen(false);
       }}
-      onClose={() => { props.onClose(); setOpen(false); }} />
-  ) : <button type="button" onClick={() => setOpen(true)}>{selected || 'Выбрать адрес'}</button>;
+      onClose={() => {
+        props.onClose();
+        setOpen(false);
+      }}
+    />
+  ) : (
+    <button type="button" onClick={() => setOpen(true)}>
+      {selected || 'Выбрать адрес'}
+    </button>
+  );
 }
 
 const meta = {
@@ -24,12 +33,19 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   args: {
     list: [
-      { addressLine: 'Россия, Самара, посёлок Соцгород, Зелёная улица, 5, подъезд 1' },
-      { addressLine: 'Россия, Самара, посёлок Сорокины Хутора, Зелёная улица, 5' },
+      {
+        addressLine:
+          'Россия, Самара, посёлок Соцгород, Зелёная улица, 5, подъезд 1',
+      },
+      {
+        addressLine:
+          'Россия, Самара, посёлок Сорокины Хутора, Зелёная улица, 5',
+      },
     ],
-    onSelect: fn(), onClose: fn(),
+    onSelect: fn(),
+    onClose: fn(),
   },
-  render: args => <Example {...args} />,
+  render: (args) => <Example {...args} />,
 } satisfies Meta<typeof SelectAddress>;
 
 export default meta;
@@ -41,10 +57,18 @@ export const Choose: Story = {
   name: 'Подтверждение адреса',
   play: async ({ canvasElement, canvas, userEvent, args }) => {
     const body = within(canvasElement.ownerDocument.body);
-    const dialog = within(await body.findByRole('dialog', { name: 'Выбор адреса' }));
+    const dialog = within(
+      await body.findByRole('dialog', { name: 'Выбор адреса' })
+    );
     const address = args.list[1];
-    await userEvent.click(dialog.getByRole('button', { name: address.addressLine }));
+    const options = dialog.getAllByRole('listitem');
+    await expect(options).toHaveLength(args.list.length);
+    await userEvent.click(
+      within(options[1]).getByRole('button', { name: address.addressLine })
+    );
     await expect(args.onSelect).toHaveBeenCalledWith(address);
-    await expect(await canvas.findByRole('button', { name: address.addressLine })).toBeVisible();
+    await expect(
+      await canvas.findByRole('button', { name: address.addressLine })
+    ).toBeVisible();
   },
 };

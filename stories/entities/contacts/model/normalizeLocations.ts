@@ -1,4 +1,4 @@
-import { getDeliveryCoordinates } from '@/utils/streetAddress';
+import { getDeliveryCoordinates } from '@/site/shared/lib/streetAddress';
 import type { Cafe, ContactsData } from './contacts';
 
 interface Zone {
@@ -37,21 +37,38 @@ function readPolygon(raw: unknown): number[][] | null {
 // Один адрес может обслуживать несколько непересекающихся зон.
 // Пустой список кафе отличаем от сбоя загрузки, чтобы предложить повтор.
 export function normalizeLocations(response?: {
-  st?: boolean; transport_error?: boolean; zones?: Zone[];
+  st?: boolean;
+  transport_error?: boolean;
+  zones?: Zone[];
 }): ContactsData | null {
-  if (!Array.isArray(response?.zones) || response.st === false || response.transport_error) return null;
+  if (
+    !Array.isArray(response?.zones) ||
+    response.st === false ||
+    response.transport_error
+  )
+    return null;
   const byAddress = new Map<string, Cafe>();
   let center: number[] | null = null;
   for (const row of response.zones) {
     const addr = typeof row?.addr === 'string' ? row.addr.trim() : '';
     if (!addr) continue;
     const origin = row.xy_center_map;
-    center ??= getDeliveryCoordinates({ xy: [origin?.latitude, origin?.longitude] });
+    center ??= getDeliveryCoordinates({
+      xy: [origin?.latitude, origin?.longitude],
+    });
     let cafe = byAddress.get(addr);
     if (!cafe) {
-      const coord = getDeliveryCoordinates({ xy: [row.xy_point?.latitude, row.xy_point?.longitude] });
+      const coord = getDeliveryCoordinates({
+        xy: [row.xy_point?.latitude, row.xy_point?.longitude],
+      });
       if (!coord) continue;
-      cafe = { addr, coord, phone: String(row.phone ?? ''), raion: String(row.raion ?? ''), zones: [] };
+      cafe = {
+        addr,
+        coord,
+        phone: String(row.phone ?? ''),
+        raion: String(row.raion ?? ''),
+        zones: [],
+      };
       byAddress.set(addr, cafe);
     }
     const polygon = readPolygon(row.zone_origin);

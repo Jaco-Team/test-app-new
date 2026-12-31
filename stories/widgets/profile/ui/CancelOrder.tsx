@@ -1,9 +1,17 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Box, Button, Dialog, DialogContent, Grid, IconButton, SwipeableDrawer, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogContent,
+  Grid,
+  IconButton,
+  SwipeableDrawer,
+  Typography,
+} from '@/site/shared/ui/PageMaterial';
 import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
-import { IconClose } from '@/ui/Icons';
+import { IconClose } from '@/site/shared/ui/Icons';
 import { CommentField } from '@stories/shared/ui/text-input/CommentField';
-import './CancelOrder.scss';
 
 const reasons = [
   'Хочу отредактировать заказ',
@@ -16,17 +24,15 @@ const reasons = [
 
 interface CancelOrderProps {
   mobile: boolean;
-  failFirst: boolean;
-  confirm: (reason: string) => void;
+  confirm: (reason: string) => void | Promise<void>;
   back: () => void;
 }
 
-// modules/profile/zakazy/{PC/modalOrderDelete.jsx,mobile/modalOrderMobileDelete.js}.
-export function CancelOrder({ mobile, confirm, back, failFirst }: CancelOrderProps) {
+export function CancelOrder({ mobile, confirm, back }: CancelOrderProps) {
   const [reason, select] = useState('');
   const [other, setOther] = useState('');
   const [error, setError] = useState('');
-  const [failNext, setFailNext] = useState(failFirst);
+  const sending = useRef(false);
   const inputId = useId();
   const field = useRef<HTMLDivElement>(null);
   const custom = reason === 'Другое';
@@ -42,28 +48,40 @@ export function CancelOrder({ mobile, confirm, back, failFirst }: CancelOrderPro
     setOther(value);
   }
 
-  function cancel() {
+  async function cancel() {
     const value = custom ? other : reason;
     if (!value.trim()) {
       setError('Укажите причину отмены заказа');
       return;
     }
-    if (failNext) {
-      setFailNext(false);
+    if (sending.current) return;
+    sending.current = true;
+    try {
+      await confirm(value);
+    } catch {
       setError('Не удалось отменить заказ. Попробуйте ещё раз.');
-      return;
+    } finally {
+      sending.current = false;
     }
-    confirm(value);
   }
 
-  const answers = reasons.map(label => {
+  const answers = reasons.map((label) => {
     const selected = label === reason;
     const props = { 'aria-pressed': selected, onClick: () => select(label) };
     return mobile ? (
-      <button key={label} type="button" className="zakazyAnswer cancel-order__option" {...props}>{label}</button>
+      <button
+        key={label}
+        type="button"
+        className="zakazyAnswer cancel-order__option"
+        {...props}
+      >
+        {label}
+      </button>
     ) : (
       <div key={label} className={selected ? 'active' : ''}>
-        <button type="button" className="cancel-order__option" {...props}><span>{label}</span></button>
+        <button type="button" className="cancel-order__option" {...props}>
+          <span>{label}</span>
+        </button>
       </div>
     );
   });
@@ -71,65 +89,124 @@ export function CancelOrder({ mobile, confirm, back, failFirst }: CancelOrderPro
   // Место для поля сохраняется при любом выборе. На маленьких экранах до него
   // прокручивается только список причин, кнопки остаются вне прокрутки.
   const comment = (
-    <div ref={field} className={mobile ? 'zakazyText' : 'header_custom_text'}
-      style={{ visibility: custom ? 'visible' : 'hidden' }} aria-hidden={!custom}>
-      {custom && <>
-        <label htmlFor={inputId} className="cancel-order__label">{placeholder}</label>
-        <CommentField id={inputId} value={other} onChange={changeComment} className="message" placeholder={placeholder} />
-      </>}
+    <div
+      ref={field}
+      className={mobile ? 'zakazyText' : 'header_custom_text'}
+      style={{ visibility: custom ? 'visible' : 'hidden' }}
+      aria-hidden={!custom}
+    >
+      {custom && (
+        <>
+          <label htmlFor={inputId} className="cancel-order__label">
+            {placeholder}
+          </label>
+          <CommentField
+            id={inputId}
+            value={other}
+            onChange={changeComment}
+            className="message"
+            placeholder={placeholder}
+          />
+        </>
+      )}
     </div>
   );
-  const alert = error && <ModalAlert message={error} onClose={() => setError('')} />;
-
-  if (mobile) return (
-    <SwipeableDrawer open anchor="bottom" disableSwipeToOpen onOpen={() => {}} onClose={back}
-      className="profile-dialog cancel-order ZakazyModalOrderDelete"
-      slotProps={{ paper: { role: 'dialog', 'aria-modal': true, 'aria-label': title } }}>
-      <DialogContent>
-        <div className="ContainerZakazyModalOrderDelete">
-          <div className="cancel-order__scroll">
-            <div className="Line" />
-            <div className="loginHeader">{title}</div>
-            <div className="loginText">
-              <span>Вы можете отменить в любой момент.</span>
-              <span>Почему решили отменить?</span>
-            </div>
-            {answers}
-            <div className="cancel-order__slot">
-              {reason && !custom && <div className="dopText">
-                <span>Спасибо, что рассказали!</span>
-                <span>Удачи с планами, пусть всё получится :)</span>
-              </div>}
-              {comment}
-            </div>
-          </div>
-          <Button className="buttonBack" variant="contained" onClick={back}><span>Вернуться к заказу</span></Button>
-          <Button className="buttonDelete" variant="outlined" onClick={cancel}><span>Отменить заказ</span></Button>
-        </div>
-      </DialogContent>
-      {alert}
-    </SwipeableDrawer>
+  const alert = error && (
+    <ModalAlert message={error} onClose={() => setError('')} />
   );
 
+  if (mobile)
+    return (
+      <SwipeableDrawer
+        open
+        anchor="bottom"
+        disableSwipeToOpen
+        onOpen={() => {}}
+        onClose={back}
+        className="profile-dialog cancel-order ZakazyModalOrderDelete"
+        slotProps={{
+          paper: { role: 'dialog', 'aria-modal': true, 'aria-label': title },
+        }}
+      >
+        <DialogContent>
+          <div className="ContainerZakazyModalOrderDelete">
+            <div className="cancel-order__scroll">
+              <div className="Line" />
+              <div className="loginHeader">{title}</div>
+              <div className="loginText">
+                <span>Вы можете отменить в любой момент.</span>
+                <span>Почему решили отменить?</span>
+              </div>
+              {answers}
+              <div className="cancel-order__slot">
+                {reason && !custom && (
+                  <div className="dopText">
+                    <span>Спасибо, что рассказали!</span>
+                    <span>Удачи с планами, пусть всё получится :)</span>
+                  </div>
+                )}
+                {comment}
+              </div>
+            </div>
+            <Button className="buttonBack" variant="contained" onClick={back}>
+              <span>Вернуться к заказу</span>
+            </Button>
+            <Button
+              className="buttonDelete"
+              variant="outlined"
+              onClick={cancel}
+            >
+              <span>Отменить заказ</span>
+            </Button>
+          </div>
+        </DialogContent>
+        {alert}
+      </SwipeableDrawer>
+    );
+
   return (
-    <Dialog open className="profile-dialog cancel-order modalOrderDelPC" onClose={back}
-      slotProps={{ paper: { 'aria-label': title } }}>
+    <Dialog
+      open
+      className="profile-dialog cancel-order modalOrderDelPC"
+      onClose={back}
+      slotProps={{ paper: { 'aria-label': title } }}
+    >
       <DialogContent>
         <div className="container">
-          <IconButton className="closeButton" onClick={back} aria-label="Закрыть"><IconClose /></IconButton>
+          <IconButton
+            className="closeButton"
+            onClick={back}
+            aria-label="Закрыть"
+          >
+            <IconClose />
+          </IconButton>
           <Box className="cancel-order__body">
             <div className="cancel-order__scroll">
-              <Grid size={12} className="header_status"><Typography variant="h5" component="h1">{title}</Typography></Grid>
-              <Grid size={12} className="header_text">
-                <Typography variant="h5" component="span">Вы можете отменить в любой момент.</Typography>
-                <Typography variant="h5" component="span">Почему решили отменить сейчас?</Typography>
+              <Grid size={12} className="header_status">
+                <Typography variant="h5" component="h2">
+                  {title}
+                </Typography>
               </Grid>
-              <Grid size={12} className="header_table">{answers}</Grid>
+              <Grid size={12} className="header_text">
+                <Typography variant="h5" component="span">
+                  Вы можете отменить в любой момент.
+                </Typography>
+                <Typography variant="h5" component="span">
+                  Почему решили отменить сейчас?
+                </Typography>
+              </Grid>
+              <Grid size={12} className="header_table">
+                {answers}
+              </Grid>
               {comment}
             </div>
             <Grid size={12} className="header_btn">
-              <button type="button" onClick={cancel}>Отменить</button>
-              <button type="button" onClick={back}>Вернуться</button>
+              <button type="button" onClick={cancel}>
+                Отменить
+              </button>
+              <button type="button" onClick={back}>
+                Вернуться
+              </button>
             </Grid>
           </Box>
         </div>

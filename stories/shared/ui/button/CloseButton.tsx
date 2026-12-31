@@ -1,7 +1,11 @@
-import { IconButton } from '@/ui/PageMaterial';
-import { IconClose } from '@/ui/Icons';
+import { IconButton } from '@/site/shared/ui/PageMaterial';
+import { IconClose } from '@/site/shared/ui/Icons';
 
-export function CloseButton({ label = 'Закрыть', onClick, className = 'closeButton' }: {
+export function CloseButton({
+  label = 'Закрыть',
+  onClick,
+  className = 'closeButton',
+}: {
   label?: string;
   onClick: () => void;
   className?: string;

@@ -1,5 +1,82 @@
 @use '../settings' as *;
 
+.BannerMobile.home-banners-empty {
+  height: $MyScale200_mobile;
+}
+.BannerPC.home-banners-empty {
+  height: $MyScale128;
+  @include tablet-only {
+    height: tablet-vw(128);
+  }
+}
+
+.home-banners {
+  min-width: 0;
+  isolation: isolate;
+
+  .BannerPC .swiper {
+    width: 90.975vw;
+    margin-inline: $MyScale125;
+  }
+  .BannerPC img {
+    width: 100%;
+    height: auto;
+    border-radius: 1.1552346570397vw;
+  }
+  .swiper-button-prev,
+  .swiper-button-next {
+    box-sizing: content-box;
+  }
+  .swiper-pagination {
+    pointer-events: none;
+  }
+  .swiper-pagination-bullet {
+    pointer-events: auto;
+  }
+  .swiper :focus-visible {
+    outline: 2px solid #222 !important;
+    outline-offset: -3px;
+  }
+  &__open {
+    display: block;
+    padding: 0;
+    width: 100%;
+    border: none;
+    font: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+}
+
+.home-banner {
+  display: block;
+}
+
+.home-banners {
+  .BannerPC video {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    pointer-events: none;
+    border-radius: 1.1552346570397vw;
+  }
+  .BannerMobile video {
+    display: block;
+    object-fit: cover;
+    pointer-events: none;
+  }
+}
+.home-banners .swiper-button-prev,
+.home-banners .swiper-button-next {
+  &:hover {
+    filter: brightness(0.9);
+  }
+  &:active {
+    filter: brightness(0.8);
+  }
+}
+
 .eridBannerPC {
   position: absolute;
   right: $MyScale380;

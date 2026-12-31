@@ -1,13 +1,19 @@
 import { useMemo, useState } from 'react';
-import { Button, Drawer } from '@mui/material';
-import { LocationCartMobile } from '@/ui/Icons';
+import { Button } from '@/site/shared/ui/PageMaterial';
+import { PickupMapView } from './PickupMapView';
 import { locations } from '@stories/entities/contacts/model/locations';
 import './CheckoutMap.scss';
 
 export type MapState = 'loading' | 'error' | 'ready';
 
 // Схема работает без геокодера. Метки кафе и зоны из одного снимка, положение адреса условное.
-export function CheckoutMap({ city, cafe, onSelect, address, state = 'ready' }: {
+export function CheckoutMap({
+  city,
+  cafe,
+  onSelect,
+  address,
+  state = 'ready',
+}: {
   city: string;
   cafe?: string;
   address?: string;
@@ -16,7 +22,7 @@ export function CheckoutMap({ city, cafe, onSelect, address, state = 'ready' }: 
 }) {
   const shape = useMemo(() => {
     const { points } = locations(city);
-    const zones = points.flatMap(point => point.zones);
+    const zones = points.flatMap((point) => point.zones);
     const coords = zones.flat();
     const lat = coords.map(([x]) => x);
     const lon = coords.map(([, y]) => y);
@@ -24,30 +30,87 @@ export function CheckoutMap({ city, cafe, onSelect, address, state = 'ready' }: 
     const west = Math.min(...lon);
     const width = Math.max(...lon) - west;
     const height = north - Math.min(...lat);
-    const project = ([x, y]: number[]) => [10 + 80 * (y - west) / width, 10 + 80 * (north - x) / height];
+    const project = ([x, y]: number[]) => [
+      10 + (80 * (y - west)) / width,
+      10 + (80 * (north - x)) / height,
+    ];
     return {
-      zones: zones.map(zone => zone.map(pair => project(pair).join(',')).join(' ')),
-      markers: points.map(point => ({ name: point.addr, xy: project(point.coord) })),
+      zones: zones.map((zone) =>
+        zone.map((pair) => project(pair).join(',')).join(' ')
+      ),
+      markers: points.map((point) => ({
+        name: point.addr,
+        xy: project(point.coord),
+      })),
     };
   }, [city]);
 
-  if (state === 'loading') return <div className="checkout-map" role="status">Загружаем карту…</div>;
-  const selected = shape.markers.find(marker => marker.name === cafe) ?? shape.markers[0];
-  return <div className="checkout-map" role="group" aria-label={'Схема кафе, ' + city}>
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      {shape.zones.map((zone, i) => <polygon key={i} points={zone} fill="#35b250" fillOpacity=".13" stroke="#35b250" strokeWidth=".45" />)}
-    </svg>
-    {(onSelect ? shape.markers : [selected]).map(({ name, xy }) => {
-      const style = { left: xy[0] + '%', top: xy[1] + '%' };
-      return onSelect ? <button type="button" key={name} style={style} aria-pressed={name === cafe}
-        aria-label={name} onClick={() => onSelect(name)}><img alt="" src="/Favikon.png" /></button> :
-        <img key={name} style={style} src="/Favikon.png" alt={'Кафе ' + name} />;
-    })}
-    {address && <img className="checkout-map__address" src="/Frame.png" alt={'Получатель, ' + address} />}
-  </div>;
+  if (state === 'loading')
+    return (
+      <div className="checkout-map" role="status">
+        Загружаем карту…
+      </div>
+    );
+  const selected =
+    shape.markers.find((marker) => marker.name === cafe) ?? shape.markers[0];
+  return (
+    <div
+      className="checkout-map"
+      role="group"
+      aria-label={'Схема кафе, ' + city}
+    >
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {shape.zones.map((zone, i) => (
+          <polygon
+            key={i}
+            points={zone}
+            fill="#35b250"
+            fillOpacity=".13"
+            stroke="#35b250"
+            strokeWidth=".45"
+          />
+        ))}
+      </svg>
+      {(onSelect ? shape.markers : [selected]).map(({ name, xy }) => {
+        const style = { left: xy[0] + '%', top: xy[1] + '%' };
+        return onSelect ? (
+          <button
+            type="button"
+            key={name}
+            style={style}
+            aria-pressed={name === cafe}
+            aria-label={name}
+            onClick={() => onSelect(name)}
+          >
+            <img alt="" src="/Favikon.png" />
+          </button>
+        ) : (
+          <img
+            key={name}
+            style={style}
+            src="/Favikon.png"
+            alt={'Кафе ' + name}
+          />
+        );
+      })}
+      {address && (
+        <img
+          className="checkout-map__address"
+          src="/Frame.png"
+          alt={'Получатель, ' + address}
+        />
+      )}
+    </div>
+  );
 }
 
-export function PickupMap({ city, cafe, status = 'ready', onClose, onSelect }: {
+export function PickupMap({
+  city,
+  cafe,
+  status = 'ready',
+  onClose,
+  onSelect,
+}: {
   city: string;
   cafe: string;
   status?: MapState;
@@ -56,19 +119,27 @@ export function PickupMap({ city, cafe, status = 'ready', onClose, onSelect }: {
 }) {
   const [selected, setSelected] = useState(cafe);
   const [state, setState] = useState(status);
-  const title = 'Кафе в городе ' + city;
-  return <Drawer open anchor="bottom" id="CartMapPoints" onClose={onClose}
-    slotProps={{ paper: { role: 'dialog', 'aria-label': title } }}>
-    <div className="ContainerCartMap">
-      <button className="Line" type="button" aria-label="Закрыть" onClick={onClose} />
-      <div className="loginHeader"><span>{title}</span></div>
-      {state === 'error' ? <div className="checkout-map" role="alert">
-        Не удалось загрузить список кафе.
-        <Button onClick={() => setState('ready')}>Повторить</Button>
-      </div> : <CheckoutMap city={city} state={state} cafe={selected} onSelect={setSelected} />}
-      <div className="CartPoint"><span><LocationCartMobile /></span><span aria-live="polite">{selected || 'Выберите кафе'}</span></div>
-      <Button variant="contained" className="CartButton" disabled={!selected || state !== 'ready'}
-        onClick={() => onSelect(selected)}><span>Заберу здесь</span></Button>
-    </div>
-  </Drawer>;
+  return (
+    <PickupMapView
+      city={city}
+      selected={selected}
+      onClose={onClose}
+      ready={state === 'ready'}
+      onSelect={() => onSelect(selected)}
+    >
+      {state === 'error' ? (
+        <div className="checkout-map" role="alert">
+          Не удалось загрузить список кафе.
+          <Button onClick={() => setState('ready')}>Повторить</Button>
+        </div>
+      ) : (
+        <CheckoutMap
+          city={city}
+          state={state}
+          cafe={selected}
+          onSelect={setSelected}
+        />
+      )}
+    </PickupMapView>
+  );
 }

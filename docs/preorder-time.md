@@ -1,7 +1,7 @@
 # Выбор даты и времени предзаказа
 
-Окно «Выберите дату и время» в оформлении заказа: `modules/cartForm/dataTimePicker.js`,
-загрузка слотов — `getTimesPred` в `components/store.js` (запрос `cart.get_times_pred`).
+Окно «Выберите дату и время» в оформлении заказа: `site/widgets/cart/ui/dataTimePicker.tsx`,
+загрузка слотов — `getTimesPred` в `site/entities/session/model/cartDelivery.ts` (запрос `cart.get_times_pred`).
 Слоты считает сервис очереди на `jacochef.ru`, бэкенд сайта обращается к нему на каждый запрос.
 
 ## Правила — с 11 ноября 2026
@@ -35,7 +35,7 @@
 
 ## Проверка
 
-- `npx vitest run --config tests/sbp/vitest.config.mjs tests/sbp/preorderTimes.test.js` —
+- `npx vitest run --config tests/sbp/vitest.config.mts tests/sbp/preorderTimes.test.ts` —
   правила загрузки слотов.
-- `npx vitest run --config tests/sbp/vitest.browser.config.mjs tests/sbp/dataTimePicker.browser.jsx` —
+- `npx vitest run --config tests/sbp/vitest.browser.config.mts tests/sbp/dataTimePicker.browser.tsx` —
   колесо в браузере: один запрос на смену даты, выбор даты и времени.

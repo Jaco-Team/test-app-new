@@ -1,851 +1,772 @@
+@use '../settings' as *;
 
-@use "../settings" as *;
+.Profile {
+  margin-top: 64px !important;
+  z-index: 3;
+  mix-blend-mode: multiply;
 
-.profileTabletPage {
-    @include tablet-only {
-        min-height: 100vh;
+  @include desktop-up {
+    margin-top: $MyScale280 !important;
+    margin-bottom: 140px !important;
+    padding-top: 0px !important;
+
+    margin-left: $MyScale125 !important;
+    width: $MyScale1560 !important;
+    padding-left: 0px !important;
+  }
+
+  @include tablet-only {
+    margin-top: tablet-vw(280) !important;
+    margin-bottom: tablet-vw(140) !important;
+    padding-top: 0 !important;
+    margin-left: tablet-vw(80) !important;
+    width: tablet-vw(1400) !important;
+    padding-left: 0 !important;
+  }
+
+  & h1,
+  h2 {
+    @include fontH1();
+    text-align: start;
+    width: 100%;
+    color: rgba(0, 0, 0, 0.8) !important;
+  }
+
+  @include tablet-only {
+    & h1,
+    & h2 {
+      @include font75_700();
+      color: rgba(0, 0, 0, 0.8) !important;
+    }
+  }
+  & .mainContainer {
+    padding-top: 0 !important;
+    padding-bottom: 36px !important;
+  }
+
+  @include mobile-only {
+    margin-top: 64px !important;
+    margin-bottom: 64px;
+    padding-left: 24px !important;
+    width: calc(100% - 24px);
+  }
+
+  & > div:first-child {
+    height: $MyScale100;
+  }
+
+  & .main_data {
+    margin-top: $MyScale80;
+    display: flex;
+    flex-direction: row;
+    & > div:first-child {
+      width: $MyScale280;
+      margin-left: $MyScale80;
+      margin-right: $MyScale120;
+      & > span {
+        width: $MyScale280;
+        height: $MyScale280;
+        border-radius: $MyScale280;
+        // background-color: #6FBEF8;
+        background-color: #f86f6f;
         display: flex;
-        flex-direction: column;
-    }
-}
+        justify-content: center;
+        align-items: center;
+        @include font110_400();
+        color: #fff !important;
 
-.profileTabletPageContent {
-    @include tablet-only {
-        flex: 1 0 auto;
-    }
-}
+        & svg {
+          width: $MyScale140;
+          height: $MyScale140;
 
-.profileTabletPageFooter {
-    @include tablet-only {
-        margin-top: auto;
-    }
-}
-
-.profilePagePCWrap {
-    @include tablet-only {
-        flex-wrap: nowrap !important;
-        align-items: flex-start;
-        justify-content: flex-start;
-        column-gap: tablet-vw(90);
-        padding-right: tablet-vw(80);
-        box-sizing: border-box;
-    }
-
-    @media (min-width: 991px) and (max-width: 1100px) {
-        flex-wrap: nowrap !important;
-        align-items: flex-start;
-        justify-content: flex-start;
-        column-gap: tablet-vw(90);
-        padding-right: tablet-vw(80);
-        box-sizing: border-box;
-    }
-}
-
-.date_d_menu{
-    & .MuiMenu-paper{
-        border-radius: $MyScale20!important;
-        margin-top: $MyScale20!important;
-        width: $MyScale240!important;
-
-        & ul{
-            padding: 0;
-            & > li{
-                height: $MyScale100;
-                width: $MyScale240;
-                @include font30_400();
-                display: flex;
-                justify-content: center;
-                align-items: center;
-            }
+          & path {
+            fill: #fff;
+          }
         }
+      }
     }
-}
+    & > div:last-child {
+      width: $MyScale1080;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
 
-.date_m_menu{
-    & .MuiMenu-paper{
-        border-radius: $MyScale20!important;
-        margin-top: $MyScale20!important;
-        width: $MyScale400!important;
+      // & > div:nth-child(1), div:nth-child(3){
+      //     margin-right: $MyScale60;
+      // }
 
-        & ul{
-            padding: 0;
-            & > li{
-                height: $MyScale100;
-                width: $MyScale400;
-                @include font30_400();
-                display: flex;
-                justify-content: center;
-                align-items: center;
-            }
-        }
-    }
-}
-
-.Profile{ 
-    margin-top: 64px!important;
-    z-index: 3;
-    mix-blend-mode: multiply;
-
-    @include desktop-up {
-        margin-top: $MyScale280!important;
-        margin-bottom: 140px!important;
-        padding-top: 0px!important;
-
-        margin-left: $MyScale125!important;
-        width: $MyScale1560!important;
-        padding-left: 0px!important;
-    }
-
-    @include tablet-only {
-        margin-top: tablet-vw(280)!important;
-        margin-bottom: tablet-vw(140)!important;
-        padding-top: 0!important;
-        margin-left: tablet-vw(80)!important;
-        width: tablet-vw(1400)!important;
-        padding-left: 0!important;
-    }
-
-    & h1, h2{
-        @include fontH1();
-        text-align: start;
+      // убрали фамилию из формы профиля
+      & > div:nth-child(1) {
         width: 100%;
-        color: rgba(0, 0, 0, 0.8)!important;
-    }
+      }
+      & > div:nth-child(2) {
+        width: calc(50% - #{$MyScale30});
+        margin-right: $MyScale60;
+      }
+      & > div:nth-child(3) {
+        width: calc(50% - #{$MyScale30});
+        margin-right: 0;
+      }
 
-    @include tablet-only {
-        & h1, & h2 {
-            @include font75_700();
-            color: rgba(0, 0, 0, 0.8)!important;
-        }
-    }
-    & .mainContainer{
-        padding-top: 0!important; 
-        padding-bottom: 36px!important; ;
-    }
-    
-    @include mobile-only {
-        margin-top: 64px!important;
-        margin-bottom: 64px; 
-        padding-left: 24px!important;
-        width: calc(100% - 24px);
-    }
-
-    & > div:first-child{
-        height: $MyScale100;
-    }
-
-    
-
-    & .main_data{
-        margin-top: $MyScale80;
+      & > div {
+        width: $MyScale510;
+        height: $MyScale80;
         display: flex;
-        flex-direction: row;
-        & > div:first-child{
-            width: $MyScale280;
-            margin-left: $MyScale80;
-            margin-right: $MyScale120;
-            & > span{
-                width: $MyScale280;
-                height: $MyScale280;
-                border-radius: $MyScale280;
-                // background-color: #6FBEF8;
-                background-color: #F86F6F;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                @include font110_400();
-                color: #fff !important;
-
-                & svg {
-                  width: $MyScale140;
-                  height: $MyScale140;
-
-                  & path {
-                    fill: #fff;
-                  }
-                }
-            }
-        }
-        & > div:last-child{
-            width: $MyScale1080;
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
-            align-items: center;
-
-            // & > div:nth-child(1), div:nth-child(3){
-            //     margin-right: $MyScale60;   
-            // }
-
-            // убрали фамилию из формы профиля
-            & > div:nth-child(1) {
-                width: 100%;
-            }
-            & > div:nth-child(2) {
-                width: calc(50% - #{$MyScale30});
-                margin-right: $MyScale60;
-            }
-            & > div:nth-child(3) {
-                width: calc(50% - #{$MyScale30});
-                margin-right: 0;
-            }
-
-            & > div{
-                width: $MyScale510;
-                height: $MyScale80;
-                display: flex;
-                align-items: center;
-                & .MuiInputBase-sizeSmall{
-                    height: $MyScale80;
-                    z-index: 3;
-                    & > input{
-                        height: $MyScale80;
-                        padding-left: $MyScale40;
-                        @include font30_400();
-                    }
-                    & > input[readonly]{
-                        cursor: default;
-                    }
-                }
-                & fieldset{
-                    border-radius: $MyScale80;
-                    border-width: $MyScale3;
-                }
-            }
-        }
-    }
-
-    & .check_data{
-        margin-top: $MyScale60;
-        & > div{
-            width: $MyScale1080;
-            margin-left: $MyScale480;
-            & > div{
-                & > label{
-                    margin: 0;
-                }
-                width: 100%;
-                height: $MyScale80;
-                display: flex;
-                flex-direction: row;
-                justify-content: space-between;
-                align-items: center;
-                & > span{
-                    @include font30_400();
-                }
-                &:last-child{
-                    margin-top: $MyScale20;
-                }
-            }
-        }
-    }
-
-    & .date_data{
-        margin-top: $MyScale100;
-        display: flex;
-        flex-direction: row;
-        & > div:first-child{
-            width: $MyScale440;
-            margin-right: $MyScale40;
-            & > div{
-                width: $MyScale390;
-                height: $MyScale208;
-                margin-top: $MyScale20;
-                background-color: rgba(87, 220, 53, 0.3);
-                position: relative;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                &::after {
-                    content: "";
-                    position: absolute;
-                    left: 100%;
-                    top: 0px;
-                    border: 3.76vw solid transparent;
-                    border-left: $MyScale50 solid rgba(87, 220, 53, 0.3);
-                }
-                & > span{
-                    @include font30_400();
-                    padding: 0px 1.55vw;
-                    line-height: 1.4;
-                }
-            }
-        }
-        & > div:last-child{
-            width: $MyScale1080;
-            & > div{
-                width: 100%;   
-                
-            }
-            & > div:first-child{
-                height: $MyScale80;
-                display: flex;
-                align-items: center;
-                @include font30_400();
-            }
-            & > div:last-child{
-                @include font22_400();
-                margin-top: $MyScale40;
-                height: $MyScale60;
-                display: flex;
-                align-items: center;
-            }
-            & > div:not(:last-child):not(:first-child){
-                display: flex;
-                flex-direction: row;
-                height: $MyScale80;
-                & .MuiInputBase-sizeSmall{
-                    height: $MyScale80;
-                    & > input{
-                        height: $MyScale80;
-                        @include font30_400();
-                    }
-                    & > div{
-                        text-align: center;
-                    }
-                }
-                & fieldset{
-                    //border-radius: $MyScale40;
-                    border-width: $MyScale3;
-                }
-
-                & > div:first-child{
-                    //width: $MyScale160;
-                    height: $MyScale80;
-                    margin-right: $MyScale20;
-                    & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input{
-                        @include font30_400();
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                    }
-                    & svg{
-                        width: $MyScale60;
-                        height: $MyScale60;
-                        top: auto;
-                    }
-                }
-                & > div:last-child{
-                    width: $MyScale420;
-                    height: $MyScale80;
-                    & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input{
-                        @include font30_400();
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                    }
-                    & input{
-                        text-align: center;
-                        cursor: pointer;
-                    }
-                    & svg{
-                        //width: $MyScale60;
-                        //height: $MyScale60;
-                        //top: auto;
-                    }
-                }
-            }
-        }
-    }
-
-    & .bank_table{
-        margin-top: 4vw;
-        & .headTable{
-            @include font40_500();
-        }
-        & .headAddTable{
-            padding-right: 0;
-            text-align: end;
-            & > div{
-                border: $MyScale3 solid #e5e5e5;
-                border-radius: 2vw;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                width: calc($MyScale300 - $MyScale3 * 2);
-                height: $MyScale80;
-                & span{
-                    @include font30_400();
-                }
-            }
-        }
-        & td{
-            @include font30_400();
-        }
-        & tr > th:first-child, tr > td:first-child{
-            padding-left: 0;
-        }
-        & tr > td:last-child{
-            padding-right: 0;
-            text-align: end;
-            width: 2.4vw;
-            & svg{
-                width: $MyScale60!important;
-                height: $MyScale60!important;
-                vertical-align: text-top;
-            }
-        }
-        .chooseCart{
-            text-align: end;
-            & span{
-                @include font30_400();
-                background-color: rgba(0, 0, 0, 0.05);
-                padding: 0.5vw 2vw;
-                border-radius: 2vw;
-            }
-        }
-        & thead th{
-            padding-bottom: 1.6vw;
-        }
-        & tbody tr{
-            height: 4.3vw;
-        }
-    }
-
-    & .addr_table{
-        margin-top: $MyScale100;
-        & .headTable{
-            @include font40_500();
-        }
-        & .headAddTable{
-            padding-right: 0;
-            text-align: end;
-            & > div{
-                border: $MyScale3 solid #e5e5e5;
-                border-radius: $MyScale40;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                width: calc($MyScale300 - $MyScale3 * 2);
-                height: calc($MyScale80 - $MyScale3 * 2);
-                cursor: pointer;
-                & span{
-                    @include font30_400();
-                }
-            }
-            
-        }
-        & td{
-            @include font30_400();
-        }
-        & tr > td:nth-child(1){
-            width: $MyScale300;
-            padding-right: $MyScale20;
-            padding-left: 0;
-        }
-        & tr > td:nth-child(2){
-            width: $MyScale720;
-            padding-right: $MyScale20;
-            padding-left: 0;
-        }
-        & tr > td:nth-child(3){
-            width: $MyScale240;
-            padding-right: $MyScale20;
-            padding-left: 0;
-        }
-        & tr > td:nth-child(4){
-            width: $MyScale160;
-            padding-right: $MyScale40;
-            padding-left: 0;
-        }
-        & tr > td:nth-child(5){
-            width: $MyScale60;
-            padding-right: 0;
-            padding-left: 0;
-        }
-        & tr > th:first-child, tr > td:first-child{
-            padding-left: 0;
-        }
-        & tr > td:last-child{
-            padding-right: 0;
-            text-align: end;
-            & svg{
-                width: $MyScale60!important;
-                height: $MyScale60!important;
-                vertical-align: text-top;
-                cursor: pointer;
-                &:hover > path{
-                    stroke: $colorMain;
-                    stroke-opacity: 1;
-                }
-            }
-        }
-        .ChangeAddr{
-            text-align: end;
-            & span{
-                @include font30_400();
-                cursor: pointer;
-                &:hover{
-                    color: $colorMain;
-                    text-decoration: underline;
-                }
-            }
-        }
-        .ChooseAddr{
-            text-align: end;
-            & > div{
-                height: $MyScale60;
-                width: $MyScale240;
-                border-radius: $MyScale30;
-                background: rgba(0, 0, 0, 0.05);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-            & span{
-                @include font30_400();
-            }
-        }
-        & thead th{
-            padding-bottom: $MyScale23;
-            padding-top: 0;
+        align-items: center;
+        & .MuiInputBase-sizeSmall {
+          height: $MyScale80;
+          z-index: 3;
+          & > input {
             height: $MyScale80;
+            padding-left: $MyScale40;
+            @include font30_400();
+          }
+          & > input[readonly] {
+            cursor: default;
+          }
         }
-        & tbody tr{
-            height: $MyScale120;
+        & fieldset {
+          border-radius: $MyScale80;
+          border-width: $MyScale3;
         }
+      }
     }
+  }
 
-    & .log_out{
-        padding-top: $MyScale160;
+  & .check_data {
+    margin-top: $MyScale60;
+    & > div {
+      width: $MyScale1080;
+      margin-left: $MyScale480;
+      & > div {
+        & > label {
+          margin: 0;
+        }
+        width: 100%;
+        height: $MyScale80;
         display: flex;
+        flex-direction: row;
         justify-content: space-between;
         align-items: center;
-        & span, a{
+        & > span {
+          @include font30_400();
+        }
+        &:last-child {
+          margin-top: $MyScale20;
+        }
+      }
+    }
+  }
+
+  & .date_data {
+    margin-top: $MyScale100;
+    display: flex;
+    flex-direction: row;
+    & > div:first-child {
+      width: $MyScale440;
+      margin-right: $MyScale40;
+      & > div {
+        width: $MyScale390;
+        height: $MyScale208;
+        margin-top: $MyScale20;
+        background-color: rgba(87, 220, 53, 0.3);
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        &::after {
+          content: '';
+          position: absolute;
+          left: 100%;
+          top: 0px;
+          border: 3.76vw solid transparent;
+          border-left: $MyScale50 solid rgba(87, 220, 53, 0.3);
+        }
+        & > span {
+          @include font30_400();
+          padding: 0px 1.55vw;
+          line-height: 1.4;
+        }
+      }
+    }
+    & > div:last-child {
+      width: $MyScale1080;
+      & > div {
+        width: 100%;
+      }
+      & > div:first-child {
+        height: $MyScale80;
+        display: flex;
+        align-items: center;
+        @include font30_400();
+      }
+      & > div:last-child {
+        @include font22_400();
+        margin-top: $MyScale40;
+        height: $MyScale60;
+        display: flex;
+        align-items: center;
+      }
+      & > div:not(:last-child):not(:first-child) {
+        display: flex;
+        flex-direction: row;
+        height: $MyScale80;
+        & .MuiInputBase-sizeSmall {
+          height: $MyScale80;
+          & > input {
+            height: $MyScale80;
             @include font30_400();
-            cursor: pointer;
+          }
+          & > div {
+            text-align: center;
+          }
         }
-        & span{
-            text-decoration-line: underline;
-            color: $colorMain;
+        & fieldset {
+          //border-radius: $MyScale40;
+          border-width: $MyScale3;
         }
-        & a{
-            color: $colorMain;
-            border: 1px solid $colorMain;
-            border-radius: $MyScale40;
-            width: calc($MyScale400 - 2px);
-            height: calc($MyScale80 - 2px);
+
+        & > div:first-child {
+          //width: $MyScale160;
+          height: $MyScale80;
+          margin-right: $MyScale20;
+          & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input {
+            @include font30_400();
             display: flex;
             justify-content: center;
             align-items: center;
-            text-decoration: none;
+          }
+          & svg {
+            width: $MyScale60;
+            height: $MyScale60;
+            top: auto;
+          }
         }
+        & > div:last-child {
+          width: $MyScale420;
+          height: $MyScale80;
+          & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input {
+            @include font30_400();
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          }
+          & input {
+            text-align: center;
+            cursor: pointer;
+          }
+          & svg {
+            //width: $MyScale60;
+            //height: $MyScale60;
+            //top: auto;
+          }
+        }
+      }
+    }
+  }
+
+  & .bank_table {
+    margin-top: 4vw;
+    & .headTable {
+      @include font40_500();
+    }
+    & .headAddTable {
+      padding-right: 0;
+      text-align: end;
+      & > div {
+        border: $MyScale3 solid #e5e5e5;
+        border-radius: 2vw;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: calc($MyScale300 - $MyScale3 * 2);
+        height: $MyScale80;
+        & span {
+          @include font30_400();
+        }
+      }
+    }
+    & td {
+      @include font30_400();
+    }
+    & tr > th:first-child,
+    tr > td:first-child {
+      padding-left: 0;
+    }
+    & tr > td:last-child {
+      padding-right: 0;
+      text-align: end;
+      width: 2.4vw;
+      & svg {
+        width: $MyScale60 !important;
+        height: $MyScale60 !important;
+        vertical-align: text-top;
+      }
+    }
+    .chooseCart {
+      text-align: end;
+      & span {
+        @include font30_400();
+        background-color: rgba(0, 0, 0, 0.05);
+        padding: 0.5vw 2vw;
+        border-radius: 2vw;
+      }
+    }
+    & thead th {
+      padding-bottom: 1.6vw;
+    }
+    & tbody tr {
+      height: 4.3vw;
+    }
+  }
+
+  & .addr_table {
+    margin-top: $MyScale100;
+    & .headTable {
+      @include font40_500();
+    }
+    & .headAddTable {
+      padding-right: 0;
+      text-align: end;
+      & > div {
+        border: $MyScale3 solid #e5e5e5;
+        border-radius: $MyScale40;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: calc($MyScale300 - $MyScale3 * 2);
+        height: calc($MyScale80 - $MyScale3 * 2);
+        cursor: pointer;
+        & span {
+          @include font30_400();
+        }
+      }
+    }
+    & td {
+      @include font30_400();
+    }
+    & tr > td:nth-child(1) {
+      width: $MyScale300;
+      padding-right: $MyScale20;
+      padding-left: 0;
+    }
+    & tr > td:nth-child(2) {
+      width: $MyScale720;
+      padding-right: $MyScale20;
+      padding-left: 0;
+    }
+    & tr > td:nth-child(3) {
+      width: $MyScale240;
+      padding-right: $MyScale20;
+      padding-left: 0;
+    }
+    & tr > td:nth-child(4) {
+      width: $MyScale160;
+      padding-right: $MyScale40;
+      padding-left: 0;
+    }
+    & tr > td:nth-child(5) {
+      width: $MyScale60;
+      padding-right: 0;
+      padding-left: 0;
+    }
+    & tr > th:first-child,
+    tr > td:first-child {
+      padding-left: 0;
+    }
+    & tr > td:last-child {
+      padding-right: 0;
+      text-align: end;
+      & svg {
+        width: $MyScale60 !important;
+        height: $MyScale60 !important;
+        vertical-align: text-top;
+        cursor: pointer;
+        &:hover > path {
+          stroke: $colorMain;
+          stroke-opacity: 1;
+        }
+      }
+    }
+    .ChangeAddr {
+      text-align: end;
+      & span {
+        @include font30_400();
+        cursor: pointer;
+        &:hover {
+          color: $colorMain;
+          text-decoration: underline;
+        }
+      }
+    }
+    .ChooseAddr {
+      text-align: end;
+      & > div {
+        height: $MyScale60;
+        width: $MyScale240;
+        border-radius: $MyScale30;
+        background: rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      & span {
+        @include font30_400();
+      }
+    }
+    & thead th {
+      padding-bottom: $MyScale23;
+      padding-top: 0;
+      height: $MyScale80;
+    }
+    & tbody tr {
+      height: $MyScale120;
+    }
+  }
+
+  & .log_out {
+    padding-top: $MyScale160;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    & span,
+    a {
+      @include font30_400();
+      cursor: pointer;
+    }
+    & span {
+      text-decoration-line: underline;
+      color: $colorMain;
+    }
+    & a {
+      color: $colorMain;
+      border: 1px solid $colorMain;
+      border-radius: $MyScale40;
+      width: calc($MyScale400 - 2px);
+      height: calc($MyScale80 - 2px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-decoration: none;
+    }
+  }
+
+  @include tablet-only {
+    & > div:first-child {
+      height: tablet-vw(100);
     }
 
-    @include tablet-only {
-        & > div:first-child{
-            height: tablet-vw(100);
+    & .main_data {
+      margin-top: tablet-vw(80);
+
+      & > div:first-child {
+        width: tablet-vw(280);
+        margin-left: tablet-vw(80);
+        margin-right: tablet-vw(120);
+
+        & > span {
+          width: tablet-vw(280);
+          height: tablet-vw(280);
+          border-radius: tablet-vw(280);
+          @include font110_400();
+
+          & svg {
+            width: tablet-vw(140);
+            height: tablet-vw(140);
+          }
+        }
+      }
+
+      & > div:last-child {
+        width: tablet-vw(1080);
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: tablet-vw(20);
+
+        & > div:nth-child(1),
+        & > div:nth-child(2),
+        & > div:nth-child(3) {
+          width: 100%;
+          margin-right: 0;
+          margin-top: 0 !important;
         }
 
-        & .main_data{
-            margin-top: tablet-vw(80);
+        & > div {
+          width: 100%;
+          height: tablet-vw(80);
 
-            & > div:first-child{
-                width: tablet-vw(280);
-                margin-left: tablet-vw(80);
-                margin-right: tablet-vw(120);
+          & .MuiInputBase-sizeSmall {
+            height: tablet-vw(80);
+            width: 100%;
 
-                & > span{
-                    width: tablet-vw(280);
-                    height: tablet-vw(280);
-                    border-radius: tablet-vw(280);
-                    @include font110_400();
-
-                    & svg {
-                        width: tablet-vw(140);
-                        height: tablet-vw(140);
-                    }
-                }
+            & > input {
+              height: tablet-vw(80);
+              padding-left: tablet-vw(40);
+              @include font30_400();
+              line-height: tablet-vw(80);
             }
+          }
 
-            & > div:last-child{
-                width: tablet-vw(1080);
-                display: flex;
-                flex-direction: column;
-                align-items: stretch;
-                gap: tablet-vw(20);
-                
-                & > div:nth-child(1),
-                & > div:nth-child(2),
-                & > div:nth-child(3) {
-                    width: 100%;
-                    margin-right: 0;
-                    margin-top: 0 !important;
-                }
-
-                & > div{
-                    width: 100%;
-                    height: tablet-vw(80);
-
-                    & .MuiInputBase-sizeSmall{
-                        height: tablet-vw(80);
-                        width: 100%;
-
-                        & > input{
-                            height: tablet-vw(80);
-                            padding-left: tablet-vw(40);
-                            @include font30_400();
-                            line-height: tablet-vw(80);
-                        }
-                    }
-
-                    & fieldset{
-                        border-radius: tablet-vw(80);
-                        border-width: tablet-vw(3);
-                    }
-                }
-            }
+          & fieldset {
+            border-radius: tablet-vw(80);
+            border-width: tablet-vw(3);
+          }
         }
-
-        & .check_data{
-            margin-top: tablet-vw(60);
-            & > div{
-                width: tablet-vw(670);
-                margin-left: tablet-vw(480);
-
-                & > div{
-                    width: 100%;
-                    height: tablet-vw(80);
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: tablet-vw(24);
-
-                    & > span{
-                        @include font30_400();
-                        line-height: tablet-vw(38);
-                        display: block;
-                        white-space: normal;
-                        overflow-wrap: anywhere;
-                        max-width: calc(100% - #{tablet-vw(90)});
-                    }
-
-                    & > label{
-                        margin: 0 !important;
-                        flex-shrink: 0;
-                        margin-left: auto !important;
-                    }
-                    &:last-child{
-                        margin-top: tablet-vw(20);
-                    }
-                }
-            }
-        }
-
-        & .date_data{
-            margin-top: tablet-vw(100);
-            & > div:first-child{
-                width: tablet-vw(440);
-                margin-right: tablet-vw(80);
-
-                & > div{
-                    width: tablet-vw(390);
-                    height: tablet-vw(208);
-                    margin-top: tablet-vw(20);
-
-                    &::after {
-                        border: tablet-vw(104) solid transparent;
-                        border-left: tablet-vw(50) solid rgba(87, 220, 53, 0.3);
-                    }
-                    & > span{
-                        @include font30_400();
-                        padding: 0 tablet-vw(43);
-                    }
-                }
-            }
-            & > div:last-child{
-                width: tablet-vw(1080);
-
-                & > div:first-child{
-                    height: tablet-vw(80);
-                    @include font30_400();
-                }
-                & > div:last-child{
-                    @include font22_400();
-                    margin-top: tablet-vw(40);
-                    min-height: tablet-vw(60);
-                    line-height: tablet-vw(30);
-                }
-                & > div:not(:last-child):not(:first-child){
-                    width: tablet-vw(420);
-                    height: tablet-vw(80);
-
-                    & .MuiTextField-root,
-                    & .MuiFormControl-root{
-                        width: tablet-vw(420);
-                        max-width: tablet-vw(420);
-                    }
-
-                    & .MuiInputBase-sizeSmall{
-                        height: tablet-vw(80) !important;
-                        width: tablet-vw(420);
-                        max-width: tablet-vw(420);
-                        &.MuiOutlinedInput-root{
-                            border-radius: tablet-vw(40) !important;
-                        }
-                        & > input{
-                            height: tablet-vw(80) !important;
-                            @include font30_400();
-                            line-height: tablet-vw(80) !important;
-                            text-align: center;
-                        }
-                    }
-
-                    & .MuiInputBase-root.MuiOutlinedInput-root{
-                        width: tablet-vw(420) !important;
-                        max-width: tablet-vw(420) !important;
-                        height: tablet-vw(80) !important;
-                        border-radius: tablet-vw(40) !important;
-
-                        & > input{
-                            height: tablet-vw(80) !important;
-                            line-height: tablet-vw(80) !important;
-                            @include font30_400();
-                            text-align: center;
-                        }
-                    }
-                    & fieldset{
-                        border-width: tablet-vw(3);
-                        border-radius: tablet-vw(40);
-                    }
-
-                    & > div:first-child{
-                        height: tablet-vw(80);
-                        margin-right: tablet-vw(20);
-                        & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input{
-                            @include font30_400();
-                        }
-                        & svg{
-                            width: tablet-vw(60);
-                            height: tablet-vw(60);
-                        }
-                    }
-                    & > div:last-child{
-                        width: tablet-vw(420);
-                        height: tablet-vw(80);
-                        & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input{
-                            @include font30_400();
-                        }
-                    }
-                }
-            }
-        }
-
-        & .bank_table{
-            margin-top: tablet-vw(110);
-            & .headTable{
-                @include font40_500();
-            }
-            & .headAddTable > div{
-                border: tablet-vw(3) solid #e5e5e5;
-                border-radius: tablet-vw(40);
-                width: calc(#{tablet-vw(300)} - #{tablet-vw(3)} * 2);
-                height: tablet-vw(80);
-                & span{
-                    @include font30_400();
-                }
-            }
-            & td{
-                @include font30_400();
-            }
-            & tr > td:last-child{
-                width: tablet-vw(66);
-                & svg{
-                    width: tablet-vw(60)!important;
-                    height: tablet-vw(60)!important;
-                }
-            }
-            .chooseCart{
-                & span{
-                    @include font30_400();
-                    padding: tablet-vw(14) tablet-vw(55);
-                    border-radius: tablet-vw(40);
-                }
-            }
-            & thead th{
-                padding-bottom: tablet-vw(23);
-            }
-            & tbody tr{
-                height: tablet-vw(120);
-            }
-        }
-
-        & .addr_table{
-            margin-top: tablet-vw(100);
-            & .headTable{
-                @include font40_500();
-            }
-            & .headAddTable > div{
-                border: tablet-vw(3) solid #e5e5e5;
-                border-radius: tablet-vw(40);
-                width: calc(#{tablet-vw(300)} - #{tablet-vw(3)} * 2);
-                height: calc(#{tablet-vw(80)} - #{tablet-vw(3)} * 2);
-                & span{
-                    @include font30_400();
-                }
-            }
-            & td{
-                @include font30_400();
-            }
-            & tr > td:nth-child(1){
-                width: tablet-vw(300);
-                padding-right: tablet-vw(20);
-            }
-            & tr > td:nth-child(2){
-                width: tablet-vw(720);
-                padding-right: tablet-vw(20);
-            }
-            & tr > td:nth-child(3){
-                width: tablet-vw(240);
-                padding-right: tablet-vw(20);
-            }
-            & tr > td:nth-child(4){
-                width: tablet-vw(160);
-                padding-right: tablet-vw(40);
-            }
-            & tr > td:nth-child(5){
-                width: tablet-vw(60);
-            }
-            & tr > td:last-child{
-                & svg{
-                    width: tablet-vw(60)!important;
-                    height: tablet-vw(60)!important;
-                }
-            }
-            .ChangeAddr span{
-                @include font30_400();
-            }
-            .ChooseAddr{
-                & > div{
-                    height: tablet-vw(60);
-                    width: tablet-vw(240);
-                    border-radius: tablet-vw(30);
-                }
-                & span{
-                    @include font30_400();
-                }
-            }
-            & thead th{
-                padding-bottom: tablet-vw(23);
-                height: tablet-vw(80);
-            }
-            & tbody tr{
-                height: tablet-vw(120);
-            }
-        }
-
-        & .log_out{
-            padding-top: tablet-vw(160);
-
-            & span, & a{
-                @include font30_400();
-            }
-
-            & a{
-                border-radius: tablet-vw(40);
-                width: calc(#{tablet-vw(400)} - 2px);
-                height: calc(#{tablet-vw(80)} - 2px);
-            }
-        }
+      }
     }
+
+    & .check_data {
+      margin-top: tablet-vw(60);
+      & > div {
+        width: tablet-vw(670);
+        margin-left: tablet-vw(480);
+
+        & > div {
+          width: 100%;
+          height: tablet-vw(80);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: tablet-vw(24);
+
+          & > span {
+            @include font30_400();
+            line-height: tablet-vw(38);
+            display: block;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            max-width: calc(100% - #{tablet-vw(90)});
+          }
+
+          & > label {
+            margin: 0 !important;
+            flex-shrink: 0;
+            margin-left: auto !important;
+          }
+          &:last-child {
+            margin-top: tablet-vw(20);
+          }
+        }
+      }
+    }
+
+    & .date_data {
+      margin-top: tablet-vw(100);
+      & > div:first-child {
+        width: tablet-vw(440);
+        margin-right: tablet-vw(80);
+
+        & > div {
+          width: tablet-vw(390);
+          height: tablet-vw(208);
+          margin-top: tablet-vw(20);
+
+          &::after {
+            border: tablet-vw(104) solid transparent;
+            border-left: tablet-vw(50) solid rgba(87, 220, 53, 0.3);
+          }
+          & > span {
+            @include font30_400();
+            padding: 0 tablet-vw(43);
+          }
+        }
+      }
+      & > div:last-child {
+        width: tablet-vw(1080);
+
+        & > div:first-child {
+          height: tablet-vw(80);
+          @include font30_400();
+        }
+        & > div:last-child {
+          @include font22_400();
+          margin-top: tablet-vw(40);
+          min-height: tablet-vw(60);
+          line-height: tablet-vw(30);
+        }
+        & > div:not(:last-child):not(:first-child) {
+          width: tablet-vw(420);
+          height: tablet-vw(80);
+
+          & .MuiTextField-root,
+          & .MuiFormControl-root {
+            width: tablet-vw(420);
+            max-width: tablet-vw(420);
+          }
+
+          & .MuiInputBase-sizeSmall {
+            height: tablet-vw(80) !important;
+            width: tablet-vw(420);
+            max-width: tablet-vw(420);
+            &.MuiOutlinedInput-root {
+              border-radius: tablet-vw(40) !important;
+            }
+            & > input {
+              height: tablet-vw(80) !important;
+              @include font30_400();
+              line-height: tablet-vw(80) !important;
+              text-align: center;
+            }
+          }
+
+          & .MuiInputBase-root.MuiOutlinedInput-root {
+            width: tablet-vw(420) !important;
+            max-width: tablet-vw(420) !important;
+            height: tablet-vw(80) !important;
+            border-radius: tablet-vw(40) !important;
+
+            & > input {
+              height: tablet-vw(80) !important;
+              line-height: tablet-vw(80) !important;
+              @include font30_400();
+              text-align: center;
+            }
+          }
+          & fieldset {
+            border-width: tablet-vw(3);
+            border-radius: tablet-vw(40);
+          }
+
+          & > div:first-child {
+            height: tablet-vw(80);
+            margin-right: tablet-vw(20);
+            & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input {
+              @include font30_400();
+            }
+            & svg {
+              width: tablet-vw(60);
+              height: tablet-vw(60);
+            }
+          }
+          & > div:last-child {
+            width: tablet-vw(420);
+            height: tablet-vw(80);
+            & .MuiSelect-select.MuiSelect-outlined.MuiInputBase-input {
+              @include font30_400();
+            }
+          }
+        }
+      }
+    }
+
+    & .bank_table {
+      margin-top: tablet-vw(110);
+      & .headTable {
+        @include font40_500();
+      }
+      & .headAddTable > div {
+        border: tablet-vw(3) solid #e5e5e5;
+        border-radius: tablet-vw(40);
+        width: calc(#{tablet-vw(300)} - #{tablet-vw(3)} * 2);
+        height: tablet-vw(80);
+        & span {
+          @include font30_400();
+        }
+      }
+      & td {
+        @include font30_400();
+      }
+      & tr > td:last-child {
+        width: tablet-vw(66);
+        & svg {
+          width: tablet-vw(60) !important;
+          height: tablet-vw(60) !important;
+        }
+      }
+      .chooseCart {
+        & span {
+          @include font30_400();
+          padding: tablet-vw(14) tablet-vw(55);
+          border-radius: tablet-vw(40);
+        }
+      }
+      & thead th {
+        padding-bottom: tablet-vw(23);
+      }
+      & tbody tr {
+        height: tablet-vw(120);
+      }
+    }
+
+    & .addr_table {
+      margin-top: tablet-vw(100);
+      & .headTable {
+        @include font40_500();
+      }
+      & .headAddTable > div {
+        border: tablet-vw(3) solid #e5e5e5;
+        border-radius: tablet-vw(40);
+        width: calc(#{tablet-vw(300)} - #{tablet-vw(3)} * 2);
+        height: calc(#{tablet-vw(80)} - #{tablet-vw(3)} * 2);
+        & span {
+          @include font30_400();
+        }
+      }
+      & td {
+        @include font30_400();
+      }
+      & tr > td:nth-child(1) {
+        width: tablet-vw(300);
+        padding-right: tablet-vw(20);
+      }
+      & tr > td:nth-child(2) {
+        width: tablet-vw(720);
+        padding-right: tablet-vw(20);
+      }
+      & tr > td:nth-child(3) {
+        width: tablet-vw(240);
+        padding-right: tablet-vw(20);
+      }
+      & tr > td:nth-child(4) {
+        width: tablet-vw(160);
+        padding-right: tablet-vw(40);
+      }
+      & tr > td:nth-child(5) {
+        width: tablet-vw(60);
+      }
+      & tr > td:last-child {
+        & svg {
+          width: tablet-vw(60) !important;
+          height: tablet-vw(60) !important;
+        }
+      }
+      .ChangeAddr span {
+        @include font30_400();
+      }
+      .ChooseAddr {
+        & > div {
+          height: tablet-vw(60);
+          width: tablet-vw(240);
+          border-radius: tablet-vw(30);
+        }
+        & span {
+          @include font30_400();
+        }
+      }
+      & thead th {
+        padding-bottom: tablet-vw(23);
+        height: tablet-vw(80);
+      }
+      & tbody tr {
+        height: tablet-vw(120);
+      }
+    }
+
+    & .log_out {
+      padding-top: tablet-vw(160);
+
+      & span,
+      & a {
+        @include font30_400();
+      }
+
+      & a {
+        border-radius: tablet-vw(40);
+        width: calc(#{tablet-vw(400)} - 2px);
+        height: calc(#{tablet-vw(80)} - 2px);
+      }
+    }
+  }
 }

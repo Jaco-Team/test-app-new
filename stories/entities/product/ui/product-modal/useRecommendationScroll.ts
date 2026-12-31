@@ -1,4 +1,9 @@
-import { useRef, type PointerEvent, type MouseEvent, type UIEvent } from 'react';
+import {
+  useRef,
+  type PointerEvent,
+  type MouseEvent,
+  type UIEvent,
+} from 'react';
 
 interface Gesture {
   id: number;
@@ -8,7 +13,7 @@ interface Gesture {
   moved: boolean;
 }
 
-// Пороги и задержки из modules/recommendations/recommendationMobileList.
+// Пороги и задержки из site/features/recommendations/ui/recommendationMobileList.tsx.
 export function useRecommendationScroll() {
   const gesture = useRef<Gesture | null>(null);
   const blockedUntil = useRef(0);
@@ -18,19 +23,38 @@ export function useRecommendationScroll() {
   function finish(event: PointerEvent<HTMLDivElement>) {
     const current = gesture.current;
     if (!current || current.id !== event.pointerId) return;
-    if (current.moved || Math.abs(event.clientY - current.y) > 8) suppress(event, 350);
+    if (current.moved || Math.abs(event.clientY - current.y) > 8)
+      suppress(event, 350);
     gesture.current = null;
     const list = event.currentTarget;
     list.classList.remove('RecommendationModalCardMobileListDragging');
-    if (list.hasPointerCapture(current.id)) list.releasePointerCapture(current.id);
+    if (list.hasPointerCapture(current.id))
+      list.releasePointerCapture(current.id);
   }
 
   return {
     onPointerDown(event: PointerEvent<HTMLDivElement>) {
       const list = event.currentTarget;
-      if (!event.isPrimary || event.button !== 0 || list.scrollWidth <= list.clientWidth) return;
-      if (event.target instanceof Element && event.target.closest('.RecommendationModalCardMobilePrice, .RecommendationModalCardMobileCounter')) return;
-      gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, left: list.scrollLeft, moved: false };
+      if (
+        !event.isPrimary ||
+        event.button !== 0 ||
+        list.scrollWidth <= list.clientWidth
+      )
+        return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest(
+          '.RecommendationModalCardMobilePrice, .RecommendationModalCardMobileCounter'
+        )
+      )
+        return;
+      gesture.current = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        left: list.scrollLeft,
+        moved: false,
+      };
     },
     onPointerMove(event: PointerEvent<HTMLDivElement>) {
       const current = gesture.current;
@@ -38,7 +62,8 @@ export function useRecommendationScroll() {
       const dx = event.clientX - current.x;
       // На сенсорном экране прокруткой управляет браузер.
       if (event.pointerType === 'touch') {
-        current.moved ||= Math.max(Math.abs(dx), Math.abs(event.clientY - current.y)) > 8;
+        current.moved ||=
+          Math.max(Math.abs(dx), Math.abs(event.clientY - current.y)) > 8;
         return;
       }
       const list = event.currentTarget;

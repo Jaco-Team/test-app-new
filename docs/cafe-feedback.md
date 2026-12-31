@@ -154,7 +154,7 @@ npm run build
 ## RELEASE BLOCKER: утечка токена в мониторинг
 
 До production-включения маршрутов выпуск заблокирован. Глобальная Яндекс
-Метрика в `pages/_app.js` и Sentry в `instrumentation-client.js` получают
+Метрика в `site/app/model/useSiteMonitoring.ts` и Sentry в `instrumentation-client.ts` получают
 полный многоразовый URL вместе с токеном.
 
 Перед релизом необходимо отдельной задачей:
@@ -166,4 +166,4 @@ npm run build
 3. подтвердить, что новые события и ошибки не содержат многоразовый токен.
 
 Эта блокировка намеренно остаётся вне текущего объёма: изменения
-`pages/_app.js` и `instrumentation-client.js` здесь запрещены.
+`site/app/SiteApp.tsx` и `instrumentation-client.ts` здесь запрещены.

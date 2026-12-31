@@ -2,12 +2,16 @@
 // вложенные legacy-правила мобильной модалки без глобальных !important.
 .RecommendationModalCardMobile[data-recommendation-variant],
 :is(
-  #modalCardItemMobile .ContainerModalCardMobile .ItemModalCardMobile .ItemContainer,
-  .modalItemPC,
-  #simple-popover,
-  .CartFormMobile,
-  .CartMobile
-) .RecommendationModalCardMobile[data-recommendation-variant] {
+    #modalCardItemMobile
+      .ContainerModalCardMobile
+      .ItemModalCardMobile
+      .ItemContainer,
+    .modalItemPC,
+    #simple-popover,
+    .CartFormMobile,
+    .CartMobile
+  )
+  .RecommendationModalCardMobile[data-recommendation-variant] {
   --recommendation-card-width: 140px;
   --recommendation-card-height: 209px;
   --recommendation-card-radius: 7px;
@@ -244,9 +248,15 @@
     background: #f2f2f2;
     cursor: pointer;
 
-    &:hover {
+    &:enabled:hover {
       background: #eaeaea;
     }
+  }
+
+  .RecommendationModalCardMobilePrice:disabled,
+  .RecommendationModalCardMobileCounterButton:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .RecommendationModalCardMobileCounter {
@@ -288,12 +298,12 @@
     }
 
     @media (hover: hover) {
-      &:hover::before {
+      &:enabled:hover::before {
         background-color: #e5e5e5;
       }
     }
 
-    &:active::before {
+    &:enabled:active::before {
       background-color: #ddd;
     }
 
@@ -311,7 +321,9 @@
       padding: 0;
 
       &::before {
-        background-image: url('/recommendations/add-horizontal.svg'), url('/recommendations/add-vertical.svg');
+        background-image:
+          url('/recommendations/add-horizontal.svg'),
+          url('/recommendations/add-vertical.svg');
       }
     }
   }
@@ -368,7 +380,8 @@
 
     margin-top: 18px;
 
-    &[data-recommendation-variant='product'] .RecommendationModalCardMobileTitle {
+    &[data-recommendation-variant='product']
+      .RecommendationModalCardMobileTitle {
       text-align: center;
     }
 

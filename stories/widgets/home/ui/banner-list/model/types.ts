@@ -5,6 +5,8 @@ export interface Banner {
   title: string;
   image: string;
   imageWide?: string;
+  imageWebp?: string;
+  imageWideWebp?: string;
   text?: string;
   city?: string;
   typePromo?: 0 | 1 | 2 | 3;

@@ -1,9 +1,12 @@
 import type { MouseEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { sanitizeHtml } from '@/utils/sanitizeHtml';
-import { winterThemeEnabled, winterLogoSrc } from '@/modules/winterPreview/winterTheme';
-import styles from '@/pages/index.module.scss';
+import { sanitizeHtml } from '@/site/shared/lib/sanitizeHtml';
+import {
+  winterThemeEnabled,
+  winterLogoSrc,
+} from '@/site/shared/ui/winter/winterTheme';
+import styles from './CitySelectionContent.module.scss';
 
 const FALLBACK_PAGE = {
   page_h: 'Выберите город доставки',
@@ -32,14 +35,23 @@ interface CitySelectionContentProps {
   page?: { page_h?: string; content?: string };
   showCookieNotice: boolean;
   onAccept: () => void;
-  onSelect: (city: typeof cities[number], event: MouseEvent<HTMLAnchorElement>) => void;
+  onSelect: (
+    city: (typeof cities)[number],
+    event: MouseEvent<HTMLAnchorElement>
+  ) => void;
   onPolicy?: (event: MouseEvent<HTMLAnchorElement>) => void;
   urlSuffix?: string;
   fontClassName?: string;
 }
 
 export function CitySelectionContent({
-  page, showCookieNotice, onAccept, onSelect, onPolicy, urlSuffix = '', fontClassName = '',
+  page,
+  showCookieNotice,
+  onAccept,
+  onSelect,
+  onPolicy,
+  urlSuffix = '',
+  fontClassName = '',
 }: CitySelectionContentProps) {
   const heading = String(page?.page_h ?? '').trim() || FALLBACK_PAGE.page_h;
   const content = String(page?.content ?? '').trim() || FALLBACK_PAGE.content;
@@ -102,11 +114,14 @@ export function CitySelectionContent({
           data-testid="cookie-notice"
         >
           <p>
-            Мы <Link href="/togliatti/politika-legal" onClick={onPolicy}>используем</Link> файлы
-            «Cookie» и метрическую систему «Яндекс.Метрика» для сбора и анализа
-            информации о производительности и использовании сайта. Продолжая
-            пользоваться сайтом, вы соглашаетесь на размещение файлов «Cookie» и
-            обработку данных метрических систем.
+            Мы{' '}
+            <Link href="/togliatti/politika-legal" onClick={onPolicy}>
+              используем
+            </Link>{' '}
+            файлы «Cookie» и метрическую систему «Яндекс.Метрика» для сбора и
+            анализа информации о производительности и использовании сайта.
+            Продолжая пользоваться сайтом, вы соглашаетесь на размещение файлов
+            «Cookie» и обработку данных метрических систем.
           </p>
           <button type="button" onClick={onAccept}>
             Согласен

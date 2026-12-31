@@ -1,9 +1,18 @@
 import { useEffect, useId, useState } from 'react';
-import { Dialog, DialogContent, LinearProgress } from '@/ui/PageMaterial';
+import {
+  Dialog,
+  DialogContent,
+  LinearProgress,
+} from '@/site/shared/ui/PageMaterial';
 import { CloseButton } from '../button/CloseButton';
-import { useHomeMobileLayout } from '@/utils/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
 
-export function ModalAlert({ message, success = false, paused = false, onClose }: {
+export function ModalAlert({
+  message,
+  success = false,
+  paused = false,
+  onClose,
+}: {
   message: string;
   success?: boolean;
   paused?: boolean;
@@ -14,21 +23,41 @@ export function ModalAlert({ message, success = false, paused = false, onClose }
   const [progress, setProgress] = useState(0);
   useEffect(() => {
     if (paused) return;
-    const timer = window.setInterval(() => setProgress((value) => Math.min(100, value + 5)), 400);
+    const timer = window.setInterval(
+      () => setProgress((value) => Math.min(100, value + 5)),
+      400
+    );
     return () => window.clearInterval(timer);
   }, [paused]);
   useEffect(() => {
     if (progress === 100) onClose();
   }, [progress, onClose]);
   return (
-    <Dialog open fullWidth onClose={onClose} aria-labelledby={title}
-      className={mobile ? 'story-modal-alert modalAlertMobile' : 'story-modal-alert modalAlertPC'}
-      slotProps={{ paper: { role: 'alertdialog' } }}>
+    <Dialog
+      open
+      fullWidth
+      onClose={onClose}
+      aria-labelledby={title}
+      className={
+        mobile
+          ? 'story-modal-alert modalAlertMobile'
+          : 'story-modal-alert modalAlertPC'
+      }
+      slotProps={{ paper: { role: 'alertdialog' } }}
+    >
       <DialogContent data-success={success}>
-        <CloseButton className="alert-close" label="Закрыть уведомление" onClick={onClose} />
+        <CloseButton
+          className="alert-close"
+          label="Закрыть уведомление"
+          onClick={onClose}
+        />
         <div className="containerAlert">
           <span id={title}>{message}</span>
-          <LinearProgress variant="determinate" value={progress} aria-label="До закрытия уведомления" />
+          <LinearProgress
+            variant="determinate"
+            value={progress}
+            aria-label="До закрытия уведомления"
+          />
         </div>
       </DialogContent>
     </Dialog>

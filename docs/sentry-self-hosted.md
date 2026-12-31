@@ -35,7 +35,7 @@ bundles; отдельная OAuth-интеграция GitHub для расши�
 коммитов через GitHub-интеграцию (`setCommits`) не включена.
 
 Локальная сборка по умолчанию ничего не загружает. Старые локальные токены Sentry
-Cloud не используются для self-hosted. В `next.config.mjs` задан
+Cloud не используются для self-hosted. В `next.config.mts` задан
 `turbopack.debugIds: false`: в Next.js 16 нативная вставка `debugIds` в Turbopack
 сдвигает код чанков на две строки без сдвига `.js.map` (`js_invalid_sourcemap_location`
 на `row: 3`), поэтому вставку `debugId` и коррекцию карт выполняет загрузчик
@@ -48,7 +48,7 @@ Workflow `Site Sentry validation` проверяет загрузку на от�
 `setup/site-sentry-selfhost` и может быть запущен вручную из `main` после слияния.
 Он не публикует образ и не разворачивает приложение. Синтетическая ошибка
 использует debug ID реального клиентского bundle, не обращаясь к API заказов.
-В Sentry у события нужно проверить исходный файл `pages/sentry-example-page.jsx`
+В Sentry у события нужно проверить исходный файл `pages/sentry-example-page.tsx`
 и контекст строки с `myUndefinedFunction()`; одного HTTP 200 при приёме события
 недостаточно для подтверждения расшифровки.
 
@@ -110,4 +110,4 @@ Passport SDK на `yastatic.net` продолжают отправляться. 
 только при открытии страниц и модальных окон с картой. Ожидание Яндекс Карт
 ограничено общим сроком, включая фазу `ymaps.ready`; при offline или переводе
 вкладки в `hidden` таймаут загрузки карты не отправляется как ошибка сервиса.
-Регрессии проверяются командой `npx vitest run --config tests/monitoring/vitest.config.mjs`.
+Регрессии проверяются командой `npx vitest run --config tests/monitoring/vitest.config.mts`.

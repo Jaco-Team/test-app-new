@@ -36,7 +36,7 @@ jobs:
           SENTRY_UPLOAD_SOURCEMAPS: 'true'
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_SITE_AUTH_TOKEN }}
       - name: Send a synthetic source map check (no application API calls)
-        run: node tests/monitoring/sendSourcemapCheck.mjs
+        run: node tests/monitoring/sendSourcemapCheck.mts
       - name: Verify browser maps are not served
         run: |
           if find .next/static -type f -name '*.map' -print -quit | grep -q .; then

@@ -30,14 +30,19 @@ Default local URLs:
 
 Run these commands from the repository root.
 
-| Command | Scope |
-| --- | --- |
-| `npm run typecheck` | Check the site and Storybook with their own TypeScript versions |
-| `npm run typecheck:site` | Check the site and its tests |
-| `npm run typecheck:storybook` | Check Storybook |
-| `npm run test:storybook -- --run` | Run stories in Chromium with Playwright |
-| `npm run build-storybook` | Build the workspace into `stories/storybook-static/` |
-| `npm run build` | Build the Next.js site |
+| Command                           | Scope                                                                  |
+| --------------------------------- | ---------------------------------------------------------------------- |
+| `npm run lint:all`                | Lint both workspaces and fail on warnings                              |
+| `npm run lint`                    | Lint the site, configs and tests                                       |
+| `npm run lint:storybook`          | Lint Storybook components, stories and config                          |
+| `npm run typecheck`               | Check the site and Storybook with their own TypeScript versions        |
+| `npm run typecheck:site`          | Check the site and its tests                                           |
+| `npm run typecheck:storybook`     | Check Storybook                                                        |
+| `npm run test:architecture`       | Check site layer boundaries and prevent imports of Storybook demo data |
+| `npm run test:core`               | Run fast site tests including the architecture check                   |
+| `npm run test:storybook -- --run` | Run stories in Chromium with Playwright                                |
+| `npm run build-storybook`         | Build the workspace into `stories/storybook-static/`                   |
+| `npm run build`                   | Build the Next.js site                                                 |
 
 For a site-only installation, use `npm ci --workspaces=false` as in Docker.
 Keep the source tree intact. Some site tests import fixtures and image helpers
@@ -81,8 +86,9 @@ SITE_API_INTERNAL_BASE_URL=https://api2.jacochef.ru/site/public/index.php/
 
 - First transfer current design and behavior into Storybook.
 - Keep the base app unchanged during the Storybook transfer stage.
-- Use FSD + TypeScript for new Storybook work.
-- Next.js and Storybook share [components](stories/README_FSD.md#общие-компоненты-с-сайтом) for the city selection page and dialog, footer, promotions, banner dialog, CMS pages, documents menu, About and Contacts. Next.js handles routing and server data. The site keeps its existing menu, catalog, banner carousel and header navigation.
+- Use TypeScript and Feature-Sliced Design for both [the site](site/README.md) and [Storybook](stories/README_FSD.md).
+- Next.js and Storybook share [TSX views](stories/README_FSD.md#общие-компоненты-с-сайтом) for navigation, city selection, catalog, promotions, content and service pages, product details, recommendations, authentication, cart, checkout, payment and customer accounts.
+- Connect these views to real data in the site modules. Next.js handles routing, SSR, API calls, analytics, captcha and payment providers. Keep fixtures and simulated actions in Storybook wrappers.
 - Final stage: migrate backend behavior from the custom implementation to Laravel.
 
 ## Storybook Breakpoints
@@ -106,7 +112,7 @@ New Storybook work belongs in:
 - `stories/entities`
 - `stories/shared`
 
-Only the six FSD layers are indexed by [the Storybook configuration](stories/.storybook/main.mjs). Start with
+Only the six FSD layers are indexed by [the Storybook configuration](stories/.storybook/main.ts). Start with
 [the storefront](stories/app/storefront/README.md) to review complete flows.
 
 ## Development Notes
@@ -120,7 +126,7 @@ matches file paths. Recheck the filter when upgrading the Sentry packages.
 - Update README or task docs when workflow or project direction changes.
 - For Storybook behavior changes, add or run relevant automatic Storybook checks when practical.
 - Use Chrome MCP against the already-running local Storybook when visual or interaction verification is needed.
-- The site uses `tsconfig.json` and Storybook uses `stories/tsconfig.json`. Both allow legacy JS during migration.
+- The site uses `tsconfig.json` and Storybook uses `stories/tsconfig.json`. Both disable `allowJs` and enable `noImplicitAny`, `noUnusedLocals` and `noUnusedParameters`.
 
 ## Existing Docs
 
@@ -130,7 +136,7 @@ matches file paths. Recheck the filter when upgrading the Sentry packages.
 
 ## Migration Status
 
-The storefront runs independently of the Next.js app. The [comparison with the site](stories/app/storefront/audit/README.md) tracks remaining gaps. Use Sass `@use` for new header and footer styles.
+The storefront runs independently of the Next.js app. The [original comparison](stories/app/storefront/audit/README.md) records the gaps found before integration. See the [current component map](stories/README_FSD.md#общие-компоненты-с-сайтом) for the shared views and their site adapters. Use Sass `@use` for new header and footer styles.
 
 ## Storybook Static
 

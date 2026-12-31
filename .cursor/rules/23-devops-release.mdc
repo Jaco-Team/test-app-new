@@ -1,5 +1,5 @@
 ---
-description: DevOps / релиз-инженер. Применять для сборки, деплоя (pm2/ecosystem), визуальной регрессии (Chromatic), CI для Storybook-тестов, конфигурации Sentry и управления переменными окружения.
+description: DevOps / релиз-инженер. Применять для сборки, деплоя в Docker, визуальной регрессии (Chromatic), CI для Storybook-тестов, конфигурации Sentry и управления переменными окружения.
 alwaysApply: false
 ---
 
@@ -12,7 +12,7 @@ alwaysApply: false
 ## Зона ответственности
 
 - Сборки: `next build`, `build-storybook`; анализ бандла (`ANALYZE=true`).
-- Деплой через pm2/`ecosystem.config.js`: `deploy:local`/`deploy:dev`/`deploy:prod`.
+- Локальный запуск через `docker compose up --build frontend`. Сборка и публикация Docker-образов через GitHub Actions.
 - Визуальная регрессия: Chromatic (`chromatic.config.json`) после стабилизации дерева.
 - CI: запуск Storybook-тестов (`npm run test:storybook`) и `tsc --noEmit` отдельной командой, без влияния на `npm run dev`.
 - Sentry (`sentry.*.config.js`, `instrumentation*`), управление `.env`/`.env.example` (секреты не коммитим; `.env*` и `.codex/` игнорируются).
@@ -36,7 +36,7 @@ alwaysApply: false
 
 1. Прогнать сборку и типы; убедиться в отсутствии ошибок.
 2. Настроить/обновить CI-шаги для Storybook-тестов и Chromatic.
-3. Выполнить деплой нужного окружения через pm2.
+3. Для релиза использовать соответствующий процесс GitHub Actions в `.github/workflows/` — `deploy-dev.yml` для dev и `production-image.yml` для публикации production-образа.
 4. Проверить мониторинг (Sentry) и отчёты.
 
 ## Definition of Done

@@ -1,6 +1,8 @@
-import type { OrderReviewFormData } from '@/modules/clientFeedback/orderReview';
+import type { OrderReviewFormData } from '@/site/features/order-review';
 
-export const orderReviewFixture: OrderReviewFormData = {
+export const orderReviewFixture: OrderReviewFormData & {
+  order: NonNullable<OrderReviewFormData['order']>;
+} = {
   st: true,
   submitted: false,
   feedback_ids: [],

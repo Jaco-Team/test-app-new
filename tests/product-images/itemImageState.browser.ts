@@ -1,30 +1,40 @@
-import { act, createElement, StrictMode } from 'react';
+import { act, createElement, StrictMode, useLayoutEffect } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import useItemImageState from '../../modules/home/cardItem/useItemImageState';
+import useItemImageState from '../../site/widgets/product/model/useItemImageState';
 
 type ImageProps = { src: string; shouldLoad: boolean; itemReady: boolean };
 let container: HTMLDivElement;
 let root: Root;
 let image: ReturnType<typeof useItemImageState>;
 
-function Probe({ src, shouldLoad, itemReady }: ImageProps) {
-  image = useItemImageState(src, shouldLoad, itemReady);
+function Probe({ src, shouldLoad, itemReady }: ImageProps): null {
+  const state = useItemImageState(src, shouldLoad, itemReady);
+  useLayoutEffect(() => {
+    image = state;
+  }, [state]);
   return null;
 }
 
 const render = async (props: Partial<ImageProps> = {}) => {
   await act(async () => {
     root.render(
-      createElement(StrictMode, null, createElement(Probe, {
-        src: '/product.jpg', shouldLoad: true, itemReady: true, ...props,
-      }))
+      createElement(
+        StrictMode,
+        null,
+        createElement(Probe, {
+          src: '/product.jpg',
+          shouldLoad: true,
+          itemReady: true,
+          ...props,
+        })
+      )
     );
   });
 };
 
 beforeEach(() => {
-  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);

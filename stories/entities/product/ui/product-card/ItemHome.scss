@@ -1,11 +1,4 @@
 @use '../../../../shared/global' as *;
-@use '../../../../../styles/settings' as site;
-
-@keyframes story-product-appear {
-  from { opacity: 0; transform: scale(.9); }
-  to { opacity: 1; transform: scale(1); }
-}
-
 .story-product-list {
   color: #000;
   font: 400 16px/normal $Roboto;
@@ -13,54 +6,12 @@
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
 
-  @media (prefers-reduced-motion: no-preference) {
-    .CardItemPCMotion, .CardItemMobileMotion {
-      animation: story-product-appear .9s ease-out;
-    }
-  }
-
   .ContainerCardItemMobile {
     display: flex;
-    // У больших сетов строка «10 роллов | 80 шт. | 2 856 г» шире колонки на 320px.
-    .CardItemMobile .CardContainer .CardInfoItem .dop_text { flex-wrap: wrap; }
-    // Надписи «В корзину за … ₽» нужна вся ширина колонки с описанием.
-    .CardItemMobile .CardContainer .CardInfoItem .containerBTNMobile > button.MuiButton-contained {
-      width: site.$MyScale530_mobile;
-      letter-spacing: normal;
-    }
-  }
-
-  .ItemHomePc > div {
-    position: relative;
   }
 
   .imgItem .ResponsiveImage {
     display: inline-block;
-  }
-
-  // Одна кнопка на всю карточку вместо отдельных onClick у фото и текстов.
-  .story-product-open {
-    @include reset-button;
-    @include interactive-control;
-    @include absolute-fill;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-  }
-
-  .containerBTN,
-  .containerBTNMobile {
-    position: relative;
-    z-index: 2;
-
-    button:not(:disabled) {
-      cursor: pointer;
-    }
-  }
-
-  button:focus-visible {
-    @include focus-ring(#333);
   }
 
   // Отдельная история сохраняет размеры источников из профиля productImage.
@@ -81,12 +32,16 @@
     @include tablet {
       > .CardItemPCMotion {
         width: 43.94531vw;
-        .CardItemPC { width: 100%; }
+        .CardItemPC {
+          width: 100%;
+        }
       }
     }
 
     @include smallTablet {
-      > .CardItemPCMotion { width: 25.28736vw; }
+      > .CardItemPCMotion {
+        width: 25.28736vw;
+      }
     }
   }
 }

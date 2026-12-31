@@ -1,237 +1,198 @@
+@use '../settings' as *;
 
-@use "../settings" as *;
+.Promokody {
+  margin-top: 64px !important;
+  z-index: 3;
+  mix-blend-mode: multiply;
 
-.promokodyTabletPage {
-    @include tablet-only {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
+  @include desktop-up {
+    margin-top: $MyScale280 !important;
+    margin-bottom: 140px !important;
+    padding-top: 0px !important;
+
+    margin-left: $MyScale125 !important;
+    width: $MyScale1560 !important;
+    padding-left: 0px !important;
+  }
+
+  @include tablet-only {
+    margin-top: tablet-vw(280) !important;
+    margin-bottom: tablet-vw(140) !important;
+    padding-top: 0 !important;
+    margin-left: tablet-vw(80) !important;
+    width: tablet-vw(1400) !important;
+    padding-left: 0 !important;
+  }
+
+  & h1,
+  h2 {
+    @include fontH1();
+    text-align: start;
+    width: 100%;
+    height: $MyScale100;
+    display: flex;
+    align-items: center;
+    color: rgba(0, 0, 0, 0.8) !important;
+  }
+
+  @include tablet-only {
+    & h1,
+    & h2 {
+      @include font75_700();
+      height: tablet-vw(100);
+      color: rgba(0, 0, 0, 0.8) !important;
     }
-}
+  }
 
-.promokodyTabletPageContent {
-    @include tablet-only {
-        flex: 1 0 auto;
+  & .mainContainer {
+    padding-top: 0 !important;
+    padding-bottom: 36px !important;
+  }
+
+  @include tablet-only {
+    & .mainContainer {
+      padding-bottom: tablet-vw(36) !important;
     }
-}
+  }
 
-.promokodyTabletPageFooter {
-    @include tablet-only {
-        margin-top: auto;
+  @include mobile-only {
+    margin-top: 64px !important;
+    margin-bottom: 64px;
+    padding-left: 24px !important;
+    width: calc(100% - 24px);
+  }
+
+  & > div.promo_list_active {
+    display: flex;
+    flex-flow: row wrap !important;
+    margin-top: $MyScale80;
+  }
+
+  @include tablet-only {
+    & > div.promo_list_active {
+      margin-top: tablet-vw(80);
     }
-}
+  }
 
-.profilePagePCWrap {
-    @include tablet-only {
-        flex-wrap: nowrap !important;
-        align-items: flex-start;
-        justify-content: flex-start;
-        column-gap: tablet-vw(90);
-        padding-right: tablet-vw(80);
-        box-sizing: border-box;
-    }
+  & .promoCard {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: rgba(233, 71, 35, 0.3);
+    border-radius: $MyScale80;
+    margin-top: $MyScale40;
+    width: $MyScale760;
 
-    @media (min-width: 991px) and (max-width: 1100px) {
-        flex-wrap: nowrap !important;
-        align-items: flex-start;
-        justify-content: flex-start;
-        column-gap: tablet-vw(90);
-        padding-right: tablet-vw(80);
-        box-sizing: border-box;
-    }
-}
-
-.Promokody{ 
-    margin-top: 64px!important;
-    z-index: 3;
-    mix-blend-mode: multiply;
-    
-    @include desktop-up {
-        margin-top: $MyScale280!important;
-        margin-bottom: 140px!important;
-        padding-top: 0px!important;
-
-        margin-left: $MyScale125!important;
-        width: $MyScale1560!important;
-        padding-left: 0px!important;
+    & > div {
+      display: flex;
+      flex-direction: column;
     }
 
-    @include tablet-only {
-        margin-top: tablet-vw(280)!important;
-        margin-bottom: tablet-vw(140)!important;
-        padding-top: 0!important;
-        margin-left: tablet-vw(80)!important;
-        width: tablet-vw(1400)!important;
-        padding-left: 0!important;
+    &:nth-child(odd) {
+      margin-right: $MyScale40;
     }
 
-    & h1, h2{
-        @include fontH1();
-        text-align: start;
-        width: 100%;
-        height: $MyScale100;
-        display: flex;
-        align-items: center;
-        color: rgba(0, 0, 0, 0.8)!important;
+    & span {
+      text-align: center;
     }
 
-    @include tablet-only {
-        & h1, & h2 {
-            @include font75_700();
-            height: tablet-vw(100);
-            color: rgba(0, 0, 0, 0.8) !important;
+    & .title {
+      @include font50_500();
+      width: $MyScale680;
+      padding-left: $MyScale40;
+      margin-top: $MyScale60;
+      letter-spacing: 0.038vw;
+    }
+
+    & .text {
+      @include font30_400();
+      margin-top: $MyScale40;
+      margin-left: $MyScale40;
+      margin-right: $MyScale40;
+      letter-spacing: 0.038vw;
+    }
+    & .endText {
+      @include font30_400();
+      margin-top: $MyScale40;
+      margin-left: $MyScale40;
+      margin-right: $MyScale40;
+      letter-spacing: 0.038vw;
+    }
+    & .endDate {
+      @include font50_500();
+      color: rgba(221, 26, 50, 1) !important;
+      line-height: 1.3;
+    }
+    & .name {
+      & > span {
+        @include font50_500();
+      }
+      margin-left: $MyScale60;
+      margin-bottom: $MyScale60;
+      margin-top: $MyScale20;
+      background-color: rgba(233, 71, 35, 0.5);
+      border-radius: $MyScale40;
+      height: $MyScale160;
+      width: $MyScale640;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+  }
+
+  @include tablet-only {
+    & .promoCard {
+      border-radius: tablet-vw(80);
+      margin-top: tablet-vw(40);
+      width: tablet-vw(760);
+
+      &:nth-child(odd) {
+        margin-right: tablet-vw(40);
+      }
+
+      & .title {
+        @include font50_500();
+        width: tablet-vw(680);
+        padding-left: tablet-vw(40);
+        margin-top: tablet-vw(60);
+        letter-spacing: tablet-vw(1);
+      }
+
+      & .text {
+        @include font30_400();
+        margin-top: tablet-vw(40);
+        margin-left: tablet-vw(40);
+        margin-right: tablet-vw(40);
+        letter-spacing: tablet-vw(1);
+        line-height: tablet-vw(40);
+      }
+      & .endText {
+        @include font30_400();
+        margin-top: tablet-vw(40);
+        margin-left: tablet-vw(40);
+        margin-right: tablet-vw(40);
+        letter-spacing: tablet-vw(1);
+        line-height: tablet-vw(40);
+      }
+      & .endDate {
+        @include font50_500();
+        line-height: tablet-vw(65);
+      }
+      & .name {
+        margin-left: tablet-vw(60);
+        margin-bottom: tablet-vw(60);
+        margin-top: tablet-vw(20);
+        border-radius: tablet-vw(40);
+        height: tablet-vw(160);
+        width: tablet-vw(640);
+
+        & > span {
+          @include font50_500();
+          line-height: tablet-vw(60);
         }
+      }
     }
-
-    & .mainContainer{
-        padding-top: 0!important; 
-        padding-bottom: 36px!important; ;
-    }
-
-    @include tablet-only {
-        & .mainContainer {
-            padding-bottom: tablet-vw(36) !important;
-        }
-    }
-    
-    @include mobile-only {
-        margin-top: 64px!important;
-        margin-bottom: 64px; 
-        padding-left: 24px!important;
-        width: calc(100% - 24px);
-    }
-
-    & > div.promo_list_active{
-        display: flex;
-        flex-flow: row wrap!important;
-        margin-top: $MyScale80;
-    }
-
-    @include tablet-only {
-        & > div.promo_list_active{
-            margin-top: tablet-vw(80);
-        }
-    }
-
-    & .promoCard{
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        background-color: rgba(233, 71, 35, 0.3);
-        border-radius: $MyScale80;
-        margin-top: $MyScale40;
-        width: $MyScale760;
-
-        & > div{
-            display: flex;
-            flex-direction: column;
-        }
-
-        &:nth-child(odd) {
-            margin-right: $MyScale40;
-        }
-        
-        & span{
-            text-align: center;
-        }
-       
-        & .title{
-            @include font50_500();
-            width: $MyScale680;
-            padding-left: $MyScale40;
-            margin-top: $MyScale60;
-            letter-spacing: 0.038vw;
-        }
-        
-        & .text{
-            @include font30_400();
-            margin-top: $MyScale40;
-            margin-left: $MyScale40;
-            margin-right: $MyScale40;
-            letter-spacing: 0.038vw;
-        }
-        & .endText{
-            @include font30_400();
-            margin-top: $MyScale40;
-            margin-left: $MyScale40;
-            margin-right: $MyScale40;
-            letter-spacing: 0.038vw;
-        }
-        & .endDate{
-            @include font50_500();
-            color: rgba(221, 26, 50, 1)!important;
-            line-height: 1.3;
-        }
-        & .name{
-            & > span{
-                @include font50_500();
-            }
-            margin-left: $MyScale60;
-            margin-bottom: $MyScale60;
-            margin-top: $MyScale20;
-            background-color: rgba(233, 71, 35, 0.5);
-            border-radius: $MyScale40;
-            height: $MyScale160;
-            width: $MyScale640;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-    }
-
-    @include tablet-only {
-        & .promoCard{
-            border-radius: tablet-vw(80);
-            margin-top: tablet-vw(40);
-            width: tablet-vw(760);
-
-            &:nth-child(odd) {
-                margin-right: tablet-vw(40);
-            }
-
-            & .title{
-                @include font50_500();
-                width: tablet-vw(680);
-                padding-left: tablet-vw(40);
-                margin-top: tablet-vw(60);
-                letter-spacing: tablet-vw(1);
-            }
-
-            & .text{
-                @include font30_400();
-                margin-top: tablet-vw(40);
-                margin-left: tablet-vw(40);
-                margin-right: tablet-vw(40);
-                letter-spacing: tablet-vw(1);
-                line-height: tablet-vw(40);
-            }
-            & .endText{
-                @include font30_400();
-                margin-top: tablet-vw(40);
-                margin-left: tablet-vw(40);
-                margin-right: tablet-vw(40);
-                letter-spacing: tablet-vw(1);
-                line-height: tablet-vw(40);
-            }
-            & .endDate{
-                @include font50_500();
-                line-height: tablet-vw(65);
-            }
-            & .name{
-                margin-left: tablet-vw(60);
-                margin-bottom: tablet-vw(60);
-                margin-top: tablet-vw(20);
-                border-radius: tablet-vw(40);
-                height: tablet-vw(160);
-                width: tablet-vw(640);
-
-                & > span{
-                    @include font50_500();
-                    line-height: tablet-vw(60);
-                }
-            }
-        }
-    }
+  }
 }

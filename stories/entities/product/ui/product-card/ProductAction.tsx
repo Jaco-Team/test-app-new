@@ -1,12 +1,13 @@
 import { useRef } from 'react';
-import { Button } from '@/ui/PageMaterial';
+import { Button } from '@/site/shared/ui/PageMaterial';
+import { itemQuantityLimit } from '@/site/shared/lib/cartLimits';
 import { QuantityControl } from '@stories/shared/ui/quantity-control/QuantityControl';
 import { productPrice } from '../../model/productInfo';
 import type { ProductItem } from './model/types';
 
 export type CartCtaVariant = 'control' | 'cta_text_price';
 
-// Варианты ui/CartCtaButton.js. В Storybook выбор явный, без загрузки флага Метрики.
+// В Storybook вариант задаётся явно, на сайте приходит из эксперимента Метрики.
 const priceWithText = {
   textTransform: 'none',
   border: 'none',
@@ -27,10 +28,22 @@ interface ProductActionProps {
   disabled?: boolean;
   className?: string;
   count: number;
+  limit?: number;
   changeQuantity: (count: number) => void;
 }
 
-export function ProductAction({ item, mobile, modal, holdToClear, disabled, className, count, changeQuantity, ctaVariant }: ProductActionProps) {
+export function ProductAction({
+  item,
+  mobile,
+  modal,
+  holdToClear,
+  disabled,
+  className,
+  count,
+  limit = itemQuantityLimit(Number(item.id)),
+  changeQuantity,
+  ctaVariant,
+}: ProductActionProps) {
   const price = productPrice(item.price);
   const withText = ctaVariant === 'cta_text_price';
   const restoreFocus = useRef(false);
@@ -44,29 +57,44 @@ export function ProductAction({ item, mobile, modal, holdToClear, disabled, clas
 
   return (
     <div
-      className={className ?? (mobile ? modal ? 'containerBTN_ModalMObile' : 'containerBTNMobile' : 'containerBTN')}
+      className={
+        className ??
+        (mobile
+          ? modal
+            ? 'containerBTN_ModalMObile'
+            : 'containerBTNMobile'
+          : 'containerBTN')
+      }
       role="group"
       aria-label={`Количество ${item.name}`}
     >
       {count > 0 ? (
         <div>
-          <QuantityControl holdToClear={holdToClear} name={item.name} value={count} disabled={disabled} plusRef={focusAction}
-            onChange={next => {
+          <QuantityControl
+            holdToClear={holdToClear}
+            name={item.name}
+            value={count}
+            limit={limit}
+            disabled={disabled}
+            plusRef={focusAction}
+            onChange={(next) => {
               restoreFocus.current = next === 0;
               changeQuantity(next);
-            }}>
-            {mobile && modal ? `${count} за ${count * Number(item.price)} ₽` : count}
+            }}
+          >
+            {mobile && modal
+              ? `${count} за ${count * Number(item.price)} ₽`
+              : count}
           </QuantityControl>
         </div>
       ) : (
         <Button
           ref={focusAction}
           type="button"
-          disabled={disabled}
+          disabled={disabled || limit <= 0}
           variant={withText ? 'contained' : 'outlined'}
           sx={withText ? priceWithText : { textTransform: 'none' }}
-          aria-label={`Добавить ${item.name} в корзину`}
-          aria-description={price}
+          aria-label={`Добавить ${item.name} в корзину за ${price}`}
           onClick={() => {
             restoreFocus.current = true;
             changeQuantity(1);

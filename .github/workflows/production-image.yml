@@ -43,10 +43,37 @@ jobs:
     permissions:
       contents: read
     uses: Jaco-Team/test-app-new/.github/workflows/frontend-checks.yml@b0cbd20ea41f0683b599c706b96775ca257c1e5a
+  ui_checks:
+    name: Frontend lint and browser tests
+    needs: required_checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      STORYBOOK_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: python3 -m unittest discover -s tests/release
+      - run: npm ci
+      - run: npm run lint:all
+      - run: npm run test:pages
+      - run: node_modules/.bin/playwright install --with-deps chromium
+      - run: npm run test:ui
+      - run: npm run test:storybook -- --run
+      - run: npm run build-storybook
+      - run: node tests/performance/storybook-assets.mts
   publish:
     name: Publish frontend image and metadata
-    needs: required_checks
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.sha == inputs.source_sha && needs.required_checks.result == 'success'
+    needs: [required_checks, ui_checks]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.sha == inputs.source_sha && needs.required_checks.result == 'success' && needs.ui_checks.result == 'success'
     runs-on:
       group: site-frontend-publish
       labels: jaco-site-front-publish
@@ -92,6 +119,8 @@ jobs:
             NEXT_PUBLIC_CAFE_REVIEW_API_URL=${{ env.NEXT_PUBLIC_CAFE_REVIEW_API_URL }}
             NEXT_PUBLIC_RECOMMENDATIONS_ENABLED=${{ env.NEXT_PUBLIC_RECOMMENDATIONS_ENABLED }}
             NEXT_PUBLIC_SBP_ENABLED=${{ env.NEXT_PUBLIC_SBP_ENABLED }}
+            NEXT_PUBLIC_TELEGRAM_ADD_TO_CART_EVENT_ID=${{ env.NEXT_PUBLIC_TELEGRAM_ADD_TO_CART_EVENT_ID }}
+            NEXT_PUBLIC_TELEGRAM_PURCHASE_EVENT_ID=${{ env.NEXT_PUBLIC_TELEGRAM_PURCHASE_EVENT_ID }}
             NEXT_PUBLIC_SENTRY_CUSTOM_MONITORING_ENABLED=${{ env.NEXT_PUBLIC_SENTRY_CUSTOM_MONITORING_ENABLED }}
             NEXT_PUBLIC_SENTRY_DSN=${{ env.NEXT_PUBLIC_SENTRY_DSN }}
             NEXT_PUBLIC_VK_IMG=${{ env.NEXT_PUBLIC_VK_IMG }}

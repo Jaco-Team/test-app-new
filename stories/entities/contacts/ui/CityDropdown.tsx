@@ -1,5 +1,12 @@
 import { useId, useLayoutEffect, useState } from 'react';
-import { Button, KeyboardArrowDownIcon, KeyboardArrowUpIcon, Menu, MenuItem, Typography } from '@/ui/PageMaterial';
+import {
+  Button,
+  KeyboardArrowDownIcon,
+  KeyboardArrowUpIcon,
+  Menu,
+  MenuItem,
+  Typography,
+} from '@/site/shared/ui/PageMaterial';
 
 interface CityDropdownProps {
   city: string;
@@ -9,7 +16,13 @@ interface CityDropdownProps {
   onSelect: (name: string) => void;
 }
 
-export function CityDropdown({ city, cities, label = city, className, onSelect }: CityDropdownProps) {
+export function CityDropdown({
+  city,
+  cities,
+  label = city,
+  className,
+  onSelect,
+}: CityDropdownProps) {
   const listId = useId();
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const [width, setWidth] = useState<number>();
@@ -41,10 +54,15 @@ export function CityDropdown({ city, cities, label = city, className, onSelect }
         endIcon={open ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
         style={{ backgroundColor: open ? 'rgba(0, 0, 0, 0.05)' : '#fff' }}
       >
-        <Typography variant="h5" component="span">{label}</Typography>
+        <Typography variant="h5" component="span">
+          {label}
+        </Typography>
       </Button>
       <Menu
-        id="chooseCityModal" className="home-city" anchorEl={anchor} open={open}
+        id="chooseCityModal"
+        className="home-city"
+        anchorEl={anchor}
+        open={open}
         slotProps={{
           list: { id: listId, 'aria-label': 'Выберите город' },
           paper: { style: { width } },
@@ -52,7 +70,12 @@ export function CityDropdown({ city, cities, label = city, className, onSelect }
         onClose={() => setAnchor(null)}
       >
         {cities.map((name) => (
-          <MenuItem key={name} role="menuitemradio" aria-checked={city === name} onClick={() => choose(name)}>
+          <MenuItem
+            key={name}
+            role="menuitemradio"
+            aria-checked={city === name}
+            onClick={() => choose(name)}
+          >
             {name}
           </MenuItem>
         ))}

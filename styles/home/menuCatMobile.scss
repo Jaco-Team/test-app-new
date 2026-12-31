@@ -11,11 +11,29 @@
   overflow: visible;
   position: sticky;
 
+  &:has(.menuCatDopContainer) .menuCat {
+    margin-bottom: $MyScale30_mobile;
+  }
+  .menuCatDop .CatDop {
+    flex-shrink: 0;
+    min-width: 21.367521367521vw;
+    margin-left: $MyScale20_mobile;
+    &[data-wide='true'] {
+      min-width: 27.350427350427vw;
+    }
+    &:first-child {
+      margin-left: $MyScale40_mobile;
+    }
+    &:last-child {
+      margin-right: $MyScale40_mobile;
+    }
+  }
+
   .menuCat {
     display: flex;
     align-items: center;
     gap: $MyScale30_mobile;
-    margin: $MyScale50_mobile $MyScale40_mobile 0 $MyScale40_mobile;
+    margin: $MyScale50_mobile $MyScale40_mobile $MyScale20_mobile;
     height: $MyScale100_mobile;
 
     .Cat {

@@ -1,9 +1,9 @@
 import '@fontsource/roboto-condensed/500.css';
-import BadgeItem from '@/modules/home/cardItem/badge';
+import BadgeItem, { type BadgeType } from './BadgeItem';
 import './Badge.scss';
 
 interface BadgeProps {
-  type: 'new' | 'hit' | 'sale' | 'updated' | 'hot';
+  type: BadgeType;
   size: 'big' | 'small';
   view?: string;
 }

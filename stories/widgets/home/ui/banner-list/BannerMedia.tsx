@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useMediaQuery } from '@/ui/PageMaterial';
-import { CdnImage } from '@/components/CdnPicture';
+import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
+import CdnPicture, { CdnImage } from '@/site/shared/ui/CdnPicture';
 import type { Banner } from './model/types';
 
 interface BannerMediaProps {
@@ -13,11 +13,23 @@ interface BannerMediaProps {
   onUnavailable?: () => void;
 }
 
-export function BannerMedia({ banner, mobile, active, modal, paused, onEnded, onUnavailable }: BannerMediaProps) {
+export function BannerMedia({
+  banner,
+  mobile,
+  active,
+  modal,
+  paused,
+  onEnded,
+  onUnavailable,
+}: BannerMediaProps) {
   const ref = useRef<HTMLVideoElement>(null);
-  const reduce = useMediaQuery('(prefers-reduced-motion: reduce)', { noSsr: true });
+  const reduce = useMediaQuery('(prefers-reduced-motion: reduce)', {
+    noSsr: true,
+  });
   const [unavailable, setUnavailable] = useState<string>();
-  const video = banner.type_illustration === 'video' && (mobile ? banner.videoMobile || banner.video : banner.video);
+  const video =
+    banner.type_illustration === 'video' &&
+    (mobile ? banner.videoMobile || banner.video : banner.video);
   const src = video && video !== unavailable ? video : undefined;
   const image = mobile ? banner.image : banner.imageWide || banner.image;
   const className = mobile && !modal ? 'item_banner_image' : undefined;
@@ -30,9 +42,15 @@ export function BannerMedia({ banner, mobile, active, modal, paused, onEnded, on
       return;
     }
     let disposed = false;
-    const fallback = () => { if (!disposed) setUnavailable(src); };
+    const fallback = () => {
+      if (!disposed) setUnavailable(src);
+    };
     const timer = window.setTimeout(fallback, 5000);
-    element.play().then(() => clearTimeout(timer)).catch(fallback);
+    if (element.ended) element.currentTime = 0;
+    element
+      .play()
+      .then(() => clearTimeout(timer))
+      .catch(fallback);
     return () => {
       disposed = true;
       clearTimeout(timer);
@@ -41,21 +59,53 @@ export function BannerMedia({ banner, mobile, active, modal, paused, onEnded, on
   }, [src, active, paused, reduce]);
 
   useEffect(() => {
-    if (active && !src && banner.type_illustration === 'video') onUnavailable?.();
+    if (active && !src && banner.type_illustration === 'video')
+      onUnavailable?.();
   }, [src, active, onUnavailable, banner.type_illustration]);
 
   if (src) {
     return (
-      <video ref={ref} key={src} src={src} poster={image} className={className} aria-label={banner.title}
-        muted playsInline loop={modal} preload={active ? 'auto' : 'metadata'}
-        onError={() => setUnavailable(src)} onEnded={active ? onEnded : undefined} />
+      <video
+        ref={ref}
+        key={src}
+        src={src}
+        poster={image}
+        className={className}
+        aria-label={banner.title}
+        muted
+        playsInline
+        loop={modal}
+        preload={active ? 'auto' : 'metadata'}
+        onError={() => setUnavailable(src)}
+        onEnded={active ? onEnded : undefined}
+      />
     );
   }
   if (modal) return <CdnImage alt="" src={image} />;
   return (
-    <picture className="home-banner">
-      {banner.imageWide && <source media="(min-width: 668px)" srcSet={banner.imageWide} />}
-      <img className={className} src={banner.image} alt={banner.title} draggable={false} />
-    </picture>
+    <CdnPicture
+      className="home-banner"
+      image={{
+        className,
+        src: image,
+        loading: active ? 'eager' : 'lazy',
+        alt: banner.title,
+        draggable: false,
+      }}
+    >
+      {banner.imageWideWebp && (
+        <source
+          type="image/webp"
+          media="(min-width: 668px)"
+          srcSet={banner.imageWideWebp}
+        />
+      )}
+      {banner.imageWide && (
+        <source media="(min-width: 668px)" srcSet={banner.imageWide} />
+      )}
+      {banner.imageWebp && (
+        <source type="image/webp" srcSet={banner.imageWebp} />
+      )}
+    </CdnPicture>
   );
 }

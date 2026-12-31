@@ -1,8 +1,13 @@
+import { productPrice } from '@stories/entities/product/model/productInfo';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import { sampleGroups, sampleProduct, sampleProductForCdn } from '../../model/fixtures';
+import {
+  sampleGroups,
+  sampleProduct,
+  sampleProductForCdn,
+} from '../../model/fixtures';
 import { ProductModal } from './ProductModal';
 import type { ProductModalProps } from './model/types';
 
@@ -10,7 +15,13 @@ const set = sampleProduct('172');
 const catalog = sampleGroups.flatMap((group) => group.items);
 const recommendations = ['40', '33', '41'].map(sampleProduct);
 
-function Example({ product, isOpen, onClose, onQuantityChange, ...settings }: ProductModalProps) {
+function Example({
+  product,
+  isOpen,
+  onClose,
+  onQuantityChange,
+  ...settings
+}: ProductModalProps) {
   const [open, setOpen] = useState(isOpen);
   const [quantity, setQuantity] = useState(Number(product.count) || 0);
   return (
@@ -70,19 +81,32 @@ export const SetContents: Story = {
     const trigger = await body.findByRole('button', { name: '4 ролла' });
     await userEvent.click(trigger);
     const roll = set.rollsData![0];
-    const open = await body.findByRole('button', { name: `Открыть ${roll.name}` });
+    const open = await body.findByRole('button', {
+      name: `Открыть ${roll.name}`,
+    });
     await userEvent.click(open);
     const nested = within(await body.findByRole('dialog', { name: roll.name }));
-    await expect(canvasElement.ownerDocument.querySelector('.story-product-dialog h1')).toBeNull();
-    await expect(canvasElement.ownerDocument.querySelectorAll('#modalCardItemMobile').length).toBeLessThanOrEqual(1);
-    await userEvent.click(nested.getByRole('button', { name: `Добавить ${roll.name} в корзину` }));
+    await expect(
+      canvasElement.ownerDocument.querySelector('.story-product-dialog h1')
+    ).toBeNull();
+    await expect(
+      canvasElement.ownerDocument.querySelectorAll('#modalCardItemMobile')
+        .length
+    ).toBeLessThanOrEqual(1);
+    await userEvent.click(
+      nested.getByRole('button', {
+        name: `Добавить ${roll.name} в корзину за ${productPrice(sampleProduct(String(roll.id)).price)}`,
+      })
+    );
     await expect(nested.getByRole('status')).toHaveTextContent('1');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(open).toHaveFocus());
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.keyboard('{Enter}');
-    await expect(await body.findByRole('button', { name: `Открыть ${roll.name}` })).toBeVisible();
+    await expect(
+      await body.findByRole('button', { name: `Открыть ${roll.name}` })
+    ).toBeVisible();
   },
 };
 
@@ -100,7 +124,9 @@ const seaSet: Story = {
     const rolls = args.product.rollsData ?? [];
     await expect(rolls).toHaveLength(4);
     await userEvent.click(await body.findByRole('button', { name: '4 ролла' }));
-    const last = await body.findByRole('button', { name: `Открыть ${rolls[3].name}` });
+    const last = await body.findByRole('button', {
+      name: `Открыть ${rolls[3].name}`,
+    });
     const list = last.closest<HTMLElement>('.List, .ItemModalCardMobileSet');
     if (!list) throw new Error('Не найден состав Морского сета');
     const rows = list.querySelectorAll<HTMLElement>('.SetItem');
@@ -113,19 +139,28 @@ const seaSet: Story = {
         const row = rows[index];
         const item = within(row);
         const bounds = row.getBoundingClientRect();
-        const title = textBounds(item.getByText(roll.name, { selector: '.itemDesc > .ItemName' }));
-        const description = item.getByText(roll.description, { selector: '.itemDesc > .ItemDesk' });
+        const title = textBounds(
+          item.getByText(roll.name, { selector: '.itemDesc > .ItemName' })
+        );
+        const description = item.getByText(roll.description, {
+          selector: '.itemDesc > .ItemDesk',
+        });
         const text = textBounds(description);
         expect(title.height).toBeGreaterThan(0);
         expect(text.height).toBeGreaterThan(0);
         expect(title.top).toBeGreaterThanOrEqual(bounds.top - 1);
         expect(title.bottom).toBeLessThanOrEqual(text.top + 1);
-        expect(text.bottom).toBeLessThanOrEqual(description.getBoundingClientRect().bottom + 1);
-        expect(description.getBoundingClientRect().bottom).toBeLessThanOrEqual(bounds.bottom + 1);
+        expect(text.bottom).toBeLessThanOrEqual(
+          description.getBoundingClientRect().bottom + 1
+        );
+        expect(description.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+          bounds.bottom + 1
+        );
 
         if (list.classList.contains('ItemModalCardMobileSet')) {
           const quantity = row.querySelector('.dop_text_set');
-          if (!quantity) throw new Error(`У ролла «${roll.name}» нет количества и веса`);
+          if (!quantity)
+            throw new Error(`У ролла «${roll.name}» нет количества и веса`);
           const details = textBounds(quantity);
           expect(title.bottom).toBeLessThanOrEqual(details.top + 1);
           expect(details.bottom).toBeLessThanOrEqual(text.top + 1);
@@ -133,13 +168,22 @@ const seaSet: Story = {
 
         // Квадрат под фото резервируется до загрузки изображения.
         const image = item.getByAltText(roll.name);
-        const frame = image.closest('.ProductModal-roll-image')?.getBoundingClientRect();
-        const photo = image.closest('.ResponsiveImage')?.getBoundingClientRect();
-        if (!frame || !photo) throw new Error(`Не найдено место для фото «${roll.name}»`);
+        const frame = image
+          .closest('.ProductModal-roll-image')
+          ?.getBoundingClientRect();
+        const photo = image
+          .closest('.ResponsiveImage')
+          ?.getBoundingClientRect();
+        if (!frame || !photo)
+          throw new Error(`Не найдено место для фото «${roll.name}»`);
         expect(photo.width).toBeGreaterThan(0);
         expect(photo.height).toBeGreaterThanOrEqual(photo.width - 1);
-        expect(photo.top).toBeGreaterThanOrEqual(Math.max(bounds.top, frame.top) - 1);
-        expect(photo.bottom).toBeLessThanOrEqual(Math.min(bounds.bottom, frame.bottom) + 1);
+        expect(photo.top).toBeGreaterThanOrEqual(
+          Math.max(bounds.top, frame.top) - 1
+        );
+        expect(photo.bottom).toBeLessThanOrEqual(
+          Math.min(bounds.bottom, frame.bottom) + 1
+        );
       });
     });
 
@@ -151,8 +195,11 @@ const seaSet: Story = {
         const container = clip.getBoundingClientRect();
         const visibleTop = Math.max(viewport.top, container.top);
         const visibleBottom = Math.min(viewport.bottom, container.bottom);
-        if (list.scrollHeight > list.clientHeight) expect(list.scrollTop).toBeGreaterThan(0);
-        for (const part of rows[3].querySelectorAll('.ResponsiveImage, .itemDesc > .ItemName, .itemDesc > .ItemDesk')) {
+        if (list.scrollHeight > list.clientHeight)
+          expect(list.scrollTop).toBeGreaterThan(0);
+        for (const part of rows[3].querySelectorAll(
+          '.ResponsiveImage, .itemDesc > .ItemName, .itemDesc > .ItemDesk'
+        )) {
           const rect = part.getBoundingClientRect();
           expect(rect.top).toBeGreaterThanOrEqual(visibleTop - 1);
           expect(rect.bottom).toBeLessThanOrEqual(visibleBottom + 1);
@@ -166,13 +213,19 @@ const seaSet: Story = {
 };
 
 export const SeaSetMobile: Story = {
-  ...seaSet, name: 'Морской сет · телефон', globals: responsiveStoryGlobals.Mobile,
+  ...seaSet,
+  name: 'Морской сет · телефон',
+  globals: responsiveStoryGlobals.Mobile,
 };
 export const SeaSetTablet: Story = {
-  ...seaSet, name: 'Морской сет · планшет', globals: responsiveStoryGlobals.Tablet,
+  ...seaSet,
+  name: 'Морской сет · планшет',
+  globals: responsiveStoryGlobals.Tablet,
 };
 export const SeaSetDesktop: Story = {
-  ...seaSet, name: 'Морской сет · компьютер', globals: responsiveStoryGlobals.Desktop,
+  ...seaSet,
+  name: 'Морской сет · компьютер',
+  globals: responsiveStoryGlobals.Desktop,
 };
 
 export const FoodValue: Story = {
@@ -180,14 +233,19 @@ export const FoodValue: Story = {
   globals: responsiveStoryGlobals.Mobile,
   play: async ({ canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByRole('button', { name: 'Пищевая ценность' }));
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Пищевая ценность' })
+    );
     const portion = await body.findByRole('button', { name: 'на всё блюдо' });
     await userEvent.click(portion);
     await expect(portion).toHaveAttribute('aria-pressed', 'true');
     const calories = body.getAllByText('ккал');
     await expect(calories).toHaveLength(4);
-    await expect(body.getByRole('link', { name: 'скачать в формате PDF' })).toHaveAttribute('target', '_blank');
-    const list = portion.closest('.ContainerModalCardMobileValue, .Table')
+    await expect(
+      body.getByRole('link', { name: 'скачать в формате PDF' })
+    ).toHaveAttribute('target', '_blank');
+    const list = portion
+      .closest('.ContainerModalCardMobileValue, .Table')
       ?.querySelector<HTMLElement>('.ItemModalCardMobileValue, .List');
     if (!list) throw new Error('Не найден список пищевой ценности');
     await expect(getComputedStyle(list).overflowY).toBe('auto');
@@ -214,7 +272,10 @@ export const RollNutrition: Story = {
     const header = kcal.closest('.itemValueRowMain');
     if (!header) throw new Error('Не найдена шапка таблицы БЖУ');
     const [name, energy] = header.children;
-    await expect(name.getBoundingClientRect().height).toBeCloseTo(energy.getBoundingClientRect().height, 0);
+    await expect(name.getBoundingClientRect().height).toBeCloseTo(
+      energy.getBoundingClientRect().height,
+      0
+    );
     for (const value of ['156', '6,9 г', '7,5 г', '15,4 г']) {
       await expect(body.getByText(value)).toBeInTheDocument();
     }
@@ -222,9 +283,13 @@ export const RollNutrition: Story = {
     for (const value of ['417', '18,4 г', '20,0 г', '41,1 г']) {
       await expect(body.getByText(value)).toBeInTheDocument();
     }
-    await userEvent.click(body.queryByRole('button', { name: 'Закрыть таблицу' }) ?? open);
+    await userEvent.click(
+      body.queryByRole('button', { name: 'Закрыть таблицу' }) ?? open
+    );
     await userEvent.click(open);
-    await expect(await body.findByRole('button', { name: 'на всё блюдо' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      await body.findByRole('button', { name: 'на всё блюдо' })
+    ).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(body.getByRole('button', { name: 'на 100 г' }));
     await expect(body.getByText('156')).toBeInTheDocument();
   },
@@ -235,7 +300,9 @@ export const Pizza: Story = {
   args: { product: sampleProduct('135') },
   play: async ({ canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByRole('button', { name: 'Пищевая ценность' }));
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Пищевая ценность' })
+    );
     await expect(await body.findByText(/Размер заготовки/)).toBeInTheDocument();
   },
 };
@@ -245,18 +312,40 @@ export const CaravellaRecommendations: Story = {
   args: { product: { ...sampleProduct('205'), count: '1' } },
   play: async ({ canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
-    const dialog = within(await body.findByRole('dialog', { name: 'Каравелла' }));
-    const [first, second] = dialog.getAllByRole('button', { name: /^Открыть блюдо/ });
-    await expect(first).toHaveAccessibleName('Открыть блюдо «Мачете запечённый унаги»');
-    await expect(second).toHaveAccessibleName('Открыть блюдо «Цезарь с курицей жареный»');
+    const dialog = within(
+      await body.findByRole('dialog', { name: 'Каравелла' })
+    );
+    const [first, second] = dialog.getAllByRole('button', {
+      name: /^Открыть блюдо/,
+    });
+    await expect(first).toHaveAccessibleName(
+      'Открыть блюдо «Мачете запечённый унаги»'
+    );
+    await expect(second).toHaveAccessibleName(
+      'Открыть блюдо «Цезарь с курицей жареный»'
+    );
     const image = within(first).getByRole('img').closest('.ResponsiveImage');
     await expect(image).toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' });
-    await userEvent.click(dialog.getByRole('button', { name: /Добавить «Мачете запечённый унаги» в корзину за/ }));
+    await userEvent.click(
+      dialog.getByRole('button', {
+        name: /Добавить «Мачете запечённый унаги» в корзину за/,
+      })
+    );
     await expect(image).toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' });
-    await userEvent.click(dialog.getByRole('button', { name: 'Уменьшить количество «Мачете запечённый унаги»' }));
-    await userEvent.click(dialog.getByRole('button', { name: 'Уменьшить количество Каравелла' }));
+    await userEvent.click(
+      dialog.getByRole('button', {
+        name: 'Уменьшить количество «Мачете запечённый унаги»',
+      })
+    );
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'Уменьшить количество Каравелла' })
+    );
     await expect(dialog.queryByText('С этим блюдом заказывают')).toBeNull();
-    await userEvent.click(dialog.getByRole('button', { name: 'Добавить Каравелла в корзину' }));
+    await userEvent.click(
+      dialog.getByRole('button', {
+        name: /^Добавить Каравелла в корзину за [\d\s]+ ₽$/,
+      })
+    );
     await expect(dialog.getByText('С этим блюдом заказывают')).toBeVisible();
   },
 };
@@ -266,10 +355,24 @@ export const Related: Story = {
   args: { product: { ...set, count: '1' }, recommendations },
   play: async ({ canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByRole('button', { name: /Добавить «Сёрфинг» в корзину за/ }));
-    await userEvent.click(body.getByRole('button', { name: 'Уменьшить количество «Сёрфинг»' }));
-    await waitFor(() => expect(body.getByRole('button', { name: /Добавить «Сёрфинг» в корзину за/ })).toBeVisible());
-    await userEvent.click(body.getByRole('button', { name: 'Открыть блюдо «Сёрфинг»' }));
-    await waitFor(() => expect(body.getByRole('dialog', { name: 'Сёрфинг' })).toBeVisible());
+    await userEvent.click(
+      await body.findByRole('button', {
+        name: /Добавить «Сёрфинг» в корзину за/,
+      })
+    );
+    await userEvent.click(
+      body.getByRole('button', { name: 'Уменьшить количество «Сёрфинг»' })
+    );
+    await waitFor(() =>
+      expect(
+        body.getByRole('button', { name: /Добавить «Сёрфинг» в корзину за/ })
+      ).toBeVisible()
+    );
+    await userEvent.click(
+      body.getByRole('button', { name: 'Открыть блюдо «Сёрфинг»' })
+    );
+    await waitFor(() =>
+      expect(body.getByRole('dialog', { name: 'Сёрфинг' })).toBeVisible()
+    );
   },
 };

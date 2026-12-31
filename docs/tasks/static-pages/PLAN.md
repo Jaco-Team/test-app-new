@@ -167,7 +167,7 @@
 - Первичная ручная fixture-строка условий хранения была неполной. После проверки source row она удалена; вместо неё локально присутствует исходная CMS-запись страницы и полный текст.
 - Сброшены только локальные Redis-ключи для этих 12 slug; другие ключи и данные не затрагивались.
 - Chrome GET-проверка локальных URL `/{city}/{slug}` подтвердила HTTP 200 для всех 12 slug. Для `/togliatti/sroki_godnosti_i_usloviia_hraneniia_gotovyh_bliud` заголовок и таблица из 13 строк отображаются; горизонтального overflow нет при текущем viewport 800×600.
-- Playwright E2E `tests/smoke/static-page-table-borders.spec.js` passed in Chromium; it verifies all cell border edges override CMS inline spreadsheet styles. The test uses a static 404 page to load app CSS and does not call the CMS API.
+- Playwright E2E `tests/smoke/static-page-table-borders.spec.ts` passed in Chromium; it verifies all cell border edges override CMS inline spreadsheet styles. The test uses a static 404 page to load app CSS and does not call the CMS API.
 - Для повторной локальной подготовки добавлен `chef-test-db/scripts/38-sync-site-text-pages.sh`: он читает из production только CMS `pages`/`page_text`, дополняет local MariaDB отсутствующими строками, не перезаписывает существующие и отказывается работать не на порту 3307. Это QA-утилита, не изменение Laravel API или production.
 
 ## Решения и оставшиеся ограничения

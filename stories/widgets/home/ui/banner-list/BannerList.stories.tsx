@@ -13,7 +13,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const OneImg: Story = { name: 'Один баннер', args: { bannerList: banners.slice(0, 1) } };
+export const OneImg: Story = {
+  name: 'Один баннер',
+  args: { bannerList: banners.slice(0, 1) },
+};
 export const TwoImg: Story = { name: 'Несколько баннеров' };
 export const Mobile: Story = { globals: responsiveStoryGlobals.Mobile };
 export const Tablet: Story = { globals: responsiveStoryGlobals.Tablet };
@@ -27,12 +30,26 @@ export const OrderFromBanner: Story = {
     const body = within(canvasElement.ownerDocument.body);
     const opener = canvas.getByRole('button', { name: banners[0].title });
     await userEvent.click(opener);
-    const dialog = within(await body.findByRole('dialog', { name: banners[0].title }));
-    await expect(dialog.getByRole('heading', { name: 'Состав' })).toBeInTheDocument();
-    await userEvent.click(dialog.getByRole('button', { name: 'Добавить Новогодний сет в корзину' }));
+    const dialog = within(
+      await body.findByRole('dialog', { name: banners[0].title })
+    );
+    await expect(
+      dialog.getByRole('heading', { name: 'Состав' })
+    ).toBeInTheDocument();
+    await userEvent.click(
+      dialog.getByRole('button', {
+        name: /^Добавить Новогодний сет в корзину за [\d\s]+ ₽$/,
+      })
+    );
     await expect(args.onQuantityChange).toHaveBeenCalledWith('376', 1);
-    await userEvent.click(dialog.getByRole('button', { name: 'Увеличить количество Новогодний сет' }));
-    await expect(dialog.getByLabelText('В корзине Новогодний сет')).toHaveTextContent('2');
+    await userEvent.click(
+      dialog.getByRole('button', {
+        name: 'Увеличить количество Новогодний сет',
+      })
+    );
+    await expect(
+      dialog.getByLabelText('В корзине Новогодний сет')
+    ).toHaveTextContent('2');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
     await expect(opener).toHaveFocus();

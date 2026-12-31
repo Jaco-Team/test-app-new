@@ -22,9 +22,9 @@
 - Desktop `991+`: центрированный MUI `Dialog`.
 
 Production presentation-слой находится в
-`modules/clientFeedback/orderReview`, Storybook stories и fixtures — в
+`site/features/order-review`, Storybook stories и fixtures — в
 `stories/features/order-review`. Production controller не импортирует код из
-Storybook и находится в `modules/clientFeedback/OrderReviewController.jsx`.
+Storybook и находится в `site/features/order-review/ui/OrderReviewController.tsx`.
 
 Поддерживаются состояния loading, empty, recoverable load error, ready,
 submitting, submit error, submitted и already submitted. Пока отправка идёт,

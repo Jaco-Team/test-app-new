@@ -1,13 +1,17 @@
 import { useState } from 'react';
-import { useMediaQuery } from '@/ui/PageMaterial';
-import { placeholder_img } from '@/public/placeholder_img';
+import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
+import { placeholder_img } from '@/site/shared/media/placeholder';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
 import { allergensUrl as defaultAllergensUrl } from '@stories/shared/lib/storybook/siteLinks';
 import { ResponsiveImage } from '@stories/shared/ui/responsive-image/ResponsiveImage';
 import { createProductImageSources } from '../../model/productImage';
 import { ProductDialog } from './ProductDialog';
 import { Recommendations } from './Recommendations';
-import type { ProductModalProps, ProductSection, RenderProductImage } from './model/types';
+import type {
+  ProductModalProps,
+  ProductSection,
+  RenderProductImage,
+} from './model/types';
 import '../badge/Badge.scss';
 import './ProductModal.scss';
 
@@ -17,7 +21,13 @@ const renderImage: RenderProductImage = ({ src, alt, role, mobile }) => {
   return (
     <ResponsiveImage
       {...image}
-      sizes={hero ? image.sizes : mobile ? '31.6239vw' : '(max-width: 990px) 10.9091vw, 8.6643vw'}
+      sizes={
+        hero
+          ? image.sizes
+          : mobile
+            ? '31.6239vw'
+            : '(max-width: 990px) 10.9091vw, 8.6643vw'
+      }
       alt={alt}
       width={hero ? 732 : 366}
       height={hero ? 732 : 366}
@@ -30,21 +40,35 @@ const renderImage: RenderProductImage = ({ src, alt, role, mobile }) => {
 };
 
 export function ProductModal(props: ProductModalProps) {
-  return props.isOpen ? <ProductView key={props.product.id} {...props} /> : null;
+  return props.isOpen ? (
+    <ProductView key={props.product.id} {...props} />
+  ) : null;
 }
 
 // В Storybook данные вложенной карточки и рекомендаций берём из переданного каталога.
 function ProductView({
-  product: initial, catalog = [], recommendations, allergensUrl = defaultAllergensUrl, onClose,
-  onQuantityChange, onProductQuantityChange, heroMaxWidth, nested = false,
+  product: initial,
+  catalog = [],
+  recommendations,
+  allergensUrl = defaultAllergensUrl,
+  onClose,
+  onQuantityChange,
+  onProductQuantityChange,
+  heroMaxWidth,
+  nested = false,
 }: ProductModalProps & { nested?: boolean }) {
-  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, { noSsr: true });
+  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, {
+    noSsr: true,
+  });
   const [section, setSection] = useState<ProductSection>('start');
   const [childId, setChildId] = useState<string>();
   const [selectedId, setSelectedId] = useState<string>();
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const related = (id: string) => id === initial.id ? initial
-    : catalog.find((item) => item.id === id) || recommendations?.find((item) => item.id === id);
+  const related = (id: string) =>
+    id === initial.id
+      ? initial
+      : catalog.find((item) => item.id === id) ||
+        recommendations?.find((item) => item.id === id);
   const product = (selectedId && related(selectedId)) || initial;
   const count = counts[product.id] ?? (Number(product.count) || 0);
   const child = childId && related(childId);
@@ -53,11 +77,22 @@ function ProductView({
     else if (onProductQuantityChange) onProductQuantityChange(id, value);
     else setCounts((current) => ({ ...current, [id]: value }));
   };
-  const suggested = recommendations ?? product.recommendationIds?.flatMap((id) => related(id) ?? []) ?? [];
-  const recommended = suggested.filter((item) => item.id !== product.id).slice(0, mobile ? 6 : 8);
+  const suggested =
+    recommendations ??
+    product.recommendationIds?.flatMap((id) => {
+      const item = related(id);
+      return item ? [item] : [];
+    }) ??
+    [];
+  const recommended = suggested
+    .filter((item) => item.id !== product.id)
+    .slice(0, mobile ? 6 : 8);
   const carousel = recommended.length > 0 && (
     <Recommendations
-      products={recommended.map((item) => ({ ...item, count: String(counts[item.id] ?? related(item.id)?.count ?? 0) }))}
+      products={recommended.map((item) => ({
+        ...item,
+        count: String(counts[item.id] ?? related(item.id)?.count ?? 0),
+      }))}
       onSelect={setSelectedId}
       onChange={changeRelated}
     />
@@ -65,15 +100,38 @@ function ProductView({
 
   return (
     <>
-      <ProductDialog key={product.id} nested={nested} product={product} count={count} catalog={catalog} section={section}
-        recommendations={carousel} allergensUrl={allergensUrl} heroMaxWidth={heroMaxWidth} renderImage={renderImage}
-        onSectionChange={setSection} onSelectRoll={setChildId} onClose={onClose}
-        onQuantityChange={value => changeRelated(product.id, value)} />
+      <ProductDialog
+        key={product.id}
+        nested={nested}
+        product={product}
+        count={count}
+        catalog={catalog}
+        section={section}
+        recommendations={carousel}
+        allergensUrl={allergensUrl}
+        heroMaxWidth={heroMaxWidth}
+        renderImage={renderImage}
+        onSectionChange={setSection}
+        onSelectRoll={setChildId}
+        onClose={onClose}
+        onQuantityChange={(value) => changeRelated(product.id, value)}
+      />
       {child && (
-        <ProductView key={child.id} nested isOpen product={{ ...child, count: String(counts[child.id] ?? child.count ?? 0) }}
-          catalog={catalog} recommendations={[]} allergensUrl={allergensUrl} onClose={() => setChildId(undefined)}
-          onQuantityChange={value => changeRelated(child.id, value)}
-          onProductQuantityChange={changeRelated} />
+        <ProductView
+          key={child.id}
+          nested
+          isOpen
+          product={{
+            ...child,
+            count: String(counts[child.id] ?? child.count ?? 0),
+          }}
+          catalog={catalog}
+          recommendations={[]}
+          allergensUrl={allergensUrl}
+          onClose={() => setChildId(undefined)}
+          onQuantityChange={(value) => changeRelated(child.id, value)}
+          onProductQuantityChange={changeRelated}
+        />
       )}
     </>
   );

@@ -1,3 +1,4 @@
+@use '../../stories/features/checkout/ui/home-confirm/OrderReview';
 @use '../settings' as *;
 
 #payment-form-confirm {
@@ -60,7 +61,10 @@
   }
 }
 
-.cartConfirmFormPC .MuiDialog-paper .MuiDialogContent-root .cardPaymentFallback {
+.cartConfirmFormPC
+  .MuiDialog-paper
+  .MuiDialogContent-root
+  .cardPaymentFallback {
   box-sizing: border-box;
   padding: 0 24px;
 }

@@ -1,4 +1,4 @@
-import TextField from '@mui/material/TextField';
+import { TextField } from '@/site/shared/ui/PageMaterial';
 
 interface CommentFieldProps {
   id?: string;
@@ -14,9 +14,21 @@ interface CommentFieldProps {
 }
 
 // У многострочного поля должен оставаться нативный textarea, без маски телефона.
-export function CommentField({ onChange, readOnly, ...props }: CommentFieldProps) {
+export function CommentField({
+  onChange,
+  readOnly,
+  ...props
+}: CommentFieldProps) {
   return (
-    <TextField {...props} multiline maxRows={3} size="small" fullWidth autoComplete="off"
-      slotProps={{ input: { readOnly } }} onChange={event => onChange(event.target.value)} />
+    <TextField
+      {...props}
+      multiline
+      maxRows={3}
+      size="small"
+      fullWidth
+      autoComplete="off"
+      slotProps={{ input: { readOnly } }}
+      onChange={(event) => onChange(event.target.value)}
+    />
   );
 }

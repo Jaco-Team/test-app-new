@@ -15,13 +15,13 @@
 
 ## Где это сделано
 
-| Слой | Файл | Что делает |
-|---|---|---|
-| Сервер | `proxy.js`, шаг 3.2 | Отвечает `307` с `Cache-Control: no-store` при открытии страницы и при переходах внутри сайта |
-| Браузер | `components/header.js` | Больше не перезаписывает сохранённый город городом страницы. Если город сменили в другой вкладке, при возврате на вкладку уводит её в сохранённый город |
-| Общая логика | `utils/savedCity.js` | `savedCityPath` — путь в сохранённом городе, `savedCityAction` — решение для страницы в браузере |
+| Слой         | Файл                               | Что делает                                                                                                                                              |
+| ------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Сервер       | `proxy.ts`, шаг 3.2                | Отвечает `307` с `Cache-Control: no-store` при открытии страницы и при переходах внутри сайта                                                           |
+| Браузер      | `site/app/layout/Header.tsx`       | Больше не перезаписывает сохранённый город городом страницы. Если город сменили в другой вкладке, при возврате на вкладку уводит её в сохранённый город |
+| Общая логика | `site/shared/routing/savedCity.ts` | `savedCityPath` — путь в сохранённом городе, `savedCityAction` — решение для страницы в браузере                                                        |
 
-Пока идёт переключение города (`utils/switchCity.js`), кука уже новая, а страница ещё старая —
+Пока идёт переключение города (`site/features/city/model/switchCity.ts`), кука уже новая, а страница ещё старая —
 проверка в шапке в этот момент пропускается (`isCitySwitchActive`).
 
 Шапка проверяет город при загрузке страницы, при возврате на вкладку и при фокусе окна.
@@ -38,6 +38,6 @@
 
 ## Проверка
 
-`npx vitest run --config tests/proxy/vitest.config.mjs` и
-`npx vitest run --config tests/city-switch/vitest.config.mjs`
-(`tests/proxy/savedCity.test.js`, `tests/city-switch/savedCity.test.js`).
+`npx vitest run --config tests/proxy/vitest.config.mts` и
+`npx vitest run --config tests/city-switch/vitest.config.mts`
+(`tests/proxy/savedCity.test.ts`, `tests/city-switch/savedCity.test.ts`).

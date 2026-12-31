@@ -1,41 +1,16 @@
-@use '../../../../../styles/settings' as site;
-
+// В Storybook шапка уже занимает место в потоке.
 .home-banners {
-  min-width: 0;
-  isolation: isolate;
-
-  // На сайте шапка fixed. В истории sticky уже занимает место в потоке.
   .BannerPC .swiper {
-    width: 90.975vw;
-    margin-inline: site.$MyScale125;
     margin-top: 0 !important;
   }
-  .BannerMobile .item_banner_image { margin-top: 0; }
-  .BannerPC img { width: 100%; height: auto; border-radius: 1.1552346570397vw; }
-  .swiper-button-prev, .swiper-button-next { box-sizing: content-box; }
-  .swiper-pagination { pointer-events: none; }
-  .swiper-pagination-bullet { pointer-events: auto; }
-  .swiper :focus-visible { outline: 2px solid #222 !important; outline-offset: -3px; }
-  &__open {
-    display: block;
-    padding: 0;
-    width: 100%;
-    border: none;
-    font: inherit;
-    background: transparent;
-    cursor: pointer;
+  .BannerMobile .item_banner_image {
+    margin-top: 0;
   }
 }
-
-.home-banner {
+.home-promo-modal video {
   display: block;
-}
-
-.home-banners, .home-promo-modal {
-  video { display: block; width: 100%; height: auto; object-fit: cover; pointer-events: none; }
-  .BannerPC video { border-radius: 1.1552346570397vw; }
-}
-.home-banners .swiper-button-prev, .home-banners .swiper-button-next {
-  &:hover { filter: brightness(.9); }
-  &:active { filter: brightness(.8); }
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  pointer-events: none;
 }

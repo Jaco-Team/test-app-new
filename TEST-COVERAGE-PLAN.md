@@ -123,7 +123,7 @@ Storybook 10 рекомендует писать interaction tests прямо в
 
 - Добавить `@storybook/test`.
 - Добавить Vitest-интеграцию Storybook: `@storybook/addon-vitest` и `vitest`.
-- Включить addon в `.storybook/main.mjs`.
+- Включить addon в `.storybook/main.ts`.
 - Завести npm script для Storybook-тестов без влияния на `npm run dev` и core build.
 - Держать тестовые helpers в `stories/shared/lib/storybook`.
 - Не заводить отдельные `*.test.ts` для простых UI-состояний, пока сценарий нормально живет в `play`.

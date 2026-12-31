@@ -1,20 +1,39 @@
-import { smsResendSeconds } from '@/utils/authRetryAfter.mjs';
+import type {
+  AuthIntent,
+  DeliveryChannel,
+  AuthDeliveryResult,
+} from './authForm';
+export type {
+  AuthIntent,
+  DeliveryChannel,
+  AuthDeliveryResult,
+} from './authForm';
+import { smsResendSeconds } from '@/site/shared/lib/authRetryAfter';
 
 export const authScenarios = [
-  'standard', 'slow-response', 'form-error', 'login-error', 'password-expired', 'captcha-off', 'captcha-challenge',
-  'captcha-error', 'connection-error', 'delivery-error', 'channel-required', 'delivery-uncertain',
-  'sms', 'telegram', 'flashcall', 'short-timer', 'verification-error', 'code-expired',
-  'confirmation-expired', 'save-error',
+  'standard',
+  'slow-response',
+  'form-error',
+  'login-error',
+  'password-expired',
+  'captcha-off',
+  'captcha-challenge',
+  'captcha-error',
+  'connection-error',
+  'delivery-error',
+  'channel-required',
+  'delivery-uncertain',
+  'sms',
+  'telegram',
+  'flashcall',
+  'short-timer',
+  'verification-error',
+  'code-expired',
+  'confirmation-expired',
+  'save-error',
 ] as const;
 
 export type AuthScenario = (typeof authScenarios)[number];
-export type AuthIntent = 'start' | 'register' | 'recovery' | 'loginSMS';
-export type DeliveryChannel = 'auto' | 'sms' | 'telegram' | 'voice';
-export type AuthDeliveryResult = {
-  channel: Exclude<DeliveryChannel, 'auto'>;
-  notice?: 'sms_fallback' | 'delivery_uncertain';
-  retryAt: number;
-};
 
 interface DeliveryResponse {
   st?: boolean;
@@ -27,27 +46,57 @@ interface DeliveryResponse {
   text?: string;
 }
 
-// Локальные варианты ответа requestAuthCode из components/store.js.
-function deliveryResponse(scenario: AuthScenario, selected: DeliveryChannel): DeliveryResponse {
+// Локальные варианты ответа requestAuthCode из site/entities/session/model/header.ts.
+function deliveryResponse(
+  scenario: AuthScenario,
+  selected: DeliveryChannel
+): DeliveryResponse {
   switch (scenario) {
-    case 'connection-error': return { text: 'Проверьте соединение и попробуйте ещё раз.' };
-    case 'delivery-error': return { channel_selection_required: true, text: 'Не удалось получить код. Попробуйте позже.' };
-    case 'channel-required': return { channel_selection_required: true, error_code: 'delivery_channel_required' };
-    case 'delivery-uncertain': return { type: 'sms', error_code: 'delivery_uncertain' };
-    case 'sms': return { type: 'sms', code_sent: true };
-    case 'telegram': return { type: 'telegram', st: true };
-    case 'flashcall': return { type: 'flashcall', st: true };
-    case 'short-timer': return { type: 'sms', st: true, retry_after: 1 };
-    default: return selected === 'auto' ? { st: true, type: 'voice', sms_fallback: true } : { st: true, type: selected };
+    case 'connection-error':
+      return { text: 'Проверьте соединение и попробуйте ещё раз.' };
+    case 'delivery-error':
+      return {
+        channel_selection_required: true,
+        text: 'Не удалось получить код. Попробуйте позже.',
+      };
+    case 'channel-required':
+      return {
+        channel_selection_required: true,
+        error_code: 'delivery_channel_required',
+      };
+    case 'delivery-uncertain':
+      return { type: 'sms', error_code: 'delivery_uncertain' };
+    case 'sms':
+      return { type: 'sms', code_sent: true };
+    case 'telegram':
+      return { type: 'telegram', st: true };
+    case 'flashcall':
+      return { type: 'flashcall', st: true };
+    case 'short-timer':
+      return { type: 'sms', st: true, retry_after: 1 };
+    default:
+      return selected === 'auto'
+        ? { st: true, type: 'voice', sms_fallback: true }
+        : { st: true, type: selected };
   }
 }
 
-type RequestResult = { delivery: AuthDeliveryResult } | { choose: boolean; message: string };
-type CheckResult = { ok: true } | { ok: false; message: string; expired?: boolean };
+type RequestResult =
+  { delivery: AuthDeliveryResult } | { choose: boolean; message: string };
+type CheckResult =
+  { ok: true } | { ok: false; message: string; expired?: boolean };
 type Challenge = { phone: string; intent: AuthIntent; expiresAt: number };
 
-const expiredCode = { ok: false, expired: true, message: 'Срок действия кода истёк. Запросите код ещё раз.' } as const;
-const expiredConfirmation = { ok: false, expired: true, message: 'Подтверждение номера истекло. Запросите код ещё раз.' } as const;
+const expiredCode = {
+  ok: false,
+  expired: true,
+  message: 'Срок действия кода истёк. Запросите код ещё раз.',
+} as const;
+const expiredConfirmation = {
+  ok: false,
+  expired: true,
+  message: 'Подтверждение номера истекло. Запросите код ещё раз.',
+} as const;
 
 // Один экземпляр на витрину. При размонтировании не остаётся данных в браузерных хранилищах.
 // Проверки и лимиты времени нужны только для демонстрации интерфейса.
@@ -69,29 +118,55 @@ export function createAuthDemo() {
     }
 
     function login(phone: string, password: string): CheckResult {
-      if (take('login-error')) return { ok: false, message: 'Проверьте соединение и попробуйте ещё раз.' };
+      if (take('login-error'))
+        return {
+          ok: false,
+          message: 'Проверьте соединение и попробуйте ещё раз.',
+        };
       if (password !== (passwords.get(phone) ?? 'demo123')) {
         return { ok: false, message: 'Неверный телефон или пароль' };
       }
       if (take('password-expired')) {
-        return { ok: false, expired: true, message: 'Срок действия пароля истёк. Подтвердите номер и задайте новый пароль.' };
+        return {
+          ok: false,
+          expired: true,
+          message:
+            'Срок действия пароля истёк. Подтвердите номер и задайте новый пароль.',
+        };
       }
       return { ok: true };
     }
 
-    function requestCode(phone: string, intent: AuthIntent, channel: DeliveryChannel): RequestResult {
+    function requestCode(
+      phone: string,
+      intent: AuthIntent,
+      channel: DeliveryChannel
+    ): RequestResult {
       const today = new Date().toDateString();
       const firstRequest = channel === 'auto' && requested.get(phone) !== today;
       const response = deliveryResponse(
         channel === 'auto' && !firstRequest ? 'channel-required' : pending,
         channel
       );
-      take('connection-error', 'delivery-error', 'channel-required', 'delivery-uncertain', 'sms', 'telegram', 'flashcall', 'short-timer');
-      const uncertain = response.error_code === 'delivery_uncertain' && response.type === 'sms';
+      take(
+        'connection-error',
+        'delivery-error',
+        'channel-required',
+        'delivery-uncertain',
+        'sms',
+        'telegram',
+        'flashcall',
+        'short-timer'
+      );
+      const uncertain =
+        response.error_code === 'delivery_uncertain' && response.type === 'sms';
       if (!(response.st || response.code_sent || uncertain)) {
         return {
           choose: Boolean(response.channel_selection_required),
-          message: response.error_code === 'delivery_channel_required' ? '' : response.text || 'Не удалось получить код. Попробуйте позже.',
+          message:
+            response.error_code === 'delivery_channel_required'
+              ? ''
+              : response.text || 'Не удалось получить код. Попробуйте позже.',
         };
       }
       const type = response.type || channel;
@@ -102,19 +177,38 @@ export function createAuthDemo() {
       return {
         delivery: {
           channel: type === 'flashcall' || type === 'auto' ? 'voice' : type,
-          notice: uncertain ? 'delivery_uncertain' : type === 'voice' && response.sms_fallback ? 'sms_fallback' : undefined,
+          notice: uncertain
+            ? 'delivery_uncertain'
+            : type === 'voice' && response.sms_fallback
+              ? 'sms_fallback'
+              : undefined,
           retryAt: now + smsResendSeconds(response) * 1000,
         },
       };
     }
 
-    function verify(phone: string, intent: AuthIntent, value: string): CheckResult {
-      if (!code || code.phone !== phone || code.intent !== intent || code.expiresAt <= Date.now() || take('code-expired')) {
+    function verify(
+      phone: string,
+      intent: AuthIntent,
+      value: string
+    ): CheckResult {
+      if (
+        !code ||
+        code.phone !== phone ||
+        code.intent !== intent ||
+        code.expiresAt <= Date.now() ||
+        take('code-expired')
+      ) {
         code = undefined;
         return expiredCode;
       }
-      if (take('verification-error')) return { ok: false, message: 'Проверьте соединение и попробуйте ещё раз.' };
-      if (value !== '1234') return { ok: false, message: 'Код неверный. Попробуйте ещё раз' };
+      if (take('verification-error'))
+        return {
+          ok: false,
+          message: 'Проверьте соединение и попробуйте ещё раз.',
+        };
+      if (value !== '1234')
+        return { ok: false, message: 'Код неверный. Попробуйте ещё раз' };
       code = undefined;
       if (intent === 'recovery' || intent === 'register') {
         confirmation = { phone, intent, expiresAt: Date.now() + 10 * 60_000 };
@@ -122,13 +216,23 @@ export function createAuthDemo() {
       return { ok: true };
     }
 
-    function save(phone: string, intent: AuthIntent, password: string): CheckResult {
-      if (!confirmation || confirmation.phone !== phone || confirmation.intent !== intent ||
-        confirmation.expiresAt <= Date.now() || take('confirmation-expired')) {
+    function save(
+      phone: string,
+      intent: AuthIntent,
+      password: string
+    ): CheckResult {
+      if (
+        !confirmation ||
+        confirmation.phone !== phone ||
+        confirmation.intent !== intent ||
+        confirmation.expiresAt <= Date.now() ||
+        take('confirmation-expired')
+      ) {
         confirmation = undefined;
         return expiredConfirmation;
       }
-      if (take('save-error')) return { ok: false, message: 'Не удалось сохранить пароль.' };
+      if (take('save-error'))
+        return { ok: false, message: 'Не удалось сохранить пароль.' };
       passwords.set(phone, password);
       if (intent === 'register') registered.add(phone);
       confirmation = undefined;
@@ -136,8 +240,16 @@ export function createAuthDemo() {
     }
 
     return {
-      login, requestCode, verify, save,
-      captcha: () => take('captcha-challenge') ? 'challenge' : take('captcha-error') ? 'error' : 'success',
+      login,
+      requestCode,
+      verify,
+      save,
+      captcha: () =>
+        take('captcha-challenge')
+          ? 'challenge'
+          : take('captcha-error')
+            ? 'error'
+            : 'success',
     };
   }
 

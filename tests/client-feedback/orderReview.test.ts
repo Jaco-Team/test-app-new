@@ -1,16 +1,17 @@
+import { required } from '../shared/required';
 import { describe, expect, it } from 'vitest';
 
 import {
   isOrderReviewEligible,
   normalizeOrderReviewOrder,
-} from '@/modules/clientFeedback/clientFeedbackEligibility';
-import { createClientFeedbackRequestGuard } from '@/modules/clientFeedback/clientFeedbackRequestGuard';
+} from '@/site/features/order-review/api/clientFeedbackEligibility';
+import { createClientFeedbackRequestGuard } from '@/site/features/order-review/api/clientFeedbackRequestGuard';
 import {
   buildOrderReviewResponses,
   isOrderReviewElementVisible,
   orderReviewAnswerKey,
   validateOrderReview,
-} from '@/modules/clientFeedback/orderReview/model/orderReview';
+} from '@/site/features/order-review/model/orderReview';
 import { orderReviewFixture } from '@/stories/features/order-review/model/fixtures';
 
 describe('order review model', () => {
@@ -78,7 +79,7 @@ describe('order review model', () => {
     expect(firstSubmit).not.toBeNull();
     expect(guard.beginSubmit()).toBeNull();
 
-    guard.finishSubmit(firstSubmit);
+    guard.finishSubmit(required(firstSubmit));
     expect(guard.beginSubmit()).not.toBeNull();
 
     guard.invalidate();

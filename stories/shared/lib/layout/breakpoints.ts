@@ -12,7 +12,7 @@ export const viewportRanges = {
   expanded: { min: breakpointValues.md },
 } as const;
 
-/** Синхронно с legacy `utils/breakpoints.js` и `docs/tablet-adaptation-guide.md`. */
+/** Синхронно с `site/shared/lib/breakpoints.ts` и `docs/tablet-adaptation-guide.md`. */
 export const BREAKPOINTS = {
   compactMin: viewportRanges.compact.min,
   compactMax: viewportRanges.compact.max,

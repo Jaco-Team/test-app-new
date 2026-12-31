@@ -1,4 +1,6 @@
-@use "../settings" as *;
+@use '../../stories/shared/styles/settings/colors';
+@use '../../stories/features/checkout/ui/home-fields/CheckoutControls';
+@use '../settings' as *;
 
 .modalBasketMainPC {
   .MuiDialog-paper {
@@ -71,7 +73,7 @@
               margin-left: $MyScale30;
               text-transform: lowercase;
               width: $MyScale560;
-             
+
               span:first-child {
                 position: absolute;
                 width: $MyScale60;
@@ -95,11 +97,11 @@
 
                 white-space: nowrap;
                 text-overflow: ellipsis;
-                overflow: hidden
+                overflow: hidden;
               }
 
               span:nth-child(3) {
-                color: rgba(0, 0, 0, 0.4) !important;
+                color: colors.$color-text-secondary !important;
                 height: $MyScale60;
                 line-height: $MyScale60;
                 @include font30_400();
@@ -121,7 +123,8 @@
                   margin: 0;
                   width: 100%;
 
-                  & input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button {
+                  & input::-webkit-outer-spin-button,
+                  & input::-webkit-inner-spin-button {
                     -webkit-appearance: none;
                   }
 
@@ -206,7 +209,7 @@
                 }
 
                 & .MuiInputBase-inputMultiline::placeholder {
-                  color: rgba(0, 0, 0, 0.4);
+                  color: colors.$color-text-secondary;
                   opacity: 1;
                   font: inherit;
                   line-height: inherit;
@@ -278,7 +281,7 @@
               align-items: center;
               text-align: center;
               @include font30_400();
-              color: #fff!important;
+              color: #fff !important;
               text-transform: capitalize;
             }
           }
@@ -308,7 +311,7 @@
           background-color: #ffffff;
           color: #dd1a32;
         }
-        
+
         & > div {
           display: flex;
           align-items: flex-start;
@@ -322,7 +325,7 @@
             width: 100%;
             padding: 0;
           }
-          
+
           & span:not(.dopAddrInfo) {
             //width: 100%;
             width: fit-content;
@@ -337,13 +340,12 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            
+
             & svg {
               width: $MyScale60;
               height: $MyScale60;
             }
           }
-
         }
       }
     }
@@ -423,7 +425,7 @@
                   margin-right: 0;
                   padding-top: tablet-vw(2);
                   box-sizing: border-box;
-                  color: rgba(0, 0, 0, 0.4) !important;
+                  color: colors.$color-text-secondary !important;
                   &:first-letter {
                     text-transform: uppercase;
                   }
@@ -531,7 +533,8 @@
       margin-top: tablet-vw(20);
       border-radius: tablet-vw(20);
       width: tablet-vw(680);
-      box-shadow: tablet-vw(10) tablet-vw(20) tablet-vw(30) tablet-vw(5) rgba(0, 0, 0, 0.2);
+      box-shadow: tablet-vw(10) tablet-vw(20) tablet-vw(30) tablet-vw(5)
+        rgba(0, 0, 0, 0.2);
 
       & ul {
         & li {
@@ -566,7 +569,6 @@
                 height: tablet-vw(60);
               }
             }
-
           }
         }
       }

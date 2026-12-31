@@ -1,11 +1,24 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton } from '@/ui/PageMaterial';
-import { IconClose } from '@/ui/Icons';
-import styles from '@/modules/profile/securityIncidentNotice/SecurityIncidentNotice.module.scss';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+} from '@/site/shared/ui/PageMaterial';
+import { IconClose } from '@/site/shared/ui/Icons';
+import styles from '@/site/widgets/profile-notice/ui/SecurityIncidentNotice.module.scss';
 
 const TITLE_ID = 'security-incident-notice-title';
 const DESCRIPTION_ID = 'security-incident-notice-description';
 
-export function ProfileNotice({ open = true, closeNotice }: { open?: boolean; closeNotice: () => void }) {
+export function ProfileNotice({
+  open = true,
+  closeNotice,
+}: {
+  open?: boolean;
+  closeNotice: () => void;
+}) {
   return (
     <Dialog
       open={open}

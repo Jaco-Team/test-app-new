@@ -1,3 +1,5 @@
+@use '../../stories/shared/styles/settings/colors';
+@use '../../stories/widgets/cart/ui/basket/BasketView';
 @use '../settings' as *;
 
 #simple-popover {
@@ -164,7 +166,7 @@
 
           & .spanCount:not(.promoInfo) {
             @include font30_400();
-            color: rgba(0, 0, 0, 0.4);
+            color: colors.$color-text-secondary;
             height: 1.4440433212996vw;
             display: flex;
             align-items: center;
@@ -173,7 +175,7 @@
 
           & .spanCount.promoInfo {
             @include font30_400();
-            color: rgba(0, 0, 0, 0.4);
+            color: colors.$color-text-secondary;
             height: 1.4440433212996vw;
             display: flex;
             align-items: center;
@@ -274,7 +276,7 @@
               justify-content: flex-end;
               height: 2.1660649819495vw;
               @include font40_500();
-              color: rgba(0, 0, 0, 0.4);
+              color: colors.$color-text-secondary;
               text-decoration-thickness: 0.10830324909747vw !important;
               text-decoration: line-through;
               text-decoration-color: rgba(221, 26, 50, 0.8);
@@ -323,7 +325,7 @@
           padding: 0;
           @include font30_400();
           &::placeholder {
-            color: rgba(0, 0, 0, 0.4);
+            color: colors.$color-text-secondary;
           }
         }
 

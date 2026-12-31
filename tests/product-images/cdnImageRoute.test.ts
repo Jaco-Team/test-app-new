@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const products = 'mainimg.jacofood.ru';
 const banners = 'topimg.jacofood.ru';
 const cooldownMs = 5 * 60_000;
-let routing: typeof import('../../utils/cdnImageRoute');
+let routing: typeof import('../../site/shared/media/cdnImageRoute');
 
 beforeEach(async () => {
   vi.useFakeTimers();
@@ -17,7 +17,7 @@ beforeEach(async () => {
     umami: { track: vi.fn() },
   });
   vi.resetModules();
-  routing = await import('../../utils/cdnImageRoute');
+  routing = await import('../../site/shared/media/cdnImageRoute');
 });
 
 afterEach(() => {
@@ -34,19 +34,34 @@ describe('маршрут изображений каталога', () => {
   it('использует резерв только для двух HTTPS-доменов каталога', () => {
     expect(routing.getCdnHostname(`https://${products}/a.jpg`)).toBe(products);
     expect(routing.getCdnHostname(`https://${banners}/a.webp`)).toBe(banners);
-    for (const src of ['/jaco-logo.png', '/_next/image', 'https://example.com/img',
-      `https://${products}.example.com/a`, `https://${banners}@example.com/a`,
-      `http://${products}/a`, `https://${products}:8000/a`, `https://user@${products}/a`]) {
+    for (const src of [
+      '/jaco-logo.png',
+      '/_next/image',
+      'https://example.com/img',
+      `https://${products}.example.com/a`,
+      `https://${banners}@example.com/a`,
+      `http://${products}/a`,
+      `https://${products}:8000/a`,
+      `https://user@${products}/a`,
+    ]) {
       expect(routing.getCdnHostname(src)).toBeNull();
       expect(routing.getStorageImageUrl(src)).toBeNull();
     }
   });
 
   it('переводит фото и баннер в свои бакеты с исходным ключом, размером и версией', () => {
-    expect(routing.getStorageImageUrl(`https://${products}/menu/a%20b_366x366.webp?v=2%2B1#photo`))
-      .toBe('https://storage.yandexcloud.net/site-img/menu/a%20b_366x366.webp?v=2%2B1#photo');
-    expect(routing.getStorageImageUrl(`https://${banners}/vkusno_tlt_3700x1000.jpg`))
-      .toBe('https://storage.yandexcloud.net/site-home-img/vkusno_tlt_3700x1000.jpg');
+    expect(
+      routing.getStorageImageUrl(
+        `https://${products}/menu/a%20b_366x366.webp?v=2%2B1#photo`
+      )
+    ).toBe(
+      'https://storage.yandexcloud.net/site-img/menu/a%20b_366x366.webp?v=2%2B1#photo'
+    );
+    expect(
+      routing.getStorageImageUrl(`https://${banners}/vkusno_tlt_3700x1000.jpg`)
+    ).toBe(
+      'https://storage.yandexcloud.net/site-home-img/vkusno_tlt_3700x1000.jpg'
+    );
   });
 
   it('считает разные размеры одного фото одним сбоем и разделяет хосты', () => {
@@ -70,7 +85,7 @@ describe('маршрут изображений каталога', () => {
   it('помнит сбой после перезагрузки и возвращает прямой маршрут после одной успешной пробы', async () => {
     confirmOutage();
     vi.resetModules();
-    routing = await import('../../utils/cdnImageRoute');
+    routing = await import('../../site/shared/media/cdnImageRoute');
     expect(routing.chooseCdnRoute(products, 'before')).toBe('fallback');
     vi.advanceTimersByTime(cooldownMs);
     expect(routing.chooseCdnRoute(products, 'probe')).toBe('probe');
@@ -94,11 +109,15 @@ describe('маршрут изображений каталога', () => {
   });
 
   it('продолжает работу при запрете sessionStorage и объединяет одинаковые события аналитики', () => {
-    Object.defineProperty(window, 'sessionStorage', { get() { throw Error(); } });
+    Object.defineProperty(window, 'sessionStorage', {
+      get() {
+        throw Error();
+      },
+    });
     confirmOutage();
     expect(routing.chooseCdnRoute(products, 'next')).toBe('fallback');
     routing.reportCdnFallback(products, 'timeout');
     routing.reportCdnFallback(products, 'timeout');
-    expect((window as any).umami.track).toHaveBeenCalledTimes(1);
+    expect(window.umami?.track).toHaveBeenCalledTimes(1);
   });
 });

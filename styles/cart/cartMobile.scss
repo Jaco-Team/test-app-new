@@ -1,3 +1,4 @@
+@use '../../stories/shared/styles/settings/colors';
 @use '../settings' as *;
 
 .CartMobile {
@@ -14,6 +15,7 @@
     flex-direction: column;
 
     .CartMobileText {
+      margin: 0;
       width: $MyScale1010_mobile;
       height: $MyScale120_mobile;
       margin-bottom: $MyScale60_mobile;
@@ -68,7 +70,7 @@
         }
 
         span:nth-child(3) {
-          color: rgba(0, 0, 0, 0.4) !important;
+          color: colors.$color-text-secondary !important;
           height: $MyScale80_mobile;
           line-height: $MyScale90_mobile;
           margin-right: 0;
@@ -173,7 +175,7 @@
 
           & .spanCount:not(.promoInfo) {
             @include font40_400();
-            color: rgba(0, 0, 0, 0.4) !important;
+            color: colors.$color-text-secondary !important;
             height: $MyScale40_mobile;
             display: flex;
             align-items: center;
@@ -182,7 +184,7 @@
 
           & .spanCount.promoInfo {
             @include font40_400();
-            color: rgba(0, 0, 0, 0.4) !important;
+            color: colors.$color-text-secondary !important;
             height: $MyScale40_mobile;
             display: flex;
             align-items: center;
@@ -570,7 +572,7 @@
             padding: 0;
             @include font40_500();
             &::placeholder {
-              color: rgba(0, 0, 0, 0.4);
+              color: colors.$color-text-secondary;
             }
           }
 

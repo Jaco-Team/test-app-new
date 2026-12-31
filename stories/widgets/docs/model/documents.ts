@@ -3,13 +3,18 @@ import article from './health-reminder.html?raw';
 
 export { reminder } from './navigation';
 
-export const citySlug = (city: string) => ['Самара', 'samara'].includes(city) ? 'samara' : 'togliatti';
+export const citySlug = (city: string) =>
+  ['Самара', 'samara'].includes(city) ? 'samara' : 'togliatti';
 
 export function isDocumentPage(slug: string): boolean {
-  return slug === 'document' || slug === '404' || Object.hasOwn(pages.togliatti, slug);
+  return (
+    slug === 'document' ||
+    slug === '404' ||
+    Object.hasOwn(pages.togliatti, slug)
+  );
 }
 
-// Публичные страницы jacofood.ru, обработанные utils/sanitizeHtml.js при выгрузке.
+// Публичные страницы jacofood.ru, обработанные site/shared/lib/sanitizeHtml.ts при выгрузке.
 // Одинаковые для двух городов тексты храним в одном экземпляре.
 export function getDocument(city: string, slug: string) {
   if (slug === '404') return { page_h: 'Страница не найдена', content: '' };

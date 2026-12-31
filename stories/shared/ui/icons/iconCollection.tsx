@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import * as site from '@/ui/Icons';
+import * as site from '@/site/shared/ui/Icons';
 import AcUnitRounded from '@mui/icons-material/AcUnitRounded';
 import AirRounded from '@mui/icons-material/AirRounded';
 import ArrowBackIosNew from '@mui/icons-material/ArrowBackIosNew';
@@ -23,7 +23,7 @@ import SoapRounded from '@mui/icons-material/SoapRounded';
 import StarBorderRounded from '@mui/icons-material/StarBorderRounded';
 import StarRounded from '@mui/icons-material/StarRounded';
 import WaterDamageRounded from '@mui/icons-material/WaterDamageRounded';
-import feedback from '@/modules/cafeFeedback/CafeFeedbackFlow.module.scss';
+import feedback from '@/site/pages/cafe-feedback/ui/CafeFeedbackFlow.module.scss';
 import { QuantitySign } from '../quantity-control/QuantitySign';
 
 export const categories = {
@@ -49,7 +49,7 @@ type Options = {
 
 export type IconEntry = Options & {
   category: Category;
-  source: typeof sources[number];
+  source: (typeof sources)[number];
   name: string;
   title: string;
   preview: ReactNode;
@@ -59,69 +59,177 @@ export type IconEntry = Options & {
 // Учитываем вызовы в действующих модулях сайта и витрины, без комментариев и неиспользуемых импортов.
 // Record требует описания каждого экспорта при изменении ui/Icons.js.
 type SiteIcon = keyof typeof site;
-type SiteDescription = [category: Category, title: string, options?: Options & { fill?: string }];
+type SiteDescription = [
+  category: Category,
+  title: string,
+  options?: Options & { fill?: string },
+];
 const siteIcons: Record<SiteIcon, SiteDescription> = {
-  BurgerIconMobile: ['navigation', 'Открыть меню', { keywords: 'гамбургер бургер' }],
+  BurgerIconMobile: [
+    'navigation',
+    'Открыть меню',
+    { keywords: 'гамбургер бургер' },
+  ],
   MenuIconMobile: ['navigation', 'Меню блюд', { keywords: 'каталог еда' }],
   Sale: ['navigation', 'Акции', { keywords: 'скидка распродажа процент' }],
   AboutIconMobile: ['navigation', 'О компании Жако'],
   JacoDocsIcon: ['navigation', 'Документы Жако'],
-  ArrowDownHeaderPC: ['navigation', 'Стрелка вниз в шапке', { keywords: 'раскрыть' }],
-  ArrowUpHeaderPC: ['navigation', 'Стрелка вверх в шапке', { keywords: 'свернуть' }],
-  ArrowIcon: ['navigation', 'Предыдущий баннер', { keywords: 'стрелка влево назад' }],
-  NextIcon: ['navigation', 'Следующий баннер', { keywords: 'стрелка вправо вперед' }],
+  ArrowDownHeaderPC: [
+    'navigation',
+    'Стрелка вниз в шапке',
+    { keywords: 'раскрыть' },
+  ],
+  ArrowUpHeaderPC: [
+    'navigation',
+    'Стрелка вверх в шапке',
+    { keywords: 'свернуть' },
+  ],
+  ArrowIcon: [
+    'navigation',
+    'Предыдущий баннер',
+    { keywords: 'стрелка влево назад' },
+  ],
+  NextIcon: [
+    'navigation',
+    'Следующий баннер',
+    { keywords: 'стрелка вправо вперед' },
+  ],
   ArrowLeftMobile: ['navigation', 'Назад', { keywords: 'стрелка влево' }],
   ArrowRightMobile: ['navigation', 'Вперёд', { keywords: 'стрелка вправо' }],
-  ArrowUp: ['navigation', 'Наверх страницы', { dark: true, keywords: 'стрелка вверх' }],
-  IconArrowDown: ['navigation', 'Развернуть текст', { keywords: 'стрелка вниз' }],
-  BurgerIconPC: ['navigation', 'Меню компьютера', { unused: true, keywords: 'гамбургер бургер' }],
+  ArrowUp: [
+    'navigation',
+    'Наверх страницы',
+    { dark: true, keywords: 'стрелка вверх' },
+  ],
+  IconArrowDown: [
+    'navigation',
+    'Развернуть текст',
+    { keywords: 'стрелка вниз' },
+  ],
+  BurgerIconPC: [
+    'navigation',
+    'Меню компьютера',
+    { unused: true, keywords: 'гамбургер бургер' },
+  ],
   DocumentIconMobile: ['navigation', 'Документы', { unused: true }],
   VectorDownMobile: ['navigation', 'Стрелка вниз', { unused: true }],
   VerticalVector: ['navigation', 'Вертикальная стрелка', { unused: true }],
 
   FunnelOutline: ['actions', 'Фильтр блюд', { keywords: 'воронка каталог' }],
-  IconInfo: ['actions', 'Пищевая ценность', { keywords: 'информация состав КБЖУ БЖУ', fill: '#DD1A32' }],
-  IconInfoWhiteMobile: ['actions', 'Сведения о блюде', { keywords: 'информация состав КБЖУ БЖУ' }],
+  IconInfo: [
+    'actions',
+    'Пищевая ценность',
+    { keywords: 'информация состав КБЖУ БЖУ', fill: '#DD1A32' },
+  ],
+  IconInfoWhiteMobile: [
+    'actions',
+    'Сведения о блюде',
+    { keywords: 'информация состав КБЖУ БЖУ' },
+  ],
   IconClose: ['actions', 'Закрыть окно', { keywords: 'крестик' }],
-  Close: ['actions', 'Закрыть на тёмном фоне', { dark: true, keywords: 'крестик' }],
+  Close: [
+    'actions',
+    'Закрыть на тёмном фоне',
+    { dark: true, keywords: 'крестик' },
+  ],
   Check: ['actions', 'Галочка', { keywords: 'успех проверка готово' }],
-  EditPencilMobile: ['actions', 'Редактировать', { keywords: 'карандаш изменить' }],
+  EditPencilMobile: [
+    'actions',
+    'Редактировать',
+    { keywords: 'карандаш изменить' },
+  ],
   Search: ['actions', 'Поиск', { unused: true, keywords: 'лупа' }],
   LoupeMobile: ['actions', 'Лупа', { unused: true, keywords: 'поиск' }],
   Filter: ['actions', 'Фильтр', { unused: true }],
-  IconInfoWhite: ['actions', 'Светлая подсказка', { unused: true, dark: true, keywords: 'информация' }],
-  IconInfoRed: ['actions', 'Красная подсказка', { unused: true, keywords: 'информация' }],
+  IconInfoWhite: [
+    'actions',
+    'Светлая подсказка',
+    { unused: true, dark: true, keywords: 'информация' },
+  ],
+  IconInfoRed: [
+    'actions',
+    'Красная подсказка',
+    { unused: true, keywords: 'информация' },
+  ],
   CloseIcon: ['actions', 'Закрыть', { unused: true, keywords: 'крестик' }],
 
   BasketIconNew: ['cart', 'Корзина в шапке', { dark: true }],
   BasketIconMobile: ['cart', 'Корзина в меню'],
   BasketFooterMobile: ['cart', 'Корзина внизу страницы', { dark: true }],
-  ArrowDownBasketModalPC: ['cart', 'Раскрыть список', { keywords: 'стрелка вниз' }],
-  ArrowDownCartMobile: ['cart', 'Раскрыть на телефоне', { keywords: 'стрелка вниз' }],
+  ArrowDownBasketModalPC: [
+    'cart',
+    'Раскрыть список',
+    { keywords: 'стрелка вниз' },
+  ],
+  ArrowDownCartMobile: [
+    'cart',
+    'Раскрыть на телефоне',
+    { keywords: 'стрелка вниз' },
+  ],
   TimeBasketModalPC: ['cart', 'Время получения', { keywords: 'часы' }],
   CardBasketModalPC: ['cart', 'Банковская карта', { keywords: 'оплата' }],
-  MessageBasketModalPC: ['cart', 'Комментарий к заказу', { keywords: 'сообщение' }],
+  MessageBasketModalPC: [
+    'cart',
+    'Комментарий к заказу',
+    { keywords: 'сообщение' },
+  ],
   BasketIcon: ['cart', 'Корзина', { unused: true, dark: true }],
   GroupCircleBasketModalPC: ['cart', 'Четыре точки', { unused: true }],
   IconRuble: ['cart', 'Рубль', { unused: true, keywords: 'цена деньги ₽' }],
 
-  MapContactsMobile: ['location', 'Выбор города', { keywords: 'контакты карта' }],
-  LocationHeaderIcon: ['location', 'Адреса в шапке', { keywords: 'контакты метка' }],
-  LocationIconMobile: ['location', 'Адреса в меню', { keywords: 'контакты метка' }],
+  MapContactsMobile: [
+    'location',
+    'Выбор города',
+    { keywords: 'контакты карта' },
+  ],
+  LocationHeaderIcon: [
+    'location',
+    'Адреса в шапке',
+    { keywords: 'контакты метка' },
+  ],
+  LocationIconMobile: [
+    'location',
+    'Адреса в меню',
+    { keywords: 'контакты метка' },
+  ],
   MapPointIcon: ['location', 'Точка на карте', { keywords: 'контакты метка' }],
-  LocationMapMobile: ['location', 'Моё местоположение', { keywords: 'геолокация координаты' }],
+  LocationMapMobile: [
+    'location',
+    'Моё местоположение',
+    { keywords: 'геолокация координаты' },
+  ],
   VectorRightMobile: ['location', 'К адресу', { keywords: 'стрелка вправо' }],
   CityBasketModalPC: ['location', 'Город доставки', { keywords: 'корзина' }],
-  HomeBasketModalPC: ['location', 'Адрес доставки', { keywords: 'дом корзина', fill: '#DD1A32' }],
+  HomeBasketModalPC: [
+    'location',
+    'Адрес доставки',
+    { keywords: 'дом корзина', fill: '#DD1A32' },
+  ],
   PointBasketModalPC: ['location', 'Точка самовывоза', { keywords: 'корзина' }],
-  LocationCartMobile: ['location', 'Пункт на карте', { keywords: 'самовывоз корзина' }],
+  LocationCartMobile: [
+    'location',
+    'Пункт на карте',
+    { keywords: 'самовывоз корзина' },
+  ],
   HomeCartMobile: ['location', 'Дом на телефоне', { keywords: 'корзина' }],
   HomeModalAddrIcon: ['location', 'Дом в форме адреса'],
-  PencilModalAddrIcon: ['location', 'Изменить адрес', { keywords: 'карандаш редактировать' }],
+  PencilModalAddrIcon: [
+    'location',
+    'Изменить адрес',
+    { keywords: 'карандаш редактировать' },
+  ],
   CloseIconMin: ['location', 'Удалить адрес', { keywords: 'крестик закрыть' }],
 
-  ProfileIconNew: ['account', 'Личный кабинет', { keywords: 'пользователь аватар' }],
-  ProfileIconMobile: ['account', 'Профиль в меню', { keywords: 'пользователь личный кабинет' }],
+  ProfileIconNew: [
+    'account',
+    'Личный кабинет',
+    { keywords: 'пользователь аватар' },
+  ],
+  ProfileIconMobile: [
+    'account',
+    'Профиль в меню',
+    { keywords: 'пользователь личный кабинет' },
+  ],
   AccountMobileAddress: ['account', 'Адреса доставки'],
   AccountMobilePerson: ['account', 'Личные данные'],
   AccountMobileHistory: ['account', 'История заказов'],
@@ -130,13 +238,33 @@ const siteIcons: Record<SiteIcon, SiteDescription> = {
   EyeShow_modalOrder: ['account', 'Показать пароль', { keywords: 'глаз код' }],
   EyeHide_modalOrder: ['account', 'Скрыть пароль', { keywords: 'глаз код' }],
   ClearAuthMobile: ['account', 'Очистить код', { keywords: 'крестик смс' }],
-  CheckAuthMobile: ['account', 'Подтверждение входа', { keywords: 'галочка успех' }],
-  VectorRightAuthMobile: ['account', 'Продолжить вход', { dark: true, keywords: 'стрелка вправо' }],
-  ProfileIcon: ['account', 'Профиль', { unused: true, keywords: 'аватар пользователь' }],
+  CheckAuthMobile: [
+    'account',
+    'Подтверждение входа',
+    { keywords: 'галочка успех' },
+  ],
+  VectorRightAuthMobile: [
+    'account',
+    'Продолжить вход',
+    { dark: true, keywords: 'стрелка вправо' },
+  ],
+  ProfileIcon: [
+    'account',
+    'Профиль',
+    { unused: true, keywords: 'аватар пользователь' },
+  ],
   EyeShow: ['account', 'Открытый глаз', { unused: true, keywords: 'пароль' }],
   EyeHide: ['account', 'Закрытый глаз', { unused: true, keywords: 'пароль' }],
-  CheckAccountColor: ['account', 'Цвет профиля', { unused: true, keywords: 'галочка' }],
-  DoneAuthMobile: ['account', 'Вход выполнен', { unused: true, dark: true, keywords: 'галочка' }],
+  CheckAccountColor: [
+    'account',
+    'Цвет профиля',
+    { unused: true, keywords: 'галочка' },
+  ],
+  DoneAuthMobile: [
+    'account',
+    'Вход выполнен',
+    { unused: true, dark: true, keywords: 'галочка' },
+  ],
 
   SharpIcon: ['orders', 'Номер заказа', { keywords: 'решетка' }],
   CalendarIcon: ['orders', 'Дата заказа', { keywords: 'календарь' }],
@@ -144,25 +272,61 @@ const siteIcons: Record<SiteIcon, SiteDescription> = {
   TimeConfirm: ['orders', 'Время ожидания', { keywords: 'часы' }],
   Cloud: ['orders', 'Плохая погода', { dark: true, keywords: 'облако дождь' }],
   ReloadIcon: ['orders', 'В обработке', { keywords: 'обновить стрелка' }],
-  CartModalOrderIcon: ['orders', 'Заказ принят', { dark: true, keywords: 'корзина' }],
-  CookModalOrderIcon: ['orders', 'Готовим', { dark: true, keywords: 'повар кухня' }],
-  DeliveryModalOrderIcon: ['orders', 'Курьер в пути', { dark: true, fill: '#fff', keywords: 'машина доставка' }],
+  CartModalOrderIcon: [
+    'orders',
+    'Заказ принят',
+    { dark: true, keywords: 'корзина' },
+  ],
+  CookModalOrderIcon: [
+    'orders',
+    'Готовим',
+    { dark: true, keywords: 'повар кухня' },
+  ],
+  DeliveryModalOrderIcon: [
+    'orders',
+    'Курьер в пути',
+    { dark: true, fill: '#fff', keywords: 'машина доставка' },
+  ],
   HomeModalOrderIcon: ['orders', 'Доставлено', { dark: true, keywords: 'дом' }],
   PicupModalOrderIcon: ['orders', 'Самовывоз', { dark: true }],
-  StoreOrderMobileModal: ['orders', 'Кафе выдачи', { keywords: 'самовывоз магазин' }],
+  StoreOrderMobileModal: [
+    'orders',
+    'Кафе выдачи',
+    { keywords: 'самовывоз магазин' },
+  ],
   AddrDotsModalOrderIcon: ['orders', 'Точки между адресами', { wide: true }],
   CheckIcon: ['orders', 'Заказ выполнен', { keywords: 'галочка' }],
   CheckOrderMobile: ['orders', 'Выполнен на телефоне', { keywords: 'галочка' }],
   CloseIcon_old: ['orders', 'Заказ отменён', { keywords: 'крестик' }],
-  DeleteOrderMobile: ['orders', 'Отменён на телефоне', { fill: '#cc0033', keywords: 'крестик' }],
+  DeleteOrderMobile: [
+    'orders',
+    'Отменён на телефоне',
+    { fill: '#cc0033', keywords: 'крестик' },
+  ],
   VectorOrderMobile: ['orders', 'Стрелка заказа', { unused: true }],
   CalendarOrderMobile: ['orders', 'Календарь', { unused: true, fill: '#000' }],
   CookOrderMobile: ['orders', 'Приготовление', { unused: true }],
-  EllipseOrderMobile: ['orders', 'Индикатор', { unused: true, keywords: 'точка' }],
+  EllipseOrderMobile: [
+    'orders',
+    'Индикатор',
+    { unused: true, keywords: 'точка' },
+  ],
   ErrorOrderMobile: ['orders', 'Ошибка', { unused: true }],
-  CheckOrderMobileModal: ['orders', 'Подтверждение', { unused: true, fill: '#64BD1F', keywords: 'галочка' }],
-  DeleteOrderMobileModal: ['orders', 'Отмена', { unused: true, keywords: 'крестик' }],
-  VisibilityOffOrderMobileModal: ['orders', 'Скрыть код', { unused: true, keywords: 'глаз' }],
+  CheckOrderMobileModal: [
+    'orders',
+    'Подтверждение',
+    { unused: true, fill: '#64BD1F', keywords: 'галочка' },
+  ],
+  DeleteOrderMobileModal: [
+    'orders',
+    'Отмена',
+    { unused: true, keywords: 'крестик' },
+  ],
+  VisibilityOffOrderMobileModal: [
+    'orders',
+    'Скрыть код',
+    { unused: true, keywords: 'глаз' },
+  ],
 
   SvgLogo: ['brand', 'Логотип Жако', { wide: true }],
   NewVKIcon: ['brand', 'ВКонтакте', { keywords: 'вк vk' }],
@@ -171,24 +335,46 @@ const siteIcons: Record<SiteIcon, SiteDescription> = {
   RutubeIcon: ['brand', 'Рутуб'],
   SvgLogoMobile: ['brand', 'Логотип на телефоне', { unused: true, wide: true }],
   VKIcon: ['brand', 'ВКонтакте', { unused: true, keywords: 'вк' }],
-  VKIconButton: ['brand', 'Вход через ВКонтакте', { unused: true, keywords: 'вк' }],
-  GoogleIcon: ['brand', 'Вход через Google', { unused: true, keywords: 'гугл' }],
+  VKIconButton: [
+    'brand',
+    'Вход через ВКонтакте',
+    { unused: true, keywords: 'вк' },
+  ],
+  GoogleIcon: [
+    'brand',
+    'Вход через Google',
+    { unused: true, keywords: 'гугл' },
+  ],
   YaIcon: ['brand', 'Вход через Яндекс', { unused: true, keywords: 'yandex' }],
 };
 
-const jacoIcons: IconEntry[] = (Object.keys(siteIcons) as SiteIcon[]).map(name => {
-  const [category, title, { fill, ...options } = {}] = siteIcons[name];
-  const Icon = site[name];
-  return {
-    ...options, category, name, title, source: 'Жако',
-    preview: fill ? <Icon fill={fill} /> : <Icon />,
-    copy: "import { " + name + " } from '@/ui/Icons';",
-  };
-});
+const jacoIcons: IconEntry[] = (Object.keys(siteIcons) as SiteIcon[]).map(
+  (name) => {
+    const [category, title, { fill, ...options } = {}] = siteIcons[name];
+    const Icon = site[name];
+    return {
+      ...options,
+      category,
+      name,
+      title,
+      source: 'Жако',
+      preview: fill ? <Icon fill={fill} /> : <Icon />,
+      copy: 'import { ' + name + " } from '@/site/shared/ui/Icons';",
+    };
+  }
+);
 
 const muiIcons: Record<string, [typeof Close, Category, string]> = {
-  KeyboardArrowDown: [KeyboardArrowDown, 'navigation', 'Стрелка вниз в списке городов'],
-  KeyboardArrowUp: [KeyboardArrowUp, 'navigation', 'Стрелка вверх в списке городов'],
+  KeyboardArrowDown: [
+    KeyboardArrowDown,
+    'navigation',
+    'Стрелка вниз в списке городов',
+  ],
+  KeyboardArrowUp: [
+    KeyboardArrowUp,
+    'navigation',
+    'Стрелка вверх в списке городов',
+  ],
   ArrowBackIosNew: [ArrowBackIosNew, 'cart', 'Назад к выбору даты'],
   ExpandMore: [ExpandMore, 'cart', 'Развернуть подробности'],
   Money: [Money, 'cart', 'Наличные'],
@@ -199,8 +385,16 @@ const muiIcons: Record<string, [typeof Close, Category, string]> = {
   ChevronLeftRounded: [ChevronLeftRounded, 'feedback', 'Назад к оценке'],
   ArticleRounded: [ArticleRounded, 'feedback', 'Нет бумаги'],
   SoapRounded: [SoapRounded, 'feedback', 'Нет мыла'],
-  CleaningServicesRounded: [CleaningServicesRounded, 'feedback', 'Нужна уборка'],
-  DeleteOutlineRounded: [DeleteOutlineRounded, 'feedback', 'Полная корзина для мусора'],
+  CleaningServicesRounded: [
+    CleaningServicesRounded,
+    'feedback',
+    'Нужна уборка',
+  ],
+  DeleteOutlineRounded: [
+    DeleteOutlineRounded,
+    'feedback',
+    'Полная корзина для мусора',
+  ],
   PlumbingRounded: [PlumbingRounded, 'feedback', 'Поломка сантехники'],
   WaterDamageRounded: [WaterDamageRounded, 'feedback', 'Засор'],
   AirRounded: [AirRounded, 'feedback', 'Запах'],
@@ -212,31 +406,73 @@ const muiIcons: Record<string, [typeof Close, Category, string]> = {
   CloseRounded: [CloseRounded, 'winter', 'Закрыть настройки снега'],
 };
 
-const materialIcons: IconEntry[] = Object.entries(muiIcons).map(([name, [Icon, category, title]]) => ({
-  category, name, title, source: 'MUI', preview: <Icon />,
-  copy: "import " + name + "Icon from '@mui/icons-material/" + name + "';",
-}));
+const materialIcons: IconEntry[] = Object.entries(muiIcons).map(
+  ([name, [Icon, category, title]]) => ({
+    category,
+    name,
+    title,
+    source: 'MUI',
+    preview: <Icon />,
+    copy: 'import ' + name + "Icon from '@mui/icons-material/" + name + "';",
+  })
+);
 
-function image(category: Category, title: string, path: string, wide = false): IconEntry {
+function image(
+  category: Category,
+  title: string,
+  path: string,
+  wide = false
+): IconEntry {
   return {
-    category, title, wide, source: 'Файлы', name: path.substring(path.lastIndexOf('/') + 1),
-    copy: path, preview: <img alt="" src={path} />,
+    category,
+    title,
+    wide,
+    source: 'Файлы',
+    name: path.substring(path.lastIndexOf('/') + 1),
+    copy: path,
+    preview: <img alt="" src={path} />,
   };
 }
 
 // Составные знаки собираются из тех же файлов и слоёв, что в CafeFeedbackFlow и рекомендациях.
-const markParts = ['markAccent', 'markMain', 'markDot', 'markSparkleLarge', 'markSparkleSmall'];
-const markFiles = markParts.map(part => '/cafe-feedback/' + part.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + '.svg');
+const markParts = [
+  'markAccent',
+  'markMain',
+  'markDot',
+  'markSparkleLarge',
+  'markSparkleSmall',
+];
+const markFiles = markParts.map(
+  (part) =>
+    '/cafe-feedback/' +
+    part.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) +
+    '.svg'
+);
 const smileys = [1, 2, 3, 4, 5].map((rating): IconEntry => {
   const name = 'smiley-' + rating;
-  const paths = ['base', 'detail'].map(layer => '/cafe-feedback/' + name + '-' + layer + '.svg');
+  const paths = ['base', 'detail'].map(
+    (layer) => '/cafe-feedback/' + name + '-' + layer + '.svg'
+  );
   return {
-    name, title: 'Оценка ' + rating + ' из 5', category: 'feedback', keywords: 'смайлик эмоция',
-    source: 'Файлы', copy: paths.join('\n'),
-    preview: <span className={feedback.smiley}>{paths.map(path => <img alt="" key={path} src={path} />)}</span>,
+    name,
+    title: 'Оценка ' + rating + ' из 5',
+    category: 'feedback',
+    keywords: 'смайлик эмоция',
+    source: 'Файлы',
+    copy: paths.join('\n'),
+    preview: (
+      <span className={feedback.smiley}>
+        {paths.map((path) => (
+          <img alt="" key={path} src={path} />
+        ))}
+      </span>
+    ),
   };
 });
-const addFiles = ['/recommendations/add-horizontal.svg', '/recommendations/add-vertical.svg'];
+const addFiles = [
+  '/recommendations/add-horizontal.svg',
+  '/recommendations/add-vertical.svg',
+];
 const files: IconEntry[] = [
   image('brand', 'Логотип выбора города', '/Jaco-Logo-PC.png', true),
   image('brand', 'Запасной логотип', '/jaco-logo-mobile.png'),
@@ -250,26 +486,60 @@ const files: IconEntry[] = [
   image('brand', 'Логотип в отзывах', '/cafe-feedback/jaco-wordmark.svg', true),
   image('winter', 'Зимний логотип Жако', '/images/jaco-winter-logo.svg', true),
   image('cart', 'Добавлено на компьютере', '/recommendations/check-added.svg'),
-  image('cart', 'Добавлено на телефоне', '/recommendations/check-added-mobile.svg'),
+  image(
+    'cart',
+    'Добавлено на телефоне',
+    '/recommendations/check-added-mobile.svg'
+  ),
   image('cart', 'Минус в рекомендациях', '/recommendations/subtract.svg'),
   {
-    category: 'cart', name: 'add-horizontal + add-vertical', title: 'Плюс в рекомендациях',
-    source: 'Файлы', copy: addFiles.join('\n'),
-    preview: <span className="ds-icons-plus">{addFiles.map(path => <img alt="" key={path} src={path} />)}</span>,
+    category: 'cart',
+    name: 'add-horizontal + add-vertical',
+    title: 'Плюс в рекомендациях',
+    source: 'Файлы',
+    copy: addFiles.join('\n'),
+    preview: (
+      <span className="ds-icons-plus">
+        {addFiles.map((path) => (
+          <img alt="" key={path} src={path} />
+        ))}
+      </span>
+    ),
   },
   {
-    category: 'feedback', name: 'cleanMark', title: 'Знак чистоты',
-    source: 'Файлы', copy: markFiles.join('\n'),
-    preview: <span className={feedback.cleanMark}>{markFiles.map((path, index) =>
-      <img key={path} src={path} alt="" className={feedback[markParts[index]]} />)}</span>,
+    category: 'feedback',
+    name: 'cleanMark',
+    title: 'Знак чистоты',
+    source: 'Файлы',
+    copy: markFiles.join('\n'),
+    preview: (
+      <span className={feedback.cleanMark}>
+        {markFiles.map((path, index) => (
+          <img
+            key={path}
+            src={path}
+            alt=""
+            className={feedback[markParts[index]]}
+          />
+        ))}
+      </span>
+    ),
   },
   ...smileys,
 ];
 
-const quantityIcons: IconEntry[] = (['plus', 'minus'] as const).map(sign => ({
-  category: 'cart', title: sign === 'plus' ? 'Плюс количества' : 'Минус количества',
-  name: 'QuantitySign (' + sign + ')', source: 'Storybook', preview: <QuantitySign sign={sign} />,
+const quantityIcons: IconEntry[] = (['plus', 'minus'] as const).map((sign) => ({
+  category: 'cart',
+  title: sign === 'plus' ? 'Плюс количества' : 'Минус количества',
+  name: 'QuantitySign (' + sign + ')',
+  source: 'Storybook',
+  preview: <QuantitySign sign={sign} />,
   copy: "import { QuantitySign } from '@stories/shared/ui/quantity-control/QuantitySign';",
 }));
 
-export const icons: IconEntry[] = [...jacoIcons, ...materialIcons, ...files, ...quantityIcons];
+export const icons: IconEntry[] = [
+  ...jacoIcons,
+  ...materialIcons,
+  ...files,
+  ...quantityIcons,
+];

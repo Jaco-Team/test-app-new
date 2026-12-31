@@ -5,12 +5,30 @@
 
   :global(.PAGEabout) {
     min-width: 0;
-    img { width: 100%; height: auto; }
-    section { scroll-margin-top: max(65px, var(--home-header-height, 0px)); }
-    :global(.arrow) { width: fit-content; }
-    :global(.about-page__caption) { text-align: center; }
-    :global(.swiper) :global(.about-page__caption) { font-weight: 300; }
+    img {
+      width: 100%;
+      height: auto;
+    }
+    p a,
+    li a {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+    section {
+      scroll-margin-top: max(65px, var(--home-header-height, 0px));
+    }
+    :global(.arrow) {
+      width: fit-content;
+    }
+    :global(.about-page__caption) {
+      text-align: center;
+    }
+    :global(.swiper) :global(.about-page__caption) {
+      font-weight: 300;
+    }
   }
 
-  :focus-visible { @include focus-ring($ColorMain); }
+  :focus-visible {
+    @include focus-ring($ColorMain);
+  }
 }

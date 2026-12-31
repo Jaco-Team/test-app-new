@@ -1,7 +1,16 @@
 import { useId, useState, type ReactNode } from 'react';
-import { Dialog, DialogContent, Grid, IconButton, SwipeableDrawer, Typography, useMediaQuery, KeyboardArrowUpIcon } from '@/ui/PageMaterial';
-import { Close as CloseIcon } from '@/ui/Icons';
-import { sanitizeHtml } from '@/utils/sanitizeHtml';
+import {
+  Dialog,
+  DialogContent,
+  Grid,
+  IconButton,
+  SwipeableDrawer,
+  Typography,
+  useMediaQuery,
+  KeyboardArrowUpIcon,
+} from '@/site/shared/ui/PageMaterial';
+import { Close as CloseIcon } from '@/site/shared/ui/Icons';
+import { sanitizeHtml } from '@/site/shared/lib/sanitizeHtml';
 import { productPrice } from '@stories/entities/product/model/productInfo';
 import { ProductAction } from '@stories/entities/product/ui/product-card/ProductAction';
 import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
@@ -21,10 +30,19 @@ interface PromoPanelProps {
 }
 
 export function PromoPanel({
-  banner, onClose, quantity, changeQuantity, onOpenProduct, onApplyPromo, paused, renderProductImage,
+  banner,
+  onClose,
+  quantity,
+  changeQuantity,
+  onOpenProduct,
+  onApplyPromo,
+  paused,
+  renderProductImage,
 }: PromoPanelProps) {
   const titleId = useId();
-  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, { noSsr: true });
+  const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, {
+    noSsr: true,
+  });
   const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
   const { title, items = [], text, promoCode, typePromo } = banner;
@@ -45,10 +63,17 @@ export function PromoPanel({
 
   const description = (
     <Grid className={mobile ? 'FirstItemMobile' : 'SecondItem'}>
-      <Typography id={titleId} className="ItemTitle SecondItemTitle" variant="h5" component={mobile ? 'span' : 'h2'}>
+      <Typography
+        id={titleId}
+        className="ItemTitle SecondItemTitle"
+        variant="h5"
+        component={mobile ? 'span' : 'h2'}
+      >
         {title}
       </Typography>
-      {text && <Grid dangerouslySetInnerHTML={{ __html: sanitizeHtml(text) }} />}
+      {text && (
+        <Grid dangerouslySetInnerHTML={{ __html: sanitizeHtml(text) }} />
+      )}
     </Grid>
   );
 
@@ -57,60 +82,101 @@ export function PromoPanel({
     <Grid className={mobile ? 'SecondItemMobile' : 'FirstItem'}>
       {items.length > 0 && (
         <div className="Title">
-          <Typography className="ItemTitle" variant="h5" component="h2">Состав</Typography>
+          <Typography className="ItemTitle" variant="h5" component="h2">
+            Состав
+          </Typography>
         </div>
       )}
       <div className="List">
         {items.map((item, index) => (
           <div key={item.id} className="banner-product">
-            <div className="itemNumber"><span className="ItemOther">{index + 1}.</span></div>
+            <div className="itemNumber">
+              <span className="ItemOther">{index + 1}.</span>
+            </div>
             <div className="itemImg">
-              <button type="button" aria-label={`Открыть ${item.name}`} onClick={() => onOpenProduct(item)}>
-                {renderProductImage ? renderProductImage(item) : (
-                  <img src={item.img_app} alt="" width={366} height={366} loading="lazy" />
+              <button
+                type="button"
+                aria-label={`Открыть ${item.name}`}
+                onClick={() => onOpenProduct(item)}
+              >
+                {renderProductImage ? (
+                  renderProductImage(item)
+                ) : (
+                  <img
+                    src={item.img_app}
+                    alt=""
+                    width={366}
+                    height={366}
+                    loading="lazy"
+                  />
                 )}
               </button>
             </div>
             <div className="itemDesc">
-              <Typography className="ItemName" variant="h5" component="span">{item.name}</Typography>
+              <Typography className="ItemName" variant="h5" component="span">
+                {item.name}
+              </Typography>
               <Typography className="ItemDesk" variant="h5" component="span">
                 {item.marc_desc || item.tmp_desc}
               </Typography>
-              {Number(item.price) > 0 && (typePromo === 2 ? (
-                <div className={actionClass}><span>{productPrice(item.price)}</span></div>
-              ) : (
-                <ProductAction
-                  className={actionClass}
-                  mobile={mobile}
-                  item={item}
-                  count={quantity(item)}
-                  changeQuantity={(value) => changeQuantity(item, value)}
-                />
-              ))}
+              {Number(item.price) > 0 &&
+                (typePromo === 2 ? (
+                  <div className={actionClass}>
+                    <span>{productPrice(item.price)}</span>
+                  </div>
+                ) : (
+                  <ProductAction
+                    className={actionClass}
+                    mobile={mobile}
+                    item={item}
+                    count={quantity(item)}
+                    changeQuantity={(value) => changeQuantity(item, value)}
+                  />
+                ))}
             </div>
           </div>
         ))}
       </div>
       {promoCode && (
         <div className="containerBTN">
-          <button type="button" disabled={pending} onClick={apply}>Воспользоваться акцией</button>
-          {error && <p role="alert">Не удалось применить промокод «{promoCode}».</p>}
+          <button type="button" disabled={pending} onClick={apply}>
+            Воспользоваться акцией
+          </button>
+          {error && (
+            <p role="alert">Не удалось применить промокод «{promoCode}».</p>
+          )}
         </div>
       )}
     </Grid>
   );
 
   const content = (
-    <div className={mobile ? 'BannerMobile BannerFontMobile' : 'BannerPC BannerFontPC'}>
+    <div
+      className={
+        mobile ? 'BannerMobile BannerFontMobile' : 'BannerPC BannerFontPC'
+      }
+    >
       {!mobile && (
-        <IconButton aria-label="Закрыть" className="iconBTN" onClick={onClose}><CloseIcon /></IconButton>
+        <IconButton aria-label="Закрыть" className="iconBTN" onClick={onClose}>
+          <CloseIcon />
+        </IconButton>
       )}
       <Grid container sx={{ justifyContent: 'center' }}>
         <Grid className={mobile ? 'ImgItemMobile' : 'ImgItem'}>
           <BannerMedia banner={banner} mobile={mobile} active={!paused} modal />
-          <button type="button" className="banner-collapse" onClick={onClose} aria-label="Закрыть условия акции">
-            <Typography className={mobile ? 'ItemTime BannerConditions' : 'ItemOther'} variant="h5" component="span">
-              Условия акции<KeyboardArrowUpIcon />
+          <button
+            type="button"
+            className="banner-collapse"
+            onClick={onClose}
+            aria-label="Закрыть условия акции"
+          >
+            <Typography
+              className={mobile ? 'ItemTime BannerConditions' : 'ItemOther'}
+              variant="h5"
+              component="span"
+            >
+              Условия акции
+              <KeyboardArrowUpIcon />
             </Typography>
           </button>
         </Grid>
@@ -124,15 +190,38 @@ export function PromoPanel({
 
   return mobile ? (
     <SwipeableDrawer
-      anchor="bottom" open disableSwipeToOpen onClose={onClose} onOpen={() => {}}
-      id="modalBannerMobile" className="home-promo-modal"
-      slotProps={{ paper: { role: 'dialog', 'aria-modal': true, 'aria-labelledby': titleId } }}
+      anchor="bottom"
+      open
+      disableSwipeToOpen
+      onClose={onClose}
+      onOpen={() => {}}
+      id="modalBannerMobile"
+      className="home-promo-modal"
+      slotProps={{
+        paper: {
+          role: 'dialog',
+          'aria-modal': true,
+          'aria-labelledby': titleId,
+        },
+      }}
     >
       {content}
     </SwipeableDrawer>
   ) : (
-    <Dialog open scroll="body" className="home-promo-modal modalBannerPC" onClose={onClose} aria-labelledby={titleId}
-      slotProps={{ transition: { onEntered: (node) => { node.scrollTop = 0; } } }}>
+    <Dialog
+      open
+      scroll="body"
+      className="home-promo-modal modalBannerPC"
+      onClose={onClose}
+      aria-labelledby={titleId}
+      slotProps={{
+        transition: {
+          onEntered: (node) => {
+            node.scrollTop = 0;
+          },
+        },
+      }}
+    >
       <DialogContent>{content}</DialogContent>
     </Dialog>
   );

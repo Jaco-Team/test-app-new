@@ -7,10 +7,10 @@
 при этом укладываются в 3 секунды (99 %).
 
 - **Ожидание скрипта — 5 секунд** вместо 12 (`CARD_SCRIPT_TIMEOUT_MS` в
-  `utils/checkoutWidgetLoader.js`); то же на странице оплаты по ссылке. Ожидание появления
+  `site/shared/lib/checkoutWidgetLoader.ts`); то же на странице оплаты по ссылке. Ожидание появления
   самой формы после загрузки скрипта (12 секунд) не менялось.
 - **Скрипт загружается при открытии оформления** (`preloadYooMoneyCheckoutWidget` в
-  `modules/cartForm/formOrder.js`), а не после нажатия «Оплатить». Сбой ранней загрузки
+  `site/widgets/cart/ui/formOrder.tsx`), а не после нажатия «Оплатить». Сбой ранней загрузки
   клиенту не показывается: при оплате загрузка повторится.
 - **Страница ЮKassa предлагается после первого сбоя скрипта** — рядом с «Повторить загрузку
   формы оплаты». Раньше — после второго.
@@ -24,13 +24,13 @@
 - `payment_redirect_started` — клиент нажал «Оплатить СБП» или перешёл к оплате картой на
   странице ЮKassa. Отправляется через `sendBeacon`, чтобы запрос пережил уход со страницы.
 - `payment_return_opened` — клиент вернулся на сайт по ссылке возврата
-  (`modules/cart/sbpReturnHandler.js`), один раз на открытие ссылки.
-- `device_type` (`mobile` / `tablet` / `desktop`, `utils/deviceType.js`) — во всех событиях
+  (`site/widgets/cart/ui/sbpReturnHandler.tsx`), один раз на открытие ссылки.
+- `device_type` (`mobile` / `tablet` / `desktop`, `site/shared/lib/deviceType.ts`) — во всех событиях
   оплаты. Нужен в первую очередь для СБП: с телефона это переход в приложение банка, с
   компьютера — QR-код.
 
-Тесты: `tests/sbp/checkoutWidgetLoader.test.js`, `deviceType.test.js`, `paymentTelemetry.test.js`,
-`sbpStore.test.js`, `cardPaymentPreflight.browser.jsx`, `sbpReturnHandler.browser.jsx`.
+Тесты: `tests/sbp/checkoutWidgetLoader.test.ts`, `deviceType.test.ts`, `paymentTelemetry.test.ts`,
+`sbpStore.test.ts`, `cardPaymentPreflight.browser.tsx`, `sbpReturnHandler.browser.tsx`.
 
 ## Страница ЮKassa, когда встроенная форма не открылась — 11 ноября 2026
 
@@ -44,7 +44,7 @@
 
 Страница оплаты по ссылке (`only_pay_page`) не меняется.
 
-Код: `payCardOnHostedPage` и `cardHostedFallback` в `components/store.js`, блок `cardPaymentFallback` в `modules/cart/confirmForm.js`. Тесты: `tests/sbp/sbpStore.test.js` (раздел «страница ЮKassa, когда встроенная форма не открылась») и `tests/sbp/confirmFormHostedFallback.browser.jsx`.
+Код: `payCardOnHostedPage` и `cardHostedFallback` в `site/entities/session/model/cartPayments.ts`, блок `cardPaymentFallback` в `site/widgets/cart/ui/confirmForm.tsx`. Тесты: `tests/sbp/sbpStore.test.ts` (раздел «страница ЮKassa, когда встроенная форма не открылась») и `tests/sbp/confirmFormHostedFallback.browser.tsx`.
 
 ## Новое оформление при старом неоплаченном заказе — 6 ноября 2026
 
@@ -104,6 +104,6 @@
 
 При `pending` и ошибке номера остаются в URL для повторной проверки после перезагрузки. После `confirmed`/`canceled` удаляются только `sbp_return`, `point_id` и `order_id`; остальные параметры и якорь сохраняются. Старые ссылки без номеров продолжают работать с подходящим сохранённым контекстом. Если такого контекста нет, обновляются история и счётчики, показывается нейтральное сообщение о возврате с оплаты. Последний заказ из истории автоматически не выбирается; новый заказ или платёж не создаётся.
 
-Проверки: `SBP_BROWSER_CHANNEL=chrome npx vitest run --config tests/sbp/vitest.browser.config.mjs`, `npm run test:core`, `npm run build`. Браузерные регрессии используют реальный store и обработчик с локальными ответами API; оба города проверены на 375, 768 и 1440 px. Проверены отсутствие контекста, повторная ссылка, вход после возврата, старые ссылки, конфликт двух заказов, ошибки сервера и смена аккаунта/города во время запроса. Реальные платежи и физические устройства этими проверками не затрагиваются.
+Проверки: `SBP_BROWSER_CHANNEL=chrome npx vitest run --config tests/sbp/vitest.browser.config.mts`, `npm run test:core`, `npm run build`. Браузерные регрессии используют реальный store и обработчик с локальными ответами API; оба города проверены на 375, 768 и 1440 px. Проверены отсутствие контекста, повторная ссылка, вход после возврата, старые ссылки, конфликт двух заказов, ошибки сервера и смена аккаунта/города во время запроса. Реальные платежи и физические устройства этими проверками не затрагиваются.
 
 Изменения подготовлены только локально. Порядок выпуска: сначала бэкенд, который добавляет точные номера в `return_url`, затем фронт. Новый фронт совместим со старыми общими ссылками возврата; новых переменных окружения и изменений схемы БД нет.

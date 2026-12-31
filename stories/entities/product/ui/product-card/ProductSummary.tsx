@@ -1,4 +1,4 @@
-import Typography from '@mui/material/Typography';
+import { Typography } from '@/site/shared/ui/PageMaterial';
 import { productDetails } from '../../model/productInfo';
 import type { ProductItem } from './model/types';
 
@@ -8,18 +8,33 @@ interface ProductSummaryProps {
   descriptionId?: string;
 }
 
-export function ProductSummary({ item, mobile, descriptionId }: ProductSummaryProps) {
+export function ProductSummary({
+  item,
+  mobile,
+  descriptionId,
+}: ProductSummaryProps) {
   const { rolls, pieces, weight } = productDetails(item);
-  const sideOffset = !rolls && pieces && weight && !mobile ? ' withSideOffset' : '';
+  const sideOffset =
+    !rolls && pieces && weight && !mobile ? ' withSideOffset' : '';
 
   return (
     <>
-      <Typography className="CardNameItem" component="span" variant={mobile ? 'body1' : 'h5'}>
+      <Typography
+        className="CardNameItem"
+        component="span"
+        variant={mobile ? 'body1' : 'h5'}
+      >
         {item.name}
       </Typography>
       <div
         className="dop_text"
-        style={mobile ? undefined : { justifyContent: item.cat_id === '4' ? 'space-evenly' : 'center' }}
+        style={
+          mobile
+            ? undefined
+            : {
+                justifyContent: item.cat_id === '4' ? 'space-evenly' : 'center',
+              }
+        }
       >
         {rolls && <span className="first_text">{rolls}</span>}
         {rolls && (pieces || weight) && !mobile && <span className="divider" />}
@@ -27,7 +42,9 @@ export function ProductSummary({ item, mobile, descriptionId }: ProductSummaryPr
         {pieces && weight && !mobile && <span className="divider" />}
         {weight && <span className={`third_text${sideOffset}`}>{weight}</span>}
       </div>
-      <div id={descriptionId} className="desc_text">{item.marc_desc || item.tmp_desc}</div>
+      <div id={descriptionId} className="desc_text">
+        {item.marc_desc || item.tmp_desc}
+      </div>
     </>
   );
 }

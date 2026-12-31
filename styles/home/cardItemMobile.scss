@@ -68,12 +68,17 @@
           min-width: 0;
         }
 
+        & .containerBTNMobile > button.MuiButton-contained {
+          width: $MyScale530_mobile;
+          letter-spacing: normal;
+        }
+
         & .dop_text {
           padding: 0;
           width: 100%;
           display: flex;
           align-items: center;
-          flex-wrap: nowrap;
+          flex-wrap: wrap;
           gap: $MyScale20_mobile;
           margin-bottom: $MyScale15_mobile;
           min-height: 14px;
@@ -389,6 +394,11 @@
                 justify-content: flex-start;
                 text-decoration: underline;
                 color: #dd1a32 !important;
+              }
+              & .second_text.dopSecondDefault {
+                min-width: max-content;
+                white-space: nowrap;
+                padding-inline: $MyScale20_mobile;
               }
               & .second_text {
                 @include font30_400();

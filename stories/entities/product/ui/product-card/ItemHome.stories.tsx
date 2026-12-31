@@ -1,6 +1,11 @@
+import { productPrice } from '@stories/entities/product/model/productInfo';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect } from 'storybook/test';
-import { sampleGroups, sampleProduct, sampleProductForCdn } from '../../model/fixtures';
+import {
+  sampleGroups,
+  sampleProduct,
+  sampleProductForCdn,
+} from '../../model/fixtures';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { ItemHome } from './ItemHome';
 
@@ -26,11 +31,19 @@ export const Purchase: Story = {
   name: 'Добавление, удаление и возврат фокуса',
   args: { count: '0' },
   play: async ({ canvas, args, userEvent }) => {
-    const add = { name: `Добавить ${args.name} в корзину` };
+    const add = {
+      name: `Добавить ${args.name} в корзину за ${productPrice(args.price)}`,
+    };
     await userEvent.click(canvas.getByRole('button', add));
-    await expect(canvas.getByRole('status', { name: `В корзине ${args.name}` })).toHaveTextContent('1');
-    await expect(canvas.getByRole('button', { name: `Увеличить количество ${args.name}` })).toHaveFocus();
-    await userEvent.click(canvas.getByRole('button', { name: `Уменьшить количество ${args.name}` }));
+    await expect(
+      canvas.getByRole('status', { name: `В корзине ${args.name}` })
+    ).toHaveTextContent('1');
+    await expect(
+      canvas.getByRole('button', { name: `Увеличить количество ${args.name}` })
+    ).toHaveFocus();
+    await userEvent.click(
+      canvas.getByRole('button', { name: `Уменьшить количество ${args.name}` })
+    );
     await expect(canvas.queryByRole('status')).toBeNull();
     await expect(canvas.getByRole('button', add)).toHaveFocus();
   },
@@ -39,14 +52,23 @@ export const Limit: Story = {
   name: 'Предел количества — 99',
   args: { count: '98' },
   play: async ({ canvas, args, userEvent }) => {
-    const plus = canvas.getByRole('button', { name: `Увеличить количество ${args.name}` });
+    const plus = canvas.getByRole('button', {
+      name: `Увеличить количество ${args.name}`,
+    });
     await userEvent.click(plus);
-    await expect(canvas.getByRole('status', { name: `В корзине ${args.name}` })).toHaveTextContent('99');
+    await expect(
+      canvas.getByRole('status', { name: `В корзине ${args.name}` })
+    ).toHaveTextContent('99');
     await expect(plus).toBeDisabled();
-    await expect(canvas.getByRole('button', { name: `Уменьшить количество ${args.name}` })).toBeEnabled();
+    await expect(
+      canvas.getByRole('button', { name: `Уменьшить количество ${args.name}` })
+    ).toBeEnabled();
   },
 };
-export const PlaceholderImg: Story = { name: 'Без фото', args: { img_app: '' } };
+export const PlaceholderImg: Story = {
+  name: 'Без фото',
+  args: { img_app: '' },
+};
 export const PlaceholderImgActive: Story = {
   name: 'В корзине без фото',
   args: { img_app: '', count: '1' },

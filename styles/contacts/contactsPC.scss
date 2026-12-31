@@ -89,7 +89,8 @@
       }
 
       & ul {
-        & > div {
+        & > li > button {
+          width: 100%;
           margin-top: $MyScale40;
           padding: 0;
           & svg {
@@ -100,16 +101,17 @@
               fill: rgba(221, 30, 51, 1);
             }
           }
-          & > div {
+          & > span {
+            @include font40_400();
             margin-left: $MyScale40;
-            height: $MyScale60;
-
-            & p {
-              @include font40_400();
-              &:hover {
-                color: $colorMain;
-              }
-            }
+          }
+          &[aria-pressed='true'] > span,
+          &:hover > span {
+            color: $colorMain;
+          }
+          &:focus-visible {
+            outline: 2px solid $colorMain;
+            outline-offset: 3px;
           }
           &:hover {
             background-color: #ffffff;
@@ -595,7 +597,7 @@
         }
 
         & ul {
-          & > div {
+          & > li > button {
             margin-top: tablet-vw(40);
 
             & svg {
@@ -603,9 +605,8 @@
               height: tablet-vw(66);
             }
 
-            & > div {
+            & > span {
               margin-left: tablet-vw(40);
-              height: tablet-vw(60);
             }
           }
         }

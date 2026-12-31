@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
-import { IconClose } from '@/ui/Icons';
-import { Dialog, DialogContent, IconButton, SwipeableDrawer, useMediaQuery } from '@/ui/PageMaterial';
+import { IconClose } from '@/site/shared/ui/Icons';
+import {
+  Dialog,
+  DialogContent,
+  IconButton,
+  SwipeableDrawer,
+  useMediaQuery,
+} from '@/site/shared/ui/PageMaterial';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
 import styles from './NoticeDialog.module.scss';
 
@@ -21,8 +27,16 @@ const sheetIds = {
   works: 'modalSamaraEntranceWorksMobile',
 };
 
-export function NoticeDialog({ variant, open, onClose, label, children }: NoticeDialogProps) {
-  const mobile = useMediaQuery(`(max-width:${BREAKPOINTS.compactMax}px)`, { noSsr: true });
+export function NoticeDialog({
+  variant,
+  open,
+  onClose,
+  label,
+  children,
+}: NoticeDialogProps) {
+  const mobile = useMediaQuery(`(max-width:${BREAKPOINTS.compactMax}px)`, {
+    noSsr: true,
+  });
   const works = variant === 'works';
   const vk = variant === 'vk';
   const root = `${styles.notice} ${vk ? 'home-vk' : 'home-notice'}`;
@@ -34,9 +48,14 @@ export function NoticeDialog({ variant, open, onClose, label, children }: Notice
   const logo = !works && (
     <div className={vk ? 'loginIMG loginIMG--vk' : 'loginIMG'}>
       <img
-        alt="" src={mobile ? '/Favikon.png' : '/Favicon_city.png'} width={240} height={240} decoding="async"
+        alt=""
+        src={mobile ? '/Favikon.png' : '/Favicon_city.png'}
+        width={240}
+        height={240}
+        decoding="async"
         onError={(event) => {
-          if (!event.currentTarget.src.endsWith('/jaco-logo-mobile.png')) event.currentTarget.src = '/jaco-logo-mobile.png';
+          if (!event.currentTarget.src.endsWith('/jaco-logo-mobile.png'))
+            event.currentTarget.src = '/jaco-logo-mobile.png';
         }}
       />
     </div>
@@ -45,10 +64,17 @@ export function NoticeDialog({ variant, open, onClose, label, children }: Notice
   if (mobile) {
     return (
       <SwipeableDrawer
-        anchor="bottom" open={open} onClose={onClose} onOpen={() => {}} disableSwipeToOpen
+        anchor="bottom"
+        open={open}
+        onClose={onClose}
+        onOpen={() => {}}
+        disableSwipeToOpen
         ModalProps={{ keepMounted: false }}
-        id={sheetIds[variant]} className={works ? `${root} modalSamaraEntranceWorksMobile` : root}
-        slotProps={{ paper: { role: 'dialog', 'aria-modal': true, 'aria-label': label } }}
+        id={sheetIds[variant]}
+        className={works ? `${root} modalSamaraEntranceWorksMobile` : root}
+        slotProps={{
+          paper: { role: 'dialog', 'aria-modal': true, 'aria-label': label },
+        }}
       >
         {works ? (
           <div className="modalSamaraEntranceWorksSheet">
@@ -71,12 +97,21 @@ export function NoticeDialog({ variant, open, onClose, label, children }: Notice
 
   return (
     <Dialog
-      open={open} onClose={onClose}
+      open={open}
+      onClose={onClose}
       className={`${root} modalVKPCMain${works ? ' modalSamaraEntranceWorksPC' : ''}`}
       slotProps={{ paper: { 'aria-label': label } }}
     >
       <DialogContent>
-        <div className={vk ? 'modalCityPC' : works ? 'modalCityPC_1 modalSamaraEntranceWorks' : 'modalCityPC_1'}>
+        <div
+          className={
+            vk
+              ? 'modalCityPC'
+              : works
+                ? 'modalCityPC_1 modalSamaraEntranceWorks'
+                : 'modalCityPC_1'
+          }
+        >
           {close}
           {logo}
           {children}

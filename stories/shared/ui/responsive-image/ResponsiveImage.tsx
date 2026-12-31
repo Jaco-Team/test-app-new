@@ -1,4 +1,4 @@
-import { CSSProperties, SyntheticEvent, useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 
 import './ResponsiveImage.scss';
 
@@ -38,8 +38,13 @@ export const ResponsiveImage = ({
     value: ResponsiveImageState;
   }>({ source: src, value: src ? 'loading' : 'missing' });
 
-  const state = pending ? 'loading' :
-    imageState.source === src ? imageState.value : src ? 'loading' : 'missing';
+  const state = pending
+    ? 'loading'
+    : imageState.source === src
+      ? imageState.value
+      : src
+        ? 'loading'
+        : 'missing';
   const isFallback = state === 'error' || state === 'missing';
   const displayedSource = isFallback ? fallbackSrc : src;
 
@@ -48,7 +53,7 @@ export const ResponsiveImage = ({
     onStateChange?.(value);
   };
 
-  const handleLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+  const handleLoad = () => {
     if (!isFallback) {
       updateState('loaded');
     }
@@ -74,29 +79,31 @@ export const ResponsiveImage = ({
         <span className="ResponsiveImage-skeleton" aria-hidden="true" />
       )}
 
-      {!pending && <picture>
-        {!isFallback &&
-          sources.map((source) => (
-            <source
-              key={source.type}
-              type={source.type}
-              srcSet={source.srcSet}
-              sizes={sizes}
-            />
-          ))}
-        <img
-          src={displayedSource}
-          alt={alt}
-          width={width}
-          height={height}
-          sizes={!isFallback ? sizes : undefined}
-          loading={loading}
-          fetchPriority={fetchPriority}
-          decoding="async"
-          onLoad={handleLoad}
-          onError={handleError}
-        />
-      </picture>}
+      {!pending && (
+        <picture>
+          {!isFallback &&
+            sources.map((source) => (
+              <source
+                key={source.type}
+                type={source.type}
+                srcSet={source.srcSet}
+                sizes={sizes}
+              />
+            ))}
+          <img
+            src={displayedSource}
+            alt={alt}
+            width={width}
+            height={height}
+            sizes={!isFallback ? sizes : undefined}
+            loading={loading}
+            fetchPriority={fetchPriority}
+            decoding="async"
+            onLoad={handleLoad}
+            onError={handleError}
+          />
+        </picture>
+      )}
     </span>
   );
 };

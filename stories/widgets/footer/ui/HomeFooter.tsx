@@ -1,4 +1,4 @@
-import { useMediaQuery } from '@/ui/PageMaterial';
+import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
 import { allergensUrl } from '@stories/shared/lib/storybook/siteLinks';
 import { FooterContent } from './FooterContent';
@@ -13,15 +13,21 @@ interface HomeFooterProps {
 }
 
 export function HomeFooter(props: HomeFooterProps) {
-  const mobile = useMediaQuery(`(max-width:${BREAKPOINTS.compactMax}px)`, { noSsr: true });
+  const mobile = useMediaQuery(`(max-width:${BREAKPOINTS.compactMax}px)`, {
+    noSsr: true,
+  });
   const samara = props.city === 'Самара';
   return (
     <FooterContent
       {...props}
       mobile={mobile}
-      base={samara ? 'https://jacofood.ru/samara' : 'https://jacofood.ru/togliatti'}
+      base={
+        samara ? 'https://jacofood.ru/samara' : 'https://jacofood.ru/togliatti'
+      }
       links={{
-        link_vk: samara ? 'https://vk.com/jacofood_smr' : 'https://vk.ru/club62653794',
+        link_vk: samara
+          ? 'https://vk.com/jacofood_smr'
+          : 'https://vk.ru/club62653794',
         link_tg: 'https://t.me/jaco_ru',
         link_ok: 'https://ok.ru/group/54671948841166',
         link_rt: 'https://rutube.ru/channel/67465750/',

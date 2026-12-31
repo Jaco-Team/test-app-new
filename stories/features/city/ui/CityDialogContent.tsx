@@ -1,6 +1,13 @@
 import { useState } from 'react';
-import { Button, Dialog, DialogContent, IconButton, Typography, useMediaQuery } from '@/ui/PageMaterial';
-import { IconClose } from '@/ui/Icons';
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  IconButton,
+  Typography,
+  useMediaQuery,
+} from '@/site/shared/ui/PageMaterial';
+import { IconClose } from '@/site/shared/ui/Icons';
 import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
 import { CityDropdown } from '@stories/entities/contacts/ui/CityDropdown';
 import { CitySheet } from '@stories/entities/contacts/ui/CitySheet';
@@ -15,9 +22,16 @@ export interface CityDialogProps {
 }
 
 export function CityDialogContent({
-  city, cities, onClose, onCityChange, startWithList, onOpenList,
+  city,
+  cities,
+  onClose,
+  onCityChange,
+  startWithList,
+  onOpenList,
 }: CityDialogProps) {
-  const mobile = useMediaQuery(`(max-width:${BREAKPOINTS.compactMax}px)`, { noSsr: true });
+  const mobile = useMediaQuery(`(max-width:${BREAKPOINTS.compactMax}px)`, {
+    noSsr: true,
+  });
   const [list, setList] = useState(false);
   const longName = city.length > 12;
 
@@ -29,38 +43,78 @@ export function CityDialogContent({
   const confirmation = (
     <>
       <div className={longName ? 'loginIMG loginIMG--long' : 'loginIMG'}>
-        <img alt="" src={mobile ? '/Favikon.png' : '/Favicon_city.png'} width={240} height={240} decoding="async"
+        <img
+          alt=""
+          src={mobile ? '/Favikon.png' : '/Favicon_city.png'}
+          width={240}
+          height={240}
+          decoding="async"
           onError={(event) => {
-            if (!event.currentTarget.src.endsWith('/jaco-logo-mobile.png')) event.currentTarget.src = '/jaco-logo-mobile.png';
-          }} />
+            if (!event.currentTarget.src.endsWith('/jaco-logo-mobile.png'))
+              event.currentTarget.src = '/jaco-logo-mobile.png';
+          }}
+        />
       </div>
-      <div className="loginHeader"><Typography component="span">Вы в городе</Typography></div>
+      <div className="loginHeader">
+        <Typography component="span">Вы в городе</Typography>
+      </div>
       <div className={longName ? 'loginCity loginCity--long' : 'loginCity'}>
         <Typography component="span">{city}</Typography>
       </div>
       <Button className="buttons" onClick={() => choose(city)}>
-        <Typography variant="h5" component="span">Да, верно</Typography>
+        <Typography variant="h5" component="span">
+          Да, верно
+        </Typography>
       </Button>
       {mobile ? (
-        <Button className="buttons choose" onClick={onOpenList ?? (() => setList(true))} aria-haspopup="dialog"
-          style={{ backgroundColor: '#fff' }}>
-          <Typography variant="h5" component="span">Нет, выберу город</Typography>
+        <Button
+          className="buttons choose"
+          onClick={onOpenList ?? (() => setList(true))}
+          aria-haspopup="dialog"
+          style={{ backgroundColor: '#fff' }}
+        >
+          <Typography variant="h5" component="span">
+            Нет, выберу город
+          </Typography>
         </Button>
       ) : (
-        <CityDropdown cities={cities} className="buttons choose" label="Нет, выберу город" city={city} onSelect={choose} />
+        <CityDropdown
+          cities={cities}
+          className="buttons choose"
+          label="Нет, выберу город"
+          city={city}
+          onSelect={choose}
+        />
       )}
     </>
   );
 
   if (mobile) {
-    return <CitySheet cities={cities} city={city} confirmation={startWithList || list ? undefined : confirmation} onSelect={choose} onClose={onClose} />;
+    return (
+      <CitySheet
+        cities={cities}
+        city={city}
+        confirmation={startWithList || list ? undefined : confirmation}
+        onSelect={choose}
+        onClose={onClose}
+      />
+    );
   }
 
   return (
-    <Dialog open className="home-city modalOpenCityPC" onClose={onClose} aria-label={`Вы в городе ${city}`}>
+    <Dialog
+      open
+      className="home-city modalOpenCityPC"
+      onClose={onClose}
+      aria-label={`Вы в городе ${city}`}
+    >
       <DialogContent>
         <div className="modalCityPC">
-          <IconButton className="closeButton" aria-label="Закрыть выбор города" onClick={onClose}>
+          <IconButton
+            className="closeButton"
+            aria-label="Закрыть выбор города"
+            onClick={onClose}
+          >
             <IconClose aria-hidden="true" />
           </IconButton>
           {confirmation}

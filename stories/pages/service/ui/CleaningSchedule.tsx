@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { roboto } from '@/ui/Font';
+import { roboto } from '@/site/shared/ui/Font';
 import styles from './Cleaning.module.scss';
 
 export type ViewerState = 'loading' | 'ready' | 'error';
@@ -20,7 +20,10 @@ interface PdfViewport {
 
 interface PdfPage {
   getViewport: (options: { scale: number }) => PdfViewport;
-  render: (options: { canvasContext: CanvasRenderingContext2D; viewport: PdfViewport }) => {
+  render: (options: {
+    canvasContext: CanvasRenderingContext2D;
+    viewport: PdfViewport;
+  }) => {
     promise: Promise<void>;
     cancel: () => void;
   };
@@ -34,9 +37,16 @@ interface PdfViewer {
   };
 }
 
-function DocumentViewer({ title, cafeName, state, viewerUrl }: Omit<CleaningScheduleProps, 'documentUrl'>) {
+function DocumentViewer({
+  title,
+  cafeName,
+  state,
+  viewerUrl,
+}: Omit<CleaningScheduleProps, 'documentUrl'>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [status, setStatus] = useState<ViewerState>(state === 'error' ? 'error' : 'loading');
+  const [status, setStatus] = useState<ViewerState>(
+    state === 'error' ? 'error' : 'loading'
+  );
 
   useEffect(() => {
     if (state !== 'ready' || !viewerUrl) return;
@@ -44,13 +54,21 @@ function DocumentViewer({ title, cafeName, state, viewerUrl }: Omit<CleaningSche
     let loadingTask: ReturnType<PdfViewer['getDocument']> | undefined;
     let renderTask: ReturnType<PdfPage['render']> | undefined;
 
-    async function renderDocument() {
+    async function renderDocument(url: string) {
       try {
-        const moduleUrl = new URL('/cleaning/pdfjs/pdf.min.mjs', window.location.origin);
-        const pdfjs: PdfViewer = await import(/* webpackIgnore: true */ /* @vite-ignore */ moduleUrl.href);
+        const moduleUrl = new URL(
+          '/cleaning/pdfjs/pdf.min.mjs',
+          window.location.origin
+        );
+        const pdfjs: PdfViewer = await import(
+          /* webpackIgnore: true */ /* @vite-ignore */ moduleUrl.href
+        );
         if (cancelled) return;
-        pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', moduleUrl).href;
-        loadingTask = pdfjs.getDocument(viewerUrl);
+        pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+          './pdf.worker.min.mjs',
+          moduleUrl
+        ).href;
+        loadingTask = pdfjs.getDocument(url);
         const pdf = await loadingTask.promise;
         if (cancelled) return;
         const page = await pdf.getPage(1);
@@ -73,7 +91,7 @@ function DocumentViewer({ title, cafeName, state, viewerUrl }: Omit<CleaningSche
       }
     }
 
-    void renderDocument();
+    void renderDocument(viewerUrl);
     return () => {
       cancelled = true;
       renderTask?.cancel();
@@ -82,10 +100,23 @@ function DocumentViewer({ title, cafeName, state, viewerUrl }: Omit<CleaningSche
   }, [state, viewerUrl]);
 
   return (
-    <section className={styles.viewer} aria-busy={status === 'loading'} aria-label={title}>
-      <canvas ref={canvasRef} className={styles.canvas} role="img"
-        aria-label={`${title}, кафе ${cafeName}`} aria-hidden={status !== 'ready'} />
-      {status === 'loading' && <p className={styles.loading} role="status">Загружаем график…</p>}
+    <section
+      className={styles.viewer}
+      aria-busy={status === 'loading'}
+      aria-label={title}
+    >
+      <canvas
+        ref={canvasRef}
+        className={styles.canvas}
+        role="img"
+        aria-label={`${title}, кафе ${cafeName}`}
+        aria-hidden={status !== 'ready'}
+      />
+      {status === 'loading' && (
+        <p className={styles.loading} role="status">
+          Загружаем график…
+        </p>
+      )}
       {status === 'error' && (
         <p className={styles.loading} role="alert">
           Не удалось показать документ. Откройте PDF по кнопке выше.
@@ -96,18 +127,34 @@ function DocumentViewer({ title, cafeName, state, viewerUrl }: Omit<CleaningSche
 }
 
 export function CleaningSchedule({
-  title, cafeName, documentUrl, viewerUrl, state = 'ready',
+  title,
+  cafeName,
+  documentUrl,
+  viewerUrl,
+  state = 'ready',
 }: CleaningScheduleProps) {
   return (
     <main className={`${styles.page} ${roboto.variable}`}>
       <header className={styles.header}>
-        <Image className={styles.logo} src="/Jaco-Logo-PC.png" width={250} height={60}
-          unoptimized preload alt="Жако" />
+        <Image
+          className={styles.logo}
+          src="/Jaco-Logo-PC.png"
+          width={250}
+          height={60}
+          unoptimized
+          preload
+          alt="Жако"
+        />
         <div className={styles.heading}>
           <p className={styles.cafe}>Кафе «{cafeName}»</p>
           <h1>{title}</h1>
         </div>
-        <a className={styles.openLink} href={documentUrl} target="_blank" rel="noopener noreferrer">
+        <a
+          className={styles.openLink}
+          href={documentUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Открыть PDF
         </a>
       </header>
@@ -120,7 +167,10 @@ export function CleaningSchedule({
       />
       <p className={styles.fallback}>
         Если документ не появился,{' '}
-        <a href={documentUrl} target="_blank" rel="noopener noreferrer">откройте PDF отдельно</a>.
+        <a href={documentUrl} target="_blank" rel="noopener noreferrer">
+          откройте PDF отдельно
+        </a>
+        .
       </p>
     </main>
   );

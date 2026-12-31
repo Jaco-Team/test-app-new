@@ -22,7 +22,7 @@ export const Close: Story = {
   play: async ({ canvasElement, args, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
     const dialog = await body.findByRole('dialog', { name: /Возможны сбои/ });
-    await expect(dialog).toHaveTextContent('С 7 по 9 мая 2025 года');
+    await expect(dialog).toHaveTextContent('ограничений мобильного интернета');
     await userEvent.keyboard('{Escape}');
     await expect(args.onClose).toHaveBeenCalledOnce();
     await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());

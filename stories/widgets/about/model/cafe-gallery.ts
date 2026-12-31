@@ -3,7 +3,7 @@ export interface AboutCafeSlide {
   comment: string;
 }
 
-/** Слайды блока «Как выглядит кафе» — как в `modules/about/pc/cafeLooks.js`. */
+/** Слайды блока «Как выглядит кафе» на странице «О нас». */
 export const ABOUT_CAFE_GALLERY_SLIDES: AboutCafeSlide[] = [
   {
     img: '/about/slide1.png',

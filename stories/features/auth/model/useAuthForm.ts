@@ -1,7 +1,16 @@
+import { authValidity, type AuthStage as Stage } from './authForm';
 import { useEffect, useRef, useState } from 'react';
-import { createAuthDemo, type AuthDemo, type AuthDeliveryResult, type AuthIntent, type AuthScenario, type DeliveryChannel } from './authDemo';
+import {
+  createAuthDemo,
+  type AuthDemo,
+  type AuthDeliveryResult,
+  type AuthIntent,
+  type AuthScenario,
+  type DeliveryChannel,
+} from './authDemo';
 
-export type AuthPreview = AuthIntent | 'filled' | 'channel' | 'code' | 'password' | 'mismatch';
+export type AuthPreview =
+  AuthIntent | 'filled' | 'channel' | 'code' | 'password' | 'mismatch';
 export interface AuthFormProps {
   preview?: AuthPreview;
   auth?: AuthDemo;
@@ -11,40 +20,64 @@ export interface AuthFormProps {
   onComplete: (phone: string) => void;
 }
 
-type Stage = 'phone' | 'code' | 'password' | 'done';
-
 // Для отдельных примеров начинаем с нужного шага той же локальной сессии.
 // После подтверждения сохраняется обычный срок действия кода или номера.
-function initialForm(auth: AuthDemo | undefined, scenario: AuthScenario, preview: AuthPreview) {
+function initialForm(
+  auth: AuthDemo | undefined,
+  scenario: AuthScenario,
+  preview: AuthPreview
+) {
   const flow = (auth ?? createAuthDemo()).open(scenario);
   const phone = preview === 'start' ? '' : '8 (000) 000-00-00';
   const passwordStep = preview === 'password' || preview === 'mismatch';
-  const intent: AuthIntent = passwordStep || preview === 'recovery' ? 'recovery'
-    : preview === 'register' ? 'register' : preview === 'filled' || preview === 'start' ? 'start' : 'loginSMS';
+  const intent: AuthIntent =
+    passwordStep || preview === 'recovery'
+      ? 'recovery'
+      : preview === 'register'
+        ? 'register'
+        : preview === 'filled' || preview === 'start'
+          ? 'start'
+          : 'loginSMS';
   let stage: Stage = 'phone';
   let delivery: AuthDeliveryResult | null = null;
   if (preview === 'code' || passwordStep) {
     const response = flow.requestCode(phone, intent, 'auto');
     if ('delivery' in response) {
-      stage = passwordStep && flow.verify(phone, intent, '1234').ok ? 'password' : 'code';
+      stage =
+        passwordStep && flow.verify(phone, intent, '1234').ok
+          ? 'password'
+          : 'code';
       delivery = response.delivery;
     }
   }
   return { flow, stage, phone, intent, delivery };
 }
 
-// Аналог навигации и блокировок modules/header/modalAuth. У каждого открытия свои код и подтверждение.
-export function useAuthForm({ auth, scenario = 'standard', preview = 'start', onClose, onAuthenticated, onComplete }: AuthFormProps) {
+// Аналог навигации и блокировок site/features/auth/ui/AuthDialog.tsx. У каждого открытия свои код и подтверждение.
+export function useAuthForm({
+  auth,
+  scenario = 'standard',
+  preview = 'start',
+  onClose,
+  onAuthenticated,
+  onComplete,
+}: AuthFormProps) {
   const [initial] = useState(() => initialForm(auth, scenario, preview));
   const { flow } = initial;
   const [stage, setStage] = useState<Stage>(initial.stage);
   const [intent, setIntent] = useState<AuthIntent>(initial.intent);
   const [phone, setPhone] = useState(initial.phone);
-  const [password, setPassword] = useState(preview === 'filled' || preview === 'mismatch' ? 'demo123' : '');
+  const [password, setPassword] = useState(
+    preview === 'filled' || preview === 'mismatch' ? 'demo123' : ''
+  );
   const [repeat, setRepeat] = useState(preview === 'mismatch' ? 'demo456' : '');
   const [visible, setVisible] = useState(false);
-  const [channel, setChannel] = useState<DeliveryChannel | null>(preview === 'channel' ? null : 'auto');
-  const [delivery, setDelivery] = useState<AuthDeliveryResult | null>(initial.delivery);
+  const [channel, setChannel] = useState<DeliveryChannel | null>(
+    preview === 'channel' ? null : 'auto'
+  );
+  const [delivery, setDelivery] = useState<AuthDeliveryResult | null>(
+    initial.delivery
+  );
   const [consent, setConsent] = useState(false);
   const [offer, setOffer] = useState(false);
   const [error, setError] = useState('');
@@ -53,12 +86,8 @@ export function useAuthForm({ auth, scenario = 'standard', preview = 'start', on
   const pending = useRef<number | null>(null);
   const authenticated = useRef(false);
   const busy = loading || captcha;
-  const start = intent === 'start';
-  const register = intent === 'register';
-  const ready = phone.length === 17;
-  const validCredentials = ready && /^\S{5,}$/.test(password);
-  const canSend = ready && channel !== null && (!register || (consent && offer));
-  const canSave = password.length >= 6 && password === repeat;
+  const { start, register, ready, validCredentials, canSend, canSave } =
+    authValidity(intent, phone, password, repeat, channel, consent, offer);
 
   function cancel() {
     if (pending.current !== null) window.clearTimeout(pending.current);
@@ -71,11 +100,14 @@ export function useAuthForm({ auth, scenario = 'standard', preview = 'start', on
   function request(apply: () => void) {
     if (pending.current !== null) return;
     setLoading(true);
-    pending.current = window.setTimeout(() => {
-      pending.current = null;
-      setLoading(false);
-      apply();
-    }, scenario === 'slow-response' ? 900 : 240);
+    pending.current = window.setTimeout(
+      () => {
+        pending.current = null;
+        setLoading(false);
+        apply();
+      },
+      scenario === 'slow-response' ? 900 : 240
+    );
   }
 
   function closeDialog() {
@@ -161,7 +193,8 @@ export function useAuthForm({ auth, scenario = 'standard', preview = 'start', on
   function submit() {
     if (busy || error) return;
     if (stage === 'password') {
-      if (password.length < 6) return setError('Пароль должен содержать минимум 6 символов');
+      if (password.length < 6)
+        return setError('Пароль должен содержать минимум 6 символов');
       if (password !== repeat) return setError('Пароли не совпадают');
       request(() => {
         const result = flow.save(phone, intent, password);
@@ -173,7 +206,10 @@ export function useAuthForm({ auth, scenario = 'standard', preview = 'start', on
         }
       });
     } else if (start) {
-      if (!validCredentials) return setError('Укажите телефон и пароль (минимум 5 символов, без пробелов)');
+      if (!validCredentials)
+        return setError(
+          'Укажите телефон и пароль (минимум 5 символов, без пробелов)'
+        );
       request(() => {
         const result = flow.login(phone, password);
         if (result.ok === false) {
@@ -185,26 +221,63 @@ export function useAuthForm({ auth, scenario = 'standard', preview = 'start', on
       });
     } else if (channel !== null) {
       if (!canSend) {
-        setError(register ? 'Укажите номер телефона и подтвердите согласия' : 'Укажите номер телефона');
+        setError(
+          register
+            ? 'Укажите номер телефона и подтвердите согласия'
+            : 'Укажите номер телефона'
+        );
         return;
       }
       request(() => {
         const outcome = scenario === 'captcha-off' ? 'success' : flow.captcha();
         if (outcome === 'challenge') setCaptcha(true);
-        else if (outcome === 'error') setError('Не удалось пройти проверку. Попробуйте ещё раз.');
+        else if (outcome === 'error')
+          setError('Не удалось пройти проверку. Попробуйте ещё раз.');
         else send();
       });
     }
   }
 
   return {
-    stage, intent, phone, password, repeat, channel, delivery, consent, offer, error, captcha,
-    busy, start, register, ready, validCredentials, canSend, canSave,
-    passwordVisibility: { visible, onToggle: () => setVisible((value) => !value), readOnly: busy },
-    setPassword, setRepeat, changePhone, setConsent, setOffer, setChannel, changeIntent,
-    verify, submit, closeDialog, backToChannel,
+    stage,
+    intent,
+    phone,
+    password,
+    repeat,
+    channel,
+    delivery,
+    consent,
+    offer,
+    error,
+    captcha,
+    busy,
+    start,
+    register,
+    ready,
+    validCredentials,
+    canSend,
+    canSave,
+    passwordVisibility: {
+      visible,
+      onToggle: () => setVisible((value) => !value),
+      readOnly: busy,
+    },
+    setPassword,
+    setRepeat,
+    changePhone,
+    setConsent,
+    setOffer,
+    setChannel,
+    changeIntent,
+    verify,
+    submit,
+    closeDialog,
+    backToChannel,
     clearError: () => setError(''),
     cancelCaptcha: () => setCaptcha(false),
-    confirmCaptcha: () => { setCaptcha(false); request(send); },
+    confirmCaptcha: () => {
+      setCaptcha(false);
+      request(send);
+    },
   };
 }

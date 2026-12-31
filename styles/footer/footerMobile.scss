@@ -1,4 +1,5 @@
-@use "../settings" as *;
+@use '../../stories/shared/styles/settings/colors';
+@use '../settings' as *;
 
 .footerMobile {
   width: 100%;
@@ -29,7 +30,6 @@
         width: $MyScale100_mobile;
         height: $MyScale100_mobile;
         margin-right: $MyScale60_mobile;
-        
 
         & svg {
           width: 100%;
@@ -40,7 +40,6 @@
       & a:last-child {
         margin-right: 0;
       }
-     
     }
 
     & .row {
@@ -74,7 +73,7 @@
       justify-content: flex-end;
       align-items: flex-end;
       @include font30_400();
-      color: rgba(0, 0, 0, 0.4) !important;
+      color: colors.$color-text-secondary !important;
       padding-right: 0.42735042735043vw;
     }
   }
@@ -83,7 +82,8 @@
     height: $MyScale600_mobile;
     width: 100%;
     background: #ffffff;
-    box-shadow: 0vw -0.36101083032491vw 1.8050541516245vw 0px rgba(0, 0, 0, 0.05);
+    box-shadow: 0vw -0.36101083032491vw 1.8050541516245vw 0px
+      rgba(0, 0, 0, 0.05);
     border-radius: $MyScale40_mobile $MyScale40_mobile 0 0;
     position: fixed;
     bottom: 0;

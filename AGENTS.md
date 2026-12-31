@@ -46,7 +46,7 @@
   - `20-developer.mdc` — Разработчик: FSD TypeScript components and Storybook stories.
   - `21-design-steward.mdc` — UX/UI дизайн-стюард: design tokens, Storybook tree, Figma.
   - `22-a11y-responsive.mdc` — Доступность и адаптив: breakpoints, separate tablet, a11y.
-  - `23-devops-release.mdc` — DevOps / релиз: build, pm2, Chromatic, CI, Sentry.
+  - `23-devops-release.mdc` — DevOps / релиз: build, Docker, Chromatic, CI, Sentry.
   - `30-tester.mdc` — Тестировщик / QA: Storybook play + Vitest, smoke checks.
   - `31-code-reviewer.mdc` — Ревьюер кода: FSD boundaries, types, SCSS `@use`, story variants.
   - `32-critic.mdc` — Критик: holistic critique, risks, edge cases.

@@ -1,4 +1,4 @@
-@use "../settings" as *;
+@use '../settings' as *;
 
 .modalOrderPC {
   & .container {
@@ -35,7 +35,7 @@
     justify-content: center;
     align-items: center;
     margin-top: $MyScale80;
-    & > h1 {
+    & > h2 {
       @include font50_500();
     }
   }
@@ -81,7 +81,7 @@
       @include font40_400();
     }
   }
-  & .header_warning_time{
+  & .header_warning_time {
     padding-bottom: $MyScale40;
     & > span {
       @include font30_400();
@@ -212,7 +212,7 @@
       cursor: pointer;
       & > span {
         @include font30_400();
-        color: $colorMain!important;
+        color: $colorMain !important;
       }
     }
   }
@@ -248,7 +248,7 @@
       height: tablet-vw(120);
       margin-top: tablet-vw(80);
 
-      & > h1 {
+      & > h2 {
         @include font50_500();
         line-height: tablet-vw(60);
       }
