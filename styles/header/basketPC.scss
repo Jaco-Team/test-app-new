@@ -2,6 +2,7 @@
 
 #simple-popover {
   z-index: 1100;
+  top: var(--holiday-offset, 0px);
   margin-top: $MyScale128;
 
   & .MuiBackdrop-root.MuiModal-backdrop {
@@ -387,7 +388,7 @@
 
 .blockShadowBasket {
   right: 0;
-  top: $MyScale128;
+  top: calc($MyScale128 + var(--holiday-offset, 0px));
   z-index: 1150;
   width: 36.101083032491vw;
   height: 1.4440433212996vw;
@@ -872,7 +873,7 @@
   }
 
   .blockShadowBasket {
-    top: tablet-vw(128);
+    top: calc(tablet-vw(128) + var(--holiday-offset, 0px));
     width: tablet-vw(1000);
     height: tablet-vw(40);
   }

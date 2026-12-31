@@ -18,6 +18,7 @@ import {
   BasketFooterMobile,
 } from '@/ui/Icons.js';
 import { BREAKPOINTS } from '@/utils/breakpoints';
+import { getHolidayHoursHeight } from '@/utils/holidayHours';
 import ModalOrderMobile from '@/modules/profile/zakazy/mobile/modalOrderMobile';
 
 /** px → vw по формуле планшета (2200), как tablet-vw в settings.scss */
@@ -69,13 +70,14 @@ export default function FooterMobile({ cityName, active_page, links }) {
     setShowArrow(window.scrollY > 50);
 
     const currentCatPosition = useHomeStore.getState().cat_position;
+    const catalogScroll = window.scrollY - getHolidayHoursHeight();
 
-    if (!currentCatPosition && window.scrollY > 220) {
+    if (!currentCatPosition && catalogScroll > 220) {
       setMenuCatPosition(true);
       return;
     }
 
-    if (currentCatPosition && window.scrollY < 180) {
+    if (currentCatPosition && catalogScroll < 180) {
       setMenuCatPosition(false);
     }
   };

@@ -8,6 +8,7 @@ import { roboto } from '../ui/Font.js';
 import ModalCityPC from '@/modules/header/modalCity/modalCityPC.js';
 import ModalCityMobile from '@/modules/header/modalCity/modalCityMobile.js';
 import ModalAuth from '@/modules/header/modalAuth/page.js';
+import HolidayHours from '@/modules/header/HolidayHours';
 import NavBarPC from '@/modules/header/navBar/navBarPC.js';
 import NavBarMobile from '@/modules/header/navBar/navBarMobile.js';
 import BasketPC from '@/modules/header/basket/basketPC.js';
@@ -190,7 +191,8 @@ export default React.memo(function header({ city, city_list, cats }) {
   }, [isAuth]);
 
   return (
-    <div className={roboto.variable} style={{ overflow: 'auto' }}>
+    <div className={roboto.variable} style={{ overflow: 'auto', display: 'block' }}>
+      {(city === 'samara' || city === 'togliatti') && <HolidayHours />}
       <Script
         src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js"
         strategy="afterInteractive"
