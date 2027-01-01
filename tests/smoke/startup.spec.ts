@@ -114,7 +114,11 @@ for (const [width, city] of [
           JSON.stringify({
             city: { link: city },
             updatedAt: Date.now(),
-            items: [{ item_id: id, count: 2, one_price: 1 }],
+            // Старый и новый форматы одного блюда должны объединиться по текущей цене.
+            items: [
+              { id: String(id), count: '1' },
+              { item_id: id, count: 1, one_price: 1 },
+            ],
           })
         );
       },
@@ -125,12 +129,17 @@ for (const [width, city] of [
     await expect
       .poll(() =>
         page.evaluate(
-          () =>
-            JSON.parse(localStorage.getItem('setCart') || '{}').items?.[0]
-              ?.one_price
+          () => JSON.parse(localStorage.getItem('setCart') || '{}').items
         )
       )
-      .toBe(Number(product.price));
+      .toMatchObject([
+        {
+          item_id: product.id,
+          count: 2,
+          one_price: product.price,
+          all_price: 2 * product.price,
+        },
+      ]);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const backup = await page.evaluate(
       () => window.__NEXT_DATA__.props.pageProps.data1

@@ -6,24 +6,14 @@ import {
   validCompactCatalog,
 } from '../../site/shared/api/cartCatalog.ts';
 import { decodeResponse } from '../../site/shared/api/decodeResponse.ts';
+import { testApiUrl } from './testApiUrl.ts';
 
-const baseUrl = process.env.SITE_API_TEST_BASE_URL?.trim();
-if (!baseUrl && (process.env.CI || process.env.REQUIRE_SITE_API === '1'))
-  throw new Error(
-    'Для проверки образа требуется SITE_API_TEST_BASE_URL тестового Laravel'
-  );
-if (baseUrl) {
-  const url = new URL(baseUrl);
-  assert.ok(
-    ['http:', 'https:'].includes(url.protocol) &&
-      !url.username &&
-      !url.password &&
-      !url.search &&
-      !url.hash &&
-      !/(^|\.)(jacochef|jacofood)\.ru\.?$/i.test(url.hostname),
-    'Нужен адрес тестового API без учётных данных и параметров'
-  );
-}
+const baseUrl =
+  process.env.SITE_API_TEST_BASE_URL?.trim() ||
+  process.env.CI ||
+  process.env.REQUIRE_SITE_API === '1'
+    ? testApiUrl(process.env)
+    : undefined;
 
 test(
   'каталог бэкенда для Самары и Тольятти сохраняет контракт корзины',
@@ -39,7 +29,7 @@ test(
     > = {};
 
     for (const city of ['samara', 'togliatti']) {
-      const url: URL = new URL('home', `${baseUrl.replace(/\/+$/, '')}/`);
+      const url: URL = new URL('home', baseUrl);
       const response: Response = await fetch(url, {
         method: 'POST',
         redirect: 'error',

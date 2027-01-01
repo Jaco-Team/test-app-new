@@ -2,6 +2,10 @@
 # Локальная сборка поставляемого слоя. Не обращается к реестру для публикации.
 set -euo pipefail
 : "${SITE_API_TEST_BASE_URL:?Укажите адрес тестового Laravel}"
+# В CI возможна отдельная рабочая копия фронтенда без исходников Laravel.
+if [[ -n "${LARAVEL_SITE_ROOT:-}" || -d ../laravel-api-site ]]; then
+  npm run test:contract-sync
+fi
 REQUIRE_SITE_API=1 npm run test:backend-contract
 scratch=$(mktemp -d)
 container=''
@@ -33,4 +37,4 @@ curl --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 --fail --silent 
 node tests/performance/initial-assets.mts "$PLAYWRIGHT_BASE_URL"
 CAFE_FEEDBACK_PAGE_ENABLED=true node_modules/.bin/playwright test --output=test-results/pr-runner --workers=1 --retries=0 \
   tests/smoke/isolatedCity.spec.ts tests/smoke/startup.spec.ts tests/smoke/accessibility.spec.ts \
-  tests/smoke/paymentIsolation.spec.ts tests/smoke/cafeFeedbackIsolation.spec.ts
+  tests/auth/profileSession.spec.ts tests/smoke/paymentIsolation.spec.ts tests/smoke/cafeFeedbackIsolation.spec.ts

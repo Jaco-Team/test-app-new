@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Route } from '@playwright/test';
+import { testApiUrl } from '../contracts/testApiUrl';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -8,13 +9,13 @@ test('Первый визит и смена города без запросов
   request,
 }) => {
   test.setTimeout(120_000);
-  const api = process.env.SITE_API_TEST_BASE_URL;
-  if (!api || !baseURL)
+  const api = testApiUrl(process.env);
+  if (!baseURL)
     throw new Error('Для смены города требуется стенд с тестовым Laravel');
   const origin = new URL(baseURL).origin;
   const unexpected = new Set<string>();
   const catalogs = new Set<string>();
-  await page.route('**/*', async (route) => {
+  const handle = async (route: Route) => {
     const req = route.request();
     const url = new URL(req.url());
     if (
@@ -48,7 +49,7 @@ test('Первый визит и смена города без запросов
       ) {
         const name = fields.get('page') || '';
         const response = await request.post(
-          new URL(url.pathname.slice(1), api.replace(/\/?$/, '/')).href,
+          new URL(url.pathname.slice(1), api).href,
           {
             form: { type, city_id, page: name },
             maxRedirects: 0,
@@ -61,6 +62,16 @@ test('Первый визит и смена города без запросов
     }
     unexpected.add(req.method() + ' ' + url.origin + url.pathname);
     await route.abort();
+  };
+  // Перехват остаётся активным до закрытия контекста. Не заменяем его
+  // вторым обработчиком во время фоновой загрузки баннеров и категорий.
+  const pending = new Set<Promise<void>>();
+  let closing = false;
+  await page.context().route('**/*', (route) => {
+    if (closing) return route.abort();
+    const task = handle(route);
+    pending.add(task);
+    return task.finally(() => pending.delete(task));
   });
   // Приглашение ВК не относится к сценарию выбора города и блокирует шапку.
   await page.addInitScript(() => localStorage.setItem('modalGoupVK', 'show'));
@@ -101,9 +112,7 @@ test('Первый визит и смена города без запросов
     )
     .toBe('togliatti');
   expect(catalogs.has('togliatti')).toBe(true);
-  // После смены города могут ещё загружаться баннеры и категории.
-  // Дожидаемся ответов Laravel до освобождения request и блокируем новые обращения.
-  await page.context().route('**/*', (route) => route.abort());
-  await page.unrouteAll({ behavior: 'wait' });
+  closing = true;
+  await Promise.all(pending);
   expect([...unexpected]).toEqual([]);
 });

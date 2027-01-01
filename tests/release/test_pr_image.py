@@ -2,6 +2,7 @@ from pathlib import Path
 import json
 import os
 import subprocess
+import tempfile
 import unittest
 
 
@@ -26,7 +27,7 @@ class PullRequestRunnerTest(unittest.TestCase):
         for snippet in ["set -euo pipefail", "test:backend-contract", "--target runner",
                         "NEXT_PUBLIC_SITE_ISOLATED=true", "--network none", "bank-return.mts",
                         'initial-assets.mts "$PLAYWRIGHT_BASE_URL"', "isolatedCity.spec.ts", "startup.spec.ts",
-                        "accessibility.spec.ts", "paymentIsolation.spec.ts"]:
+                        "accessibility.spec.ts", "profileSession.spec.ts", "paymentIsolation.spec.ts", "test:contract-sync"]:
             self.assertIn(snippet, script)
         for snippet in ["--push", "docker push", "docker login"]:
             self.assertNotIn(snippet, script)
@@ -41,6 +42,33 @@ class PullRequestRunnerTest(unittest.TestCase):
                 )
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("тестового", result.stdout + result.stderr)
+
+    def test_cart_examples_match_by_value_and_detect_the_changed_file(self):
+        with tempfile.TemporaryDirectory() as backend:
+            peer = Path(backend) / "tests/Fixtures/Site"
+            peer.mkdir(parents=True)
+            names = ["site-responses.json", "cart-quote-cases.json"]
+            for name in names:
+                data = json.loads((ROOT / "tests/contracts" / name).read_text())
+                (peer / name).write_text(json.dumps(data, sort_keys=True))
+
+            def check():
+                return subprocess.run(
+                    ["node", "--test", "tests/contracts/sync-fixtures.test.mts"],
+                    cwd=ROOT, env={**os.environ, "LARAVEL_SITE_ROOT": backend},
+                    capture_output=True, timeout=10, text=True,
+                )
+
+            self.assertEqual(check().returncode, 0)
+            for name in names:
+                with self.subTest(name=name):
+                    path = peer / name
+                    original = path.read_text()
+                    path.write_text("{}")
+                    result = check()
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(name, result.stdout + result.stderr)
+                    path.write_text(original)
 
     def test_node_version_and_staged_extensions(self):
         self.assertEqual((ROOT / ".nvmrc").read_text().strip(), "24")
