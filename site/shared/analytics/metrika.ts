@@ -1,5 +1,8 @@
 import { analyticsUrl } from './analyticsUrl';
-import { isOnlyPayPagePath } from '@/site/shared/routing/paymentPage';
+import {
+  isIsolatedSite,
+  isTrackingRestrictedPage,
+} from '@/site/shared/routing/tracking';
 import { getCurrentCity } from './metrikaCity';
 import { claimOrderEvent } from './orderEvent';
 import { trackUmami } from './umami';
@@ -82,7 +85,8 @@ function sendYm(...args: Parameters<NonNullable<Window['ym']>>) {
 function runWhenYmReady(callback: () => void, attempt = 0) {
   if (
     typeof window === 'undefined' ||
-    isOnlyPayPagePath(window.location?.pathname)
+    isIsolatedSite() ||
+    isTrackingRestrictedPage(window.location?.pathname)
   )
     return false;
 
@@ -158,7 +162,7 @@ export function hitAll(url: string, options: HitOptions = {}) {
   if (typeof window === 'undefined') return false;
 
   const hitUrl = analyticsUrl(normalizeUrl(url));
-  if (!hitUrl || isOnlyPayPagePath(hitUrl)) return false;
+  if (!hitUrl || isTrackingRestrictedPage(hitUrl)) return false;
   const routeCity = new URL(hitUrl).pathname.split('/')[1];
   const counters = getActiveCounterIds(options.city ?? routeCity);
   const hitOptions: HitOptions = {
@@ -208,7 +212,8 @@ export function vkTmrReachGoal(
 ) {
   if (
     typeof window === 'undefined' ||
-    isOnlyPayPagePath(window.location?.pathname)
+    isIsolatedSite() ||
+    isTrackingRestrictedPage(window.location?.pathname)
   )
     return;
 
@@ -251,7 +256,8 @@ export function reachGoalSplit(
 ) {
   if (
     typeof window === 'undefined' ||
-    isOnlyPayPagePath(window.location?.pathname)
+    isIsolatedSite() ||
+    isTrackingRestrictedPage(window.location?.pathname)
   )
     return;
 
@@ -370,7 +376,8 @@ export function trackPurchase({
 }: ReturnType<typeof buildPurchasePayload>) {
   if (
     typeof window === 'undefined' ||
-    isOnlyPayPagePath(window.location?.pathname)
+    isIsolatedSite() ||
+    isTrackingRestrictedPage(window.location?.pathname)
   )
     return false;
 

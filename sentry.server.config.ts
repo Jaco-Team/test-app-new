@@ -1,3 +1,4 @@
+import { isIsolatedSite } from './site/shared/routing/tracking';
 import * as Sentry from '@sentry/nextjs';
 import { isSiteSentryDsn } from './config/sentryEndpoint.mts';
 import {
@@ -15,6 +16,7 @@ Sentry.init({
   dsn,
   enabled:
     isSiteSentryDsn(dsn) &&
+    !isIsolatedSite() &&
     process.env.NODE_ENV !== 'test' &&
     process.env.SENTRY_ENABLED !== 'false',
   environment: process.env.NODE_ENV,

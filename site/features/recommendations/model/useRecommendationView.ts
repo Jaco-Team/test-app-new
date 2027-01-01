@@ -1,7 +1,7 @@
 import type {
   Product,
   RecommendationResult,
-} from '@/site/entities/session/model/contracts';
+} from '@/site/entities/session/types';
 import { useEffect, useRef } from 'react';
 import { getRecommendationExperiment } from '@/site/shared/lib/recommendations';
 import { getExtraItemId } from '@/site/shared/lib/cartExtras';

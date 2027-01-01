@@ -1,12 +1,11 @@
 import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import type { HeaderCategory } from '@stories/widgets/header/ui/HeaderView';
+import type { HeaderCategory } from '@/storefront/widgets/header/ui/HeaderView';
 import type { SiteCity } from '@/site/shared/model/siteTypes';
-import Script from 'next/script';
 
 import useMediaQuery from '@mui/material/useMediaQuery';
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { SiteStyles } from '@/site/shared/ui/SiteStyles';
 
 import { useFirstOpen } from '@/site/shared/lib/useFirstOpen';
@@ -19,7 +18,7 @@ import ModalActiveVK from '@/site/widgets/header/ui/ModalActiveVK';
 import { isSecurityNoticeAccountRoute } from '@/site/widgets/profile-notice/model/noticeModel';
 import SbpReturnHandler from '@/site/widgets/cart/ui/sbpReturnHandler';
 
-import { BlockingLoader } from '@stories/shared/ui/blocking-loader/BlockingLoader';
+import { BlockingLoader } from '@/storefront/shared/ui/blocking-loader/BlockingLoader';
 
 import {
   useHeaderStoreNew,
@@ -35,7 +34,7 @@ import {
   getLocalStorageJson,
   setLocalStorageItem,
 } from '@/site/shared/lib/browserStorage';
-import { BREAKPOINTS, LEGACY_BREAKPOINTS } from '@/site/shared/lib/breakpoints';
+import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
 import { savedCityAction } from '@/site/shared/routing/savedCity';
 import { isCitySwitchActive } from '@/site/features/city/model/switchCity';
 
@@ -192,27 +191,26 @@ function HeaderShell({ city, city_list, cats }: HeaderProps) {
     };
   }, [city, currentCity]);
 
-  const matchesDev = useMediaQuery(
-    `screen and (max-width: ${LEGACY_BREAKPOINTS.mobileMax}px)`
-  );
   const isHeaderMobile = useMediaQuery(
     `screen and (max-width: ${BREAKPOINTS.mobileMax}px)`
   );
 
-  const [setMatches11, matches, checkToken, isShowLoad, isAuth, saveYToken] =
-    useHeaderStoreNew((state) => [
-      state?.setMatches11,
-      state?.matches,
+  const [checkToken, isShowLoad, isAuth, saveYToken] = useHeaderStoreNew(
+    (state) => [
       state?.checkToken,
       state?.isShowLoad,
       state.isAuth,
       state.saveYToken,
-    ]);
+    ]
+  );
   const getItemsCat = useHomeStore((state) => state.getItemsCat);
 
   useEffect(() => {
     if (typeof window != 'undefined') {
-      if (location.protocol !== 'https:' && location.hostname != 'localhost') {
+      if (
+        location.protocol !== 'https:' &&
+        !['localhost', '127.0.0.1'].includes(location.hostname)
+      ) {
         location.replace(
           `https:${location.href.substring(location.protocol.length)}`
         );
@@ -228,18 +226,18 @@ function HeaderShell({ city, city_list, cats }: HeaderProps) {
   }, [checkToken]);
 
   useEffect(() => {
-    if (city && city.length > 0) {
-      getItemsCat('home', city);
+    if (!city) return;
+    // Каталог сам загружает карточки. Для остальных страниц хватает дерева
+    // категорий из SSR, кроме акций, которым нужен состав предложений.
+    if (
+      router.pathname.startsWith('/[city]/akcii') ||
+      !cats?.some((cat) => cat.cats?.length)
+    ) {
+      void getItemsCat('home', city);
+    } else {
+      useHomeStore.getState().setCategory(cats);
     }
-  }, [city, getItemsCat]);
-
-  useEffect(() => {
-    if (matches !== matchesDev) {
-      if (setMatches11) {
-        setMatches11(matchesDev);
-      }
-    }
-  }, [matchesDev, matches, setMatches11]);
+  }, [city, cats, getItemsCat, router.pathname]);
 
   useEffect(() => {
     if (isAuth == 'auth') {
@@ -257,14 +255,6 @@ function HeaderShell({ city, city_list, cats }: HeaderProps) {
       style={{ overflow: 'auto', display: 'block' }}
     >
       {(city === 'samara' || city === 'togliatti') && <HolidayHours />}
-      <Script
-        src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-with-polyfills-latest.js"
-        strategy="afterInteractive"
-      />
-      <Script
-        src="https://yastatic.net/s3/passport-sdk/autofill/v1/sdk-suggest-token-with-polyfills-latest.js"
-        strategy="afterInteractive"
-      />
 
       {isShowLoad && <BlockingLoader />}
 

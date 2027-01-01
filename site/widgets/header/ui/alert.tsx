@@ -1,5 +1,13 @@
+import dynamic from 'next/dynamic';
 import { useHeaderStoreNew } from '@/site/entities/session';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
+
+const ModalAlert = dynamic(
+  () =>
+    import('@/storefront/shared/ui/alert/ModalAlert').then(
+      (view) => view.ModalAlert
+    ),
+  { ssr: false }
+);
 
 export default function HeaderAlert() {
   const [open, message, success, setActive] = useHeaderStoreNew((state) => [

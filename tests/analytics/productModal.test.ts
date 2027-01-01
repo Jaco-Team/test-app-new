@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { api as request } from '@/site/shared/api/client';
 const api = siteApiMock(request);
 import { useHomeStore, useProfileStore } from '@/site/entities/session';
-import { productData } from '@/site/entities/session/model/productData';
+import { productData } from '@/site/entities/session/product';
 
 vi.mock('@/site/shared/api/client', () => ({ api: vi.fn() }));
 vi.mock('@/site/shared/analytics/createMetrikaTracker', () => ({

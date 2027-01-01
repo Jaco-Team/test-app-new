@@ -33,6 +33,9 @@ function pageRequest(path: string) {
 beforeEach(() => {
   vi.mocked(readServerRecommendationMode).mockReset().mockResolvedValue(null);
   fetchMock.mockReset().mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubEnv('TRACKING_API_TOKEN', 'synthetic');
+  vi.stubEnv('TRACKING_API_ENDPOINT', 'http://localhost:8080/visit');
+  vi.stubEnv('NEXT_PUBLIC_SITE_ISOLATED', 'false');
   vi.stubGlobal('fetch', fetchMock);
 });
 
@@ -42,11 +45,20 @@ afterEach(() => {
 });
 
 describe('аналитика первого перехода', () => {
+  it.each(['stars', 'emoji'])(
+    'не открывает сессию аналитики по ссылке на отзыв %s',
+    async (variant) => {
+      const response = await proxy(
+        pageRequest(
+          `/feedback/${variant}/private?token=private&utm_source=private`
+        )
+      );
+      expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+      expect(response.cookies.get('sid_lp')).toBeUndefined();
+      expect(fetchMock).not.toHaveBeenCalled();
+    }
+  );
   it.each([
-    [
-      '/feedback/stars/private?token=private&utm_source=private',
-      '/feedback/stars',
-    ],
     [
       '/samara/zakazy?token=private&utm_source=vk',
       '/samara/zakazy?utm_source=vk',
@@ -384,4 +396,39 @@ describe('политика заголовков безопасности (#165)'
       );
     }
   });
+});
+
+it('изолированный первый визит получает стабильную группу без внешних запросов', async () => {
+  vi.stubEnv('NEXT_PUBLIC_SITE_ISOLATED', 'true');
+  vi.stubEnv('NEXT_PUBLIC_RECOMMENDATIONS_ENABLED', 'true');
+  vi.stubEnv('SITE_RECOMMENDATIONS_EXPERIMENT', 'recommendations_v1');
+  const request = pageRequest('/samara');
+  request.cookies.set('vid', '00000031-1111-4222-8333-944455556666');
+  const response = await proxy(request);
+  expect(response.cookies.get('jaco_rec_experiment')?.value).toBe(
+    'recommendations_v1.control'
+  );
+  expect(readServerRecommendationMode).not.toHaveBeenCalled();
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('при пустом токене не отправляет визит', async () => {
+  vi.stubEnv('TRACKING_API_TOKEN', '  ');
+  await proxy(pageRequest('/samara'));
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('возвращает HTML до окончания записи визита и передаёт ошибку фоновой задаче', async () => {
+  let reject!: () => void;
+  fetchMock.mockReturnValueOnce(
+    new Promise((_, fail) => {
+      reject = fail;
+    })
+  );
+  const waitUntil = vi.fn();
+  const response = await proxy(pageRequest('/samara'), { waitUntil });
+  expect(response.status).toBe(200);
+  expect(waitUntil).toHaveBeenCalledOnce();
+  reject();
+  await expect(waitUntil.mock.calls[0][0]).resolves.toBeUndefined();
 });

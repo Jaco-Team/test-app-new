@@ -17,8 +17,65 @@ beforeEach(() => {
   vi.stubEnv('SENTRY_DSN', '');
   vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', dsn);
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 describe.each(runtimes)('SDK %s', (name, load) => {
+  it.each(['stars', 'emoji'])(
+    'удаляет токен %s из ошибки страницы, перехода и корневой транзакции',
+    async (variant) => {
+      await load();
+      const options = sdk.init.mock.calls[0][0];
+      const token = 'SYNTHETIC_TOKEN';
+      const route = '/feedback/' + variant;
+      const pathname = route + '/' + token;
+      const href = 'https://jacofood.ru' + pathname + '?code=' + token;
+      if (name === 'browser') {
+        vi.stubGlobal('window', { location: { pathname, href } });
+        vi.stubGlobal('document', { referrer: href });
+        const { onRouterTransitionStart } =
+          await import('../../instrumentation-client');
+        onRouterTransitionStart(href, 'push');
+        expect(sdk.captureRouterTransitionStart).toHaveBeenLastCalledWith(
+          'https://jacofood.ru' + route,
+          'push'
+        );
+      }
+
+      const event = options.beforeSend(
+        {
+          message: 'Loading chunk 4 failed.',
+          tags: { route: pathname, page_path: pathname },
+          request: { url: href },
+          transaction: 'GET ' + pathname,
+          sdkProcessingMetadata: {
+            dynamicSamplingContext: { transaction: href },
+          },
+          logentry: { message: 'GET ' + href, params: [pathname] },
+          exception: { values: [{ value: 'Failed loading ' + href }] },
+          breadcrumbs: [
+            { category: 'navigation', data: { to: pathname, from: href } },
+          ],
+          spans: [{ description: 'GET ' + href, data: { url: href } }],
+        },
+        { originalException: new Error('Loading chunk 4 failed.') }
+      );
+      expect(event.tags).toMatchObject({ route, page_path: route });
+      expect(event.transaction).toBe('GET ' + route);
+      if (name === 'browser') {
+        expect(event.contexts.page.path).toBe(route);
+        expect(event.fingerprint).toEqual(['chunk-load-error', route]);
+      }
+      const transaction = options.beforeSendSpan({
+        name: 'GET ' + pathname,
+        attributes: { 'http.route': pathname, 'url.full': href },
+        links: [{ attributes: { to: href } }],
+      });
+      expect(transaction.name).toBe('GET ' + route);
+      expect(JSON.stringify({ event, transaction })).not.toContain(token);
+    }
+  );
   it('отправляет все ошибки и 10% трассировок в правильный проект', async () => {
     await load();
     const options = sdk.init.mock.calls[0][0];

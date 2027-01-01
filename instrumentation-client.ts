@@ -1,7 +1,9 @@
+import { isIsolatedSite } from './site/shared/routing/tracking';
 import * as Sentry from '@sentry/nextjs';
 import { isSiteSentryDsn } from './config/sentryEndpoint.mts';
 import {
   SENTRY_DATA_COLLECTION,
+  cleanMonitoringUrl,
   sanitizeSentryBreadcrumb,
   sanitizeSentryEvent,
   sanitizeSentrySpan,
@@ -18,6 +20,7 @@ import {
 const hasSentryDsn = isSiteSentryDsn(process.env.NEXT_PUBLIC_SENTRY_DSN);
 const sentryEnabled =
   hasSentryDsn &&
+  !isIsolatedSite() &&
   process.env.NODE_ENV !== 'test' &&
   process.env.NEXT_PUBLIC_SENTRY_ENABLED !== 'false';
 const tracesSampleRate = 0.1;
@@ -61,8 +64,13 @@ Sentry.init({
     const network = getClientNetworkContext();
     const originalException = hint?.originalException;
     const route =
-      typeof window !== 'undefined' ? window.location.pathname : 'unknown';
-    const pageUrl = typeof window !== 'undefined' ? window.location.href : null;
+      typeof window !== 'undefined'
+        ? cleanMonitoringUrl(window.location.pathname)
+        : 'unknown';
+    const pageUrl =
+      typeof window !== 'undefined'
+        ? cleanMonitoringUrl(window.location.href)
+        : null;
     const documentVisibility =
       typeof document !== 'undefined' ? document.visibilityState : 'unknown';
 
@@ -110,10 +118,7 @@ Sentry.init({
       )
     ) {
       event.tags.kind = 'chunk_load_error';
-      event.fingerprint = event.fingerprint || [
-        'chunk-load-error',
-        window.location.pathname,
-      ];
+      event.fingerprint = event.fingerprint || ['chunk-load-error', route];
     }
 
     if (isIgnoredResourceLoadError(event)) {
@@ -155,4 +160,6 @@ Sentry.init({
 
 installGlobalSentryHandlers(Sentry);
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export function onRouterTransitionStart(href: string, navigationType: string) {
+  Sentry.captureRouterTransitionStart(cleanMonitoringUrl(href), navigationType);
+}

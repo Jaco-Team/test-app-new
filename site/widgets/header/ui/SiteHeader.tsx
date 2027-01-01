@@ -1,5 +1,5 @@
-import type { Category } from '@/site/entities/session/model/contracts';
-import { cartTotal } from '@/site/entities/session/model/cartTotals';
+import type { Category } from '@/site/entities/session/types';
+import { cartTotal } from '@/storefront/entities/cart';
 import { memo, useEffect, useMemo, type MouseEvent } from 'react';
 import { scroller } from 'react-scroll';
 import Cookies from 'js-cookie';
@@ -15,7 +15,7 @@ import {
   HeaderView,
   type HeaderCategory,
   type HomeTarget,
-} from '@stories/widgets/header/ui/HeaderView';
+} from '@/storefront/widgets/header/ui/HeaderView';
 import SiteSnowfall from '@/site/shared/ui/winter/SiteSnowfall';
 import { reachGoal } from '@/site/shared/analytics/metrika';
 import { getLocalStorageJson } from '@/site/shared/lib/browserStorage';
@@ -26,7 +26,7 @@ import {
   isCityHomePath,
   isPlainCategoryClick,
 } from '@/site/shared/lib/categoryNavigation';
-import HeaderLogo from '@/site/shared/ui/HeaderLogo';
+import HeaderLogo from '@/storefront/shared/ui/HeaderLogo';
 
 function currentSection(page: string) {
   switch (page) {

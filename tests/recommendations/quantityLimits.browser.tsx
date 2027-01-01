@@ -2,8 +2,8 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { page } from 'vitest/browser';
 import { expect, it, vi } from 'vitest';
-import { dish } from '@/site/entities/session/model/productData';
-import { ProductAction } from '@stories/entities/product/ui/product-card/ProductAction';
+import { dish } from '@/site/entities/session/product';
+import { ProductAction } from '@/storefront/entities/product/ui/product-card/ProductAction';
 import RowPC from '@/site/widgets/cart/ui/rowPC';
 
 const state = vi.hoisted(() => ({
@@ -18,7 +18,7 @@ vi.mock('@/site/entities/session', () => ({
 }));
 vi.mock('@/site/shared/ui/CdnPicture', () => ({ CdnImage: () => null }));
 vi.mock('@/site/shared/analytics/metrika', () => ({ reachGoalSplit: vi.fn() }));
-vi.mock('@/site/shared/ui/PageMaterial', () => ({ Button: 'button' }));
+vi.mock('@/storefront/shared/ui/PageMaterial', () => ({ Button: 'button' }));
 
 it.each([375, 768, 1440])(
   'на %i px учитывает максимум товара и приборов в карточке и строке корзины',

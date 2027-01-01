@@ -1,3 +1,4 @@
+import { withOrderEventLock } from '@/site/shared/analytics/orderEvent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildPurchasePayload,
@@ -48,10 +49,14 @@ afterEach(() => {
 });
 
 describe('счётчики сайта', () => {
-  it('не передаёт визиты и цели страницы оплаты даже при загруженных счётчиках', () => {
+  it.each([
+    '/samara/only_pay_page',
+    '/feedback/stars/private',
+    '/feedback/emoji/private',
+  ])('не передаёт визиты и цели %s даже при загруженных счётчиках', (path) => {
     const { ym, track, tgp } = browser('samara');
-    expect(hitAll('/samara/only_pay_page?token=private')).toBe(false);
-    window.location.pathname = '/samara/only_pay_page';
+    expect(hitAll(path + '?token=private')).toBe(false);
+    window.location.pathname = path;
     reachGoal('open_card');
     reachGoalSplit('add_to_cart');
     createMetrikaTracker('samara')('true_pay_online_order', { price: 789 });
@@ -269,4 +274,42 @@ describe('счётчики сайта', () => {
     expect(trackPurchase(payload)).toBe(false);
     expect(track).toHaveBeenCalledTimes(1);
   });
+});
+
+it('сериализует одновременные события покупки двух вкладок по точке и номеру заказа', async () => {
+  const { track } = browser('samara');
+  let queue = Promise.resolve();
+  const request = vi.fn((_name: string, callback: () => boolean) => {
+    const next = queue.then(callback);
+    queue = next.then(() => {});
+    return next;
+  });
+  Object.assign(window, { navigator: { locks: { request } } });
+  const payload = buildPurchasePayload({
+    order: { point_id: 7, order_id: 91, sum_order: 599 },
+  });
+  const confirm = () => withOrderEventLock(7, 91, () => trackPurchase(payload));
+  expect(await Promise.all([confirm(), confirm()])).toEqual([true, false]);
+  expect(request.mock.calls.map(([key]) => key)).toEqual([
+    'jaco-order:7:91',
+    'jaco-order:7:91',
+  ]);
+  expect(track.mock.calls.filter(([name]) => name === 'purchase')).toHaveLength(
+    1
+  );
+});
+
+it('при запрете Web Locks сохраняет проверку отметки и не повторяет сбой отправки', async () => {
+  browser('samara');
+  const request = vi
+    .fn(async (_key: string, run: () => boolean) => run())
+    .mockRejectedValueOnce(new Error('Хранилище недоступно'));
+  Object.assign(window, { navigator: { locks: { request } } });
+  const send = vi.fn(() => true);
+  expect(await withOrderEventLock(1, 2, send)).toBe(true);
+  send.mockImplementationOnce(() => {
+    throw new Error('SDK');
+  });
+  expect(await withOrderEventLock(1, 2, send)).toBe(false);
+  expect(send).toHaveBeenCalledTimes(2);
 });

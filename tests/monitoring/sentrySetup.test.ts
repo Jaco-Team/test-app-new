@@ -259,3 +259,29 @@ describe('публичный snapshot CI', () => {
     expect(() => validate(value)).toThrow()
   );
 });
+
+describe('публичные адреса API для сборки', () => {
+  it.each([
+    undefined,
+    '',
+    'not-a-url',
+    'ftp://localhost/',
+    'http://user:pass@localhost/',
+  ])(
+    'отклоняет значение %s для каждого обязательного адреса',
+    async (value) => {
+      const { assertSiteEndpoints } =
+        await import('../../config/siteEndpoints.mts');
+      const config = {
+        NEXT_PUBLIC_SITE_API_BASE_URL: 'http://localhost:8080/',
+        NEXT_PUBLIC_CAFE_REVIEW_API_URL: 'http://localhost:8080/cafe_review',
+      };
+      expect(() => assertSiteEndpoints(config)).not.toThrow();
+      for (const key of Object.keys(config)) {
+        expect(() => assertSiteEndpoints({ ...config, [key]: value })).toThrow(
+          key
+        );
+      }
+    }
+  );
+});

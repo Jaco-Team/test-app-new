@@ -55,6 +55,16 @@ describe('сохранённый город', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('запрос данных Next при ручной смене города не возвращается в старый город по cookie', async () => {
+    const req = pageRequest('/togliatti?city=togliatti', 'city=samara');
+    req.headers.set('x-nextjs-data', '1');
+    req.headers.set('sec-fetch-dest', 'empty');
+    const response = await proxy(req);
+    expect(response.status).toBe(200);
+    expect(response.headers.has('location')).toBe(false);
+    expect(response.cookies.has('city')).toBe(false);
+  });
+
   it('за один переход меняет город и чистит служебные параметры', async () => {
     const response = await proxy(
       pageRequest('/Samara/menu?showItem=5&utm_source=vk', 'city=togliatti')

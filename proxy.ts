@@ -1,8 +1,15 @@
 import { analyticsUrl } from '@/site/shared/analytics/analyticsUrl';
-import { NextResponse, type NextRequest } from 'next/server';
+import {
+  NextResponse,
+  type NextRequest,
+  type NextFetchEvent,
+} from 'next/server';
 import { normalizeCity } from '@/site/shared/routing/normalizeCity';
 import { savedCityPath } from '@/site/shared/routing/savedCity';
-import { isOnlyPayPagePath } from '@/site/shared/routing/paymentPage';
+import {
+  isIsolatedSite,
+  isTrackingRestrictedPage,
+} from '@/site/shared/routing/tracking';
 import {
   RECOMMENDATION_EXPERIMENT,
   RECOMMENDATION_EXPERIMENT_COOKIE,
@@ -224,7 +231,10 @@ export const config = {
   ],
 };
 
-export async function proxy(request: NextRequest) {
+export async function proxy(
+  request: NextRequest,
+  event?: Pick<NextFetchEvent, 'waitUntil'>
+) {
   //const response = NextResponse.next()
   const { nextUrl } = request;
 
@@ -301,11 +311,17 @@ export async function proxy(request: NextRequest) {
 
   // 3.2) Город сохранён и отличается от города в адресе — ведём в сохранённый.
   // Без сохранённого города остаёмся там, куда пришли по ссылке.
-  const savedCityTarget = savedCityPath(
-    target.pathname,
-    target.search,
-    request.cookies.get('city')?.value ?? ''
-  );
+  // При ручной смене города cookie записывается только после успешного router.replace.
+  // Данные Next для этого перехода и prefetch должны принадлежать запрошенному городу.
+  const isRouteData =
+    Boolean(nextUrl.buildId) || request.headers.get('x-nextjs-data') === '1';
+  const savedCityTarget =
+    !isRouteData &&
+    savedCityPath(
+      target.pathname,
+      target.search,
+      request.cookies.get('city')?.value ?? ''
+    );
   if (savedCityTarget) {
     // Запрос данных страницы несёт город маршрута ещё и параметром — старый убираем.
     if (target.searchParams.get('city') === parts[0]) {
@@ -338,7 +354,7 @@ export async function proxy(request: NextRequest) {
   // === КОНЕЦ ЕДИНОГО РЕДИРЕКТА ===
 
   const response = NextResponse.next();
-  if (isOnlyPayPagePath(nextUrl.pathname)) {
+  if (isTrackingRestrictedPage(nextUrl.pathname)) {
     response.headers.set('Referrer-Policy', 'no-referrer');
     return response;
   }
@@ -424,7 +440,9 @@ export async function proxy(request: NextRequest) {
     });
   }
 
-  const savedMode = await readServerRecommendationMode();
+  const savedMode = isIsolatedSite()
+    ? null
+    : await readServerRecommendationMode();
   let mode = savedMode;
   if (mode === null) {
     mode = 'off';
@@ -487,7 +505,13 @@ export async function proxy(request: NextRequest) {
   });
 
   // --- если новая сессия — отправляем визит на Laravel ---
-  if (isNewSession) {
+  const token = process.env.TRACKING_API_TOKEN?.trim();
+  const endpoint =
+    process.env.TRACKING_API_ENDPOINT?.trim() ||
+    (process.env.NODE_ENV === 'production'
+      ? 'https://jacofood.ru/backend/api/first-visit'
+      : '');
+  if (isNewSession && token && endpoint && !isIsolatedSite()) {
     // собираем utm/кликиды
     const utm: Record<string, string> = {};
     const landingParams = new URL(landingPath, nextUrl.origin).searchParams;
@@ -529,32 +553,18 @@ export async function proxy(request: NextRequest) {
         null,
     };
 
-    const endpoint =
-      process.env.TRACKING_API_ENDPOINT ||
-      'https://jacofood.ru/backend/api/first-visit';
-    const token = process.env.TRACKING_API_TOKEN || '';
-
-    // короткий таймаут, чтобы не блокировать TTFB
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort('timeout'), 400);
-
-    try {
-      //console.log('TRACKING:', payload)
-
-      await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(payload),
-        signal: ctrl.signal,
-      });
-    } catch {
-      // игнорируем ошибки — бизнес-страница важнее
-    } finally {
-      clearTimeout(timer);
-    }
+    // Назначение группы уже записано в cookie. Отправка визита не задерживает HTML.
+    const visit = fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(400),
+      redirect: 'error',
+    }).catch(() => undefined);
+    event?.waitUntil(visit);
   }
   // ---------------------------------------------------------------------
 

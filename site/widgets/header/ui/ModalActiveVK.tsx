@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useHydrated } from '@/site/shared/lib/useHydrated';
-import { VkInvite } from '@stories/widgets/home/ui/vk-modal/VkInvite';
+import dynamic from 'next/dynamic';
+import { useHydrated } from '@/storefront/shared/lib/useHydrated';
+import { useFirstOpen } from '@/site/shared/lib/useFirstOpen';
 import { useFooterStore, useHeaderStoreNew } from '@/site/entities/session';
 import {
   getLocalStorageItem,
@@ -9,6 +10,13 @@ import {
 
 // Сохраняем исходное написание ключа для пользователей, уже закрывших приглашение.
 const storageKey = 'modalGoupVK';
+const VkInvite = dynamic(
+  () =>
+    import('@/storefront/widgets/home/ui/vk-modal/VkInvite').then(
+      (view) => view.VkInvite
+    ),
+  { ssr: false }
+);
 
 export default function ModalActiveVK({ city }: { city: string }) {
   const [dismissed, setDismissed] = useState(false);
@@ -22,15 +30,17 @@ export default function ModalActiveVK({ city }: { city: string }) {
   const hydrated = useHydrated();
   const open =
     hydrated &&
+    !choosingCity &&
     !dismissed &&
     Boolean(getLocalStorageItem('setCity')) &&
     !getLocalStorageItem(storageKey);
+  const mounted = useFirstOpen(open && Boolean(href));
 
   function close() {
     setLocalStorageItem(storageKey, 'show');
     setDismissed(true);
   }
 
-  if (!href) return null;
-  return <VkInvite href={href} open={open && !choosingCity} onClose={close} />;
+  if (!mounted || !href) return null;
+  return <VkInvite href={href} open={open} onClose={close} />;
 }

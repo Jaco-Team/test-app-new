@@ -6,31 +6,7 @@ export function TrackingScripts({ city }: { city?: string }) {
     city === 'samara' ? 100325084 : city === 'togliatti' ? 100601350 : null;
   return (
     <>
-      <Script id="varioqub" strategy="beforeInteractive">
-        {`
-        (function(v,a,r,i,o,q,u,b){
-          v[o]=v[o]||function(){(v[o].a=v[o].a||[]).push(arguments)};
-          q=a.createElement(r);
-          q.async=true;
-          q.src=i;
-          u=a.getElementsByTagName(r)[0];
-          u && u.parentNode && u.parentNode.insertBefore(q,u);
-          q.addEventListener('error', function(){
-            function fn(args){
-              b=args[args.length - 1];
-              if(typeof b === 'function'){
-                b({ flags: {} });
-              }
-            }
-            (v[o].a || []).forEach(fn);
-            v[o] = function(){
-              fn(arguments);
-            };
-          });
-        })(window, document, 'script', 'https://abt.s3.yandex.net/expjs/latest/exp.js', 'ymab');
-      `}
-      </Script>
-
+      {/* Клиент экспериментов загружает Varioqub один раз через useExperiments. */}
       {/* YM init (после интерактива) */}
       <Script id="ym-init" strategy="afterInteractive">
         {`

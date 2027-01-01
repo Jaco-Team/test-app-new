@@ -353,6 +353,15 @@ describe('авторизация', () => {
     'одна пара событий и один результат авторизации, сценарий %#',
     async (request, screen) => {
       const flow_id = beginAuthFlow();
+      post.mockResolvedValue({
+        data: {
+          st: true,
+          token: 'private-token',
+          reset_token: 'private-reset',
+          link: 'https://oauth.yandex.ru/authorize',
+          retry_after: 60,
+        },
+      });
       await api('auth', request);
       const action = request.type.toLowerCase();
       expect(requests(request.type)).toMatchObject([
@@ -389,7 +398,8 @@ describe('авторизация', () => {
     }
   );
 
-  it('повтор запроса входа после сбоя не дублирует начало и результат', async () => {
+  it('при сбое входа не отправляет пароль повторно и пишет один результат', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.useFakeTimers();
     post
       .mockResolvedValueOnce({ data: {} })
@@ -400,14 +410,18 @@ describe('авторизация', () => {
       pwd: 'private-password',
     });
     await vi.runAllTimersAsync();
-    await expect(login).resolves.toMatchObject({ st: true });
-    expect(requests('site_login')).toHaveLength(2);
+    await expect(login).resolves.toMatchObject({
+      st: false,
+      transport_error: true,
+    });
+    expect(requests('site_login')).toHaveLength(1);
     expect(requests('client_event').map((event) => event.client_stage)).toEqual(
-      ['request_started', 'request_finished']
+      ['request_started', 'request_network_error']
     );
     expect(track).toHaveBeenCalledExactlyOnceWith('auth_result', {
       action: 'site_login',
-      ok: true,
+      ok: false,
+      error_code: 'network_error',
     });
   });
 
@@ -468,7 +482,22 @@ it.each(['online', 'sbp'])(
     const payment_flow_id = beginPaymentFlow();
     const checkout_id = checkoutIdFor(city);
     post.mockResolvedValue({
-      data: { st: true, order_id: 234, pay: 'private-widget' },
+      data: {
+        st: true,
+        order_id: 234,
+        check: {
+          order: { order_id: 234, point_id: 5 },
+          items: [{ id: 1, count: 1, price: 250 }],
+        },
+        pay: {
+          pay: {
+            confirmation:
+              typePay === 'online'
+                ? { confirmation_token: 'private-widget' }
+                : { confirmation_url: 'https://yoomoney.ru/private-widget' },
+          },
+        },
+      },
     });
     await api('cart', {
       type: 'create_order_pre',

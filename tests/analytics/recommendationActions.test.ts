@@ -31,7 +31,7 @@ import {
   useCitiesStore,
   useProfileStore,
 } from '../../site/entities/session';
-import { cartTotal } from '@/site/entities/session/model/cartTotals';
+import { cartTotal } from '@/storefront/entities/cart';
 import { notifyRecommendationAdded } from '@/site/shared/lib/recommendationFeedback';
 
 const cart = useCartStore.getState();

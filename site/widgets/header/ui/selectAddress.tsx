@@ -1,5 +1,5 @@
 import { useHeaderStoreNew, useProfileStore } from '@/site/entities/session';
-import { SelectAddress } from '@stories/entities/contacts/ui/SelectAddress';
+import { SelectAddress } from '@/storefront/entities/contacts/ui/SelectAddress';
 
 export default function HeaderAddressSelection() {
   const [open, setActive, list] = useHeaderStoreNew((state) => [

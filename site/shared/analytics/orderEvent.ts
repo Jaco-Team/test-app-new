@@ -4,7 +4,7 @@ import {
   setLocalStorageItem,
   setSessionStorageItem,
 } from '@/site/shared/lib/browserStorage';
-import { isOnlyPayPagePath } from '@/site/shared/routing/paymentPage';
+import { isTrackingRestrictedPage } from '@/site/shared/routing/tracking';
 
 const inMemory = new WeakMap<Window, Set<string>>();
 
@@ -20,6 +20,29 @@ function alreadyTracked(value: string | null) {
   }
 }
 
+// У localStorage нет атомарной пары «проверить и записать». Две вкладки могут
+// получить подтверждение банка одновременно. Блокируем только отметку и вызов SDK.
+export async function withOrderEventLock(
+  point: unknown,
+  order: unknown,
+  send: () => boolean
+): Promise<boolean> {
+  let invoked = false;
+  try {
+    const locks = typeof window !== 'undefined' && window.navigator?.locks;
+    if (locks) {
+      return await locks.request(`jaco-order:${point}:${order}`, () => {
+        invoked = true;
+        return send();
+      });
+    }
+  } catch {
+    // Браузер может запретить Web Locks. Саму отправку после ошибки SDK не повторяем.
+    if (invoked) return false;
+  }
+  return send();
+}
+
 // Одна отметка до вызова любого SDK. Повторный ответ банка, перезагрузка
 // или открытие уже созданного заказа не должны запускать каналы по отдельности.
 export function claimOrderEvent(
@@ -29,7 +52,7 @@ export function claimOrderEvent(
 ) {
   if (
     typeof window === 'undefined' ||
-    isOnlyPayPagePath(window.location?.pathname)
+    isTrackingRestrictedPage(window.location?.pathname)
   )
     return false;
   const order = String(orderId ?? '').trim();

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { RecommendationToast as Notice } from '@/stories/entities/product/ui/product-modal/RecommendationToast';
+import { RecommendationToast as Notice } from '@/storefront/entities/product/ui/product-modal/RecommendationToast';
 import {
   RECOMMENDATION_ADDED_EVENT,
   RECOMMENDATION_FEEDBACK_DURATION_MS,

@@ -38,6 +38,7 @@ function createWindow(storage = createStorage(), pathname = '/samara') {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   resetYMapsLoaderForTests();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -336,53 +337,61 @@ describe('фильтрация ресурсов и дедупликация ош
 });
 
 describe('ленивая загрузка Яндекс Карт', () => {
-  it('не создаёт тег до вызова, дедуплицирует параллельные запросы и сбрасывается после ошибки', async () => {
-    const appended: {
-      id: string;
-      src: string;
-      onerror(): void;
-      onload(): void;
-    }[] = [];
-    const doc = {
-      getElementById: vi.fn(
-        (id) => appended.find((el) => el.id === id) || null
-      ),
-      createElement: vi.fn(() => ({
-        id: '',
-        async: false,
-        src: '',
-        remove() {},
-      })),
-      head: {
-        appendChild: vi.fn((el) => {
-          el.remove = () => {
-            const idx = appended.indexOf(el);
-            if (idx >= 0) appended.splice(idx, 1);
-          };
-          appended.push(el);
-        }),
-      },
-    };
-    const win: { __JACO_YMAPS_FAILED?: boolean } = {};
-    vi.stubGlobal('window', win);
-    vi.stubGlobal('document', doc);
+  it.each(['error', 'timeout'])(
+    'не создаёт тег до вызова, объединяет запросы и даёт повтор после %s',
+    async (failure) => {
+      const appended: {
+        id: string;
+        src: string;
+        onerror(): void;
+        onload(): void;
+      }[] = [];
+      const doc = {
+        getElementById: vi.fn(
+          (id) => appended.find((el) => el.id === id) || null
+        ),
+        createElement: vi.fn(() => ({
+          id: '',
+          async: false,
+          src: '',
+          remove() {},
+        })),
+        head: {
+          appendChild: vi.fn((el) => {
+            el.remove = () => {
+              const idx = appended.indexOf(el);
+              if (idx >= 0) appended.splice(idx, 1);
+            };
+            appended.push(el);
+          }),
+        },
+      };
+      const win: { __JACO_YMAPS_FAILED?: boolean } = {};
+      vi.stubGlobal('window', win);
+      vi.stubGlobal('document', doc);
 
-    expect(appended).toHaveLength(0);
+      expect(appended).toHaveLength(0);
 
-    const first = ensureYMapsLoaded();
-    const second = ensureYMapsLoaded();
-    expect(first).toBe(second);
-    expect(appended).toHaveLength(1);
-    expect(appended[0].src).toContain('https://api-maps.yandex.ru/2.1/');
+      vi.useFakeTimers();
+      const first = ensureYMapsLoaded();
+      const second = ensureYMapsLoaded();
+      expect(first).toBe(second);
+      expect(appended).toHaveLength(1);
+      expect(appended[0].src).toContain('https://api-maps.yandex.ru/2.1/');
 
-    appended[0].onerror();
-    await expect(first).resolves.toBe(false);
-    expect(win.__JACO_YMAPS_FAILED).toBe(true);
+      const original = appended[0];
+      if (failure === 'timeout') await vi.advanceTimersByTimeAsync(12000);
+      else original.onerror();
+      await expect(first).resolves.toBe(false);
+      expect(win.__JACO_YMAPS_FAILED).toBe(true);
 
-    const retry = ensureYMapsLoaded();
-    expect(appended).toHaveLength(1);
-    appended[0].onload();
-    await expect(retry).resolves.toBe(true);
-    expect(win.__JACO_YMAPS_FAILED).toBe(false);
-  });
+      const retry = ensureYMapsLoaded();
+      expect(appended).toHaveLength(1);
+      expect(appended[0]).not.toBe(original);
+      appended[0].onload();
+      await expect(retry).resolves.toBe(true);
+      original.onerror();
+      expect(win.__JACO_YMAPS_FAILED).toBe(false);
+    }
+  );
 });

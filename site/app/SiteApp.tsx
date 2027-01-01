@@ -1,20 +1,21 @@
+import '@/site/shared/media/cdnImageRoute';
 import type { AppProps } from 'next/app';
-import type { HeaderCategory } from '@stories/widgets/header/ui/HeaderView';
+import type { HeaderCategory } from '@/storefront/widgets/header/ui/HeaderView';
 import type { SiteCity, SitePage } from '@/site/shared/model/siteTypes';
-import { useHydrated } from '@/site/shared/lib/useHydrated';
-import { isOnlyPayPagePath } from '@/site/shared/routing/paymentPage';
+import {
+  isIsolatedSite,
+  isTrackingRestrictedPage,
+} from '@/site/shared/routing/tracking';
 import * as Sentry from '@sentry/nextjs';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import {
-  MetricaExperimentsContext,
-  MetricaExperimentsProvider,
-} from 'yandex-metrica-ab-react';
+import { ClientMetricaProvider } from './layout/ClientMetricaProvider';
 
 import Header from '@/site/app/layout/Header';
 import ProductModal from '@/site/widgets/product/ui/ProductModal';
-import { AppErrorFallback } from '@stories/pages/service/ui/AppErrorFallback';
+import { AppErrorFallback } from '@/storefront/pages/service/ui/AppErrorFallback';
 import RecommendationToast from '@/site/features/recommendations/ui/recommendationToast';
 import { getClientNetworkContext } from '@/site/shared/monitoring/clientMonitoring';
+import { cleanMonitoringUrl } from '@/site/shared/monitoring/sentryPrivacy';
 import { useSiteMonitoring } from './model/useSiteMonitoring';
 import { TrackingScripts } from './layout/TrackingScripts';
 
@@ -36,43 +37,28 @@ const theme = createTheme({
   },
 });
 
-function ClientMetricaProvider({ children }: React.PropsWithChildren) {
-  const hydrated = useHydrated();
-  if (!hydrated) {
-    return (
-      <MetricaExperimentsContext.Provider value={{ flags: {}, ready: false }}>
-        {children}
-      </MetricaExperimentsContext.Provider>
-    );
-  }
-
-  return (
-    <MetricaExperimentsProvider clientId="metrika.47085879">
-      {children}
-    </MetricaExperimentsProvider>
-  );
-}
-
 export default function MyApp({
   Component,
   pageProps,
   router,
 }: AppProps<SiteProps>) {
   const city = pageProps?.data1?.city;
-  const isOnlyPayPage = isOnlyPayPagePath(router.pathname);
+  const trackingRestricted =
+    isTrackingRestrictedPage(router.pathname) ||
+    isTrackingRestrictedPage(router.asPath);
   const showHeader =
     pageProps?.statusCode !== 404 &&
     pageProps?.statusCode !== 500 &&
     typeof city !== 'undefined' &&
     Boolean(pageProps?.data1?.page);
 
-  useSiteMonitoring(isOnlyPayPage);
+  useSiteMonitoring(trackingRestricted || isIsolatedSite());
 
-  const appContent = isOnlyPayPage ? (
+  const appContent = trackingRestricted ? (
     <Component {...pageProps} />
   ) : (
     <>
-      <TrackingScripts city={city} />
+      {!isIsolatedSite() && <TrackingScripts city={city} />}
       {/* Header */}
       {showHeader && (
         <Header
@@ -112,9 +98,7 @@ export default function MyApp({
           scope.setExtra(
             'pageUrl',
             typeof window !== 'undefined'
-              ? isOnlyPayPage
-                ? window.location.pathname
-                : window.location.href
+              ? cleanMonitoringUrl(window.location.href)
               : null
           );
         }}

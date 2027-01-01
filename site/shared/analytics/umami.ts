@@ -1,5 +1,8 @@
 import { analyticsUrl } from './analyticsUrl';
-import { isOnlyPayPagePath } from '@/site/shared/routing/paymentPage';
+import {
+  isIsolatedSite,
+  isTrackingRestrictedPage,
+} from '@/site/shared/routing/tracking';
 import {
   getSessionStorageItem,
   removeSessionStorageItem,
@@ -44,7 +47,7 @@ const MAX_STRING = 200;
 function installUmamiBeforeSend(
   name: typeof UMAMI_BEFORE_SEND,
   strip: typeof analyticsUrl,
-  paymentPage: typeof isOnlyPayPagePath
+  restrictedPage: typeof isTrackingRestrictedPage
 ) {
   const UUID =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,7 +65,10 @@ function installUmamiBeforeSend(
   }
 
   window[name] = function (_type, payload) {
-    if (paymentPage(window.location?.pathname) || paymentPage(payload.url))
+    if (
+      restrictedPage(window.location?.pathname) ||
+      restrictedPage(payload.url)
+    )
       return null;
     const next: Record<string, unknown> = {};
     for (const key in payload) next[key] = payload[key];
@@ -75,7 +81,7 @@ function installUmamiBeforeSend(
   };
 }
 
-export const umamiBeforeSendScript = `(${installUmamiBeforeSend.toString()})(${JSON.stringify(UMAMI_BEFORE_SEND)}, ${analyticsUrl.toString()}, ${isOnlyPayPagePath.toString()});`;
+export const umamiBeforeSendScript = `(${installUmamiBeforeSend.toString()})(${JSON.stringify(UMAMI_BEFORE_SEND)}, ${analyticsUrl.toString()}, ${isTrackingRestrictedPage.toString()});`;
 
 export function readCookie(name: string) {
   if (typeof document === 'undefined') return '';
@@ -126,11 +132,11 @@ export function trackUmami(
     onceKey,
   }: { onTrackerLoad?: boolean; onceKey?: string } = {}
 ) {
-  if (typeof window === 'undefined' || !name) return;
+  if (typeof window === 'undefined' || isIsolatedSite() || !name) return;
   const send = () => {
     try {
       if (
-        isOnlyPayPagePath(window.location?.pathname) ||
+        isTrackingRestrictedPage(window.location?.pathname) ||
         typeof window.umami?.track !== 'function'
       )
         return;

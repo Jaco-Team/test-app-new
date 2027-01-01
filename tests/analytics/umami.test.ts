@@ -136,11 +136,15 @@ describe('связь визита', () => {
         url: `/feedback/${flow}/${capability}/extra?utm_source=${capability}#${capability}`,
         referrer: `https://jacofood.ru/feedback/${flow}/${capability}?token=${capability}#${capability}`,
       };
-      const payload = required(window[UMAMI_BEFORE_SEND])('event', input);
-      expect(payload?.url).toBe(`/feedback/${flow}`);
+      const beforeSend = required(window[UMAMI_BEFORE_SEND]);
+      expect(beforeSend('event', input)).toBeNull();
+      const payload = beforeSend('event', { ...input, url: '/samara' });
+      expect(payload?.url).toBe('/samara');
       expect(payload?.referrer).toBe(`https://jacofood.ru/feedback/${flow}`);
       expect(JSON.stringify(payload)).not.toContain(capability);
       expect(input.url).toContain(capability);
+      window.location.pathname = `/feedback/${flow}/${capability}`;
+      expect(beforeSend('event', { name: 'click' })).toBeNull();
     }
   );
 
@@ -159,7 +163,7 @@ describe('связь визита', () => {
     withBrowser('');
     new Function(umamiBeforeSendScript)();
     const payload = required(window[UMAMI_BEFORE_SEND])('event', {
-      url: 'http://[broken/feedback/stars/synthetic-capability',
+      url: 'http://[broken/samara/synthetic-capability',
       referrer: 'http://[broken/#synthetic-secret',
     });
     expect(payload?.url).toBe('');

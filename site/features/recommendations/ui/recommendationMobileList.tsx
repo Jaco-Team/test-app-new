@@ -1,12 +1,12 @@
-import type { Product } from '@/site/entities/session/model/contracts';
+import type { Product } from '@/site/entities/session/types';
 import type { MouseEvent } from 'react';
-import { RecommendationList } from '@/stories/entities/product/ui/product-modal/RecommendationList';
+import { RecommendationList } from '@/storefront/entities/product/ui/product-modal/RecommendationList';
 import CdnPicture from '@/site/shared/ui/CdnPicture';
 
 import {
   getItemImageSrcSet,
   getItemImageUrl,
-} from '@/site/shared/media/itemImage';
+} from '@/storefront/shared/media/itemImage';
 import {
   getRecommendationLimit,
   isRecommendationsEnabled,

@@ -100,6 +100,17 @@ export function sanitizeSentryBreadcrumb(breadcrumb: Breadcrumb) {
 
 export function sanitizeSentryEvent<T extends SentryEvent>(event: T): T {
   delete event.user;
+  if (event.tags)
+    event.tags = cleanDiagnosticData(event.tags) as SentryEvent['tags'];
+  if (event.transaction)
+    event.transaction = cleanMonitoringText(event.transaction);
+  const sampling = event.sdkProcessingMetadata?.dynamicSamplingContext;
+  if (sampling?.transaction)
+    sampling.transaction = cleanMonitoringText(sampling.transaction);
+  if (event.logentry)
+    event.logentry = cleanDiagnosticData(
+      event.logentry
+    ) as SentryEvent['logentry'];
   if (event.request) {
     event.request = { ...event.request };
     if (event.request.url)

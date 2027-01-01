@@ -1,5 +1,5 @@
 import type { Event as SentryEvent } from '@sentry/nextjs';
-import type { DiagnosticException } from './sentryPrivacy';
+import { cleanMonitoringUrl, type DiagnosticException } from './sentryPrivacy';
 
 type ResourceTarget = Partial<
   Pick<Element, 'tagName' | 'id' | 'className' | 'getAttribute' | 'baseURI'>
@@ -107,9 +107,14 @@ function getResourceDebugContext(
   rawResourceUrl: string,
   normalizedResourceUrl: string
 ) {
-  const pageUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const pageUrl =
+    typeof window !== 'undefined'
+      ? cleanMonitoringUrl(window.location.href)
+      : '';
   const pagePath =
-    typeof window !== 'undefined' ? window.location.pathname : '';
+    typeof window !== 'undefined'
+      ? cleanMonitoringUrl(window.location.pathname)
+      : '';
   const pageHost = typeof window !== 'undefined' ? window.location.host : '';
 
   let resourceHost = null;
@@ -418,12 +423,14 @@ export function emitInternetIssue(payload: InternetIssue = {}) {
       requestType: normalizeIssueValue(payload.requestType),
       status: normalizeIssueValue(payload.status),
       code: normalizeIssueValue(payload.code),
-      resourceUrl: normalizeIssueValue(payload.resourceUrl),
+      resourceUrl: normalizeIssueValue(
+        payload.resourceUrl && cleanMonitoringUrl(payload.resourceUrl)
+      ),
       tagName: normalizeIssueValue(payload.tagName),
       retryable:
         typeof payload.retryable === 'boolean' ? payload.retryable : null,
       attempt: normalizeIssueValue(payload.attempt),
-      pageUrl: typeof window !== 'undefined' ? window.location.href : null,
+      pageUrl: cleanMonitoringUrl(window.location.href),
       network: payload.network || getClientNetworkContext(),
       ts: Date.now(),
     };
@@ -814,45 +821,4 @@ export function installGlobalSentryHandlers(Sentry: MonitoringClient) {
   });
 }
 
-export function waitForYMapsReady({
-  timeoutMs = 12000,
-  pollIntervalMs = 250,
-} = {}) {
-  if (typeof window === 'undefined') return Promise.resolve(false);
-
-  return new Promise<boolean>((resolve) => {
-    let pollTimer: number | null = null;
-    let finished = false;
-    const finish = (ready: boolean) => {
-      if (finished) return;
-      finished = true;
-      if (pollTimer != null) window.clearTimeout(pollTimer);
-      window.clearTimeout(deadlineTimer);
-      resolve(ready);
-    };
-    // Один срок ожидания: появление ymaps и вызов его ready callback.
-    const deadlineTimer = window.setTimeout(
-      () => finish(false),
-      Math.max(0, timeoutMs)
-    );
-    const tick = () => {
-      if (window.__JACO_YMAPS_FAILED) {
-        finish(false);
-        return;
-      }
-      if (window.ymaps && typeof window.ymaps.ready === 'function') {
-        try {
-          window.ymaps.ready(
-            () => finish(true),
-            () => finish(false)
-          );
-        } catch {
-          finish(false);
-        }
-        return;
-      }
-      pollTimer = window.setTimeout(tick, Math.max(1, pollIntervalMs));
-    };
-    tick();
-  });
-}
+export { waitForYMapsReady } from '@/storefront/shared/lib/waitForYMapsReady';

@@ -1,5 +1,5 @@
 import { analyticsUrl } from '@/site/shared/analytics/analyticsUrl';
-import { isOnlyPayPagePath } from '@/site/shared/routing/paymentPage';
+import { isTrackingRestrictedPage } from '@/site/shared/routing/tracking';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
 import * as Sentry from '@sentry/nextjs';
@@ -114,7 +114,7 @@ function buildInternetIssueCustomData(detail: InternetIssue = {}) {
   return parts.join('|').slice(0, 480);
 }
 
-export function useSiteMonitoring(isOnlyPayPage: boolean) {
+export function useSiteMonitoring(trackingRestricted: boolean) {
   const router = useRouter();
   const previousPageUrlRef = useRef('');
 
@@ -149,7 +149,7 @@ export function useSiteMonitoring(isOnlyPayPage: boolean) {
   }, [router.events]);
 
   useEffect(() => {
-    if (isOnlyPayPage || typeof window === 'undefined') {
+    if (trackingRestricted || typeof window === 'undefined') {
       return undefined;
     }
 
@@ -163,13 +163,13 @@ export function useSiteMonitoring(isOnlyPayPage: boolean) {
     }
 
     const handleRouteChangeComplete = (url: string) => {
-      if (isOnlyPayPagePath(url)) return;
+      if (isTrackingRestrictedPage(url)) return;
       const nextUrl = new URL(url, window.location.origin).toString();
       const referer =
         previousPageUrlRef.current || document.referrer || undefined;
 
       window.setTimeout(() => {
-        if (isOnlyPayPagePath(window.location.pathname)) return;
+        if (isTrackingRestrictedPage(window.location.pathname)) return;
         hitAll(nextUrl, {
           title: document.title,
           referer,
@@ -184,11 +184,11 @@ export function useSiteMonitoring(isOnlyPayPage: boolean) {
     return () => {
       router.events.off('routeChangeComplete', handleRouteChangeComplete);
     };
-  }, [isOnlyPayPage, router.events]);
+  }, [trackingRestricted, router.events]);
 
   useEffect(() => {
     if (
-      isOnlyPayPage ||
+      trackingRestricted ||
       typeof window === 'undefined' ||
       !isCustomSentryMonitoringEnabled()
     ) {
@@ -197,7 +197,11 @@ export function useSiteMonitoring(isOnlyPayPage: boolean) {
 
     const lastIssue = new Map<string, number>();
     const onInternetIssue = (event: Event) => {
-      if (!(event instanceof CustomEvent)) return;
+      if (
+        !(event instanceof CustomEvent) ||
+        isTrackingRestrictedPage(window.location.pathname)
+      )
+        return;
       const detail: InternetIssue = event.detail || {};
       const signature = buildInternetIssueSignature(detail);
       const now = Date.now();
@@ -229,5 +233,5 @@ export function useSiteMonitoring(isOnlyPayPage: boolean) {
     return () => {
       window.removeEventListener(INTERNET_ISSUE_EVENT_NAME, onInternetIssue);
     };
-  }, [isOnlyPayPage]);
+  }, [trackingRestricted]);
 }
