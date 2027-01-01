@@ -1,3 +1,4 @@
+import matrix from '../contracts/cart-quote-cases.json';
 import { cartLine } from '../shared/cartFixtures';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -765,6 +766,46 @@ describe('серверная сверка корзины', () => {
       await creation;
       expect(orders()).toHaveLength(accepted ? 1 : 0);
       expect(cart().quoteReview).toBeNull();
+    }
+  );
+
+  it.each([true, false])(
+    'вторую скидку применяет только после согласия с суммой, выбор %s',
+    async (accepted) => {
+      const current = matrix.results.byItem;
+      const verified = matrix.results.twoGroups;
+      const items = current.my_cart.map((row) => ({
+        ...cartLine(row.id, row.count, row.full_price / row.count),
+        all_price: row.new_full_price,
+      }));
+      useCartStore.setState({
+        items,
+        itemsOffDops: items,
+        allPrice: current.total,
+        allPriceWithoutPromo: 1000,
+        free_drive: 1,
+        checkPromo: { st: true, text: '' },
+        promoInfo: { promo_name: 'SALE', status_promo: true },
+      });
+      request.mockResolvedValueOnce({
+        st: true,
+        quote: { ...quote, ...verified, all_price: 1000, sum_div: 0 },
+      });
+      const creation = cart().createOrder(token, 'samara');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(orders()).toHaveLength(0);
+      expect(cart().quoteReview).toMatchObject({
+        changes: [
+          'Пицца — 1 шт. за 400 ₽ → 1 шт. за 320 ₽',
+          'Итого — 950 ₽ → 870 ₽',
+        ],
+        total: 870,
+      });
+      cart().quoteReview?.finish(accepted);
+      await creation;
+      expect(orders()).toHaveLength(accepted ? 1 : 0);
+      if (accepted)
+        expect(orders()[0][1]).toMatchObject({ cart_hash: quote.cart_hash });
     }
   );
 

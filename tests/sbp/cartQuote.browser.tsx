@@ -16,32 +16,49 @@ vi.mock('@/site/entities/session', () => ({
   ),
 }));
 
-it.each([320, 768, 1440])(
-  'показывает разницу и запрашивает согласие на ширине %i',
-  async (width) => {
+const reviews = [
+  {
+    changes: ['Доставка — 120 ₽ → 190 ₽'],
+    total: 640,
+    action: 'Подтвердить сумму',
+    approved: true,
+  },
+  {
+    changes: [
+      'Пицца — 1 шт. за 400 ₽ → 1 шт. за 320 ₽',
+      'Итого — 950 ₽ → 870 ₽',
+    ],
+    total: 870,
+    action: 'Вернуться к заказу',
+    approved: false,
+  },
+];
+
+it.each(
+  [320, 768, 1440].flatMap((width) =>
+    reviews.map((review) => ({ width, ...review }))
+  )
+)(
+  'показывает разницу и обрабатывает «$action» на ширине $width',
+  async ({ width, changes, total, action, approved }) => {
     await page.viewport(width, 667);
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
     const finish = vi.fn();
-    fixture.cart = {
-      quoteReview: {
-        changes: ['Доставка — 120 ₽ → 190 ₽'],
-        total: 640,
-        finish,
-      },
-    };
+    fixture.cart = { quoteReview: { changes, total, finish } };
     const host = document.createElement('div');
     document.body.appendChild(host);
     const root = createRoot(host);
     try {
       await act(async () => root.render(<CheckoutDialogs cityName="samara" />));
       const dialog = getByRole(document.body, 'dialog');
-      expect(dialog.textContent).toContain('Доставка — 120 ₽ → 190 ₽');
-      expect(dialog.textContent).toContain('К оплате 640 ₽');
+      for (const change of changes)
+        expect(dialog.textContent).toContain(change);
+      expect(dialog.textContent).toContain(`К оплате ${total} ₽`);
       expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth + 1);
       expect(finish).not.toHaveBeenCalled();
-      const button = getByRole(dialog, 'button', { name: 'Подтвердить сумму' });
+      const button = getByRole(dialog, 'button', { name: action });
       await act(async () => button.click());
-      expect(finish).toHaveBeenCalledWith(true);
+      expect(finish).toHaveBeenCalledExactlyOnceWith(approved);
     } finally {
       await act(async () => root.unmount());
       host.remove();
