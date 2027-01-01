@@ -5,8 +5,8 @@ import {
   locations,
 } from '@stories/entities/contacts/model/locations';
 import { demoMap } from '@stories/widgets/contacts/ui/map/model/demo';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
-import { ContactsContent } from './ContactsContent';
+import { ModalAlert } from '@/storefront/shared/ui/alert/ModalAlert';
+import { ContactsContent } from '@/storefront/pages/contacts/ui/ContactsContent';
 import type { ContactsPageProps } from './model/types';
 import './ContactsPage.scss';
 

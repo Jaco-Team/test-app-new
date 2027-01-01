@@ -1,6 +1,6 @@
 @use 'sass:meta';
 @use '../../../../styles/settings' as site;
-@use '../../../shared/global' as *;
+@use '../../../../storefront/shared/global' as *;
 
 .store-home {
   @include meta.load-css('../../../../styles/home/deliveryTitle');

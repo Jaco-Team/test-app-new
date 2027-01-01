@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
-import { placeholder_img } from '@/site/shared/media/placeholder';
-import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import { useMediaQuery } from '@/storefront/shared/ui/PageMaterial';
+import { placeholder_img } from '@/storefront/shared/media/placeholder';
+import { BREAKPOINTS } from '@/storefront/shared/lib/layout/breakpoints';
 import { allergensUrl as defaultAllergensUrl } from '@stories/shared/lib/storybook/siteLinks';
 import { ResponsiveImage } from '@stories/shared/ui/responsive-image/ResponsiveImage';
 import { createProductImageSources } from '../../model/productImage';
-import { ProductDialog } from './ProductDialog';
+import { ProductDialog } from '@/storefront/entities/product/ui/product-modal/ProductDialog';
 import { Recommendations } from './Recommendations';
 import type {
   ProductModalProps,
   ProductSection,
   RenderProductImage,
-} from './model/types';
+} from '@/storefront/entities/product';
 import '../badge/Badge.scss';
 import './ProductModal.scss';
 

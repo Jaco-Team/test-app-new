@@ -1,6 +1,6 @@
 @use 'sass:meta';
 @use '../../../../styles/settings' as site;
-@use '../../../shared/global' as *;
+@use '../../../../storefront/shared/global' as *;
 
 .story-about {
   @include meta.load-css('../../../../styles/about/aboutPC');
@@ -14,7 +14,9 @@
   letter-spacing: normal;
 
   // На сайте расстояние между текстом и оглавлением задаёт spacing у Grid.
-  .aboutPagePCWrap { column-gap: var(--Grid-columnSpacing); }
+  .aboutPagePCWrap {
+    column-gap: var(--Grid-columnSpacing);
+  }
 
   .PAGEabout {
     // В приложении эти правила для галереи приходят из общего bannersPC.scss.
@@ -22,15 +24,22 @@
       width: 100%;
       height: auto;
       margin-top: site.$MyScale128;
-      @include tablet { margin-top: site.tablet-vw(128); }
+      @include tablet {
+        margin-top: site.tablet-vw(128);
+      }
     }
-    .swiper-scrollbar { display: none; }
+    .swiper-scrollbar {
+      display: none;
+    }
   }
 
   @include mobile {
     .PAGEabout {
       // У стрелки уже есть собственный верхний отступ.
-      margin-top: max(64px, var(--home-header-height, 0px) - #{site.$MyScale40_mobile}) !important;
+      margin-top: max(
+        64px,
+        var(--home-header-height, 0px) - #{site.$MyScale40_mobile}
+      ) !important;
     }
   }
 }

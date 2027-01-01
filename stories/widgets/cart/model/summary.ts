@@ -1,10 +1,16 @@
-import { itemQuantityLimit, utensilLimits } from '@/site/shared/lib/cartLimits';
+import dayjs from 'dayjs';
+import { priceCart } from '@/storefront/entities/cart';
+import type { Promotion } from '@/storefront/shared/model/checkout';
+import {
+  itemQuantityLimit,
+  utensilLimits,
+} from '@/storefront/shared/lib/cartLimits';
 import {
   getCartDisplayRows,
   getCartExtraGroups,
   getCityExtras,
-} from '@/site/shared/lib/cartExtras';
-import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
+} from '@/storefront/shared/lib/cartExtras';
+import type { ProductItem } from '@/storefront/entities/product';
 import limits from './utensils.togliatti.json';
 
 export type Counts = Record<string, number>;
@@ -107,6 +113,62 @@ export const bundles: Record<
 // Зафиксированы условия буднего дня на дату снимка меню Самары.
 export const pastaIds = ['269', '270', '272'];
 
+// Истории задают условия акции и фиксированное время. Цены каждой строки,
+// округление, количество подарков и итог рассчитывает та же модель, что и сайт.
+const snapshot = dayjs('2026-12-29T12:00');
+
+function promotion(
+  code: string,
+  rule: (typeof rules)[string] | undefined,
+  lines: CartLine[],
+  city: string
+): Promotion | null {
+  const bundle = bundles[code];
+  if (bundle) {
+    const regular = lines.reduce(
+      (sum, { product }) =>
+        bundle.items.includes(product.id) ? sum + Number(product.price) : sum,
+      0
+    );
+    const price = city === 'Самара' ? bundle.samara : bundle.price;
+    return {
+      limits: { items: bundle.items },
+      promo_action: 1,
+      sale: {
+        cat_sale: 7,
+        type_price: 1,
+        count_sale: Math.max(0, regular - price),
+      },
+    };
+  }
+  if (code === 'ПАСТАЖАКО' && city === 'Самара') {
+    return {
+      limits: {},
+      promo_action: 3,
+      items_on_price: pastaIds.map((id) => ({ id, price: 305 })),
+    };
+  }
+  if (!rule) return null;
+  const limits = { summ: { min: rule.minimum ?? 0, max: 0 } };
+  if (rule.gift) {
+    return {
+      limits,
+      promo_action: 2,
+      items_add: [{ item_id: rule.gift, count: 1, price: 1 }],
+    };
+  }
+  return {
+    limits,
+    promo_action: 1,
+    sale: {
+      cat_sale: code === 'СЕТ' ? 1 : code === 'РОЛЛЫ' ? 2 : 7,
+      type_price: rule.amount === undefined ? 2 : 1,
+      count_sale: rule.amount ?? rule.percent,
+      sale_action: code === 'СЕТ' ? [172] : code === 'РОЛЛЫ' ? [10] : [],
+    },
+  };
+}
+
 export function normalizeCounts(
   items: Pick<ProductItem, 'id' | 'price' | 'cat_id'>[],
   counts: Counts,
@@ -159,39 +221,55 @@ export function cartSummary(
       : [];
   });
   const rule = canApplyRule(promo, lines, items) ? rules[promo] : undefined;
-  const gift = rule?.gift
-    ? catalog.find((item) => item.id === rule.gift)
-    : undefined;
-  if (rule?.applies) {
-    for (const line of lines) {
-      if (rule.applies(line.product)) {
-        line.promoPrice = Math.max(
-          0,
-          line.subtotal -
-            (rule.amount ??
-              Math.round((line.subtotal * (rule.percent ?? 0)) / 100))
-        );
-      }
+  const prices = priceCart(
+    {
+      items: lines.map(({ product, quantity }) => ({
+        item_id: product.id,
+        price: Number(product.price),
+        count: quantity,
+        cat_id: product.cat_id,
+      })),
+      allItems: catalog.map(({ id, price, cat_id }) => ({
+        id,
+        price: Number(price),
+        cat_id,
+      })),
+      typeOrder: 'dev',
+      orderAddr: null,
+    },
+    promotion(promo, rule, lines, city),
+    snapshot
+  );
+  for (const [index, row] of prices.items.entries()) {
+    if (row.all_price !== lines[index].subtotal) {
+      lines[index].promoPrice = row.all_price;
     }
   }
+  const gift = prices.itemsWithPromo[0];
+  const giftProduct = gift
+    ? catalog.find((item) => item.id === String(gift.item_id))
+    : undefined;
   const { itemsOffDops, dopListCart } = getCartDisplayRows({
     cityExtras: getCityExtras(catalog),
     needDops,
     allItems: catalog,
-    itemsWithPromo: gift ? [{ ...gift, disabled: true, count: 1 }] : [],
+    itemsWithPromo: giftProduct
+      ? [{ ...giftProduct, disabled: true, count: gift.count }]
+      : [],
     items: lines.map(({ product, quantity }) => ({
       ...product,
       count: quantity,
     })),
   });
-  if (gift)
+  if (giftProduct && gift.count) {
     lines.push({
-      product: gift,
-      quantity: 1,
-      subtotal: Number(gift.price),
+      product: giftProduct,
+      quantity: gift.count,
+      subtotal: Number(giftProduct.price) * gift.count,
       locked: true,
-      promoPrice: 1,
+      promoPrice: gift.all_price,
     });
+  }
   const extras = getCartExtraGroups(dopListCart);
   const toLines = (
     rows: { id: string | number; disabled?: boolean }[]
@@ -208,46 +286,16 @@ export function cartSummary(
         { product, quantity, subtotal: Number(product.price) * quantity },
       ];
     });
-  const subtotal = lines.reduce((sum, line) => sum + line.subtotal, 0);
-  const combo = bundles[promo];
-  const hasCombo = combo?.items.every((id) => counts[id] > 0);
-  const comboAmount = lines.reduce(
-    (sum, { product }) =>
-      combo?.items.includes(product.id) ? sum + Number(product.price) : sum,
-    0
-  );
-  const pastaDiscount =
-    promo === 'ПАСТАЖАКО' && city === 'Самара'
-      ? lines.reduce(
-          (sum, { product, quantity }) =>
-            pastaIds.includes(product.id)
-              ? sum + Math.max(0, Number(product.price) - 305) * quantity
-              : sum,
-          0
-        )
-      : 0;
-  const ruleDiscount =
-    rule && !rule.applies && rule.percent
-      ? Math.round((subtotal * rule.percent) / 100)
-      : lines.reduce(
-          (sum, line) =>
-            sum + line.subtotal - (line.promoPrice ?? line.subtotal),
-          0
-        );
-  const discount = hasCombo
-    ? Math.max(
-        0,
-        comboAmount - (city === 'Самара' ? combo.samara : combo.price)
-      )
-    : pastaDiscount + ruleDiscount;
+  const subtotal = prices.allPriceWithoutPromo;
+  const discount = subtotal - prices.allPrice;
   return {
     catalog,
     counts,
     lines,
     subtotal,
     discount,
-    total: subtotal - discount,
-    count: lines.reduce((sum, line) => sum + line.quantity, 0),
+    total: prices.allPrice,
+    count: prices.itemsCount,
     dishes: toLines(itemsOffDops),
     utensils: toLines(extras.utensils),
     sauces: toLines(extras.sauces),

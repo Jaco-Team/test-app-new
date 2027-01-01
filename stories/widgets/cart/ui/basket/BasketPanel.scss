@@ -1,5 +1,5 @@
 @use 'sass:meta';
-@use '../../../../shared/global' as *;
+@use '../../../../../storefront/shared/global' as *;
 
 // Классы порталов и вложенность сохранены из basketPC, basketModalPC и formOrder.
 @scope (body:has(.story-cart)) {

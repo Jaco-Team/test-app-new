@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AboutContent } from './AboutContent';
+import { AboutContent } from '@/storefront/pages/about/ui/AboutContent';
 
 interface AboutPageProps {
   header?: ReactNode;
@@ -10,7 +10,14 @@ interface AboutPageProps {
   city?: string;
 }
 
-export function AboutPagePC({ header, footer, onBack, page, showScrollTop, city = 'Тольятти' }: AboutPageProps) {
+export function AboutPagePC({
+  header,
+  footer,
+  onBack,
+  page,
+  showScrollTop,
+  city = 'Тольятти',
+}: AboutPageProps) {
   return (
     <>
       {header}

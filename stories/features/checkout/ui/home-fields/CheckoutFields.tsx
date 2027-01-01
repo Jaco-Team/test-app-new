@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from 'react';
-import { CheckoutFormFields } from './CheckoutFormFields';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
-import { cartPaymentOptions } from '@/site/shared/lib/cartPaymentOptions';
+import { CheckoutFormFields } from '@/storefront/features/checkout/ui/home-fields/CheckoutFormFields';
+import { ModalAlert } from '@/storefront/shared/ui/alert/ModalAlert';
+import { cartPaymentOptions } from '@/storefront/shared/lib/cartPaymentOptions';
 import {
   addressLabel,
   newAddress as createAddress,
@@ -9,7 +9,11 @@ import {
 } from '@stories/entities/profile/model/demo';
 import { locations } from '@stories/entities/contacts/model/locations';
 import { PickupMap, type MapState } from './CheckoutMap';
-import { CheckoutMenu, type MenuField, type Option } from './CheckoutMenu';
+import {
+  CheckoutMenu,
+  type MenuField,
+  type Option,
+} from '@/storefront/features/checkout/ui/home-fields/CheckoutMenu';
 import { ScheduleDialog, type ScheduleState } from './ScheduleDialog';
 import './CheckoutFields.scss';
 

@@ -2,14 +2,14 @@ import { useState } from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
-import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import { BREAKPOINTS } from '@/storefront/shared/lib/layout/breakpoints';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import {
   birthdayPromotion,
   comboPromotion,
   promotions,
 } from '../../model/fixtures';
-import { BannerFullPC } from './BannerFullPC';
+import { BannerFullPC } from '@/storefront/widgets/promotions/ui/promotion-detail/BannerFullPC';
 import { usePromotionPreview } from './usePromotionPreview';
 
 const meta = {

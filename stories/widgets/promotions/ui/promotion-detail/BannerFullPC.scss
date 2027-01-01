@@ -4,4 +4,6 @@
   @include meta.load-css('../../../../../styles/akcii/akciiPC');
   @include meta.load-css('../../../../../styles/akcii/akciiMobile');
 }
-@include meta.load-css('./PromotionControls');
+@include meta.load-css(
+  '../../../../../storefront/widgets/promotions/ui/promotion-detail/PromotionControls'
+);

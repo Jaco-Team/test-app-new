@@ -3,7 +3,7 @@ import {
   buildImageVariantUrl,
   ImageVariantLocation,
 } from '@stories/shared/lib/image/responsiveImage';
-import { ITEM_IMAGE_WIDTHS_BY_ROLE } from '@/site/shared/media/itemImageWidths';
+import { ITEM_IMAGE_WIDTHS_BY_ROLE } from '@/storefront/shared/media/itemImageWidths';
 
 export type ProductImageRole = 'card' | 'hero' | 'thumbnail';
 

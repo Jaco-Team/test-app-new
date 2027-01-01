@@ -1,6 +1,6 @@
 import { cities } from '@stories/entities/contacts/model/locations';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
-import { ContactCity } from '@stories/features/contacts/ui/contacts-menu/MenuContacts';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
+import { ContactCity } from '@/storefront/features/contacts/ui/contacts-menu/MenuContacts';
 import './CitySample.scss';
 
 export function CitySample({

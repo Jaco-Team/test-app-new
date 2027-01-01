@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import {
   CatalogPage,
   CatalogSection,
 } from '@stories/shared/lib/storybook/catalog/Catalog';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import { BlockingLoader } from '@stories/shared/ui/blocking-loader/BlockingLoader';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
+import { BlockingLoader } from '@/storefront/shared/ui/blocking-loader/BlockingLoader';
+import { ModalAlert } from '@/storefront/shared/ui/alert/ModalAlert';
 import { CityDialog } from '@stories/features/city/ui/CityDialog';
 import { ProductModal } from '@stories/entities/product/ui/product-modal/ProductModal';
 import { homeFixture } from '@stories/pages/home/model/fixtures';

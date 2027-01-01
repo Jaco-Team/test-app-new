@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
-import { placeholder_img } from '@/site/shared/media/placeholder';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { placeholder_img } from '@/storefront/shared/media/placeholder';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import { sampleProduct } from '@stories/entities/product/model/fixtures';
 import { Badge } from '@stories/entities/product/ui/badge/Badge';
 import { ProductSample } from '@stories/entities/product/ui/product-card/ProductSample';
@@ -13,8 +13,8 @@ import {
   SpecimenGrid,
 } from '@stories/shared/lib/storybook/catalog/Catalog';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
-import { SiteButton } from '@stories/shared/ui/button/SiteButton';
+import { ModalAlert } from '@/storefront/shared/ui/alert/ModalAlert';
+import { SiteButton } from '@/storefront/shared/ui/button/SiteButton';
 import { ResponsiveImage } from '@stories/shared/ui/responsive-image/ResponsiveImage';
 import './Elements.scss';
 

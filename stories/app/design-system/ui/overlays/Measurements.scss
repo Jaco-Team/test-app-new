@@ -1,4 +1,4 @@
-@use '../../../../shared/global' as *;
+@use '../../../../../storefront/shared/global' as *;
 
 .ds-measurements {
   display: grid;
@@ -15,16 +15,30 @@
     max-width: 100%;
     margin: 0;
   }
-  .RecommendationModalCardMobileTitle { display: none; }
-  @include tablet-only { grid-template-columns: minmax(0, 1fr) 1fr 150px; }
-  @include mobile-only { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .RecommendationModalCardMobileTitle {
+    display: none;
+  }
+  @include tablet-only {
+    grid-template-columns: minmax(0, 1fr) 1fr 150px;
+  }
+  @include mobile-only {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
 }
 .ds-measure {
   padding: 18px;
   border-radius: 16px;
   background: #f7f7f8;
-  h3, dl, dd { margin: 0; }
-  dl { font-size: 13px; overflow-wrap: anywhere; }
+  h3,
+  dl,
+  dd {
+    margin: 0;
+  }
+  dl {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
   dl > div {
     display: flex;
     flex-wrap: wrap;
@@ -33,6 +47,10 @@
     gap: 4px 10px;
     margin-top: 12px;
   }
-  dt { color: var(--ds-muted); }
-  dd { font: 12px/1.5 monospace; }
+  dt {
+    color: var(--ds-muted);
+  }
+  dd {
+    font: 12px/1.5 monospace;
+  }
 }

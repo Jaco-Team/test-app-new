@@ -1,4 +1,4 @@
-import { parseAddressInput } from '@/site/shared/lib/streetAddress';
+import { parseAddressInput } from '@/storefront/shared/lib/streetAddress';
 import {
   cityName,
   locations,
@@ -6,7 +6,7 @@ import {
 import { houses } from '@stories/entities/profile/model/demo';
 import { suggestions } from '@stories/entities/profile/model/suggestions';
 
-import type { AddressSuggestion } from '@stories/entities/contacts/model/contacts';
+import type { AddressSuggestion } from '@/storefront/entities/contacts/model/contacts';
 
 function streetLabel(street: string) {
   const name = street.replace(/^ул\.\s*/i, '');

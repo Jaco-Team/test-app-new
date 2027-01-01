@@ -1,8 +1,8 @@
 import { useState, type ComponentType, type ReactNode } from 'react';
-import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
-import SiteLogo from '@/site/shared/ui/HeaderLogo';
-import { SvgLogo } from '@/site/shared/ui/Icons';
-import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import { useMediaQuery } from '@/storefront/shared/ui/PageMaterial';
+import SiteLogo from '@/storefront/shared/ui/HeaderLogo';
+import { SvgLogo } from '@/storefront/shared/ui/Icons';
+import { BREAKPOINTS } from '@/storefront/shared/lib/layout/breakpoints';
 import { allergensUrl } from '@stories/shared/lib/storybook/siteLinks';
 import { CityDialog } from '@stories/features/city/ui/CityDialog';
 import {
@@ -12,14 +12,18 @@ import {
 import { customer } from '@stories/entities/profile/model/demo';
 import { AuthDialog } from '@stories/features/auth/ui/auth-modal/AuthDialog';
 import headerData from '@stories/fixtures/header.togliatti.json';
-import { HeaderView, type HeaderSection, type HomeTarget } from './HeaderView';
+import {
+  HeaderView,
+  type HeaderSection,
+  type HomeTarget,
+} from '@/storefront/widgets/header/ui/HeaderView';
 import './HomeHeader.scss';
 
 export {
   ProfileTrigger,
   type HeaderSection,
   type HomeTarget,
-} from './HeaderView';
+} from '@/storefront/widgets/header/ui/HeaderView';
 
 interface HomeHeaderProps {
   activeSection?: HeaderSection;

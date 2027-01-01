@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Button } from '@/site/shared/ui/PageMaterial';
-import { PickupMapView } from './PickupMapView';
+import { Button } from '@/storefront/shared/ui/PageMaterial';
+import { PickupMapView } from '@/storefront/features/checkout/ui/home-fields/PickupMapView';
 import { locations } from '@stories/entities/contacts/model/locations';
 import './CheckoutMap.scss';
 

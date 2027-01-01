@@ -1,0 +1,64 @@
+@use '../../../../shared/global' as *;
+
+.home-promo-modal {
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font: 400 16px/normal var(--inter-font);
+  letter-spacing: normal;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+
+  .MuiDialogContent-root {
+    padding: 0;
+    overflow: hidden;
+  }
+  .ImgItem {
+    width: 100%;
+  }
+  .banner-collapse,
+  .itemImg button {
+    @include reset-button;
+    cursor: pointer;
+  }
+  .banner-collapse {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    &:focus-visible span {
+      outline: 2px solid currentColor;
+    }
+  }
+
+  .banner-product {
+    position: relative;
+    .itemImg button {
+      width: 100%;
+      align-self: flex-start;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+      &:focus-visible::after {
+        outline: 2px solid $ColorMain;
+      }
+    }
+    [role='group'] {
+      position: relative;
+    }
+  }
+  @include tablet-only {
+    .banner-product .itemImg button {
+      width: 80%;
+    }
+  }
+  .containerBTN > button {
+    background-color: white;
+  }
+  .containerBTN [role='alert'] {
+    color: $ColorMain;
+  }
+  .SecondItemTitle {
+    overflow-wrap: anywhere;
+  }
+}

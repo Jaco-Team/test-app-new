@@ -1,16 +1,16 @@
 import { useRef, useState } from 'react';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
-import { readSbpReturn } from '@/site/shared/lib/sbpReturn';
+import { ModalAlert } from '@/storefront/shared/ui/alert/ModalAlert';
+import { readSbpReturn } from '@/storefront/shared/lib/sbpReturn';
 import { PaymentReturnNotice } from './PaymentReturnNotice';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
-import { shouldShowCategoryHeadings } from '@/site/shared/seo/seoHeadings';
-import HeaderSnowfall from '@/site/shared/ui/winter/HeaderSnowfall';
-import WinterPreview from '@/site/shared/ui/winter/WinterPreview';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
+import { shouldShowCategoryHeadings } from '@/storefront/shared/seo/seoHeadings';
+import HeaderSnowfall from '@/storefront/shared/ui/winter/HeaderSnowfall';
+import WinterPreview from '@/storefront/shared/ui/winter/WinterPreview';
 import { CitySelection } from '@stories/pages/city-selection/ui/CitySelection';
-import { getCleaningSchedule } from '@/site/shared/lib/cleaningSchedules';
+import { getCleaningSchedule } from '@/storefront/shared/lib/cleaningSchedules';
 import { Cleaning } from '@stories/pages/service/ui/Cleaning';
 import { promotionsForCity } from '@stories/widgets/promotions/model/fixtures';
-import { NotFound } from '@stories/pages/service/ui/NotFound';
+import { NotFound } from '@/storefront/pages/service/ui/NotFound';
 import { PaymentStatus } from '@stories/pages/service/ui/PaymentStatus';
 import {
   HomeCatalog,
@@ -21,7 +21,7 @@ import {
   menuSection,
 } from '@stories/pages/home/model/storeCatalog';
 import { homeFixture } from '@stories/pages/home/model/fixtures';
-import { AboutContent } from '@stories/pages/about/ui/AboutContent';
+import { AboutContent } from '@/storefront/pages/about/ui/AboutContent';
 import { PromotionsContent } from '@stories/pages/promotions/ui/PromotionsContent';
 import type {
   ProfileScenario,
@@ -41,7 +41,7 @@ import { SitemapContent } from '@stories/pages/sitemap/ui/SitemapContent';
 import {
   StoreLayout,
   type StoreActions,
-} from '@stories/widgets/store-layout/ui/StoreLayout';
+} from '@stories/pages/home/ui/StoreLayout';
 import { ProductModal } from '@stories/entities/product/ui/product-modal/ProductModal';
 import type { Counts } from '@stories/widgets/cart/model/summary';
 import type { HomeTarget } from '@stories/widgets/header/ui/HomeHeader';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PaymentReturnNoticeView } from '@stories/features/checkout/ui/payment/PaymentReturnNoticeView';
+import { PaymentReturnNoticeView } from '@/storefront/features/checkout/ui/payment/PaymentReturnNoticeView';
 
 // site/widgets/cart/ui/sbpReturnHandler.tsx. Параметры возврата сохраняют маршрут до входа.
 // Ссылка не подтверждает оплату, реальных запросов к банку и проверок статуса здесь нет.

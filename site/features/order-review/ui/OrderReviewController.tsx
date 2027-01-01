@@ -1,5 +1,8 @@
-import type { OrderReviewFormData, OrderReviewResponse } from '../model/types';
-import type { ReviewOrder } from '../api/clientFeedbackEligibility';
+import type {
+  OrderReviewFormData,
+  OrderReviewResponse,
+} from '@/storefront/features/order-review';
+import type { ReviewOrder } from '@/storefront/features/order-review/eligibility';
 import { useEffect, useRef, useState } from 'react';
 
 import CloseIcon from '@mui/icons-material/Close';
@@ -14,7 +17,10 @@ import IconButton from '@mui/material/IconButton';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import useMediaQuery from '@mui/material/useMediaQuery';
 
-import { OrderReviewForm, OrderReviewState } from '..';
+import {
+  OrderReviewForm,
+  OrderReviewState,
+} from '@/storefront/features/order-review';
 import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
 import {
   getClientFeedbackForm,
@@ -23,10 +29,10 @@ import {
 import {
   isOrderReviewEligible,
   normalizeOrderReviewOrder,
-} from '../api/clientFeedbackEligibility';
+} from '@/storefront/features/order-review/eligibility';
 import { createClientFeedbackRequestGuard } from '../api/clientFeedbackRequestGuard';
 
-export { isOrderReviewEligible } from '../api/clientFeedbackEligibility';
+export { isOrderReviewEligible } from '@/storefront/features/order-review/eligibility';
 
 function requestErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback;

@@ -8,8 +8,8 @@ import {
   SpecimenGrid,
 } from '@stories/shared/lib/storybook/catalog/Catalog';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
-import { SiteButton } from '@stories/shared/ui/button/SiteButton';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
+import { SiteButton } from '@/storefront/shared/ui/button/SiteButton';
 import { examples, type ButtonExample } from './buttonExamples';
 import { ProductSample } from '@stories/entities/product/ui/product-card/ProductSample';
 import { sampleProduct } from '@stories/entities/product/model/fixtures';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@mui/material';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, within } from 'storybook/test';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { ReceiptEmail } from './ReceiptEmail';
 

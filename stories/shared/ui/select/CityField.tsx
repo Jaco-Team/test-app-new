@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ThemeProvider, useTheme } from '@mui/material';
-import MySelect from '@/site/shared/ui/MySelect';
+import MySelect from '@/storefront/shared/ui/MySelect';
 
 export const cities = [
   { id: 'togliatti', name: 'Тольятти' },

@@ -6,8 +6,8 @@ import {
 import { Field } from '@stories/shared/ui/text-input/Field';
 import { CitySample } from '../navigation/CitySample';
 import { Recommendations } from '@stories/entities/product/ui/product-modal/Recommendations';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
-import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
+import type { ProductItem } from '@/storefront/entities/product';
 import '../RecommendationSamples.scss';
 import './Measurements.scss';
 

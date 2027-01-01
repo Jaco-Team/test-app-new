@@ -1,5 +1,5 @@
 import type { Preview } from '@storybook/nextjs-vite';
-import '../shared/ui/button/SiteButton.scss';
+import '@/storefront/shared/ui/button/SiteButton.scss';
 import { ThemeProvider, CssBaseline, createTheme } from '@mui/material';
 import { withThemeFromJSXProvider } from '@storybook/addon-themes';
 
@@ -13,13 +13,13 @@ import 'swiper/css';
 import '../widgets/footer/ui/HomeFooter.scss';
 import '../features/city/ui/CityDialog.scss';
 import '../widgets/home/ui/vk-modal/VkModal.scss';
-import '../entities/contacts/ui/SelectAddress.scss';
-import '../shared/ui/alert/ModalAlert.scss';
+import '@/storefront/entities/contacts/ui/SelectAddress.scss';
+import '@/storefront/shared/ui/alert/ModalAlert.scss';
 import '../pages/about/ui/AboutPagePC.scss';
 import '../entities/contacts/ui/CityDropdown.scss';
 import '../entities/contacts/ui/CitySheet.scss';
 import '../features/contacts/ui/contacts-menu/MenuContacts.scss';
-import '../widgets/contacts/ui/map/MapRender.scss';
+import '@/storefront/widgets/contacts/ui/map/MapRender.scss';
 
 const viewports = {
   mobileMin: {

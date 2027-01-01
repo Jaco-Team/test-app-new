@@ -1,7 +1,7 @@
 import {
   parseAddressInput,
   sameAddressHouse,
-} from '@/site/shared/lib/streetAddress';
+} from '@/storefront/shared/lib/streetAddress';
 
 function streetKey(text: string) {
   return text

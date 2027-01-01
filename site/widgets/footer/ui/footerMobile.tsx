@@ -1,13 +1,12 @@
-import type { CartState } from '@/site/entities/session/model/cart';
-import { cartTotal } from '@/site/entities/session/model/cartTotals';
-import { useEffect, type ComponentProps } from 'react';
-import { FooterContent } from '@stories/widgets/footer/ui/FooterContent';
+import type { CartState } from '@/site/entities/session/types';
+import { cartTotal } from '@/storefront/entities/cart';
+import type { ComponentProps } from 'react';
+import { FooterContent } from '@/storefront/widgets/footer/ui/FooterContent';
 import {
   useCartStore,
   useHomeStore,
   useProfileStore,
 } from '@/site/entities/session';
-import { getHolidayHoursHeight } from '@/site/shared/lib/holidayHours';
 import { reachGoal } from '@/site/shared/analytics/metrika';
 
 const priceFormatter = new Intl.NumberFormat('ru-RU');
@@ -22,13 +21,6 @@ function openCart() {
   reachGoal('open_basket');
 }
 
-function syncCategoryPosition() {
-  const { cat_position, setMenuCatPosition } = useHomeStore.getState();
-  const catalogScroll = window.scrollY - getHolidayHoursHeight();
-  if (!cat_position && catalogScroll > 220) setMenuCatPosition(true);
-  if (cat_position && catalogScroll < 180) setMenuCatPosition(false);
-}
-
 export default function FooterMobile(
   props: ComponentProps<typeof FooterContent>
 ) {
@@ -37,12 +29,6 @@ export default function FooterMobile(
   const offset = useHomeStore((state) =>
     state.isOpenFilter ? state.transition_menu_mobile : '3.4188034188034vw'
   );
-
-  useEffect(() => {
-    syncCategoryPosition();
-    window.addEventListener('scroll', syncCategoryPosition, { passive: true });
-    return () => window.removeEventListener('scroll', syncCategoryPosition);
-  }, []);
 
   return (
     <FooterContent

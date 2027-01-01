@@ -11,16 +11,19 @@ import { flushSync } from 'react-dom';
 import { BannerList } from '@stories/widgets/home/ui/banner-list/BannerList';
 import { CatalogMenu } from '@stories/widgets/home/ui/catalog-menu/CatalogMenu';
 import { BoxItemHome } from '@stories/widgets/home/ui/product-grid/BoxItemHome';
-import type { StoreActions } from '@stories/widgets/store-layout/ui/StoreLayout';
-import type { Banner } from '@stories/widgets/home/ui/banner-list/model/types';
-import { CatalogFrame, CatalogFeedback } from './CatalogFrame';
+import type { StoreActions } from '@stories/pages/home/ui/StoreLayout';
+import type { Banner } from '@/storefront/widgets/home/ui/banner-list/model/types';
+import {
+  CatalogFrame,
+  CatalogFeedback,
+} from '@/storefront/pages/home/ui/CatalogFrame';
 import {
   availableFilters,
   filterCatalog,
   type CatalogGroup,
   type CatalogTag,
   type Filter,
-} from '../model/catalog';
+} from '@/storefront/pages/home/model/catalog';
 
 import './HomePage.scss';
 

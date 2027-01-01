@@ -1,5 +1,5 @@
 import type { ActionRequest } from '@/site/shared/api/requests';
-import type { ReviewOrder } from '@/site/features/order-review/api/clientFeedbackEligibility';
+import type { ReviewOrder } from '@/storefront/features/order-review/eligibility';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getByRole, getByText, queryByText } from '@testing-library/dom';

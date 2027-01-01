@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Button } from '@/site/shared/ui/PageMaterial';
+import { Button } from '@/storefront/shared/ui/PageMaterial';
 import dayjs from 'dayjs';
-import { OrderDetails, OrderHistory } from './OrderViews';
-import './CancelOrder.scss';
-import { canRunForegroundOrderPoll } from '@/site/shared/lib/orderHistory';
-import { isOrderReviewEligible } from '@/site/features/order-review/api/clientFeedbackEligibility';
-import { CancelOrder } from './CancelOrder';
+import {
+  OrderDetails,
+  OrderHistory,
+} from '@/storefront/widgets/profile/ui/OrderViews';
+import '@/storefront/widgets/profile/ui/CancelOrder.scss';
+import { canRunForegroundOrderPoll } from '@/storefront/shared/lib/orderHistory';
+import { isOrderReviewEligible } from '@/storefront/features/order-review/eligibility';
+import { CancelOrder } from '@/storefront/widgets/profile/ui/CancelOrder';
 import { OrderReviewDialog } from '@stories/features/order-review/ui/OrderReviewDialog';
 import {
   orderTotal,

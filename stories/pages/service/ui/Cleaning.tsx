@@ -1,5 +1,8 @@
-import { getCleaningSchedule } from '@/site/shared/lib/cleaningSchedules';
-import { CleaningSchedule, type ViewerState } from './CleaningSchedule';
+import { getCleaningSchedule } from '@/storefront/shared/lib/cleaningSchedules';
+import {
+  CleaningSchedule,
+  type ViewerState,
+} from '@/storefront/pages/service/ui/CleaningSchedule';
 
 interface CleaningProps {
   location: string;

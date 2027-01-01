@@ -9,4 +9,6 @@
   @include meta.load-css('../../../../styles/header/headerMobile');
 }
 
-@include meta.load-css('HeaderControls');
+@include meta.load-css(
+  '../../../../storefront/widgets/header/ui/HeaderControls'
+);

@@ -1,4 +1,4 @@
-@use '../../../shared/global' as *;
+@use '../../../../storefront/shared/global' as *;
 
 .ds-guide-search {
   display: flex;
@@ -28,8 +28,13 @@
   margin: 0;
   list-style: none;
   gap: 12px;
-  @include tablet-only { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @include mobile-only { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  @include tablet-only {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @include mobile-only {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
 
   a {
     display: grid;
@@ -44,13 +49,35 @@
     text-decoration: none;
     color: inherit;
     overflow-wrap: anywhere;
-    @include mobile-only { padding: 14px 12px; gap: 9px; }
-    &:hover, &:focus-visible { border-color: var(--ds-red); }
-    &:active { background: #fff3f4; }
+    @include mobile-only {
+      padding: 14px 12px;
+      gap: 9px;
+    }
+    &:hover,
+    &:focus-visible {
+      border-color: var(--ds-red);
+    }
+    &:active {
+      background: #fff3f4;
+    }
   }
-  strong { font-weight: 500; }
-  small, span:first-child { color: var(--ds-muted); font-size: 14px; }
-  small { display: block; margin-top: 4px; }
-  span:first-child { text-align: right; font-variant-numeric: tabular-nums; }
-  span:last-child { color: var(--ds-red); }
+  strong {
+    font-weight: 500;
+  }
+  small,
+  span:first-child {
+    color: var(--ds-muted);
+    font-size: 14px;
+  }
+  small {
+    display: block;
+    margin-top: 4px;
+  }
+  span:first-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  span:last-child {
+    color: var(--ds-red);
+  }
 }

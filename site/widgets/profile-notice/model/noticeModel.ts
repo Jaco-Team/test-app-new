@@ -1,4 +1,4 @@
-import type { Id } from '@/site/entities/session/model/contracts';
+import type { Id } from '@/site/entities/session/types';
 import {
   getLocalStorageItem,
   removeLocalStorageItem,

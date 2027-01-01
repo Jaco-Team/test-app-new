@@ -1,5 +1,5 @@
 import { sampleProduct } from '@stories/entities/product/model/fixtures';
-import type { Banner } from './model/types';
+import type { Banner } from '@/storefront/widgets/home/ui/banner-list/model/types';
 import content from './model/content.json';
 
 const images = import.meta.glob<string | { src: string }>(
@@ -7,7 +7,8 @@ const images = import.meta.glob<string | { src: string }>(
   { eager: true, import: 'default' }
 );
 function bannerImage(file: string) {
-  const image = images[`../../../../shared/lib/storybook/assets/banners/${file}`];
+  const image =
+    images[`../../../../shared/lib/storybook/assets/banners/${file}`];
   return typeof image === 'string' ? image : image.src;
 }
 

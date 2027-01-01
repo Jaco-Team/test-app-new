@@ -3,7 +3,7 @@ import { expect, waitFor } from 'storybook/test';
 import {
   getCleaningSchedule,
   getCleaningSchedulePaths,
-} from '@/site/shared/lib/cleaningSchedules';
+} from '@/storefront/shared/lib/cleaningSchedules';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { Cleaning } from './Cleaning';
 

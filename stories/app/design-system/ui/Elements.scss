@@ -1,24 +1,41 @@
-@use '../../../shared/global' as *;
+@use '../../../../storefront/shared/global' as *;
 
 .ds-labels {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  @include tablet-only { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @include mobile-only { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ds-specimen__preview { min-height: 100px; padding: 18px 4px; }
-  .story-product-badges .badge.container.mobile { left: 0; }
+  @include tablet-only {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @include mobile-only {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ds-specimen__preview {
+    min-height: 100px;
+    padding: 18px 4px;
+  }
+  .story-product-badges .badge.container.mobile {
+    left: 0;
+  }
 }
 .ds-photo {
   width: min(154px, 100%);
   position: relative;
-  .ResponsiveImage { background: white; }
-  .story-product-badges { position: absolute; top: 0; left: 0; }
+  .ResponsiveImage {
+    background: white;
+  }
+  .story-product-badges {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
 }
 
 .ds-notices {
   display: flex;
   gap: 16px;
   flex-wrap: wrap;
-  @include mobile-only { flex-direction: column; }
+  @include mobile-only {
+    flex-direction: column;
+  }
 }

@@ -1,6 +1,9 @@
 import Image from 'next/image';
-import { Typography } from '@/site/shared/ui/PageMaterial';
-import { NoticeDialog, type NoticeProps } from './NoticeDialog';
+import { Typography } from '@/storefront/shared/ui/PageMaterial';
+import {
+  NoticeDialog,
+  type NoticeProps,
+} from '@/storefront/widgets/home/ui/service-notice/NoticeDialog';
 
 const title = 'Важная информация';
 const message =

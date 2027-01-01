@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AddressList } from './AddressList';
+import { AddressList } from '@/storefront/features/profile/ui/AddressList';
 import { newAddress, type Address } from '@stories/entities/profile/model/demo';
 import {
   AddressDialog,

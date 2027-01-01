@@ -1,7 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { BasketRow, BasketContents } from './BasketContents';
+import {
+  BasketRow,
+  BasketContents,
+} from '@/storefront/widgets/cart/ui/basket/BasketContents';
 import { Recommendations } from '@stories/entities/product/ui/product-modal/Recommendations';
-import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
+import type { ProductItem } from '@/storefront/entities/product';
 import type { Cart, CartLine } from '../../model/summary';
 
 type Edit = (id: string, value: number) => void;

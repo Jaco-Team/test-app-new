@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import { homeFixture } from '@stories/pages/home/model/fixtures';
 import { cartSummary, type Counts } from '@stories/widgets/cart/model/summary';
 import { ProductModal } from '@stories/entities/product/ui/product-modal/ProductModal';

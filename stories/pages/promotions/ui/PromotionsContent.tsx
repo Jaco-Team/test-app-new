@@ -1,5 +1,5 @@
-import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
-import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import { useMediaQuery } from '@/storefront/shared/ui/PageMaterial';
+import { BREAKPOINTS } from '@/storefront/shared/lib/layout/breakpoints';
 import {
   promotionsForCity,
   type Promotion,
@@ -8,7 +8,7 @@ import {
   usePromotionPreview,
   type PreviewActions,
 } from '@stories/widgets/promotions/ui/promotion-detail/usePromotionPreview';
-import { PromotionsView } from './PromotionsView';
+import { PromotionsView } from '@/storefront/pages/promotions/ui/PromotionsView';
 import './AkciiPagePC.scss';
 
 interface PromotionsContentProps extends PreviewActions {

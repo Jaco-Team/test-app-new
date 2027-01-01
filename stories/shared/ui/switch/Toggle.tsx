@@ -7,9 +7,9 @@ import {
   SwitchBasketPC,
   SwitchContactsMobile,
   SwitchIOS,
-} from '@/site/shared/ui/MySwitch';
-import AddressSwitch from '@/site/shared/ui/Switch';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+} from '@/storefront/shared/ui/MySwitch';
+import AddressSwitch from '@/storefront/shared/ui/Switch';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 
 type ToggleProps = {
   type: 'auth' | 'cart' | 'subscription' | 'address';

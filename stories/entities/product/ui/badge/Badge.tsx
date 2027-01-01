@@ -1,5 +1,7 @@
 import '@fontsource/roboto-condensed/500.css';
-import BadgeItem, { type BadgeType } from './BadgeItem';
+import BadgeItem, {
+  type BadgeType,
+} from '@/storefront/entities/product/ui/badge/BadgeItem';
 import './Badge.scss';
 
 interface BadgeProps {
@@ -14,4 +16,4 @@ export const Badge = ({ size, type, view = 'pc' }: BadgeProps) => (
   </div>
 );
 
-export { ProductBadges } from './ProductBadges';
+export { ProductBadges } from '@/storefront/entities/product/ui/badge/ProductBadges';

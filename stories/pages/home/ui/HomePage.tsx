@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import type { ProfileSection } from '@stories/entities/profile/model/demo';
 import {
   storefrontSessionKey,
@@ -9,7 +9,7 @@ import type { HomeTarget } from '@stories/widgets/header/ui/HomeHeader';
 import {
   StoreLayout,
   type StoreLayoutProps,
-} from '@stories/widgets/store-layout/ui/StoreLayout';
+} from '@stories/pages/home/ui/StoreLayout';
 import { cityCatalog } from '../model/storeCatalog';
 import {
   HomeCatalog,

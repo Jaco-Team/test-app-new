@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { PromoField } from './PromoField';
-import { productPrice } from '@stories/entities/product/model/productInfo';
+import { PromoField } from '@/storefront/widgets/cart/ui/basket/PromoField';
+import { productPrice } from '@/storefront/entities/product';
 import { promoIssue, type Cart } from '../../model/summary';
 
 export type PromoPreview =

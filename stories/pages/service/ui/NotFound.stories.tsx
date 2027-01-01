@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import { NotFound } from './NotFound';
+import { NotFound } from '@/storefront/pages/service/ui/NotFound';
 
 const meta = {
   title: 'Страницы / Сервисные / Страница не найдена',

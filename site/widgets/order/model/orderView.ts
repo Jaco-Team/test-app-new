@@ -1,10 +1,7 @@
-import type {
-  OrderDetails,
-  OrderRecord,
-} from '@/site/entities/session/model/contracts';
+import type { OrderDetails, OrderRecord } from '@/site/entities/session/types';
 import { nextOrderDate, orderCityTime } from '@/site/shared/lib/orderCityTime';
 import type { ComponentProps } from 'react';
-import type { OrderHistory } from '@stories/widgets/profile/ui/OrderViews';
+import type { OrderHistory } from '@/storefront/widgets/profile/ui/OrderViews';
 export function historyRow(
   item: OrderRecord
 ): ComponentProps<typeof OrderHistory>['orders'][number] {

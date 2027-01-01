@@ -1,5 +1,8 @@
-import { Typography } from '@/site/shared/ui/PageMaterial';
-import { NoticeDialog, type NoticeProps } from './NoticeDialog';
+import { Typography } from '@/storefront/shared/ui/PageMaterial';
+import {
+  NoticeDialog,
+  type NoticeProps,
+} from '@/storefront/widgets/home/ui/service-notice/NoticeDialog';
 
 const title = 'Возможны сбои в работе сайта, кафе и доставки.';
 

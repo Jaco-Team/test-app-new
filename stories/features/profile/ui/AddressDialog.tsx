@@ -1,9 +1,12 @@
 import { cities } from '@stories/entities/contacts/model/locations';
 import { useRef, useState } from 'react';
-import { AddressEditor, type AddressLoadState } from './AddressEditor';
-import { parseAddressInput } from '@/site/shared/lib/streetAddress';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
-import { CitySheet } from '@stories/entities/contacts/ui/CitySheet';
+import {
+  AddressEditor,
+  type AddressLoadState,
+} from '@/storefront/features/profile/ui/AddressEditor';
+import { parseAddressInput } from '@/storefront/shared/lib/streetAddress';
+import { ModalAlert } from '@/storefront/shared/ui/alert/ModalAlert';
+import { CitySheet } from '@/storefront/entities/contacts/ui/CitySheet';
 import {
   newAddress,
   streets,
@@ -11,9 +14,9 @@ import {
 } from '@stories/entities/profile/model/demo';
 import { AddressMap } from './AddressMap';
 import { suggestions } from '@stories/entities/profile/model/suggestions';
-import { SelectAddress } from '@stories/entities/contacts/ui/SelectAddress';
+import { SelectAddress } from '@/storefront/entities/contacts/ui/SelectAddress';
 import { AddressSearch } from './AddressSearch';
-import './Addresses.scss';
+import '@/storefront/features/profile/ui/Addresses.scss';
 
 export type { AddressLoadState };
 export type AddressFailure = 'verify' | 'house' | 'save';

@@ -1,0 +1,84 @@
+@use '../../../shared/global' as *;
+@use '../../../../styles/settings' as site;
+
+.root {
+  display: contents;
+  button {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  a:focus-visible,
+  button:focus-visible {
+    @include focus-ring($ColorMain);
+  }
+
+  :global(.footerPC) {
+    min-height: calc(1000 / 2770 * 100vw);
+    &:not(:global(.footerPC--contacts)) {
+      margin-top: site.$MyScale50;
+    }
+    :global(.ContainerPCFooter) {
+      width: calc(2500 / 2770 * 100vw);
+    }
+
+    @include tablet-only {
+      min-height: site.tablet-vw(794);
+      :global(.ContainerPCFooter) {
+        width: calc(100% - #{site.tablet-home-side-total()});
+      }
+    }
+  }
+
+  :global(.ArrowPC),
+  :global(.containerArrowBasket) {
+    z-index: 4 !important;
+  }
+  :global(.containerArrowBasket) {
+    bottom: var(--home-arrow-offset, 3.4188034188034vw);
+    width: 10.25641vw;
+    left: 86.324786vw;
+    &:has(:global(.BasketFooterMobile)) {
+      width: 64.529914529915vw;
+      left: 32.051282051282vw;
+    }
+  }
+
+  :global(.footerMobile) {
+    min-height: 128.20512820513vw;
+    :global(.ContainerMobileFooter) {
+      margin-bottom: 13.675213675214vw !important;
+      :global(.row) {
+        margin-bottom: site.$MyScale140_mobile;
+        :global(.column):first-child {
+          box-sizing: content-box;
+          margin-right: site.$MyScale35_mobile;
+          padding-left: site.$MyScale10_mobile;
+          width: 36.752136752137vw;
+        }
+        :global(.column) a:last-child {
+          margin-bottom: 0;
+        }
+      }
+      :global(.row) + :global(.row) {
+        margin-bottom: site.$MyScale20_mobile;
+      }
+    }
+  }
+
+  &[data-cookie='true'],
+  &:has(+ :global(.FooterLegal)) {
+    :global(.footerPC) {
+      min-height: calc(1250 / 2770 * 100vw);
+      @include tablet-only {
+        min-height: site.tablet-vw(992.8);
+      }
+    }
+    :global(.footerMobile) {
+      min-height: 165.29914529915vw;
+    }
+    :global(.containerArrowBasket) {
+      bottom: 51.28205vw;
+    }
+  }
+}

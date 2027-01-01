@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import { initialCheckout } from '@stories/features/checkout/ui/home-fields/CheckoutFields';
 import { CaseGallery } from '../CaseGallery';
 import {

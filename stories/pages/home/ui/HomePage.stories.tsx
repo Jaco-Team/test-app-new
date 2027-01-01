@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import HeaderSnowfall from '@/site/shared/ui/winter/HeaderSnowfall';
+import HeaderSnowfall from '@/storefront/shared/ui/winter/HeaderSnowfall';
 import { navigate } from '@storybook/addon-links';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';

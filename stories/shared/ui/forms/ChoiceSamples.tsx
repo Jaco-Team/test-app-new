@@ -7,9 +7,9 @@ import {
   Rating,
   Stack,
 } from '@mui/material';
-import MyCheckBox from '@/site/shared/ui/MyCheckBox';
-import MyRadioGroup from '@/site/shared/ui/MyRadioGroup';
-import { cartPaymentOptions } from '@/site/shared/lib/cartPaymentOptions';
+import MyCheckBox from '@/storefront/shared/ui/MyCheckBox';
+import MyRadioGroup from '@/storefront/shared/ui/MyRadioGroup';
+import { cartPaymentOptions } from '@/storefront/shared/lib/cartPaymentOptions';
 
 export function CheckboxSample() {
   const [consent, setConsent] = useState(false);
@@ -57,7 +57,7 @@ export function PaymentSample() {
   );
 }
 
-// Оценка и теги повторяют элементы site/features/order-review/ui/OrderReviewForm.tsx.
+// Оценка и теги повторяют элементы storefront/features/order-review/ui/OrderReviewForm.tsx.
 const ratingLabels = ['Ужасно', 'Плохо', 'Можно лучше', 'Хорошо', 'Отлично'];
 
 export function RatingSample() {

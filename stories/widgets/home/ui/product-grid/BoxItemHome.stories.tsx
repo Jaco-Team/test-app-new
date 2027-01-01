@@ -1,4 +1,4 @@
-import { productPrice } from '@stories/entities/product/model/productInfo';
+import { productPrice } from '@/storefront/entities/product';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, within } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';

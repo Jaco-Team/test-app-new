@@ -8,7 +8,7 @@ import {
   Specimen,
   SpecimenGrid,
 } from '@stories/shared/lib/storybook/catalog/Catalog';
-import { FooterCookie } from '@stories/shared/ui/footer-cookie/FooterCookie';
+import { FooterCookie } from '@/storefront/shared/ui/footer-cookie/FooterCookie';
 import { CityField } from '@stories/shared/ui/select/CityField';
 import { CitySample } from './CitySample';
 import {

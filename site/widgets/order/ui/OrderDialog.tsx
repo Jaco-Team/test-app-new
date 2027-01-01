@@ -8,8 +8,8 @@ import {
 import OrderReviewController, {
   isOrderReviewEligible,
 } from '@/site/features/order-review/ui/OrderReviewController';
-import { OrderDetails } from '@stories/widgets/profile/ui/OrderViews';
-import { CancelOrder } from '@stories/widgets/profile/ui/CancelOrder';
+import { OrderDetails } from '@/storefront/widgets/profile/ui/OrderViews';
+import { CancelOrder } from '@/storefront/widgets/profile/ui/CancelOrder';
 import { useOrderPolling } from '../model/useOrderPolling';
 import { detailView } from '../model/orderView';
 

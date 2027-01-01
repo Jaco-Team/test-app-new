@@ -1,8 +1,8 @@
 import type { MouseEvent } from 'react';
-import { getCityTextPagePresentation } from '@/site/shared/routing/cityPageRoute';
+import { getCityTextPagePresentation } from '@/storefront/shared/routing/cityTextPage';
 import { allergensUrl } from '@stories/shared/lib/storybook/siteLinks';
 import { citySlug, getDocument, reminder } from '../model/documents';
-import { DocumentContent } from './DocumentContent';
+import { DocumentContent } from '@/storefront/widgets/docs/ui/DocumentContent';
 import './DocsPage.scss';
 
 interface DocumentReaderProps {

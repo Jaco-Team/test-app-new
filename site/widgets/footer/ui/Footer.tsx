@@ -1,9 +1,9 @@
 import { type ComponentProps, memo, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
+import { useMediaQuery } from '@/storefront/shared/ui/PageMaterial';
 import FooterMobile from '@/site/widgets/footer/ui/footerMobile';
-import { FooterContent } from '@stories/widgets/footer/ui/FooterContent';
-import { FooterCookie } from '@stories/shared/ui/footer-cookie/FooterCookie';
+import { FooterContent } from '@/storefront/widgets/footer/ui/FooterContent';
+import { FooterCookie } from '@/storefront/shared/ui/footer-cookie/FooterCookie';
 import {
   useCitiesStore,
   useFooterStore,

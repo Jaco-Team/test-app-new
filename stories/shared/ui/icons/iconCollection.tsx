@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import * as site from '@/site/shared/ui/Icons';
+import * as site from '@/storefront/shared/ui/Icons';
 import AcUnitRounded from '@mui/icons-material/AcUnitRounded';
 import AirRounded from '@mui/icons-material/AirRounded';
 import ArrowBackIosNew from '@mui/icons-material/ArrowBackIosNew';
@@ -23,8 +23,8 @@ import SoapRounded from '@mui/icons-material/SoapRounded';
 import StarBorderRounded from '@mui/icons-material/StarBorderRounded';
 import StarRounded from '@mui/icons-material/StarRounded';
 import WaterDamageRounded from '@mui/icons-material/WaterDamageRounded';
-import feedback from '@/site/pages/cafe-feedback/ui/CafeFeedbackFlow.module.scss';
-import { QuantitySign } from '../quantity-control/QuantitySign';
+import feedback from '@/storefront/shared/ui/feedback/FeedbackIcons.module.scss';
+import { QuantitySign } from '@/storefront/shared/ui/quantity-control/QuantitySign';
 
 export const categories = {
   navigation: 'Меню и навигация',
@@ -57,7 +57,7 @@ export type IconEntry = Options & {
 };
 
 // Учитываем вызовы в действующих модулях сайта и витрины, без комментариев и неиспользуемых импортов.
-// Record требует описания каждого экспорта при изменении ui/Icons.js.
+// Record требует описания каждого экспорта при изменении ui/Icons.tsx.
 type SiteIcon = keyof typeof site;
 type SiteDescription = [
   category: Category,
@@ -348,10 +348,25 @@ const siteIcons: Record<SiteIcon, SiteDescription> = {
   YaIcon: ['brand', 'Вход через Яндекс', { unused: true, keywords: 'yandex' }],
 };
 
+// Галерея показывает весь набор, а в буфер копирует только импорт нужного модуля.
+const iconModules = import.meta.glob<Record<string, unknown>>(
+  '@/storefront/shared/ui/icons/*.tsx',
+  { eager: true }
+);
+const iconPaths = new Map<string, string>();
+for (const [file, entries] of Object.entries(iconModules)) {
+  const moduleName = file.slice(file.lastIndexOf('/') + 1, -4);
+  for (const name of Object.keys(entries)) {
+    iconPaths.set(name, '@/storefront/shared/ui/icons/' + moduleName);
+  }
+}
+
 const jacoIcons: IconEntry[] = (Object.keys(siteIcons) as SiteIcon[]).map(
   (name) => {
     const [category, title, { fill, ...options } = {}] = siteIcons[name];
     const Icon = site[name];
+    const path = iconPaths.get(name);
+    if (!path) throw new Error('Не найден модуль для иконки ' + name);
     return {
       ...options,
       category,
@@ -359,7 +374,7 @@ const jacoIcons: IconEntry[] = (Object.keys(siteIcons) as SiteIcon[]).map(
       title,
       source: 'Жако',
       preview: fill ? <Icon fill={fill} /> : <Icon />,
-      copy: 'import { ' + name + " } from '@/site/shared/ui/Icons';",
+      copy: `import { ${name} } from '${path}';`,
     };
   }
 );
@@ -534,7 +549,7 @@ const quantityIcons: IconEntry[] = (['plus', 'minus'] as const).map((sign) => ({
   name: 'QuantitySign (' + sign + ')',
   source: 'Storybook',
   preview: <QuantitySign sign={sign} />,
-  copy: "import { QuantitySign } from '@stories/shared/ui/quantity-control/QuantitySign';",
+  copy: "import { QuantitySign } from '@/storefront/shared/ui/quantity-control/QuantitySign';",
 }));
 
 export const icons: IconEntry[] = [

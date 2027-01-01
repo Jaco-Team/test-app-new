@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
-import { EmptyBasket } from './BasketContents';
+import { EmptyBasket } from '@/storefront/widgets/cart/ui/basket/BasketContents';
 import {
   BasketSummary,
   CheckoutLayout,
   CheckoutDialog,
   CheckoutTotals,
   BasketExtras,
-} from './BasketView';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
-import { isValidEmail } from '@/site/shared/lib/email';
-import { isSbpEnabled } from '@/site/shared/lib/sbpPayment';
-import { sbpPayment } from '@/site/shared/lib/cartPaymentOptions';
-import { productPrice } from '@stories/entities/product/model/productInfo';
-import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
+} from '@/storefront/widgets/cart/ui/basket/BasketView';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
+import { isValidEmail } from '@/storefront/shared/lib/email';
+import { isSbpEnabled } from '@/storefront/shared/lib/sbpEnabled';
+import { sbpPayment } from '@/storefront/shared/lib/cartPaymentOptions';
+import { productPrice, type ProductItem } from '@/storefront/entities/product';
 import { ProductModal } from '@stories/entities/product/ui/product-modal/ProductModal';
 import {
   addressLabel,

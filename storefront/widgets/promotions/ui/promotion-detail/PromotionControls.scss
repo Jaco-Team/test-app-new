@@ -1,0 +1,71 @@
+@use '../../../../shared/global' as *;
+
+.story-promotions {
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #000;
+  font: 400 16px/normal var(--inter-font);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+
+  .akciiMobile.onePage {
+    margin-top: max(100px, var(--home-header-height, 0px));
+  }
+  .offer-link,
+  picture {
+    display: block;
+    width: 100%;
+  }
+  .offer-link {
+    color: inherit;
+  }
+  .offer-dish {
+    position: relative;
+    .itemImg button {
+      @include reset-button;
+      width: 100%;
+      align-self: flex-start;
+      cursor: pointer;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+      &:focus-visible::after {
+        outline: 2px solid $ColorMain;
+      }
+    }
+    [role='group'] {
+      position: relative;
+    }
+  }
+
+  .FullText button.offer-code {
+    @include reset-button;
+    cursor: pointer;
+    font-weight: 700 !important;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.15em;
+  }
+
+  :focus-visible {
+    @include focus-ring($ColorMain);
+  }
+
+  @include mobile {
+    .akciiMobile
+      .containerAcciaMobile
+      .DescItemMobile
+      .SecondItemMobile
+      .List
+      .offer-dish {
+      height: auto;
+      // Интервал между товарами задаёт сама строка.
+      .itemImg,
+      .itemDesc,
+      [role='group'] {
+        height: auto;
+        margin-bottom: 0;
+      }
+    }
+  }
+}

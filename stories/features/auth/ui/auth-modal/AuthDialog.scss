@@ -1,5 +1,5 @@
 @use 'sass:meta';
-@use './AuthControls';
+@use '../../../../../storefront/features/auth/ui/auth-modal/AuthControls';
 
 @scope (body:has(> .home-auth)) {
   @include meta.load-css('../../../../../styles/header/loginFormPC');

@@ -2,13 +2,13 @@ import type {
   AuthIntent,
   DeliveryChannel,
   AuthDeliveryResult,
-} from './authForm';
+} from '@/storefront/features/auth/model/authForm';
 export type {
   AuthIntent,
   DeliveryChannel,
   AuthDeliveryResult,
-} from './authForm';
-import { smsResendSeconds } from '@/site/shared/lib/authRetryAfter';
+} from '@/storefront/features/auth/model/authForm';
+import { smsResendSeconds } from '@/storefront/shared/lib/authRetryAfter';
 
 export const authScenarios = [
   'standard',

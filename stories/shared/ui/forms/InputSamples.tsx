@@ -7,11 +7,14 @@ import { ruRU } from '@mui/x-date-pickers/locales';
 import { ru } from 'date-fns/locale';
 import { subYears } from 'date-fns';
 import AuthCode from 'react-auth-code-input';
-import { EyeHide_modalOrder, EyeShow_modalOrder } from '@/site/shared/ui/Icons';
-import MyTextInput from '@stories/shared/ui/text-input/MyTextInput';
-import MyAutocomplete from '@stories/shared/ui/text-input/MyAutocomplete';
-import { isValidEmail } from '@/site/shared/lib/email';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import {
+  EyeHide_modalOrder,
+  EyeShow_modalOrder,
+} from '@/storefront/shared/ui/Icons';
+import MyTextInput from '@/storefront/shared/ui/text-input/MyTextInput';
+import MyAutocomplete from '@/storefront/shared/ui/text-input/MyAutocomplete';
+import { isValidEmail } from '@/storefront/shared/lib/email';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import { BirthdayField } from './BirthdayField';
 
 // Управление видимостью из AuthView.

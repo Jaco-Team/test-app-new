@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
+import type { ProductItem } from '@/storefront/entities/product';
 import type { ProfileOrder } from '@stories/entities/profile/model/demo';
 import {
   cartSummary,

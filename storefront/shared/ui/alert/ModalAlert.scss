@@ -1,0 +1,12 @@
+@use '../../../../styles/header/modalAlert';
+@use '../../styles/settings/colors' as colors;
+
+.story-modal-alert {
+  --inter-font: 'Roboto', Arial, sans-serif;
+  .MuiDialogContent-root {
+    background: colors.$color-action;
+    &[data-success='true'] {
+      background: colors.$color-success;
+    }
+  }
+}

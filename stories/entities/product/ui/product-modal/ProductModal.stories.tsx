@@ -1,4 +1,4 @@
-import { productPrice } from '@stories/entities/product/model/productInfo';
+import { productPrice } from '@/storefront/entities/product';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
@@ -9,7 +9,7 @@ import {
   sampleProductForCdn,
 } from '../../model/fixtures';
 import { ProductModal } from './ProductModal';
-import type { ProductModalProps } from './model/types';
+import type { ProductModalProps } from '@/storefront/entities/product';
 
 const set = sampleProduct('172');
 const catalog = sampleGroups.flatMap((group) => group.items);

@@ -1,4 +1,7 @@
-import { authValidity, type AuthStage as Stage } from './authForm';
+import {
+  authValidity,
+  type AuthStage as Stage,
+} from '@/storefront/features/auth/model/authForm';
 import { useEffect, useRef, useState } from 'react';
 import {
   createAuthDemo,

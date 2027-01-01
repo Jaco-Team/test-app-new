@@ -1,4 +1,4 @@
-import { AddressSearchView } from './AddressSearchView';
+import { AddressSearchView } from '@/storefront/features/profile/ui/AddressSearchView';
 import { useEffect, useState } from 'react';
 import { Autocomplete, TextField } from '@mui/material';
 import { suggestions } from '@stories/entities/profile/model/suggestions';

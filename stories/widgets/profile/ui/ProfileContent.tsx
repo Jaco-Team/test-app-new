@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
-import { ProfileView } from './ProfileView';
-import { PromoList } from './PromoList';
-import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import { useMediaQuery } from '@/storefront/shared/ui/PageMaterial';
+import { ProfileView } from '@/storefront/widgets/profile/ui/ProfileView';
+import { PromoList } from '@/storefront/widgets/profile/ui/PromoList';
+import { BREAKPOINTS } from '@/storefront/shared/lib/layout/breakpoints';
 import {
   type Address,
   type ProfileContentProps,
@@ -10,10 +10,10 @@ import {
 import type { DemoSession } from '@stories/entities/profile/model/useDemoSession';
 import { PersonalData } from '@stories/features/profile/ui/PersonalData';
 import { Addresses } from '@stories/features/profile/ui/Addresses';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
+import { ModalAlert } from '@/storefront/shared/ui/alert/ModalAlert';
 import { Orders } from './Orders';
-import { ProfileNotice } from './ProfileNotice';
-import './ProfileContent.scss';
+import { ProfileNotice } from '@/storefront/widgets/profile/ui/ProfileNotice';
+import '@/storefront/widgets/profile/ui/ProfileContent.scss';
 
 export function ProfileContent({
   section,

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Dialog, DialogContent } from '@mui/material';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import {
   OrderPayment,
   type PaymentStep,
@@ -10,7 +10,7 @@ import {
 import { PaymentStatus } from '@stories/pages/service/ui/PaymentStatus';
 import { Storefront } from '@stories/app/storefront/ui/Storefront';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import { CloseButton } from '@stories/shared/ui/button/SiteButton';
+import { CloseButton } from '@/storefront/shared/ui/button/SiteButton';
 import { CaseGallery } from '../CaseGallery';
 
 type PaymentCase = { group: string; label: string } & (

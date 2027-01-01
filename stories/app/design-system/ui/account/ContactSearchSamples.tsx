@@ -1,12 +1,12 @@
 import { addressSuggestions } from '@stories/features/contacts/ui/map-search/addresses';
 import { useState, type ComponentProps } from 'react';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import {
   CatalogPage,
   CatalogSection,
   Specimen,
 } from '@stories/shared/lib/storybook/catalog/Catalog';
-import { MapSearch } from '@stories/features/contacts/ui/map-search/MapSearch';
+import { MapSearch } from '@/storefront/features/contacts/ui/map-search/MapSearch';
 import { ContactsPage } from '@stories/pages/contacts/ui/ContactsPage';
 import './ContactSearchSamples.scss';
 

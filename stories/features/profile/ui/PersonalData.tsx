@@ -1,12 +1,15 @@
-import { BirthdayPicker } from './BirthdayPicker';
-import { PersonalDataView, type PersonalDetails } from './PersonalDataView';
+import { BirthdayPicker } from '@/storefront/features/profile/ui/BirthdayPicker';
+import {
+  PersonalDataView,
+  type PersonalDetails,
+} from '@/storefront/features/profile/ui/PersonalDataView';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { ruRU } from '@mui/x-date-pickers/locales';
 import { ru } from 'date-fns/locale';
 import { BirthdayField } from '@stories/shared/ui/forms/BirthdayField';
-import './PersonalData.scss';
+import '@/storefront/features/profile/ui/PersonalData.scss';
 
 type Props = {
   user: PersonalDetails;
@@ -14,7 +17,7 @@ type Props = {
   onChange: (user: PersonalDetails) => void;
 };
 
-export { ProfileSwitch } from './ProfileSwitch';
+export { ProfileSwitch } from '@/storefront/features/profile/ui/ProfileSwitch';
 
 export function PersonalData({ user, mobile, onChange }: Props) {
   const date = (

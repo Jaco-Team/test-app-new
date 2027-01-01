@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import '@fontsource/roboto-condensed/500.css';
-import { getViewportMode } from '@stories/shared/lib/layout/breakpoints';
+import { getViewportMode } from '@/storefront/shared/lib/layout/breakpoints';
 import {
   CatalogPage,
   CatalogSection,

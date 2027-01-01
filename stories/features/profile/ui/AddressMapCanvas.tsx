@@ -3,7 +3,7 @@ import type { useYMaps } from '@pbe/react-yandex-maps';
 import type ymaps from 'yandex-maps';
 import { locations } from '@stories/entities/contacts/model/locations';
 
-import { DeliveryMap } from './DeliveryMap';
+import { DeliveryMap } from '@/storefront/features/profile/ui/DeliveryMap';
 
 // Карта из site/features/address/ui/AddressForm.tsx. Вместо ответа check_street используем демоадрес.
 export default function AddressMapCanvas({

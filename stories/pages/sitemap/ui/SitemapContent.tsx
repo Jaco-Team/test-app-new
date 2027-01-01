@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react';
-import { normalizeSitemap } from '../model/normalizeSitemap';
+import { normalizeSitemap } from '@/storefront/pages/sitemap/model/normalizeSitemap';
 import data from '../model/sitemap.json';
-import { SitemapView } from './SitemapView';
+import { SitemapView } from '@/storefront/pages/sitemap/ui/SitemapView';
 import './SitemapContent.scss';
 
 interface SitemapProps {
@@ -13,14 +13,28 @@ interface SitemapProps {
 export function SitemapContent({ city, onNavigate, empty }: SitemapProps) {
   const slug = ['Самара', 'samara'].includes(city) ? 'samara' : 'togliatti';
   const { pages, promotions } = data[slug];
-  const content = normalizeSitemap(empty ? {} : {
-    pages,
-    category: data.category,
-    promotions: promotions.map(promo => ({ ...promo, is_active_actii: 1 })),
-  });
+  const content = normalizeSitemap(
+    empty
+      ? {}
+      : {
+          pages,
+          category: data.category,
+          promotions: promotions.map((promo) => ({
+            ...promo,
+            is_active_actii: 1,
+          })),
+        }
+  );
 
   function navigate(event: MouseEvent<HTMLDivElement>) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    )
+      return;
     const link = (event.target as Element).closest('a');
     if (!link) return;
     event.preventDefault();

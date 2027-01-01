@@ -1,7 +1,7 @@
 import pages from './pages.json';
 import article from './health-reminder.html?raw';
 
-export { reminder } from './navigation';
+export { reminder } from '@/storefront/widgets/docs/model/navigation';
 
 export const citySlug = (city: string) =>
   ['Самара', 'samara'].includes(city) ? 'samara' : 'togliatti';

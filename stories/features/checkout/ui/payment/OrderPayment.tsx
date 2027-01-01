@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Button } from '@/site/shared/ui/PageMaterial';
+import { Button } from '@/storefront/shared/ui/PageMaterial';
 import { PaymentForm } from './PaymentForm';
-import { OrderPaymentView, type PreflightStep } from './OrderPaymentView';
+import {
+  OrderPaymentView,
+  type PreflightStep,
+} from '@/storefront/features/checkout/ui/payment/OrderPaymentView';
 import {
   CardPayment,
   PaidOrderStatusView,
   SbpPayment,
-} from './PaymentConfirmation';
+} from '@/storefront/features/checkout/ui/payment/PaymentConfirmation';
 
 const outcomes = {
   checking: 'Проверяем оплату и подтверждаем заказ…',

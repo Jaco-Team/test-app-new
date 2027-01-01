@@ -1,15 +1,15 @@
 import type { MouseEvent } from 'react';
-import type { FooterLinks } from '@/site/entities/session/model/contracts';
+import type { FooterLinks } from '@/site/entities/session/types';
 import type { SitePage } from '@/site/shared/model/siteTypes';
 import Link from 'next/link';
 import { useFooterStore } from '@/site/entities/session';
 import { reachGoal } from '@/site/shared/analytics/metrika';
-import { DocumentContent } from '@stories/widgets/docs/ui/DocumentContent';
+import { DocumentContent } from '@/storefront/widgets/docs/ui/DocumentContent';
 import {
   reminder,
   storage,
   type DocumentKey,
-} from '@stories/widgets/docs/model/navigation';
+} from '@/storefront/widgets/docs/model/navigation';
 
 const menuGoals: Partial<Record<DocumentKey, string>> = {
   about: 'О компании',

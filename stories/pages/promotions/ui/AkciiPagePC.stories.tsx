@@ -6,7 +6,7 @@ import {
 } from '@stories/widgets/promotions/model/fixtures';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
 import { allergensUrl } from '@stories/shared/lib/storybook/siteLinks';
-import { FooterCookie } from '@stories/shared/ui/footer-cookie/FooterCookie';
+import { FooterCookie } from '@/storefront/shared/ui/footer-cookie/FooterCookie';
 import { AkciiPagePC } from './AkciiPagePC';
 
 const meta = {

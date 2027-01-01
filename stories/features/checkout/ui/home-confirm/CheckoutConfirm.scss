@@ -1,5 +1,5 @@
 @use 'sass:meta';
-@use '../../../../shared/global' as *;
+@use '../../../../../storefront/shared/global' as *;
 
 @scope (body:has(> .home-review)) {
   @include meta.load-css('../../../../../styles/cart/cartConfirmForm');

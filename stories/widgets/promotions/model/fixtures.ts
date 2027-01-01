@@ -1,14 +1,17 @@
 import { sampleGroups } from '@stories/entities/product/model/fixtures';
 import samaraPrices from '@stories/entities/product/model/prices.samara.json';
-import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
+import type { ProductItem } from '@/storefront/entities/product';
 import togliatti from './promotions.togliatti.json';
 import samara from './promotions.samara.json';
 
-import type { Promotion } from './types';
-export type { Promotion } from './types';
+import type { Promotion } from '@/storefront/widgets/promotions/model/types';
+export type { Promotion } from '@/storefront/widgets/promotions/model/types';
 
 const files = import.meta.glob<string | { src: string }>(
-  ['../../../shared/lib/storybook/assets/banners/*', '../../../shared/lib/storybook/assets/birthday*.jpg'],
+  [
+    '../../../shared/lib/storybook/assets/banners/*',
+    '../../../shared/lib/storybook/assets/birthday*.jpg',
+  ],
   { eager: true, import: 'default' }
 );
 
@@ -20,7 +23,8 @@ function illustration(name: string) {
 
 const catalog = sampleGroups.flatMap(({ items }) => items);
 const prices: Record<string, string> = samaraPrices;
-const samaraCatalog = catalog.filter((item) => item.id in prices)
+const samaraCatalog = catalog
+  .filter((item) => item.id in prices)
   .map((item) => ({ ...item, price: prices[item.id] }));
 
 export function promotionCatalog(city: string) {
@@ -29,7 +33,10 @@ export function promotionCatalog(city: string) {
 
 // Публичный список /[city]/akcii, отфильтрованный по is_active_actii.
 // В этих акциях info пустой, поэтому dataForActia берёт товары из item[].item_id.
-function offersForCity(offers: typeof togliatti, products: ProductItem[]): Promotion[] {
+function offersForCity(
+  offers: typeof togliatti,
+  products: ProductItem[]
+): Promotion[] {
   const byId = new Map(products.map((item) => [item.id, item]));
   return offers.map(({ items, img, mobileImg, ...offer }) => ({
     ...offer,
@@ -51,4 +58,6 @@ export function promotionsForCity(city: string) {
 }
 
 export const comboPromotion = promotions.find(({ slug }) => slug === 'MAMBO')!;
-export const birthdayPromotion = promotions.find(({ slug }) => slug === 'S_dnem_rozhdeniia')!;
+export const birthdayPromotion = promotions.find(
+  ({ slug }) => slug === 'S_dnem_rozhdeniia'
+)!;

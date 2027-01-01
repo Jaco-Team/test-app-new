@@ -1,4 +1,4 @@
-import type { OrderReviewFormData } from '@/site/features/order-review';
+import type { OrderReviewFormData } from '@/storefront/features/order-review';
 
 export const orderReviewFixture: OrderReviewFormData & {
   order: NonNullable<OrderReviewFormData['order']>;

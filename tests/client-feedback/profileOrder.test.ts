@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { detailView, historyRow } from '@/site/widgets/order/model/orderView';
-import { isOrderReviewEligible } from '@/site/features/order-review/api/clientFeedbackEligibility';
+import { isOrderReviewEligible } from '@/storefront/features/order-review/eligibility';
 
 const now = new Date('2026-12-31T15:00:00+04:00');
 const order = {

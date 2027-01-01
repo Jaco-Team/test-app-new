@@ -7,7 +7,7 @@ import {
 } from '../../lib/storybook/catalog/Catalog';
 import { responsiveStoryGlobals } from '../../lib/storybook/responsive';
 import styles from './Colors.module.scss';
-import { badgeColors } from './badges';
+import { badgeColors } from '@/storefront/shared/ui/palette/badges';
 import './Palette.scss';
 
 const colors: Record<string, string> = {

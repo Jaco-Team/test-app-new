@@ -1,7 +1,7 @@
-import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
-import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import { useMediaQuery } from '@/storefront/shared/ui/PageMaterial';
+import { BREAKPOINTS } from '@/storefront/shared/lib/layout/breakpoints';
 import { allergensUrl } from '@stories/shared/lib/storybook/siteLinks';
-import { FooterContent } from './FooterContent';
+import { FooterContent } from '@/storefront/widgets/footer/ui/FooterContent';
 
 interface HomeFooterProps {
   city: string;

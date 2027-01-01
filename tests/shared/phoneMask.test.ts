@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import IMask from 'imask';
 
-import { prepareRussianPhoneInput } from '../../site/shared/lib/phoneMask';
+import { prepareRussianPhoneInput } from '../../storefront/shared/lib/phoneMask';
 
 function formatPhone(value: string) {
   const mask = IMask.createMask({

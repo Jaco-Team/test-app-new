@@ -5,7 +5,7 @@ import Paper from '@mui/material/Paper';
 import {
   OrderReviewForm,
   OrderReviewState,
-} from '@/site/features/order-review';
+} from '@/storefront/features/order-review';
 import { orderReviewFixture } from '../model/fixtures';
 
 export default {

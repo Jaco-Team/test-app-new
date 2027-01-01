@@ -4,7 +4,7 @@ import {
   Specimen,
   SpecimenGrid,
 } from '@stories/shared/lib/storybook/catalog/Catalog';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import { Field } from '../text-input/Field';
 import { CityField } from '../select/CityField';
 import { Toggle } from '../switch/Toggle';

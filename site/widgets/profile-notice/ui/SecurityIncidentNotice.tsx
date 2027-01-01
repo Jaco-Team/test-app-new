@@ -1,7 +1,7 @@
-import type { Id } from '@/site/entities/session/model/contracts';
+import type { Id } from '@/site/entities/session/types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Sentry from '@sentry/nextjs';
-import { ProfileNotice } from '@stories/widgets/profile/ui/ProfileNotice';
+import { ProfileNotice } from '@/storefront/widgets/profile/ui/ProfileNotice';
 
 import { api } from '@/site/shared/api/client';
 import { useHeaderStoreNew, useProfileStore } from '@/site/entities/session';

@@ -4,4 +4,6 @@
   @include meta.load-css('../../../../styles/header/cityFormMobile');
 }
 
-@include meta.load-css('./CitySheetControls');
+@include meta.load-css(
+  '../../../../storefront/entities/contacts/ui/CitySheetControls'
+);

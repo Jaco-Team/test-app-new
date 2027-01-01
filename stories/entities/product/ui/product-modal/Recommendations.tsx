@@ -1,11 +1,11 @@
 import { useCallback, useRef, useState } from 'react';
-import { RecommendationList } from './RecommendationList';
-import { RecommendationToast } from './RecommendationToast';
-import { placeholder_img } from '@/site/shared/media/placeholder';
+import { RecommendationList } from '@/storefront/entities/product/ui/product-modal/RecommendationList';
+import { RecommendationToast } from '@/storefront/entities/product/ui/product-modal/RecommendationToast';
+import { placeholder_img } from '@/storefront/shared/media/placeholder';
 import { ResponsiveImage } from '@stories/shared/ui/responsive-image/ResponsiveImage';
 import { createProductImageSources } from '../../model/productImage';
-export { RecommendationAction } from './RecommendationList';
-import type { ProductItem } from '../product-card/model/types';
+export { RecommendationAction } from '@/storefront/entities/product/ui/product-modal/RecommendationList';
+import type { ProductItem } from '@/storefront/entities/product';
 import './Recommendations.scss';
 
 interface RecommendationsProps {

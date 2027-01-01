@@ -3,8 +3,8 @@ import {
   addressLabel,
   type ProfileSection,
   type ProfileOrder,
-} from './profile';
-export * from './profile';
+} from '@/storefront/entities/profile/model/profile';
+export * from '@/storefront/entities/profile/model/profile';
 
 export type ProfileScenario =
   | 'default'

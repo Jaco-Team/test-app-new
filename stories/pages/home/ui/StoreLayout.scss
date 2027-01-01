@@ -1,0 +1,32 @@
+@use '../../../../styles/settings' as site;
+@use '../../../../storefront/shared/global' as *;
+
+.store-home {
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --home-side: #{site.$MyScale40_mobile};
+  --home-header-height: #{site.$MyScale200_mobile};
+  --catalog-offset: calc(
+    var(--home-header-height) + #{site.$MyScale280_mobile}
+  );
+  background: #fff;
+  color: #333;
+  font:
+    400 16px/normal Roboto,
+    sans-serif;
+  letter-spacing: normal;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  &:not(:has(.FooterLegal)) {
+    --home-arrow-offset: 3.4188vw;
+  }
+
+  @include up-tablet {
+    --home-side: #{site.tablet-home-side()};
+    --home-header-height: #{site.tablet-vw(128)};
+    --catalog-offset: var(--home-header-height);
+  }
+  @include desktop {
+    --home-side: #{site.$MyScale125};
+    --home-header-height: #{site.$MyScale128};
+  }
+}

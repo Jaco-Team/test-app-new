@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScheduleView } from './ScheduleView';
+import { ScheduleView } from '@/storefront/features/checkout/ui/home-fields/ScheduleView';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ru';
 

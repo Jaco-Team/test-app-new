@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest';
 import {
   isOrderReviewEligible,
   normalizeOrderReviewOrder,
-} from '@/site/features/order-review/api/clientFeedbackEligibility';
+} from '@/storefront/features/order-review/eligibility';
 import { createClientFeedbackRequestGuard } from '@/site/features/order-review/api/clientFeedbackRequestGuard';
 import {
   buildOrderReviewResponses,
   isOrderReviewElementVisible,
   orderReviewAnswerKey,
   validateOrderReview,
-} from '@/site/features/order-review/model/orderReview';
+} from '@/storefront/features/order-review/model/orderReview';
 import { orderReviewFixture } from '@/stories/features/order-review/model/fixtures';
 
 describe('order review model', () => {

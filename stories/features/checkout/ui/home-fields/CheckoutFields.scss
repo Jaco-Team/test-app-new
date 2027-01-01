@@ -1,5 +1,5 @@
 @use 'sass:meta';
-@use './CheckoutControls';
+@use '../../../../../storefront/features/checkout/ui/home-fields/CheckoutControls';
 
 // Выпадающие меню и выбор времени рендерятся в отдельных порталах MUI.
 @scope (body:has(> .home-checkout-menu)) {

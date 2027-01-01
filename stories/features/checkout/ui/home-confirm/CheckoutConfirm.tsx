@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { OrderReview, ReviewDialog } from './OrderReview';
-import { BlockingLoader } from '@stories/shared/ui/blocking-loader/BlockingLoader';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
-import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
+import {
+  OrderReview,
+  ReviewDialog,
+} from '@/storefront/features/checkout/ui/home-confirm/OrderReview';
+import { BlockingLoader } from '@/storefront/shared/ui/blocking-loader/BlockingLoader';
+import { ModalAlert } from '@/storefront/shared/ui/alert/ModalAlert';
+import type { ProductItem } from '@/storefront/entities/product';
 import { CheckoutMap } from '../home-fields/CheckoutMap';
 import { OrderPayment } from '../payment/OrderPayment';
 import './CheckoutConfirm.scss';

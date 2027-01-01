@@ -1,5 +1,5 @@
 import { productPhoto } from '@stories/shared/lib/storybook/productPhoto';
-import type { ProductItem } from '../ui/product-card/model/types';
+import type { ProductItem } from '@/storefront/entities/product';
 import { groups, tags, page } from './catalog.togliatti.json';
 import recommendations from './recommendations.json';
 import { foodValues } from './nutrition.togliatti';
@@ -7,11 +7,16 @@ import { foodValues } from './nutrition.togliatti';
 export { tags, page };
 
 // Порядок выдачи карточки блюда для гостя с пустой корзиной, без привязки к кафе.
-export const recommendationsByCity: Record<keyof typeof recommendations, Record<string, string[]>> = recommendations;
+export const recommendationsByCity: Record<
+  keyof typeof recommendations,
+  Record<string, string[]>
+> = recommendations;
 
 // Снимок каталога для Storybook. Цены и составы не обновляются по сети.
 type Sample = ProductItem & { rollIds?: string[] };
-const items = new Map<string, Sample>(groups.flatMap((group) => group.items.map((item) => [item.id, item] as const)));
+const items = new Map<string, Sample>(
+  groups.flatMap((group) => group.items.map((item) => [item.id, item] as const))
+);
 
 function findProduct(id: string) {
   const product = items.get(id);
@@ -19,7 +24,10 @@ function findProduct(id: string) {
   return product;
 }
 
-function getSample(id: string, resolveImage: (name: string) => string): ProductItem {
+function getSample(
+  id: string,
+  resolveImage: (name: string) => string
+): ProductItem {
   const { rollIds, ...product } = findProduct(id);
   return {
     ...product,
@@ -41,9 +49,15 @@ function getSample(id: string, resolveImage: (name: string) => string): ProductI
 }
 
 export const sampleProduct = (id: string) => getSample(id, productPhoto);
-export const sampleProductForCdn = (id: string) => getSample(id, (name) => name);
+export const sampleProductForCdn = (id: string) =>
+  getSample(id, (name) => name);
 
-export const sampleGroups = groups.map(({ id, main_id, name, short_name, items }) => ({
-  id, main_id, name, short_name,
-  items: items.map((item) => sampleProduct(item.id)),
-}));
+export const sampleGroups = groups.map(
+  ({ id, main_id, name, short_name, items }) => ({
+    id,
+    main_id,
+    name,
+    short_name,
+    items: items.map((item) => sampleProduct(item.id)),
+  })
+);

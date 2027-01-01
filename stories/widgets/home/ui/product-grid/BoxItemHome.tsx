@@ -4,8 +4,10 @@ import {
   CatalogCard,
   ProductListFrame,
 } from '@stories/entities/product/ui/product-card/ItemHome';
-import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
-import type { ProductRelations } from '@stories/entities/product/ui/product-modal/model/types';
+import type {
+  ProductItem,
+  ProductRelations,
+} from '@/storefront/entities/product';
 import './BoxItemHome.scss';
 
 interface BoxItemHomeProps extends Omit<

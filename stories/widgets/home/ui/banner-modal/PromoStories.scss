@@ -6,4 +6,6 @@
   @include meta.load-css('../../../../../styles/home/bannersMobile');
 }
 
-@include meta.load-css('./PromoModal');
+@include meta.load-css(
+  '../../../../../storefront/widgets/home/ui/banner-modal/PromoModal'
+);

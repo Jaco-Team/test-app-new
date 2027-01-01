@@ -1,4 +1,4 @@
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import './Samples.scss';
 
 interface SampleTabsProps<T extends string> {

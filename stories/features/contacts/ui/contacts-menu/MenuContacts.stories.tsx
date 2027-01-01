@@ -3,13 +3,13 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 import { useMediaQuery } from '@mui/material';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import { BREAKPOINTS } from '@/storefront/shared/lib/layout/breakpoints';
 import {
   type Cafe,
   cities,
   locations,
 } from '@stories/entities/contacts/model/locations';
-import { MenuContacts } from './MenuContacts';
+import { MenuContacts } from '@/storefront/features/contacts/ui/contacts-menu/MenuContacts';
 
 function MenuPreview() {
   const mobile = useMediaQuery(`(max-width: ${BREAKPOINTS.compactMax}px)`, {

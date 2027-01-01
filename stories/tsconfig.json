@@ -21,7 +21,8 @@
     }
   },
   "include": [
-    "../site/shared/browser.d.ts",
+    "../storefront/**/*.ts",
+    "../storefront/**/*.tsx",
     ".storybook/preview.tsx",
     ".storybook/main.ts",
     "**/*.ts",

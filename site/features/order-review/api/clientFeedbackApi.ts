@@ -1,4 +1,4 @@
-import type { OrderReviewResponse } from '../model/types';
+import type { OrderReviewResponse } from '@/storefront/features/order-review';
 import { api, type ApiStatus } from '@/site/shared/api/client';
 
 interface ReviewRequest {

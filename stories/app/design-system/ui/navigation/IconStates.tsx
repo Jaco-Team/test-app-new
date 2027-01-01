@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import {
   CatalogSection,
   Specimen,
@@ -7,7 +7,7 @@ import {
 } from '@stories/shared/lib/storybook/catalog/Catalog';
 import { ProfileTrigger } from '@stories/widgets/header/ui/HomeHeader';
 import { FilterButton } from '@stories/widgets/home/ui/catalog-menu/CatalogMenu';
-import '@stories/widgets/contacts/ui/map/MapRender.scss';
+import '@/storefront/widgets/contacts/ui/map/MapRender.scss';
 
 function FilterIcon({ initial }: { initial: boolean }) {
   const [selected, setSelected] = useState(initial);

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   GENERATED_ITEM_IMAGE_WIDTHS,
   ITEM_IMAGE_WIDTHS_BY_ROLE,
-} from '@/site/shared/media/itemImageWidths';
+} from '@/storefront/shared/media/itemImageWidths';
 import {
   buildImageSrcSet,
   selectImageCandidateWidth,
@@ -18,7 +18,7 @@ import {
   calculatePsnr,
   formatBenchmarkCsv,
 } from './tools/imageMetrics';
-import { getItemImageSrcSet } from '@/site/shared/media/itemImage';
+import { getItemImageSrcSet } from '@/storefront/shared/media/itemImage';
 
 describe('responsive image source contract', () => {
   it('uses the actual file width in every srcset descriptor', () => {

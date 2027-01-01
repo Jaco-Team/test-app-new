@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { CategoryRow } from './CategoryRow';
-import { CatalogFilters, FilterButton } from './CatalogFilters';
-export { FilterButton } from './CatalogFilters';
-import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
+import { CategoryRow } from '@/storefront/widgets/home/ui/catalog-menu/CategoryRow';
+import {
+  CatalogFilters,
+  FilterButton,
+} from '@/storefront/widgets/home/ui/catalog-menu/CatalogFilters';
+export { FilterButton } from '@/storefront/widgets/home/ui/catalog-menu/CatalogFilters';
+import { useHomeMobileLayout } from '@/storefront/shared/lib/useHomeMobileLayout';
 import './CatalogMenu.scss';
 
 interface Category {

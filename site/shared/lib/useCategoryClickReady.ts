@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useHydrated } from './useHydrated';
+import { useHydrated } from '@/storefront/shared/lib/useHydrated';
 import { useRouter } from 'next/router';
 import { clearHomeCategorySelectionOnNavigation } from '@/site/shared/lib/earlyCategoryClick';
 

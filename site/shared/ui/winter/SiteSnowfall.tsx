@@ -2,11 +2,17 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
 
-import { winterPreviewPath, winterThemeEnabled } from './winterTheme';
+import {
+  winterPreviewPath,
+  winterThemeEnabled,
+} from '@/storefront/shared/ui/winter/winterTheme';
 
-const HeaderSnowfall = dynamic(() => import('./HeaderSnowfall'), {
-  ssr: false,
-});
+const HeaderSnowfall = dynamic(
+  () => import('@/storefront/shared/ui/winter/HeaderSnowfall'),
+  {
+    ssr: false,
+  }
+);
 
 const settings = {
   shape: 'mixed',

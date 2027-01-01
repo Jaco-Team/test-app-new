@@ -6,11 +6,11 @@ import {
   CatalogPage,
   CatalogSection,
 } from '@stories/shared/lib/storybook/catalog/Catalog';
-import { AboutCafeLooks } from '@stories/widgets/about/ui/AboutCafeLooks';
+import { AboutCafeLooks } from '@/storefront/widgets/about/ui/AboutCafeLooks';
 import { homeFixture } from '@stories/pages/home/model/fixtures';
 import { Storefront } from '../../../storefront/ui/Storefront';
-import DeliveryTitle from '@stories/pages/home/ui/DeliveryTitle';
-import PreFooterText from '@stories/pages/home/ui/PreFooterText';
+import DeliveryTitle from '@/storefront/pages/home/ui/DeliveryTitle';
+import PreFooterText from '@/storefront/pages/home/ui/PreFooterText';
 import { SampleTabs } from '../catalog/SampleTabs';
 import '@stories/pages/home/ui/HomePage.scss';
 import '@stories/pages/about/ui/AboutPagePC.scss';

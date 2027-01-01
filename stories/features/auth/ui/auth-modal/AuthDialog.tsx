@@ -5,10 +5,13 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-} from '@/site/shared/ui/PageMaterial';
-import { ModalAlert } from '@stories/shared/ui/alert/ModalAlert';
+} from '@/storefront/shared/ui/PageMaterial';
+import { ModalAlert } from '@/storefront/shared/ui/alert/ModalAlert';
 import { useAuthForm, type AuthFormProps } from '../../model/useAuthForm';
-import { AuthView, type DocumentTarget } from './AuthView';
+import {
+  AuthView,
+  type DocumentTarget,
+} from '@/storefront/features/auth/ui/auth-modal/AuthView';
 import './AuthDialog.scss';
 
 interface AuthDialogProps extends AuthFormProps {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { isSbpEnabled } from '@/site/shared/lib/sbpPayment';
+import { isSbpEnabled } from '@/storefront/shared/lib/sbpEnabled';
 import { sampleGroups } from '@stories/entities/product/model/fixtures';
 import { demoAddresses } from '@stories/entities/profile/model/demo';
 import { AuthDialog } from '@stories/features/auth/ui/auth-modal/AuthDialog';

@@ -1,14 +1,16 @@
 import { createContext, use, useState, type ReactNode } from 'react';
-import { CatalogCardView } from './CatalogCardView';
-import { CatalogGrid } from './CatalogGrid';
+import { CatalogCardView } from '@/storefront/entities/product/ui/product-card/CatalogCardView';
+import { CatalogGrid } from '@/storefront/entities/product/ui/product-card/CatalogGrid';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import { placeholder_img } from '@/site/shared/media/placeholder';
-import { BREAKPOINTS } from '@stories/shared/lib/layout/breakpoints';
+import { placeholder_img } from '@/storefront/shared/media/placeholder';
+import { BREAKPOINTS } from '@/storefront/shared/lib/layout/breakpoints';
 import { ResponsiveImage } from '@stories/shared/ui/responsive-image/ResponsiveImage';
 import { createProductImageSources } from '../../model/productImage';
 import { ProductModal } from '../product-modal/ProductModal';
-import type { ProductRelations } from '../product-modal/model/types';
-import type { ProductItem } from './model/types';
+import type {
+  ProductRelations,
+  ProductItem,
+} from '@/storefront/entities/product';
 import './ItemHome.scss';
 
 interface ItemHomeProps extends ProductItem {

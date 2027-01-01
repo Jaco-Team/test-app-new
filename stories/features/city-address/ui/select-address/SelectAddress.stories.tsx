@@ -2,7 +2,7 @@ import { useState, type ComponentProps } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, within } from 'storybook/test';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import { SelectAddress } from '@stories/entities/contacts/ui/SelectAddress';
+import { SelectAddress } from '@/storefront/entities/contacts/ui/SelectAddress';
 
 function Example(props: ComponentProps<typeof SelectAddress>) {
   const [open, setOpen] = useState(true);

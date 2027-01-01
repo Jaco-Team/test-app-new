@@ -6,14 +6,14 @@ import {
   ThemeProvider,
   useTheme,
 } from '@mui/material';
-import { FormattedInputs } from '@stories/shared/ui/text-input/MyTextInput';
-import MyRadioGroup from '@/site/shared/ui/MyRadioGroup';
+import { FormattedInputs } from '@/storefront/shared/ui/text-input/MyTextInput';
+import MyRadioGroup from '@/storefront/shared/ui/MyRadioGroup';
 import {
   CatalogSection,
   Specimen,
   SpecimenGrid,
 } from '../../lib/storybook/catalog/Catalog';
-import { CommentField } from '../text-input/CommentField';
+import { CommentField } from '@/storefront/shared/ui/text-input/CommentField';
 import { Toggle } from '../switch/Toggle';
 import { PasswordSample } from './InputSamples';
 

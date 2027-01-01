@@ -18,4 +18,6 @@
   @include meta.load-css('../../../../../styles/recommendationLayout');
 }
 
-@include meta.load-css('./ProductControls');
+@include meta.load-css(
+  '../../../../../storefront/entities/product/ui/product-modal/ProductControls'
+);

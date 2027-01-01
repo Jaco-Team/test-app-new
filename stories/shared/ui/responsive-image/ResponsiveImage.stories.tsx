@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { placeholder_img } from '@/site/shared/media/placeholder';
+import { placeholder_img } from '@/storefront/shared/media/placeholder';
 import {
   buildImageSrcSet,
   buildImageVariantUrl,

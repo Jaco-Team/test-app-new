@@ -1,6 +1,7 @@
 @use 'sass:meta';
 
-.store-contacts, .ContactsModalChoose {
+.store-contacts,
+.ContactsModalChoose {
   --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
@@ -9,4 +10,6 @@
   @include meta.load-css('../../../../../styles/contacts/contactsMobile');
 }
 
-@include meta.load-css('./ContactControls');
+@include meta.load-css(
+  '../../../../../storefront/features/contacts/ui/contacts-menu/ContactControls'
+);

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor, within } from 'storybook/test';
-import { placeholder_img } from '@/site/shared/media/placeholder';
+import { placeholder_img } from '@/storefront/shared/media/placeholder';
 import { homeFixture } from '@stories/pages/home/model/fixtures';
 import { HomeCatalog } from '@stories/pages/home/ui/HomeCatalog';
 import { useBasket } from '@stories/widgets/cart/model/useBasket';
@@ -15,7 +15,7 @@ import {
   SpecimenGrid,
 } from '@stories/shared/lib/storybook/catalog/Catalog';
 import { responsiveStoryGlobals } from '@stories/shared/lib/storybook/responsive';
-import '@stories/widgets/store-layout/ui/StoreLayout.scss';
+import '@stories/pages/home/ui/StoreLayout.scss';
 import { SampleTabs } from './SampleTabs';
 
 const { groups, tags, city, allergensUrl } = homeFixture;
