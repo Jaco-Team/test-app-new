@@ -1,3 +1,4 @@
+import { cartLine } from '../shared/cartFixtures';
 import { required } from '../shared/required';
 import type { CheckoutWidgetConstructor } from '@/site/shared/lib/checkoutWidgetLoader';
 type WidgetOptions = ConstructorParameters<CheckoutWidgetConstructor>[0];
@@ -169,7 +170,7 @@ describe('адрес в запросе оформления доставки', (
         typeOrder: 'dev',
         orderAddr,
         typePay: { id: 'sbp', name: 'СБП на сайте' },
-        items: [{ item_id: 1, count: 1 }],
+        items: [cartLine(1)],
       });
       api.mockResolvedValueOnce({
         st: true,
@@ -244,7 +245,7 @@ describe('оплата СБП с переходом на страницу ЮKass
       typeOrder: 'pic',
       orderPic: { id: 5 },
       typePay: { id: 'sbp', name: 'СБП на сайте' },
-      items: [{ item_id: 1, count: 1 }],
+      items: [cartLine(1)],
     });
     api.mockResolvedValueOnce({
       st: true,
@@ -296,7 +297,7 @@ describe('оплата СБП с переходом на страницу ЮKass
       typeOrder: 'pic',
       orderPic: { id: 5 },
       typePay: { id: 'online', name: 'Картой на сайте' },
-      items: [{ item_id: 1, count: 1 }],
+      items: [cartLine(1)],
     });
     api.mockResolvedValueOnce({
       st: true,
@@ -387,7 +388,7 @@ describe('оплата СБП с переходом на страницу ЮKass
       typeOrder: 'pic',
       orderPic: { id: 7 },
       typePay: { id: 'cash', name: 'В кафе' },
-      items: [{ item_id: 1, count: 1 }],
+      items: [cartLine(1)],
     });
     api.mockResolvedValue({
       st: false,
@@ -450,7 +451,7 @@ describe('проверка формы до создания карточного
       typeOrder: 'pic',
       orderPic: { id: 5 },
       typePay: { id: 'online', name: 'Картой на сайте' },
-      items: [{ item_id: 1, count: 1 }],
+      items: [cartLine(1)],
       allPrice: 100,
     });
   }
@@ -635,7 +636,7 @@ describe('проверка формы до создания карточного
       .mockResolvedValueOnce(successResponse());
     await useCartStore.getState().createOrder('user-token', 'samara');
     useCartStore.getState().setConfirmForm(false);
-    useCartStore.setState({ items: [{ item_id: 1, count: 2 }], allPrice: 200 });
+    useCartStore.setState({ items: [cartLine(1, 2)], allPrice: 200 });
     await useCartStore.getState().createOrder('user-token', 'samara');
     const attempts = api.mock.calls.flatMap(([, data]) =>
       data.type === 'create_order_pre' ? [data.order_attempt_id] : []
@@ -932,7 +933,7 @@ describe('проверка формы до создания карточного
         useCartStore.setState({ typePay: { id: 'cash', name: 'Наличными' } });
       if (change === 'address') useCartStore.setState({ orderPic: { id: 7 } });
       if (change === 'items')
-        useCartStore.setState({ items: [{ item_id: 99, count: 2 }] });
+        useCartStore.setState({ items: [cartLine(99, 2)] });
       if (change === 'date')
         useCartStore.setState({ dateTimeOrder: { date: '2026-12-01' } });
       window.YooMoneyCheckoutWidget = FakeWidget;
@@ -1058,7 +1059,7 @@ describe('проверка формы до создания карточного
     finish({ st: true, status: 'confirmed' });
     await old;
     expect(useCartStore.getState().pendingPaidOrder?.orderId).toBe(124);
-    expect(useCartStore.getState().items).toEqual([{ item_id: 1, count: 1 }]);
+    expect(useCartStore.getState().items).toEqual([cartLine(1)]);
     expect(useCartStore.getState().paidConfirmationState).toBe('idle');
   });
 
@@ -1282,7 +1283,7 @@ describe('восстановление встроенной карточной �
       typeOrder: 'pic',
       orderPic: { id: 5 },
       typePay: { id: 'online', name: 'Картой на сайте' },
-      items: [{ item_id: 1, count: 1 }],
+      items: [cartLine(1)],
     });
     api.mockResolvedValueOnce({
       st: true,
@@ -1350,7 +1351,7 @@ describe('страница ЮKassa, когда встроенная форма �
       typeOrder: 'pic',
       orderPic: { id: 5 },
       typePay: { id: 'online', name: 'Картой на сайте' },
-      items: [{ item_id: 1, count: 1 }],
+      items: [cartLine(1)],
       allPrice: 100,
     });
     if (hung) {
@@ -1598,10 +1599,10 @@ describe('отмена старой платёжной формы', () => {
       widgets[0].on.mock.calls.find(([event]) => event === 'success')
     )[1];
     useCartStore.getState().clearCheckoutData();
-    useCartStore.setState({ items: [{ item_id: 999, count: 1 }] });
+    useCartStore.setState({ items: [cartLine(999)] });
     success();
     expect(close).not.toHaveBeenCalled();
-    expect(useCartStore.getState().items).toEqual([{ item_id: 999, count: 1 }]);
+    expect(useCartStore.getState().items).toEqual([cartLine(999)]);
   });
   it('поздний ответ создания заказа после сброса не открывает виджет', async () => {
     window.localStorage.setItem(
@@ -1612,7 +1613,7 @@ describe('отмена старой платёжной формы', () => {
       typeOrder: 'pic',
       orderPic: { id: 5 },
       typePay: { id: 'online', name: 'Картой на сайте' },
-      items: [{ item_id: 1, count: 1 }],
+      items: [cartLine(1)],
     });
     let resolve!: (value: unknown) => void;
     api.mockReturnValueOnce(
@@ -1644,7 +1645,7 @@ describe('подтверждение онлайн-заказа после вид
   it('восстановление только по URL не очищает корзину и не повторяет аналитику покупки', async () => {
     const { trackPurchase } = await import('@/site/shared/analytics/metrika');
     useCartStore.setState({
-      items: [{ item_id: 999, count: 2 }],
+      items: [cartLine(999, 2)],
       checkNewOrder: null,
     });
     useCartStore.getState().registerPaidOrder(
@@ -1668,7 +1669,7 @@ describe('подтверждение онлайн-заказа после вид
     );
     await useCartStore.getState().startPaidConfirmation();
     expect(useCartStore.getState().paidConfirmationState).toBe('confirmed');
-    expect(useCartStore.getState().items).toEqual([{ item_id: 999, count: 2 }]);
+    expect(useCartStore.getState().items).toEqual([cartLine(999, 2)]);
     expect(trackPurchase).not.toHaveBeenCalled();
     expect(
       api.mock.calls.some(
@@ -1686,7 +1687,7 @@ describe('подтверждение онлайн-заказа после вид
       typeOrder: 'pic',
       orderPic: { id: 5 },
       typePay: { id: 'online', name: 'Картой на сайте' },
-      items: [{ item_id: 1, count: 1 }],
+      items: [cartLine(1)],
     });
     let confirmed = false;
     api.mockImplementation(async (_module, data) => {
@@ -1752,10 +1753,10 @@ describe('подтверждение онлайн-заказа после вид
   it('позднее подтверждение не удаляет новые товары из корзины', async () => {
     const h = await openCard();
     useCartStore.getState().setConfirmForm(false);
-    useCartStore.setState({ items: [{ item_id: 999, count: 1 }] });
+    useCartStore.setState({ items: [cartLine(999)] });
     h.confirm();
     await vi.advanceTimersByTimeAsync(3000);
-    expect(useCartStore.getState().items).toEqual([{ item_id: 999, count: 1 }]);
+    expect(useCartStore.getState().items).toEqual([cartLine(999)]);
   });
   it('после восстановления читает серверный состав и отправляет аналитику один раз', async () => {
     const { trackPurchase } = await import('@/site/shared/analytics/metrika');
@@ -1803,7 +1804,14 @@ describe('бесплатная доставка по промокоду', () => 
       window.localStorage.setItem('freeDrive', '1722474061');
       useCartStore.setState({
         items: [
-          { item_id: 1, name: 'Ролл', count: 1, one_price: 100, cat_id: 4 },
+          {
+            item_id: 1,
+            name: 'Ролл',
+            count: 1,
+            one_price: 100,
+            all_price: 100,
+            cat_id: 4,
+          },
         ],
         allItems: [{ id: 1, price: 100, cat_id: 4 }],
         promoInfo: {

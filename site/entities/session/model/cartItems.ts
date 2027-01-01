@@ -10,8 +10,7 @@ import {
   itemQuantityLimit,
   utensilLimits,
 } from '@/site/shared/lib/cartLimits';
-import { calculateCart } from './cartCalculation';
-import type { Product } from './contracts';
+import { calculateCart, type CartInput } from './cartCalculation';
 import type { CartContext, CartState } from './cart';
 
 export function createCartItems({
@@ -19,7 +18,7 @@ export function createCartItems({
   get,
   stores,
 }: CartContext<CartItemPorts>) {
-  function commit(items: Product[]) {
+  function commit(items: CartInput['items']) {
     const state = get();
     // Доступность времени зависит от состава заказа.
     const schedule = { dateTimeOrder: null, timePreOrder: null };
@@ -80,7 +79,7 @@ export function createCartItems({
       if (count >= limit) return;
       const product = allItems.find((item) => Number(item.id) === id);
       if (!product) return;
-      const next = [...items];
+      const next: CartInput['items'] = [...items];
       next[index < 0 ? items.length : index] = {
         ...product,
         item_id: product.id,

@@ -1,4 +1,5 @@
 import type { CartPorts } from './ports';
+import type { CartLine, GiftLine } from '@/storefront/entities/cart';
 import dayjs from 'dayjs';
 import type {
   createPaidOrderConfirmation,
@@ -9,6 +10,8 @@ import type {
   Id,
   TextChange,
   Product,
+  CartCatalogItem,
+  UtensilRule,
   Extras,
   CatalogPayload,
   PromoResult,
@@ -43,10 +46,19 @@ import 'dayjs/locale/ru';
 
 dayjs.locale('ru');
 
+// В старых записях и истории заказов бывают id вместо item_id и строковое количество.
+// До восстановления по каталогу цену и итог такой строки использовать нельзя.
+type StoredLine = { id?: Id; item_id?: Id; count?: Id; name?: string };
+type ExtraLine = CartCatalogItem & {
+  id: number;
+  item_id: number;
+  count: number;
+  one_price: number;
+};
+
 export type StoredCart = Partial<
   Pick<
     CartState,
-    | 'items'
     | 'cartRevision'
     | 'sdacha'
     | 'summDiv'
@@ -58,6 +70,7 @@ export type StoredCart = Partial<
     | 'dateTimeOrder'
   >
 > & {
+  items?: StoredLine[];
   checkoutOwner?: string;
   city?: { link?: string };
   updatedAt?: number;
@@ -75,14 +88,14 @@ export type PromoLookup = PromoResult & {
 export interface CartState extends ReturnType<
   typeof createPaidOrderConfirmation
 > {
-  items: Product[];
-  itemsOffDops: Product[];
-  itemsWithPromo: Product[];
-  allItems: Product[];
-  freeItems: Product[];
-  cityExtras: Product[];
+  items: CartLine[];
+  itemsOffDops: (CartLine | GiftLine)[];
+  itemsWithPromo: GiftLine[];
+  allItems: CartCatalogItem[];
+  freeItems: UtensilRule[];
+  cityExtras: CartCatalogItem[];
   needDops: Extras;
-  dopListCart: Product[];
+  dopListCart: ExtraLine[];
   itemsCount: number;
   allPrice: number;
   allPriceWithoutPromo: number | null;
@@ -90,7 +103,6 @@ export interface CartState extends ReturnType<
   promoInfo: Promotion | null;
   checkPromo: PromoLookup | null;
   free_drive: number;
-  itemsPromo: Product[];
   checkNewOrder: OrderDetails | null;
   points?: LocationPoint[];
   zones: DeliveryZone[];
@@ -126,7 +138,7 @@ export interface CartState extends ReturnType<
     finish(approve: boolean): void;
   } | null;
   openConfirmForm: boolean;
-  dopListConfirm: Product[];
+  dopListConfirm: ExtraLine[];
   DBClick: boolean;
   cart_is: string;
   promoName: string;
@@ -179,7 +191,7 @@ export interface CartState extends ReturnType<
   cartRevision: string;
   cartStorageFailed: boolean;
   checkoutCart: CheckoutCart | null;
-  pendingCatalogItems: Product[] | null;
+  pendingCatalogItems: CartLine[] | null;
   pendingCatalogCheckoutReset: boolean;
   suspendCartCatalog(options?: { checkoutReset: boolean }): void;
   captureCheckoutCart(token: string, city: string): CheckoutCart;
@@ -205,7 +217,7 @@ export interface CartState extends ReturnType<
   applyCityCatalog(
     catalog: CatalogPayload,
     options?: { checkoutReset: boolean }
-  ): Product[];
+  ): StoredLine[];
   setCartLocalStorage(opts?: {
     touch?: boolean;
     expected?: CheckoutCart;
@@ -217,9 +229,9 @@ export interface CartState extends ReturnType<
   removeDeliveryAddress(id: Id): void;
   setAddrDiv(orderAddr: Address | null): void;
   setPoint(orderPic: LocationPoint): void;
-  setAllItems(allItems: Product[]): void;
+  setAllItems(allItems: CartCatalogItem[]): void;
   getNewPriceItems(city: string): Promise<void>;
-  setFreeItems(freeItems: Product[]): void;
+  setFreeItems(freeItems: UtensilRule[]): void;
   setActiveCartMap(active: boolean): void;
   setActiveDataTimePicker(active: boolean): void;
   loadPointList(): Promise<boolean>;
@@ -294,7 +306,6 @@ export function createCartModel(stores: CartPorts): StateCreator<CartState> {
     promoInfo: null,
     checkPromo: null,
     free_drive: 0,
-    itemsPromo: [],
 
     checkNewOrder: null,
 

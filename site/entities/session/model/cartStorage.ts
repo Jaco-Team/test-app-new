@@ -60,7 +60,6 @@ export function createCartStorage({
       if (get().promoInfo || get().checkPromo || get().itemsWithPromo.length) {
         set({
           promoInfo: null,
-          itemsPromo: [],
           ...calculateCart({ ...get(), promoInfo: null }),
         });
       }
@@ -150,7 +149,6 @@ export function createCartStorage({
         checkoutCart: null,
         pendingCatalogItems: state.pendingCatalogItems ? [] : null,
         items: [],
-        itemsPromo: [],
         promoRequest: null,
         promoInfo: null,
         dateTimeOrder: null,

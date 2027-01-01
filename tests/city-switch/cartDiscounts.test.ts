@@ -1,14 +1,14 @@
 import dayjs from 'dayjs';
 import { expect, it } from 'vitest';
 import { priceCart } from '@/storefront/entities/cart';
-import type { Product, Promotion } from '@/site/entities/session/types';
+import type { Promotion } from '@/site/entities/session/types';
 
 const items = [
   { id: 11, item_id: 11, count: 2, price: 300, type: 1, cat_id: 10 },
   { id: 12, item_id: 12, count: 1, price: 400, type: 1, cat_id: 14 },
 ];
 
-function price(promo: Promotion, rows: Product[] = items) {
+function price(promo: Promotion, rows = items) {
   return priceCart(
     { items: rows, allItems: rows, typeOrder: 'dev', orderAddr: null },
     { status_promo: true, limits: {}, ...promo },
@@ -80,7 +80,7 @@ it('не подтверждает пустую спеццену и подаро�
   ).toBe(false);
 });
 
-// Та же корзина и границы, что в Laravel CartGatewayTest::promoLimits.
+// Та же корзина и границы, что в общей матрице cart-quote-cases.json.
 it.each([
   { condition: 2, threshold: 1000, allowed: true },
   { condition: 2, threshold: 1001, allowed: false },

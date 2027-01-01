@@ -25,8 +25,8 @@ function addressChanged(before: Address | null, after: Address | null) {
 function scheduleCart(items: CartState['items']) {
   return JSON.stringify(
     items.map((item) => ({
-      id: item.id ?? item.item_id,
-      item_id: item.id ?? item.item_id,
+      id: item.item_id,
+      item_id: item.item_id,
       count: item.count,
     }))
   );

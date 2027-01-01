@@ -1,3 +1,4 @@
+import { cartLine } from '../shared/cartFixtures';
 import { siteApiMock } from '../shared/siteApiMock';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import dayjs from 'dayjs';
@@ -64,7 +65,7 @@ beforeEach(() => {
   useCartStore.setState({
     typeOrder: 'dev',
     point_id: 5,
-    items: [{ item_id: 172, count: 1 }],
+    items: [cartLine(172)],
     timePreOrder: null,
     datePreOrder: [
       { date: today, text: 'Сегодня', dow: 'Ср' },

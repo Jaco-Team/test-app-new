@@ -1,3 +1,4 @@
+import { cartLine } from '../shared/cartFixtures';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   useCartStore,
@@ -75,7 +76,7 @@ const orders = () =>
   request.mock.calls.filter(([, data]) => data.type === 'create_order_pre');
 
 function setPrice(price: number) {
-  const items = [{ item_id: 2, count: 1, one_price: price }];
+  const items = [cartLine(2, 1, price)];
   useCartStore.setState({
     items,
     itemsOffDops: items,
@@ -211,7 +212,7 @@ describe('новая и оформленная корзины на одном у
       check: { order: { order_id: 10, point_id: 7 } },
     });
     const creating = cart().createOrder(token, 'samara');
-    useCartStore.setState({ items: [{ item_id: 3, count: 2 }] });
+    useCartStore.setState({ items: [cartLine(3, 2)] });
     cart().setCartLocalStorage();
     const newer = saved();
     await creating;

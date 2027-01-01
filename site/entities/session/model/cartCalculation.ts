@@ -1,5 +1,6 @@
 import { getCartDisplayRows } from '@/site/shared/lib/cartExtras';
 import { isUtensil, utensilLimits } from '@/site/shared/lib/cartLimits';
+import type { PriceItem } from '@/storefront/entities/cart';
 import type { CartState, PromoLookup } from './cart';
 import { priceCart } from './promotionPricing';
 
@@ -21,7 +22,6 @@ export function quantitiesChanged(
 type CalculationMode = 'confirmed' | 'local' | 'restoringPromo';
 export type CartInput = Pick<
   CartState,
-  | 'items'
   | 'allItems'
   | 'typeOrder'
   | 'orderAddr'
@@ -31,7 +31,7 @@ export type CartInput = Pick<
   | 'checkPromo'
   | 'cityExtras'
   | 'needDops'
->;
+> & { items: PriceItem[] };
 
 export function calculateCart(
   state: CartInput & Pick<CartState, 'resolvePreorderBase' | 'dateTimeOrder'>,

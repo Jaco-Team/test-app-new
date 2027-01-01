@@ -1,6 +1,7 @@
+import { cartLine } from '../shared/cartFixtures';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Product } from '@/site/entities/session/types';
+import type { CartLine } from '@/storefront/entities/cart';
 import type { ActionRequest } from '@/site/shared/api/client';
 
 const api = vi.hoisted(() =>
@@ -87,7 +88,7 @@ const router = (
   replace: vi.fn().mockResolvedValue(true),
 });
 
-function seedCart(city: City, items: Product[]) {
+function seedCart(city: City, items: CartLine[]) {
   const state = {
     city: cities[city],
     updatedAt: Date.now(),
@@ -153,7 +154,7 @@ describe('смена города с корзиной', () => {
       const widget = { destroy: vi.fn() };
       useCartStore.setState({
         global_checkout: widget,
-        items: [{ item_id: 10, count: 1, one_price: 200 }],
+        items: [cartLine(10, 1, 200)],
         allItems: products.samara,
         openPayForm: true,
         cardPaymentState: 'ready',
@@ -189,7 +190,7 @@ describe('смена города с корзиной', () => {
   );
 
   it('при отмене перехода сохраняет правки из другой вкладки', async () => {
-    seedCart('samara', [{ item_id: 10, count: 2, one_price: 200 }]);
+    seedCart('samara', [cartLine(10, 2, 200)]);
     const navigation = router();
     const newer = JSON.stringify({ city: cities.samara, items: [] });
     navigation.replace.mockImplementationOnce(async () => {
@@ -206,9 +207,7 @@ describe('смена города с корзиной', () => {
   ])(
     'пересчитывает цены и сохраняет количество: %s → %s',
     async (from, to, price) => {
-      seedCart(from, [
-        { item_id: 10, name: 'Старый ролл', count: 3, one_price: 1 },
-      ]);
+      seedCart(from, [{ ...cartLine(10, 3, 1), name: 'Старый ролл' }]);
       const navigation = router(`/${from}/cart?utm=A%2FB&utm=second#basket`);
 
       await expect(switchCity(cities[to], navigation)).resolves.toBe(true);
@@ -251,8 +250,8 @@ describe('смена города с корзиной', () => {
 
   it('удаляет недоступный товар и называет его в уведомлении', async () => {
     seedCart('samara', [
-      { item_id: 10, name: 'Ролл', count: 2 },
-      { item_id: 20, name: 'Только Самара', count: 1 },
+      { ...cartLine(10, 2, 200), name: 'Ролл' },
+      { ...cartLine(20, 1, 300), name: 'Только Самара' },
     ]);
 
     await switchCity(cities.togliatti, router());
@@ -268,7 +267,7 @@ describe('смена города с корзиной', () => {
   });
 
   it('оставляет город, корзину и маршрут при ошибке загрузки каталога', async () => {
-    seedCart('samara', [{ item_id: 10, count: 2, one_price: 200 }]);
+    seedCart('samara', [cartLine(10, 2, 200)]);
     const oldCart = window.localStorage.getItem('setCart');
     const navigation = router();
     api.mockRejectedValueOnce(new Error('network'));
@@ -287,7 +286,7 @@ describe('смена города с корзиной', () => {
   });
 
   it('откатывает хранилища и состояние, если переход не состоялся', async () => {
-    seedCart('samara', [{ item_id: 10, count: 2, one_price: 200 }]);
+    seedCart('samara', [cartLine(10, 2, 200)]);
     const oldCart = window.localStorage.getItem('setCart');
     const navigation = router();
     navigation.replace.mockRejectedValueOnce(new Error('navigation'));
@@ -308,7 +307,7 @@ describe('смена города с корзиной', () => {
   ])(
     'отклоняет неполный каталог %j, не меняя корзину',
     async ({ all_items }) => {
-      seedCart('samara', [{ item_id: 10, count: 2, one_price: 200 }]);
+      seedCart('samara', [cartLine(10, 2, 200)]);
       api.mockResolvedValueOnce({ page: {}, all_items });
       const navigation = router();
 
@@ -323,7 +322,7 @@ describe('смена города с корзиной', () => {
   );
 
   it('объединяет два одновременных запроса на переключение', async () => {
-    seedCart('samara', [{ item_id: 10, count: 1, one_price: 200 }]);
+    seedCart('samara', [cartLine(10, 1, 200)]);
     let finish: (value: ReturnType<typeof catalog>) => void = () => {
       throw new Error('Запрос не отправлен');
     };
@@ -346,7 +345,7 @@ describe('смена города с корзиной', () => {
   });
 
   it('сверяет сохранённую корзину с каталогом города из URL', () => {
-    seedCart('samara', [{ item_id: 10, count: 2, one_price: 200 }]);
+    seedCart('samara', [cartLine(10, 2, 200)]);
     useCitiesStore.setState({ thisCity: 'togliatti' });
     useCartStore.setState({ allItems: products.togliatti, items: [] });
 
@@ -364,10 +363,7 @@ describe('смена города с корзиной', () => {
 
   it('меняет количество соуса на одну порцию при повторяющихся строках сохранённого заказа', () => {
     const sauce = { id: 19, cat_id: 7, name: 'Соевый соус', price: 35 };
-    seedCart('togliatti', [
-      { item_id: 19, count: 1 },
-      { item_id: '19', count: 1 },
-    ]);
+    seedCart('togliatti', [cartLine(19), cartLine('19')]);
     useCartStore.setState({ allItems: [sauce], items: [] });
     const cart = () => useCartStore.getState();
     cart().getCartLocalStorage();
@@ -389,7 +385,7 @@ describe('смена города с корзиной', () => {
   });
 
   it('повторно проверяет промокод для города из URL при восстановлении', () => {
-    seedCart('samara', [{ item_id: 10, count: 1, one_price: 200 }]);
+    seedCart('samara', [cartLine(10, 1, 200)]);
     useCitiesStore.setState({ thisCity: 'togliatti' });
     useCartStore.setState({ allItems: products.togliatti, items: [] });
     cookieJar.set('promo_name', 'PROMO');

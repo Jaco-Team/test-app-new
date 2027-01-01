@@ -63,7 +63,9 @@ const address = {
 };
 const token = 'session-A';
 const success = { st: true, user: { id: 1, name: 'Анна' } };
-const goods = [{ item_id: 11, count: 2, one_price: 250, cat_id: 4 }];
+const goods = [
+  { item_id: 11, count: 2, one_price: 250, all_price: 500, cat_id: 4 },
+];
 const stored = () =>
   JSON.parse(window.localStorage.getItem('setCart') ?? '{}') as Record<
     string,
@@ -232,7 +234,9 @@ describe('Общая корзина на одном устройстве', () =>
     useCartStore.setState({
       promoInfo: { promo_name: 'ЛИЧНЫЙ' },
       checkPromo: { st: true, text: '' },
-      itemsWithPromo: [{ item_id: 47, count: 1 }],
+      itemsWithPromo: [
+        { item_id: 47, count: 1, disabled: true, one_price: 100, all_price: 0 },
+      ],
       allPrice: 300,
     });
     header().signOut();

@@ -1,6 +1,6 @@
-import type { PriceItem, TotalsInput } from './types';
+import type { CartLine, TotalsInput } from './types';
 
-export function sumItems(items?: PriceItem[]) {
+export function sumItems(items?: Pick<CartLine, 'count' | 'one_price'>[]) {
   return (
     items?.reduce(
       (total, item) => total + Number(item.count) * Number(item.one_price),

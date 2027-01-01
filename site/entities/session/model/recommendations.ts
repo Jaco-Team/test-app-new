@@ -46,7 +46,7 @@ export function createRecommendations(stores: RecommendationPorts) {
       ...new Set(
         cartItems
           .filter((item) => Number(item?.count ?? 0) > 0)
-          .map((item) => item?.item_id ?? item?.id)
+          .map((item) => item.item_id)
           .filter((id) => id !== undefined && id !== null && String(id) !== '')
           .map((id) => String(id))
       ),
@@ -60,7 +60,7 @@ export function createRecommendations(stores: RecommendationPorts) {
     return cartItems
       .filter((item) => Number(item?.count ?? 0) > 0)
       .map((item) => ({
-        item_id: Number(item?.item_id ?? item?.id),
+        item_id: Number(item.item_id),
         count: Number(item?.count ?? 0),
       }))
       .filter((item) => Number.isFinite(item.item_id) && item.item_id > 0);

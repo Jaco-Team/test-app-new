@@ -1,4 +1,4 @@
-import type { CatalogPayload, Extras, Id } from './models';
+import type { CatalogPayload, CatalogProduct, Extras, Id } from './models';
 import { record } from './quote.ts';
 
 // Порядок полей согласован с Page::getPageInfo. В HTML нет второй копии
@@ -45,6 +45,16 @@ function price(value: unknown) {
   );
 }
 
+export function catalogProduct(row: unknown): row is CatalogProduct {
+  return (
+    record(row) &&
+    id(row.id) &&
+    price(row.price) &&
+    typeof row.name === 'string' &&
+    row.name.trim() !== ''
+  );
+}
+
 function validItem(row: unknown) {
   if (!Array.isArray(row) || row.length !== 11) return false;
   const [
@@ -75,6 +85,63 @@ function validItem(row: unknown) {
   );
 }
 
+function validExtras(group: unknown, requirePrice = true) {
+  return (
+    Array.isArray(group) &&
+    group.every(
+      (row) =>
+        record(row) &&
+        id(row.id) &&
+        ((!requirePrice && row.price === undefined) || price(row.price))
+    )
+  );
+}
+
+function validLimit(item: unknown, extra: unknown, count: unknown) {
+  return id(item) && id(extra) && integer(count) && Number(count) >= -1;
+}
+
+function validFullExtras(value: unknown) {
+  if (Array.isArray(value)) return validExtras(value, false);
+  return (
+    record(value) &&
+    Object.values(value).every((group) => validExtras(group, false))
+  );
+}
+
+// Пока обновляются экземпляры API, старый сервер может вернуть полный каталог.
+// Числа из SQL приводим к тому же виду, что и при разворачивании компактного.
+export function readFullCartCatalog(
+  body: Record<string, unknown>,
+  allowEmpty: boolean
+) {
+  const { all_items, free_items, need_dop } = body;
+  if (
+    !Array.isArray(all_items) ||
+    (!allowEmpty && !all_items.length) ||
+    !all_items.every(catalogProduct) ||
+    !Array.isArray(free_items) ||
+    !free_items.every(record) ||
+    !free_items.every((row) =>
+      validLimit(row.item_id, row.dop_item_id, row.max_count)
+    ) ||
+    !validFullExtras(need_dop)
+  )
+    return null;
+
+  return {
+    ...body,
+    all_items: all_items.map((row) =>
+      typeof row.price === 'number' ? row : { ...row, price: Number(row.price) }
+    ),
+    free_items: free_items.map((row) =>
+      typeof row.max_count === 'number'
+        ? row
+        : { ...row, max_count: Number(row.max_count) }
+    ),
+  };
+}
+
 export function validCompactCatalog(value: unknown): value is CompactCatalog {
   if (
     !record(value) ||
@@ -83,9 +150,6 @@ export function validCompactCatalog(value: unknown): value is CompactCatalog {
   )
     return false;
   const { items, limits, extras } = value;
-  const validExtras = (group: unknown) =>
-    Array.isArray(group) &&
-    group.every((row) => record(row) && id(row.id) && price(row.price));
   return (
     Array.isArray(items) &&
     items.length > 0 &&
@@ -95,10 +159,7 @@ export function validCompactCatalog(value: unknown): value is CompactCatalog {
       (row) =>
         Array.isArray(row) &&
         row.length === 3 &&
-        id(row[0]) &&
-        id(row[1]) &&
-        integer(row[2]) &&
-        Number(row[2]) >= -1
+        validLimit(row[0], row[1], row[2])
     ) &&
     record(extras) &&
     validExtras(extras.rolls) &&

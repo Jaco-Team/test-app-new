@@ -1,6 +1,13 @@
 import type { Dayjs } from 'dayjs';
 import type { Promotion } from '../../../shared/model/checkout';
-import type { PriceItem, PricingInput, PromoResult } from './types';
+import type {
+  CartLine,
+  CatalogPrice,
+  GiftLine,
+  PriceItem,
+  PricingInput,
+  PromoResult,
+} from './types';
 import { freeDeliveryFlag } from './cartTotals';
 import { readInteger } from './numbers';
 
@@ -18,7 +25,7 @@ export function promoResponseText(promo: Promotion) {
 
 function checkConditions(
   promo: Promotion | null,
-  items: PriceItem[],
+  items: CartLine[],
   total: number,
   state: PricingInput,
   base: Dayjs
@@ -155,13 +162,15 @@ function checkConditions(
   return { st: true, text: promo.promo_text?.true ?? promo.text ?? '' };
 }
 
-function regularPrice(item: PriceItem) {
+function regularPrice(item: PriceItem): CartLine | null {
+  const { item_id } = item;
+  if (item_id == null) return null;
   const one_price = readInteger(item.one_price ?? item.price) || 0;
   const count = readInteger(item.count) || 0;
   return {
     name: item.name,
     type: item.type,
-    item_id: item.item_id ?? item.id,
+    item_id,
     one_price,
     count,
     all_price: one_price * count,
@@ -172,11 +181,9 @@ function regularPrice(item: PriceItem) {
   };
 }
 
-type CartRow = ReturnType<typeof regularPrice> & { new_one_price?: number };
-
 function discountRows(
-  rows: CartRow[],
-  catalog: Map<number, PriceItem>,
+  rows: CartLine[],
+  catalog: Map<number, CatalogPrice>,
   sale: Promotion['sale']
 ) {
   if (!sale || Array.isArray(sale)) return false;
@@ -243,14 +250,18 @@ function discountRows(
   return true;
 }
 
-function gifts(promo: Promotion, catalog: Map<number, PriceItem>): PriceItem[] {
-  const result: PriceItem[] = [];
+function gifts(
+  promo: Promotion,
+  catalog: Map<number, CatalogPrice>
+): GiftLine[] {
+  const result: GiftLine[] = [];
   if (!Array.isArray(promo.items_add)) return result;
   for (const gift of promo.items_add) {
     const product = catalog.get(Number(gift.item_id));
     const count = readInteger(gift.count);
     const price = Number(gift.price ?? 0);
     if (
+      gift.item_id == null ||
       !product ||
       product.price == null ||
       !(count > 0) ||
@@ -279,7 +290,7 @@ export function priceCart(
   promo: Promotion | null,
   base: Dayjs
 ) {
-  const items: CartRow[] = state.items.map(regularPrice);
+  const items = state.items.map(regularPrice).filter((row) => row !== null);
   const total = items.reduce((sum, item) => sum + item.all_price, 0);
   const catalog =
     promo && new Map(state.allItems.map((item) => [Number(item.id), item]));
@@ -291,7 +302,7 @@ export function priceCart(
     }
   }
   let result = checkConditions(promo, items, total, state, base);
-  let itemsWithPromo: PriceItem[] = [];
+  let itemsWithPromo: GiftLine[] = [];
   if (promo && catalog && result.st) {
     const action = readInteger(promo.promo_action);
     if (action === 1 || action === 2) {
@@ -353,11 +364,11 @@ export function priceCart(
       checkPromo: result,
       promoInfo: promo,
     }),
-    itemsCount: rows.reduce((sum, item) => sum + (item.count ?? 0), 0),
+    itemsCount: rows.reduce((sum, item) => sum + item.count, 0),
     allPriceWithoutPromo: rows.reduce(
-      (sum, item) => sum + (item.count ?? 0) * (item.one_price ?? 0),
+      (sum, item) => sum + item.count * item.one_price,
       0
     ),
-    allPrice: rows.reduce((sum, item) => sum + (item.all_price ?? 0), 0),
+    allPrice: rows.reduce((sum, item) => sum + item.all_price, 0),
   };
 }

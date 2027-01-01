@@ -1,3 +1,4 @@
+import { cartLine } from '../shared/cartFixtures';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getByRole } from '@testing-library/dom';
@@ -47,8 +48,7 @@ it.each([375, 768, 1440])(
       useCartStore.setState({
         items: [],
         allItems: [{ id: 11, name: 'Пепперони', price: 659 }],
-        plus: () =>
-          useCartStore.setState({ items: [{ item_id: 11, count: 1 }] }),
+        plus: () => useCartStore.setState({ items: [cartLine(11)] }),
         getInfoPromo: vi.fn(),
       });
       home.setActiveBanner(true, {

@@ -179,7 +179,9 @@ describe('Количество и приборы', () => {
 
   it('проверяет 98/99/100, сбрасывает выбранный слот только после реального изменения', () => {
     useCartStore.setState({
-      items: [{ item_id: 11, cat_id: 4, count: 98, one_price: 200 }],
+      items: [
+        { item_id: 11, cat_id: 4, count: 98, one_price: 200, all_price: 19600 },
+      ],
       itemsCount: 98,
       dateTimeOrder: slot,
     });
@@ -391,7 +393,15 @@ describe('Пересчёт сохранённой корзины', () => {
       useCartStore.setState({
         promoInfo: { promo_name: 'ПОДАРОК' },
         checkPromo: { st: true, text: '' },
-        itemsWithPromo: [{ item_id: 12, count: 1 }],
+        itemsWithPromo: [
+          {
+            item_id: 12,
+            count: 1,
+            disabled: true,
+            one_price: 300,
+            all_price: 0,
+          },
+        ],
       });
       useCitiesStore.getState().setThisCity('togliatti');
       syncPageCart({ all_items: [] }, true);

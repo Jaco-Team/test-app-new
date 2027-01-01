@@ -7,4 +7,10 @@ export {
   sumItems,
 } from './model/cartTotals';
 export { readInteger } from './model/numbers';
-export type { PriceItem, PricingInput, TotalsInput } from './model/types';
+export type {
+  CartLine,
+  GiftLine,
+  PriceItem,
+  PricingInput,
+  TotalsInput,
+} from './model/types';

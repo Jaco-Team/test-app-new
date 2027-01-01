@@ -1,8 +1,12 @@
-import type { CartProduct, CatalogProduct, GiftProduct } from './models';
+import type { CartProduct, GiftProduct } from './models';
 import type { RequestError, RequestMetadata } from './requestPolicy';
 import type { TransportResponse } from './responses';
 import { paymentConfirmationUrl } from '../lib/paymentConfirmationUrl.ts';
-import { validCompactCatalog } from './cartCatalog.ts';
+import {
+  catalogProduct,
+  readFullCartCatalog,
+  validCompactCatalog,
+} from './cartCatalog.ts';
 import { record, validQuote } from './quote.ts';
 
 type Fields = Record<string, unknown>;
@@ -28,10 +32,6 @@ const price = (v: unknown) =>
 const rows = (items: unknown): items is Fields[] =>
   Array.isArray(items) && items.every(record);
 
-function catalogProduct(item: Fields): item is Fields & CatalogProduct {
-  return integer(item.id) && price(item.price) && nonempty(item.name);
-}
-
 function cartProduct(item: Fields): item is Fields & CartProduct {
   return integer(item.id) && integer(item.count) && price(item.price);
 }
@@ -40,15 +40,15 @@ function gift(item: Fields): item is Fields & GiftProduct {
   return integer(item.item_id ?? item.id) && integer(item.count);
 }
 
-function validPage(request: RequestMetadata, body: Fields) {
+function readPage(request: RequestMetadata, body: Fields): Fields | null {
   const page = body.page;
   if (request.page === 'info') {
-    return (
+    const valid =
       record(page) &&
-      Object.values(page).every((v) => v == null || typeof v === 'string')
-    );
+      Object.values(page).every((v) => v == null || typeof v === 'string');
+    return valid ? body : null;
   }
-  if (page === null) return true;
+  if (page === null) return body;
   const validMetadata =
     record(page) &&
     ['title', 'page_h', 'description', 'content'].some((k) => k in page) &&
@@ -57,22 +57,15 @@ function validPage(request: RequestMetadata, body: Fields) {
     ) &&
     rows(body.cats) &&
     rows(body.cities);
-  if (!validMetadata) return false;
-  if (request.catalog_mode === 'none') return true;
-  if (request.catalog_mode === 'menu' && !rows(body.tags)) return false;
-  if ('cart_catalog' in body)
-    return (
-      (request.catalog_mode === 'compact' || request.catalog_mode === 'menu') &&
-      validCompactCatalog(body.cart_catalog)
-    );
-  // Пока обновляются экземпляры API, старый сервер может вернуть полный каталог.
-  return (
-    rows(body.free_items) &&
-    (record(body.need_dop) || Array.isArray(body.need_dop)) &&
-    rows(body.all_items) &&
-    (String(request.city_id) === '-1' || body.all_items.length > 0) &&
-    body.all_items.every(catalogProduct)
-  );
+  if (!validMetadata) return null;
+  if (request.catalog_mode === 'none') return body;
+  if (request.catalog_mode === 'menu' && !rows(body.tags)) return null;
+  if ('cart_catalog' in body) {
+    const compact =
+      request.catalog_mode === 'compact' || request.catalog_mode === 'menu';
+    return compact && validCompactCatalog(body.cart_catalog) ? body : null;
+  }
+  return readFullCartCatalog(body, String(request.city_id) === '-1');
 }
 
 function validOrder(body: Fields, payment: unknown) {
@@ -153,8 +146,6 @@ function validSuccess(request: RequestMetadata, body: Fields) {
       return (
         body.banner === null || (record(body.banner) && integer(body.banner.id))
       );
-    case 'get_page_info':
-      return validPage(request, body);
     case 'get_items_cat':
       return (
         rows(body.main_cat) &&
@@ -269,6 +260,10 @@ export function decodeResponse(
   )
     return invalidResponse();
   if (value.st === false) return { kind: 'rejected', data: value };
+  if (request.type === 'get_page_info') {
+    const data = readPage(request, value);
+    return data ? { kind: 'success', data } : invalidResponse();
+  }
   return validSuccess(request, value)
     ? { kind: 'success', data: value }
     : invalidResponse();

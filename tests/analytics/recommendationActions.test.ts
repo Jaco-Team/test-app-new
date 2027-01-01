@@ -1,3 +1,4 @@
+import { cartLine, extraLine } from '../shared/cartFixtures';
 import { siteApiMock } from '../shared/siteApiMock';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -99,6 +100,7 @@ it('отклоняет чужой город, неизвестные и недо
     { id: 103, cat_id: 7, price: 123, is_show: 0 },
     { id: 104, cat_id: 7, price: -10 },
   ];
+  // @ts-expect-error Имитируем старый каталог без цены у одного товара.
   useCartStore.setState({ allItems });
   for (const id of [100, 101, 102, 103, 104, '77x']) {
     cart.addRecommendationToCart(
@@ -120,7 +122,7 @@ it('сверяет цену с городом, сохраняет номер с�
   );
   useCartStore.setState({
     plus: cart.plus,
-    items: [{ item_id: 42, count: 1, cat_id: 4, one_price: 50 }],
+    items: [{ item_id: 42, count: 1, cat_id: 4, one_price: 50, all_price: 50 }],
     itemsCount: 1,
   });
   const assignment = {
@@ -157,7 +159,7 @@ it('сверяет цену с городом, сохраняет номер с�
 });
 
 it('повторно проверяет доступность после показа ленты и не засчитывает отказ как покупку', async () => {
-  useCartStore.setState({ items: [{ item_id: 42, count: 1 }] });
+  useCartStore.setState({ items: [cartLine(42, 1, 50)] });
   api.mockResolvedValueOnce({ uuid: 'shown', items: [{ item_id: 77 }] });
   const { recommendations } = await cart.getCartRecommendations(1, 6);
   expect(recommendations).toHaveLength(1);
@@ -171,7 +173,7 @@ it('повторно проверяет доступность после пок
 
 it('не присваивает эксперимент соседу недоступного блюда и не теряет действительный доп', async () => {
   useCartStore.setState({
-    items: [{ item_id: 42, count: 1 }],
+    items: [cartLine(42, 1, 50)],
     allItems: [
       { id: 19, cat_id: 7, name: 'Соевый соус', price: 35 },
       { id: 18, cat_id: 7, name: 'Скрытый доп', price: 25, show_site: 0 },
@@ -245,8 +247,8 @@ it('не присваивает обычной корзине метку кар�
 
 it('запрашивает серверное назначение для старой контрольной группы и находит выданный слот до фильтрации', async () => {
   useCartStore.setState({
-    items: [{ item_id: 42, count: 1 }],
-    dopListCart: [{ item_id: 17 }],
+    items: [cartLine(42, 1, 50)],
+    dopListCart: [extraLine(17)],
   });
   const assignment = {
     experiment: 'cart_set_addon_v1',
@@ -272,7 +274,7 @@ it('запрашивает серверное назначение для ста
 });
 
 it('в постоянном режиме запрашивает обычную выдачу, в выключенном не делает запросов', async () => {
-  useCartStore.setState({ items: [{ item_id: 42, count: 1 }] });
+  useCartStore.setState({ items: [cartLine(42, 1, 50)] });
   document.cookie = 'jaco_rec_mode=always';
   api.mockResolvedValueOnce({
     uuid: 'cart-list',
@@ -298,7 +300,7 @@ it('считает добавление только после фактичес
   expect(track).not.toHaveBeenCalled();
   expect(api).not.toHaveBeenCalled();
   useCartStore.setState({
-    plus: (id) => useCartStore.setState({ items: [{ item_id: id, count: 1 }] }),
+    plus: (id) => useCartStore.setState({ items: [cartLine(id, 1, 250)] }),
   });
   cart.addRecommendationToCart(item, context);
   expect(track).toHaveBeenCalledExactlyOnceWith(
@@ -320,7 +322,7 @@ it('считает добавление только после фактичес
 it('после переключения с самовывоза на доставку запрашивает активную точку и отбрасывает запоздавший ответ', async () => {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
   useCartStore.setState({
-    items: [{ item_id: 77, count: 1 }],
+    items: [cartLine(77, 1, 250)],
     typeOrder: 'pic',
     orderPic: { id: 12 },
     orderAddr: { point_id: 15 },
@@ -359,8 +361,8 @@ it('после переключения с самовывоза на доста�
 it('исключает блюда и допы при открытии и принимает новую корзину только в следующем запросе', async () => {
   const openingItems = [{ item_id: 77, count: 1 }];
   useCartStore.setState({
-    items: openingItems,
-    dopListCart: [{ item_id: 17 }],
+    items: openingItems.map(({ item_id, count }) => cartLine(item_id, count)),
+    dopListCart: [extraLine(17)],
   });
   const response = {
     rec_id: 'issued',
@@ -379,8 +381,8 @@ it('исключает блюда и допы при открытии и при�
   expect(lastCart()).toEqual(openingItems);
   const changedItems = [...openingItems, { item_id: 89, count: 2 }];
   useCartStore.setState({
-    items: changedItems,
-    dopListCart: [{ item_id: 90 }],
+    items: changedItems.map(({ item_id, count }) => cartLine(item_id, count)),
+    dopListCart: [extraLine(90)],
   });
   finish(response);
   const initial = await pending;

@@ -121,10 +121,29 @@ export interface Category {
   items?: Product[];
   cats?: Category[];
 }
-export type Extras = Product[] | Record<string, Product[]>;
+// После декодирования полного или компактного каталога цены и лимиты числовые.
+export type CartCatalogItem = Pick<
+  Product,
+  | 'name'
+  | 'img_app'
+  | 'link'
+  | 'tags'
+  | 'cat_id'
+  | 'cat_name'
+  | 'category_id'
+  | 'type'
+  | 'is_show'
+  | 'show_site'
+  | 'is_hit'
+  | 'is_new'
+  | 'is_updated'
+> & { id: Id; price: number };
+export type UtensilRule = { item_id: Id; dop_item_id: Id; max_count: number };
+export type ExtraOption = { id: Id; price?: number | string };
+export type Extras = ExtraOption[] | Record<string, ExtraOption[]>;
 export interface CatalogPayload {
-  all_items: Product[];
-  free_items?: Product[];
+  all_items: CartCatalogItem[];
+  free_items?: UtensilRule[];
   need_dop?: Extras;
 }
 export interface Banner {

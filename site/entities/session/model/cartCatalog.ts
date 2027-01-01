@@ -13,7 +13,7 @@ import {
   quantityNotice,
 } from './cartCalculation';
 import { readStoredCart, expiredCheckout } from './cartPersistence';
-import type { CartState, CartContext } from './cart';
+import type { CartState, CartContext, StoredCart } from './cart';
 
 export function createCartCatalog({
   set,
@@ -39,7 +39,6 @@ export function createCartCatalog({
         cityExtras: [],
         promoInfo: null,
         checkPromo: null,
-        itemsPromo: [],
         promoRequest: null,
       };
       set({ ...empty, ...calculateCart({ ...state, ...empty }) });
@@ -58,7 +57,7 @@ export function createCartCatalog({
 
       const saved = !state.cartStorageFailed ? readStoredCart() : null;
       if (!saved && !pendingCatalogItems && !state.items.length) return;
-      const cart =
+      const cart: StoredCart =
         saved && Array.isArray(saved.items)
           ? saved
           : {
@@ -78,7 +77,6 @@ export function createCartCatalog({
         ...(differentPromo && {
           promoInfo: null,
           checkPromo: null,
-          itemsPromo: [],
           promoRequest: null,
         }),
         ...(changedCity && { addrList: [], pointList: [] }),
@@ -138,7 +136,7 @@ export function createCartCatalog({
       if (!options?.checkoutReset) get().resetCheckoutSession();
       const saved = readStoredCart();
       const current = get().pendingCatalogItems ?? get().items;
-      const sourceItems =
+      const sourceItems: StoredCart['items'] =
         current.length || get().cartStorageFailed ? current : saved?.items;
       const reconciled = reconcileCartItems(
         sourceItems ?? [],
@@ -157,7 +155,6 @@ export function createCartCatalog({
         promoInfo: null,
         checkPromo: null,
         itemsWithPromo: [],
-        itemsPromo: [],
         orderAddr: null,
         orderPic: 0,
         point_id: null,

@@ -28,7 +28,7 @@ export function reconcileCartItems<
   U extends {
     item_id?: string | number;
     id?: string | number;
-    count?: number;
+    count?: number | string;
   },
 >(items: U[], catalog: T[]) {
   const products = new Map(
@@ -37,7 +37,7 @@ export function reconcileCartItems<
       .map((product) => [Number(product.id), product])
   );
   type Row = T & {
-    item_id?: number | string;
+    item_id: number | string;
     count: number;
     one_price: number;
     all_price: number;
@@ -69,7 +69,7 @@ export function reconcileCartItems<
     adjusted ||= quantity !== requested;
     rows.set(id, {
       ...product,
-      item_id: product.id,
+      item_id: product.id ?? id,
       count: quantity,
       one_price: price,
       all_price: price * quantity,

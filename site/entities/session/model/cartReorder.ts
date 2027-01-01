@@ -85,7 +85,6 @@ export function createCartReorder({
       set({
         ...checkout,
         ...prices,
-        itemsPromo: [],
         pendingSbpOrder: null,
         checkNewOrder: null,
         cardEmbeddedContext: null,

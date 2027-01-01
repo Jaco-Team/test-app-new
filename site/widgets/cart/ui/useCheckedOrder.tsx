@@ -19,10 +19,7 @@ import {
 // Пересчёт промокода заменяет строки и цены. Проверяем исходный выбор покупателя.
 function selection(cart: CartState) {
   return JSON.stringify([
-    cart.items.map((item) => [
-      String(item.item_id ?? item.id),
-      Number(item.count),
-    ]),
+    cart.items.map((item) => [String(item.item_id), Number(item.count)]),
     cart.typeOrder,
     cart.typePay?.id,
     cart.orderAddr,

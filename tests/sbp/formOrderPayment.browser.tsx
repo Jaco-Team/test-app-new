@@ -1,3 +1,4 @@
+import { cartLine } from '../shared/cartFixtures';
 import { textContrast } from '@stories/shared/lib/storybook/textContrast';
 import type { CartState } from '@/site/entities/session/types';
 import { required } from '../shared/required';
@@ -317,7 +318,7 @@ it.each([375, 860, 1280])(
   async (width) => {
     fixture.buyer = null;
     fixture.auth = null;
-    fixture.cart.items = [{ item_id: 1, cat_id: 1, count: 1 }];
+    fixture.cart.items = [{ ...cartLine(1), cat_id: 1 }];
     fixture.cart.itemsCount = 1;
     await page.viewport(width, 900);
     await act(async () => root.render(<FormOrder cityName="samara" />));

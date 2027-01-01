@@ -1,3 +1,4 @@
+import { cartLine } from '../shared/cartFixtures';
 import type { ApiRequest } from '@/site/shared/api/client';
 import type { GetServerSidePropsContext } from 'next';
 import { act, useSyncExternalStore } from 'react';
@@ -132,7 +133,7 @@ beforeEach(() => {
   useCitiesStore.setState({ thisCity: 'samara' });
   useCartStore.getState().resetPaidConfirmation();
   useCartStore.setState({
-    items: [{ item_id: 999, count: 1 }],
+    items: [cartLine(999)],
     allItems: [],
     checkNewOrder: null,
     openConfirmForm: false,
@@ -200,9 +201,7 @@ describe.each([375, 768, 1440])('старые платежи на ширине %
         ],
       ]);
       expect(useCartStore.getState().paidConfirmationState).toBe(status);
-      expect(useCartStore.getState().items).toEqual([
-        { item_id: 999, count: 1 },
-      ]);
+      expect(useCartStore.getState().items).toEqual([cartLine(999)]);
       expect(trackPurchase).not.toHaveBeenCalled();
       expect(fixture.router.asPath).toBe(
         '/samara/zakazy?utm_source=bank#details'
@@ -282,7 +281,7 @@ it('позднее подтверждение старого заказа не �
   expect(fixture.replace).not.toHaveBeenCalled();
   expect(fixture.router.asPath).toBe('/samara/cart');
   expect(host.textContent).toBe('');
-  expect(useCartStore.getState().items).toEqual([{ item_id: 999, count: 1 }]);
+  expect(useCartStore.getState().items).toEqual([cartLine(999)]);
 });
 
 describe.each(['togliatti', 'samara'])(
@@ -376,9 +375,7 @@ describe.each(['togliatti', 'samara'])('возврат СБП в городе %s
           }),
         ],
       ]);
-      expect(useCartStore.getState().items).toEqual([
-        { item_id: 999, count: 1 },
-      ]);
+      expect(useCartStore.getState().items).toEqual([cartLine(999)]);
       expect(useProfileStore.getState().orderList).toEqual([
         { order_id: 180351 },
       ]);
@@ -481,7 +478,7 @@ it('при отказе проверки владельца не показыв�
   expect(useCartStore.getState().paidConfirmationState).toBe('checking');
   expect(fixture.router.asPath).toContain('order_id=180351');
   expect(trackPurchase).not.toHaveBeenCalled();
-  expect(useCartStore.getState().items).toEqual([{ item_id: 999, count: 1 }]);
+  expect(useCartStore.getState().items).toEqual([cartLine(999)]);
 });
 
 it('повторное открытие обработанной ссылки безопасно после удаления контекста', async () => {
