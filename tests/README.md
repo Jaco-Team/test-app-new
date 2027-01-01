@@ -8,7 +8,9 @@
 
 В этот набор входит [проверка архитектуры сайта](architecture/siteLayers.test.ts). Для отдельного запуска используйте `npm run test:architecture`. Команда `npm run typecheck` проверяет типы сайта и Storybook в обоих workspace.
 
-`SITE_API_TEST_BASE_URL=http://localhost:8080/ npm run test:backend-contract` проверяет доступный только для чтения контракт каталога Самары и Тольятти. Если переменная не задана, этот тест пропускается.
+`SITE_API_TEST_BASE_URL=http://localhost:8080/ npm run test:backend-contract` проверяет доступный только для чтения контракт каталога Самары и Тольятти. Без адреса API отдельный локальный тест пропускается. Для проверки образа и в CI адрес обязателен.
+
+`npm run test:contract-sync` сравнивает [ответы API](contracts/site-responses.json) и [сценарии расчёта корзины](contracts/cart-quote-cases.json) с данными PHPUnit соседнего `../laravel-api-site`. Путь можно изменить через `LARAVEL_SITE_ROOT`. [Регрессии расчёта](city-switch/cartQuoteContract.test.ts) входят в `npm run test:core`. Для проверки обеих реализаций запустите также `vendor/bin/phpunit --filter CartGatewayTest` из корня Laravel на тестовой SQLite.
 
 При запущенных локальных фронте и API выполните `PLAYWRIGHT_BASE_URL=http://localhost:3001 PLAYWRIGHT_PORT=3001 npm run test:e2e:recent`. Браузерные тесты проверяют ссылки выбора города, страницу графика уборки, сохранность корзины при загрузке каталога и пересчёт цен после смены города. Для фронта используйте `localhost`, поскольку локальное правило сайта переводит `127.0.0.1` на HTTPS.
 
