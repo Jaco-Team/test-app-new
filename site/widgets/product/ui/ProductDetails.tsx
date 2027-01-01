@@ -1,8 +1,8 @@
-import type { Product } from '@/site/entities/session/model/contracts';
-import type { RenderProductImage } from '@stories/entities/product/ui/product-modal/model/types';
+import type { Product } from '@/site/entities/session/types';
+import type { RenderProductImage } from '@/storefront/entities/product';
 import { useMemo } from 'react';
 import { useFlagContext } from 'yandex-metrica-ab-react';
-import { ProductDialog } from '@stories/entities/product/ui/product-modal/ProductDialog';
+import { ProductDialog } from '@/storefront/entities/product/ui/product-modal/ProductDialog';
 import CdnPicture from '@/site/shared/ui/CdnPicture';
 import {
   useHomeStore,
@@ -17,13 +17,13 @@ import {
   getItemImageUrl,
   hasItemImage,
   DEFAULT_ITEM_IMAGE_SRC,
-} from '@/site/shared/media/itemImage';
+} from '@/storefront/shared/media/itemImage';
 import {
   changeProductQuantity,
   trackProductGoal,
 } from '../model/productActions';
 import { isRecommendationsEnabled } from '@/site/shared/lib/recommendations';
-import { productData } from '@/site/entities/session/model/productData';
+import { productData } from '@/site/entities/session/product';
 import useItemImageState from '../model/useItemImageState';
 
 function recommendationsFor(
@@ -58,19 +58,15 @@ function recommendationsFor(
       onOpen={(row, _event, position) => {
         const itemId = getExtraItemId(row);
         if (!itemId) return;
-        useCartStore
-          .getState()
-          .trackRecommendationAction({
-            ...context,
-            itemId,
-            action: 'opened',
-            position,
-          });
-        useHomeStore
-          .getState()
-          .getItem('home', city, itemId, undefined, {
-            forgetCurrentItem: true,
-          });
+        useCartStore.getState().trackRecommendationAction({
+          ...context,
+          itemId,
+          action: 'opened',
+          position,
+        });
+        useHomeStore.getState().getItem('home', city, itemId, undefined, {
+          forgetCurrentItem: true,
+        });
       }}
     />
   );
@@ -85,7 +81,9 @@ export default function ProductDetails({
 }) {
   const { product, catalog } = useMemo(() => productData(item), [item]);
   const city = useCitiesStore((state) => state.thisCity);
-  const links = useFooterStore((state) => state.links);
+  const allergensUrl = useFooterStore((state) =>
+    state.linksCity === city ? state.links?.link_allergens : undefined
+  );
   const [cart, allItems] = useCartStore((state) => [
     state.items,
     state.allItems,
@@ -164,7 +162,7 @@ export default function ProductDetails({
       limit={limit}
       heroLoading={heroImage.isLoading}
       renderImage={renderImage}
-      allergensUrl={typeof links === 'string' ? links : links?.link_allergens}
+      allergensUrl={allergensUrl}
       ctaVariant={ready && value === 'cta_text_price' ? value : 'control'}
       recommendations={
         !nested &&

@@ -9,6 +9,7 @@ const root = path.resolve(
 
 export default defineConfig({
   root,
+  resolve: { alias: { '@': root, '@stories': root + '/stories' } },
   test: {
     environment: 'node',
     include: ['tests/cafe-feedback/**/*.test.ts'],

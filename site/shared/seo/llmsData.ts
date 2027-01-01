@@ -8,11 +8,17 @@ export async function loadLlmsCities({ withDetails = true } = {}) {
       const [catalog, home, footer, locations] = await Promise.all([
         api('home', { type: 'get_items_cat', city_id: slug }),
         withDetails
-          ? api('home', { type: 'get_page_info', city_id: slug, page: '' })
+          ? api('home', {
+              type: 'get_page_info',
+              catalog_mode: 'none',
+              city_id: slug,
+              page: '',
+            })
           : null,
         withDetails
           ? api('contacts', {
               type: 'get_page_info',
+              catalog_mode: 'none',
               city_id: slug,
               page: 'info',
             })

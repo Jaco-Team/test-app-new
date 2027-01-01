@@ -1,14 +1,15 @@
-import type { Category } from '@/site/entities/session/model/contracts';
+import { scrollToCatalogResults } from '../model/scrollToCatalogResults';
+import type { Category } from '@/site/entities/session/types';
 import { useMemo, useEffect } from 'react';
 import {
   useHomeStore,
   useHeaderStoreNew,
   useCartStore,
 } from '@/site/entities/session';
-import { hasActiveHomeCatalogFilter } from '@/site/shared/lib/homeCatalogFilter';
-import { availableFilters } from '@stories/pages/home/model/catalog';
-import { CatalogFilters } from '@stories/widgets/home/ui/catalog-menu/CatalogFilters';
-import { roboto } from '@/site/shared/ui/Font';
+import { hasActiveHomeCatalogFilter } from '@/storefront/shared/lib/homeCatalogFilter';
+import { availableFilters } from '@/storefront/pages/home/model/catalog';
+import { CatalogFilters } from '@/storefront/widgets/home/ui/catalog-menu/CatalogFilters';
+import { roboto } from '@/storefront/shared/ui/Font';
 
 const badgeIds: Record<string, number> = { new: 2, hit: 1 };
 
@@ -24,7 +25,6 @@ export default function Filter({ groups, mobile, criteria }: FilterProps) {
     filterActive,
     isOpenFilter,
     resetFilter,
-    scrollToTargetAdjusted,
     filterItems,
     allTags,
     filterItemsBadge,
@@ -33,7 +33,6 @@ export default function Filter({ groups, mobile, criteria }: FilterProps) {
     state.filterActive,
     state.isOpenFilter,
     state.resetFilter,
-    state.scrollToTargetAdjusted,
     state.filterItems,
     state.all_tags,
     state.filterItemsBadge,
@@ -86,11 +85,12 @@ export default function Filter({ groups, mobile, criteria }: FilterProps) {
         if (badgeIds[id]) filterItemsBadge(badgeIds[id]);
         else filterItems(id);
         if (mobile) close();
+        scrollToCatalogResults();
       }}
       onReset={() => {
         resetFilter();
-        scrollToTargetAdjusted();
         if (mobile) close();
+        scrollToCatalogResults();
       }}
     />
   );

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { sanitizeHtml } from '@/site/shared/lib/sanitizeHtml';
+import { sanitizeHtml } from '@/storefront/shared/lib/sanitizeHtml';
 
 describe('очистка HTML из админки', () => {
   it.each([
@@ -50,10 +50,10 @@ describe('очистка HTML из админки', () => {
 
   it('используется во всех местах вывода HTML из админки', () => {
     const files = [
-      'stories/pages/city-selection/ui/CitySelectionContent.tsx',
-      'stories/widgets/docs/ui/DocumentContent.tsx',
-      'stories/widgets/home/ui/banner-modal/PromoPanel.tsx',
-      'stories/widgets/promotions/ui/promotion-detail/BannerFullPC.tsx',
+      'storefront/pages/city-selection/ui/CitySelectionContent.tsx',
+      'storefront/widgets/docs/ui/DocumentContent.tsx',
+      'storefront/widgets/home/ui/banner-modal/PromoPanel.tsx',
+      'storefront/widgets/promotions/ui/promotion-detail/BannerFullPC.tsx',
     ];
     for (const entry of readdirSync('site', {
       recursive: true,

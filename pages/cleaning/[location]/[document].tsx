@@ -1,7 +1,7 @@
 import {
   getCleaningSchedule,
   getCleaningSchedulePaths,
-} from '@/site/shared/lib/cleaningSchedules';
+} from '@/storefront/shared/lib/cleaningSchedules';
 
 export { default } from '@/site/pages/cleaning/ui/CleaningSchedulePage';
 

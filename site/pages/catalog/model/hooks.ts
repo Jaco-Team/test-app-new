@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Category } from '@/site/entities/session/model/contracts';
+import type { Category } from '@/site/entities/session/types';
 
 // Последний раздел, пересёкший границу меню. Находим его без измерения
 // всех предыдущих разделов и без выделения массива на каждом скролле.

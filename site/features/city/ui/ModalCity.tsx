@@ -2,7 +2,7 @@ import type { SiteCity } from '@/site/shared/model/siteTypes';
 import { useRouter } from 'next/router';
 import Cookies from 'js-cookie';
 import { useCitiesStore, useHeaderStoreNew } from '@/site/entities/session';
-import { CityDialogContent } from '@stories/features/city/ui/CityDialogContent';
+import { CityDialogContent } from '@/storefront/features/city/ui/CityDialogContent';
 import { setLocalStorageItem } from '@/site/shared/lib/browserStorage';
 import { switchCity } from '@/site/features/city/model/switchCity';
 

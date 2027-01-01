@@ -1,4 +1,4 @@
-import type { Banner } from '@/site/entities/session/model/contracts';
+import type { Banner } from '@/site/entities/session/types';
 import { ssrContext, type PageApi } from './ssrContext';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';

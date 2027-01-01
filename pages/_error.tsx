@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/nextjs';
 import type { NextPageContext } from 'next';
 import NextError from 'next/error';
-import { ServerError } from '@stories/pages/service/ui/ServerError';
+import { ServerError } from '@/storefront/pages/service/ui/ServerError';
 
 function CustomErrorComponent({ statusCode }: { statusCode: number }) {
   return <ServerError statusCode={statusCode} />;

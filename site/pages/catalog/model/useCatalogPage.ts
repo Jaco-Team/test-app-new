@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useHomeStore } from '@/site/entities/session';
-import type { Category, Tag } from '@/site/entities/session/model/contracts';
+import type { Category, Tag } from '@/site/entities/session/types';
 import {
+  catalogForPage,
   useCityPage,
   type CityData,
 } from '@/site/features/city/model/useCityPage';
@@ -20,7 +21,8 @@ export function useCatalogPage(
 ) {
   useCityPage(data, section);
   useEffect(() => {
-    const { city, cats, headerCategories, all_items, tags } = data;
+    const { city, cats, headerCategories, tags } = data;
+    const { all_items } = catalogForPage(data);
     const catalog = useHomeStore.getState();
     catalog.getBanners('home', city);
     catalog.seedItemsCatFromPage(

@@ -7,7 +7,7 @@ import {
   useCityPage,
   type CityPageProps,
 } from '@/site/features/city/model/useCityPage';
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import PageText from '@/site/widgets/docs/ui/PageText';
 
 interface CityTextPageProps extends CityPageProps {

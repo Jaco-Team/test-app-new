@@ -10,6 +10,7 @@ type PageRequest = ActionRequest<
   | 'get_addr_zone_web'
   | 'get_sitemap'
   | 'get_banners'
+  | 'get_banner_one'
 >;
 export type PageApi = (
   module: string,

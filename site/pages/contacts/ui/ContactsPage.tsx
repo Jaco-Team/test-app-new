@@ -1,7 +1,7 @@
 import type {
   AddressSuggestion,
   ContactsData,
-} from '@stories/entities/contacts/model/contacts';
+} from '@/storefront/entities/contacts/model/contacts';
 import type { SiteCity, SitePageProps } from '@/site/shared/model/siteTypes';
 import { useRouter } from 'next/router';
 import Meta from '@/site/shared/ui/Meta';
@@ -14,7 +14,7 @@ import {
 } from '@/site/shared/lib/streetAddress';
 import { isSupportedCity } from '@/site/shared/lib/cityCart';
 import { switchCity } from '@/site/features/city/model/switchCity';
-import { ContactsContent } from '@stories/pages/contacts/ui/ContactsContent';
+import { ContactsContent } from '@/storefront/pages/contacts/ui/ContactsContent';
 
 async function suggestAddress(
   city: SiteCity | undefined,

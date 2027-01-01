@@ -1,13 +1,8 @@
-import type {
-  Category,
-  Id,
-  Product,
-  Tag,
-} from '@/site/entities/session/model/contracts';
+import type { Category, Id, Product, Tag } from '@/site/entities/session/types';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-import { CatalogFeedback } from '@stories/pages/home/ui/CatalogFrame';
-import { CatalogGrid } from '@stories/entities/product/ui/product-card/CatalogGrid';
+import { CatalogFeedback } from '@/storefront/pages/home/ui/CatalogFrame';
+import { CatalogGrid } from '@/storefront/entities/product/ui/product-card/CatalogGrid';
 
 import {
   useHomeStore,
@@ -18,6 +13,10 @@ import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
 
 import CatalogItem from '@/site/widgets/product/ui/CatalogItem';
 import Filter from './filter';
+import {
+  catalogTopOffset,
+  scrollToCatalogResults,
+} from '../model/scrollToCatalogResults';
 
 import { scroller } from 'react-scroll';
 
@@ -29,7 +28,7 @@ import {
 import {
   hasActiveHomeCatalogFilter,
   isHomeCatalogItemVisible,
-} from '@/site/shared/lib/homeCatalogFilter';
+} from '@/storefront/shared/lib/homeCatalogFilter';
 import { getExtraItemId } from '@/site/shared/lib/cartExtras';
 import { updateRouteQuery } from '@/site/shared/routing/routeQuery';
 
@@ -37,7 +36,6 @@ const NOVINKI_BADGE_ID = 2;
 const NOVINKI_SCROLL_DELAY_MS = 2500;
 const NOVINKI_SCROLL_EXTRA_MS = 150;
 const NOVINKI_SCROLL_DURATION_MS = 200;
-const HOME_CATALOG_MENU_ID = 'homeCatalogMenu';
 const EMPTY_CATALOG: Category[] = [];
 
 // Страница и этот блок используют один запрос getItemsCat на город. Если нет
@@ -133,49 +131,6 @@ const isNovinkiFilterActive = (
   return novinkiTagId != null && tagId === Number(novinkiTagId);
 };
 
-const scrollToNovinkiCatalogMenu = () => {
-  let offset = 200;
-
-  if (document.querySelector('.ContainerCardItemMobile')) {
-    offset += 200;
-  }
-
-  const firstCard = document.querySelector(
-    '.CardItemPC[name], .ContainerCardItemMobile [name]'
-  );
-
-  const firstName = firstCard?.getAttribute('name');
-  if (firstName) {
-    scroller.scrollTo(firstName, {
-      duration: NOVINKI_SCROLL_DURATION_MS,
-      delay: 0,
-      smooth: 'easeInOutQuart',
-      offset: -offset,
-      isDynamic: true,
-    });
-    return;
-  }
-
-  const filterEl = document.getElementById(HOME_CATALOG_MENU_ID);
-  const headerEl =
-    document.querySelector('.headerNew') ||
-    document.querySelector('.headerMobile');
-
-  if (!filterEl || !headerEl) {
-    return;
-  }
-
-  const filterHeight = Math.round(filterEl.getBoundingClientRect().height);
-
-  scroller.scrollTo(HOME_CATALOG_MENU_ID, {
-    duration: NOVINKI_SCROLL_DURATION_MS,
-    delay: 0,
-    smooth: 'easeInOutQuart',
-    offset: -filterHeight,
-    isDynamic: true,
-  });
-};
-
 const runNovinkiScrollAndCleanup = (onUrlClean: () => void) => {
   if (typeof window === 'undefined') {
     onUrlClean?.();
@@ -195,7 +150,7 @@ const runNovinkiScrollAndCleanup = (onUrlClean: () => void) => {
         return;
       }
 
-      scrollToNovinkiCatalogMenu();
+      scrollToCatalogResults();
 
       const cleanTimerId = setTimeout(() => {
         if (!cancelled) {
@@ -433,18 +388,12 @@ export default React.memo(function CatItems({
       if (find_item && thisCity && find_item?.id) {
         getItem('home', thisCity, find_item?.id);
 
-        let offset = 200;
-
-        if (document.querySelector('.scrollCat.mobile')) {
-          offset += 200;
-        }
-
         setTimeout(() => {
           scroller.scrollTo(search, {
             duration: 200,
             delay: 0,
             smooth: 'easeInOutQuart',
-            offset: -offset,
+            offset: -catalogTopOffset(),
           });
         }, 150);
       } else {
@@ -542,18 +491,12 @@ export default React.memo(function CatItems({
               return;
             }
 
-            let offset = 70;
-
-            if (document.querySelector('.ContainerCardItemMobile')) {
-              offset += 120;
-            }
-
             setTimeout(() => {
               scroller.scrollTo(targetNodeId, {
                 duration: 200,
                 delay: 0,
                 smooth: 'easeInOutQuart',
-                offset: -offset,
+                offset: -catalogTopOffset(),
               });
             }, 150);
 
@@ -651,18 +594,12 @@ export default React.memo(function CatItems({
       if (hash) {
         removeLocalStorageItem('goTo');
 
-        let offset = 70;
-
-        if (document.querySelector('.scrollCat.mobile')) {
-          offset += 70;
-        }
-
         scrollTimer = window.setTimeout(() => {
           scroller.scrollTo('cat' + hash, {
             duration: 200,
             delay: 0,
             smooth: 'easeInOutQuart',
-            offset: -offset,
+            offset: -catalogTopOffset(),
           });
         }, 150);
       }

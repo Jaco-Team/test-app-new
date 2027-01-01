@@ -1,6 +1,6 @@
-import type { Category } from '@/site/entities/session/model/contracts';
+import type { Category } from '@/site/entities/session/types';
 import type { SitePageProps } from '@/site/shared/model/siteTypes';
-import { CatalogFrame } from '@stories/pages/home/ui/CatalogFrame';
+import { CatalogFrame } from '@/storefront/pages/home/ui/CatalogFrame';
 import Meta from '@/site/shared/ui/Meta';
 import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
 import HomeBanners from '@/site/widgets/banners/ui/HomeBanners';

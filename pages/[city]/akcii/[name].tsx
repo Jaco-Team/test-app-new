@@ -1,3 +1,9 @@
+import {
+  cmsAvailable,
+  hasCityPage,
+  prepareCityResponse,
+  requireCmsData,
+} from '@/site/shared/api/cityPageResponse';
 import { loadFooter } from '@/site/shared/api/publicCityData';
 import type { GetServerSidePropsContext } from 'next';
 import {
@@ -5,7 +11,7 @@ import {
   type CityPageProps,
 } from '@/site/features/city/model/useCityPage';
 import { useHomeStore } from '@/site/entities/session';
-import type { Banner, Tag } from '@/site/entities/session/model/contracts';
+import type { Banner, Tag } from '@/site/entities/session/types';
 import { loadHeaderCategories } from '@/site/shared/api/serverHeaderCategories';
 import { useEffect } from 'react';
 
@@ -20,7 +26,7 @@ import {
   schemaGraph,
 } from '@/site/shared/seo/structuredData';
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { api } from '@/site/shared/api/client';
 
 const this_module = 'akcii';
@@ -86,10 +92,7 @@ export async function getServerSideProps({
   res,
   query,
 }: GetServerSidePropsContext) {
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  const cacheSuccess = prepareCityResponse(res);
 
   // city
   const cityFromPath = normalizeCity(query?.city);
@@ -111,10 +114,7 @@ export async function getServerSideProps({
     page: 'akcii',
   });
 
-  // если данных страницы нет — на главную города
-  if (!data1 || data1?.page == null) {
-    return { redirect: { destination: `/${city}`, permanent: false } };
-  }
+  if (!hasCityPage(data1)) return { notFound: true };
 
   // баннер конкретной акции
   const json = await api('home', {
@@ -124,6 +124,7 @@ export async function getServerSideProps({
     token: null,
   });
 
+  requireCmsData(cmsAvailable(json) && 'banner' in json);
   // если баннер не найден — на список акций
   if (!json?.banner) {
     return { redirect: { destination: `/${city}/akcii`, permanent: false } };
@@ -167,5 +168,6 @@ export async function getServerSideProps({
 
   data1.headerCategories = headerCategories;
 
+  cacheSuccess(footer);
   return { props: { data1, json } };
 }

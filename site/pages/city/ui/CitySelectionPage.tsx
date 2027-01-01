@@ -1,7 +1,7 @@
 import {
   cities,
   CitySelectionContent,
-} from '@stories/pages/city-selection/ui/CitySelectionContent';
+} from '@/storefront/pages/city-selection/ui/CitySelectionContent';
 import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 
@@ -9,14 +9,14 @@ import Cookies from 'js-cookie';
 
 import Meta from '@/site/shared/ui/Meta';
 import StructuredData from '@/site/shared/ui/StructuredData';
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import {
   getLocalStorageItem,
   getLocalStorageJson,
   setLocalStorageItem,
 } from '@/site/shared/lib/browserStorage';
 import { reachGoalMain } from '@/site/shared/analytics/metrika';
-import { useHydrated } from '@/site/shared/lib/useHydrated';
+import { useHydrated } from '@/storefront/shared/lib/useHydrated';
 
 const FALLBACK_PAGE = {
   title: 'Жако — доставка роллов и пиццы в Самаре и Тольятти',

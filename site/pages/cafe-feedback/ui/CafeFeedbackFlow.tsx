@@ -28,6 +28,7 @@ import {
   startCafeReview,
 } from '../api/cafeFeedbackApi';
 import styles from './CafeFeedbackFlow.module.scss';
+import icons from '@/storefront/shared/ui/feedback/FeedbackIcons.module.scss';
 
 type Photo = { file: File; url: string };
 type SurveyStep = 'issues' | 'photos' | 'comment';
@@ -399,40 +400,40 @@ function BrandHeader({
 
 function CleanMark() {
   return (
-    <span aria-hidden="true" className={styles.cleanMark}>
+    <span aria-hidden="true" className={icons.cleanMark}>
       <Image
         alt=""
         width={3}
         height={3}
-        className={styles.markAccent}
+        className={icons.markAccent}
         src="/cafe-feedback/mark-accent.svg"
       />
       <Image
         alt=""
         width={32}
         height={32}
-        className={styles.markMain}
+        className={icons.markMain}
         src="/cafe-feedback/mark-main.svg"
       />
       <Image
         alt=""
         width={2}
         height={2}
-        className={styles.markDot}
+        className={icons.markDot}
         src="/cafe-feedback/mark-dot.svg"
       />
       <Image
         alt=""
         width={5}
         height={5}
-        className={styles.markSparkleLarge}
+        className={icons.markSparkleLarge}
         src="/cafe-feedback/mark-sparkle-large.svg"
       />
       <Image
         alt=""
         width={4}
         height={4}
-        className={styles.markSparkleSmall}
+        className={icons.markSparkleSmall}
         src="/cafe-feedback/mark-sparkle-small.svg"
       />
     </span>
@@ -441,7 +442,7 @@ function CleanMark() {
 
 function Smiley({ rating }: { rating: number }) {
   return (
-    <span aria-hidden="true" className={styles.smiley}>
+    <span aria-hidden="true" className={icons.smiley}>
       <Image
         alt=""
         width={24}

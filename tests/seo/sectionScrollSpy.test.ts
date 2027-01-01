@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { observeScrollSections } from '../../site/shared/lib/sectionScrollSpy';
+import { observeScrollSections } from '../../storefront/shared/lib/sectionScrollSpy';
 afterEach(() => vi.unstubAllGlobals());
 describe('подсветка разделов после навигации', () => {
   it('удаляет listeners и отменяет отложенный scroll при размонтировании', () => {

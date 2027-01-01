@@ -1,3 +1,4 @@
+import { prepareCityResponse } from '@/site/shared/api/cityPageResponse';
 import { loadFooter } from '@/site/shared/api/publicCityData';
 import type { GetServerSidePropsContext } from 'next';
 import { loadHeaderCategories } from '@/site/shared/api/serverHeaderCategories';
@@ -35,10 +36,7 @@ export async function getServerSideProps({
   params,
   query,
 }: GetServerSidePropsContext) {
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  const cacheSuccess = prepareCityResponse(res);
 
   const route = catalogRoute(
     params?.city ?? query?.city,
@@ -57,6 +55,7 @@ export async function getServerSideProps({
     loadPage: (cityId, pageSlug) =>
       api('contacts', {
         type: 'get_page_info',
+        catalog_mode: 'compact',
         city_id: cityId,
         page: pageSlug,
       }),
@@ -100,6 +99,7 @@ export async function getServerSideProps({
     presentation.schemaType
   );
 
+  cacheSuccess(footer);
   return {
     props: {
       data1: {

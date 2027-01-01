@@ -5,8 +5,8 @@ import CleaningSchedulePage, {
   getStaticPaths,
   getStaticProps,
 } from '../../pages/cleaning/[location]/[document]';
-import { CleaningSchedule } from '../../stories/pages/service/ui/CleaningSchedule';
-import { getCleaningSchedulePaths } from '../../site/shared/lib/cleaningSchedules';
+import { CleaningSchedule } from '../../storefront/pages/service/ui/CleaningSchedule';
+import { getCleaningSchedulePaths } from '../../storefront/shared/lib/cleaningSchedules';
 import { reachGoalAllCounters } from '@/site/shared/analytics/metrika';
 
 vi.mock('next/router', () => ({

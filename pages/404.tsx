@@ -4,8 +4,8 @@ import { useRouter } from 'next/router';
 import { useEffect, useRef } from 'react';
 import * as Sentry from '@sentry/nextjs'; // правка 18.03.26 для glitchtip
 import { getLocalStorageItem } from '@/site/shared/lib/browserStorage';
-import { useHydrated } from '@/site/shared/lib/useHydrated';
-import { NotFound } from '@stories/pages/service/ui/NotFound';
+import { useHydrated } from '@/storefront/shared/lib/useHydrated';
+import { NotFound } from '@/storefront/pages/service/ui/NotFound';
 
 export default function NotFoundPage() {
   // для Sentry

@@ -1,15 +1,15 @@
-import type { Product } from '@/site/entities/session/model/contracts';
+import type { Product } from '@/site/entities/session/types';
 import { memo } from 'react';
 import { useFlagContext } from 'yandex-metrica-ab-react';
-import { CatalogCardView } from '@stories/entities/product/ui/product-card/CatalogCardView';
+import { CatalogCardView } from '@/storefront/entities/product/ui/product-card/CatalogCardView';
 import CdnPicture from '@/site/shared/ui/CdnPicture';
 import { useHomeStore, useCitiesStore } from '@/site/entities/session';
 import { changeProductQuantity } from '../model/productActions';
 import {
   getItemImageSrcSet,
   getItemImageUrl,
-} from '@/site/shared/media/itemImage';
-import { dish } from '@/site/entities/session/model/productData';
+} from '@/storefront/shared/media/itemImage';
+import { dish } from '@/site/entities/session/product';
 
 interface CatalogItemProps {
   item: Product;

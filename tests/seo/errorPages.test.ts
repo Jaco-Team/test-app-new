@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as Sentry from '@sentry/nextjs';
 import NotFoundPage from '@/pages/404';
 import ErrorPage from '@/pages/_error';
-import { AppErrorFallback } from '@stories/pages/service/ui/AppErrorFallback';
+import { AppErrorFallback } from '@/storefront/pages/service/ui/AppErrorFallback';
 
 vi.mock('next/router', () => ({ useRouter: () => ({}) }));
 vi.mock('next/head', () => ({

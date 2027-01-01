@@ -1,6 +1,6 @@
 import type { Swiper } from 'swiper';
 import { useMemo } from 'react';
-import { BannerCarousel } from '@stories/widgets/home/ui/banner-list/BannerCarousel';
+import { BannerCarousel } from '@/storefront/widgets/home/ui/banner-list/BannerCarousel';
 import { useHomeStore } from '@/site/entities/session';
 import { getPromotionMedia } from '@/site/features/promotion/model/promotionData';
 import { reachGoal } from '@/site/shared/analytics/metrika';

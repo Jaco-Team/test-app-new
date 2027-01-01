@@ -1,6 +1,10 @@
 import type { GetServerSidePropsContext } from 'next';
 import { api } from '@/site/shared/api/client';
 import {
+  hasCityPage,
+  prepareCityResponse,
+} from '@/site/shared/api/cityPageResponse';
+import {
   organizationSchema,
   schemaGraph,
   websiteSchema,
@@ -14,29 +18,30 @@ export async function getServerSideProps({
 }: GetServerSidePropsContext) {
   const queryStart = resolvedUrl.indexOf('?');
   const initialSearch = queryStart === -1 ? '' : resolvedUrl.slice(queryStart);
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  const cacheSuccess = prepareCityResponse(res);
 
   const [data, footer] = await Promise.all([
-    api('home', { type: 'get_page_info', city_id: -1, page: '/' }),
+    api('home', {
+      type: 'get_page_info',
+      catalog_mode: 'none',
+      city_id: -1,
+      page: '/',
+    }),
     api('contacts', {
       type: 'get_page_info',
+      catalog_mode: 'none',
       city_id: 'togliatti',
       page: 'info',
     }),
   ]);
-  const page = data?.page && typeof data.page === 'object' ? data.page : null;
+  const page = hasCityPage(data) ? data.page : null;
+  const schema = schemaGraph(
+    organizationSchema(footer?.page ?? {}, page ?? {}),
+    websiteSchema(page ?? {})
+  );
 
+  if (page && !initialSearch) cacheSuccess(footer);
   return {
-    props: {
-      page,
-      initialSearch,
-      schema: schemaGraph(
-        organizationSchema(footer?.page ?? {}, page ?? {}),
-        websiteSchema(page ?? {})
-      ),
-    },
+    props: { page, initialSearch, schema },
   };
 }

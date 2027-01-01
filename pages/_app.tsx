@@ -8,11 +8,11 @@ import '@fontsource/roboto-condensed/500.css';
 import 'swiper/css';
 
 import '../styles/globals.scss';
-import '@stories/shared/ui/button/SiteButton.scss';
+import '@/storefront/shared/ui/button/SiteButton.scss';
 
 import '../styles/akcii/akciiPC.scss';
 import '../styles/akcii/akciiMobile.scss';
-import '@stories/widgets/promotions/ui/promotion-detail/PromotionControls.scss';
+import '@/storefront/widgets/promotions/ui/promotion-detail/PromotionControls.scss';
 
 import '../styles/cart/cartMobile.scss';
 import '../styles/cart/cartMenuMobile.scss';
@@ -31,8 +31,8 @@ import '../styles/jobs.scss';
 
 import '../styles/contacts/contactsMobile.scss';
 import '../styles/contacts/contactsPC.scss';
-import '../stories/features/contacts/ui/contacts-menu/ContactControls.scss';
-import '../stories/widgets/contacts/ui/map/MapRender.scss';
+import '@/storefront/features/contacts/ui/contacts-menu/ContactControls.scss';
+import '@/storefront/widgets/contacts/ui/map/MapRender.scss';
 
 import '../styles/home/cardItemPC.scss';
 import '../styles/home/cardItemMobile.scss';
@@ -46,11 +46,11 @@ import '../styles/home/menuCatMobile.scss';
 
 import '../styles/header/cityFormPC.scss';
 import '../styles/header/cityFormMobile.scss';
-import '../stories/entities/contacts/ui/CitySheetControls.scss';
+import '@/storefront/entities/contacts/ui/CitySheetControls.scss';
 
 import '../styles/header/headerPC.scss';
 import '../styles/header/headerMobile.scss';
-import '@stories/widgets/header/ui/HeaderControls.scss';
+import '@/storefront/widgets/header/ui/HeaderControls.scss';
 
 import '../styles/header/basketPC.scss';
 import '../styles/header/basketModalPC.scss';
@@ -60,19 +60,19 @@ import '../styles/docsBreadcrumbs.scss';
 import '../styles/footer/footerPC.scss';
 import '../styles/footer/footerMobile.scss';
 
-import '@stories/shared/ui/alert/ModalAlert.scss';
-import '@stories/entities/contacts/ui/SelectAddress.scss';
+import '@/storefront/shared/ui/alert/ModalAlert.scss';
+import '@/storefront/entities/contacts/ui/SelectAddress.scss';
 
 import '../styles/header.scss';
 import '../styles/badge_item.scss';
 
 import '../styles/home/filter.scss';
-import '@stories/widgets/home/ui/banner-modal/PromoModal.scss';
+import '@/storefront/widgets/home/ui/banner-modal/PromoModal.scss';
 
 import '../styles/sitemap.scss';
 import '../styles/recommendations.scss';
 import '../styles/recommendationLayout.scss';
-import '@stories/entities/product/ui/product-modal/ProductControls.scss';
+import '@/storefront/entities/product/ui/product-modal/ProductControls.scss';
 import '../styles/recommendationToast.scss';
 
 import { lazy, type ComponentProps, type PropsWithChildren } from 'react';

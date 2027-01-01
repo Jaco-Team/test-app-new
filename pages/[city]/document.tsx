@@ -9,7 +9,7 @@ import React from 'react';
 import Footer from '@/site/widgets/footer/ui/Footer';
 import PageText from '@/site/widgets/docs/ui/PageText';
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 
 export default React.memo(function Document(props: CityPageProps) {
   const { city, links } = props.data1;

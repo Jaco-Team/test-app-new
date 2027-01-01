@@ -156,54 +156,6 @@ $line: #cccccc;
   }
 }
 
-.cleanMark {
-  position: relative;
-  width: 47px;
-  height: 44px;
-  display: block;
-
-  img {
-    position: absolute;
-    display: block;
-    object-fit: fill;
-  }
-}
-
-.cleanMark .markAccent {
-  top: 4px;
-  left: 4px;
-  width: 3px;
-  height: 3px;
-}
-
-.cleanMark .markMain {
-  top: 7px;
-  left: 4px;
-  width: 32px;
-  height: 31.907px;
-}
-
-.cleanMark .markDot {
-  top: 35.42px;
-  left: 32.37px;
-  width: 2.372px;
-  height: 2.372px;
-}
-
-.cleanMark .markSparkleLarge {
-  top: 8px;
-  left: 38px;
-  width: 5px;
-  height: 5px;
-}
-
-.cleanMark .markSparkleSmall {
-  top: 18px;
-  left: 38.5px;
-  width: 4px;
-  height: 4px;
-}
-
 .ratingFieldset,
 .stepFieldset {
   width: 100%;
@@ -263,21 +215,6 @@ $line: #cccccc;
   svg {
     width: 22px;
     height: 22px;
-  }
-}
-
-.smiley {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-
-  img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
   }
 }
 

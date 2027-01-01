@@ -1,4 +1,7 @@
-import { getItemImageUrl, hasItemImage } from '@/site/shared/media/itemImage';
+import {
+  getItemImageUrl,
+  hasItemImage,
+} from '@/storefront/shared/media/itemImage';
 
 const SITE = 'https://jacofood.ru';
 const ORGANIZATION_ID = `${SITE}/#organization`;

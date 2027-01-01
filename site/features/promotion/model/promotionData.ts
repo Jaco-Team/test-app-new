@@ -1,11 +1,7 @@
-import type {
-  Banner,
-  Product,
-  Category,
-} from '@/site/entities/session/model/contracts';
-import { dish } from '@/site/entities/session/model/productData';
+import type { Banner, Product, Category } from '@/site/entities/session/types';
+import { dish } from '@/site/entities/session/product';
 import { useHomeStore } from '@/site/entities/session';
-import { normalizeItemImageName } from '@/site/shared/media/itemImage';
+import { normalizeItemImageName } from '@/storefront/shared/media/itemImage';
 
 export function getPromotionMedia(banner: Banner) {
   const key = normalizeItemImageName(banner?.img);

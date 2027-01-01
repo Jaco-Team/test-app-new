@@ -1,3 +1,7 @@
+import {
+  hasCityPage,
+  prepareCityResponse,
+} from '@/site/shared/api/cityPageResponse';
 import { loadCatalog, loadFooter } from '@/site/shared/api/publicCityData';
 import type { GetServerSidePropsContext } from 'next';
 import type { CityPageProps } from '@/site/features/city/model/useCityPage';
@@ -22,13 +26,13 @@ const DynamicHomePage = dynamic(
   () => import('@/site/pages/catalog/ui/CatalogPage')
 );
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { api } from '@/site/shared/api/client';
 
 const this_module = 'category';
 
 import { catalogRoute } from '@/site/shared/routing/catalogRoute';
-import { shouldShowCategoryHeadings } from '@/site/shared/seo/seoHeadings';
+import { shouldShowCategoryHeadings } from '@/storefront/shared/seo/seoHeadings';
 
 export default function Home(
   props: CityPageProps<CatalogData> & { robots?: string }
@@ -67,20 +71,19 @@ export async function getServerSideProps({
   );
   if (!route) return { notFound: true };
   const { city, category } = route;
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  const cacheSuccess = prepareCityResponse(res);
 
   const [data1, catalog] = await Promise.all([
-    api('home', { type: 'get_page_info', city_id: city, page: category }),
+    api('home', {
+      type: 'get_page_info',
+      city_id: city,
+      page: category,
+      catalog_mode: 'menu',
+    }),
     loadCatalog(city),
   ]);
 
-  if (!data1 || data1.st === false) {
-    throw new Error('Unable to resolve menu category: CMS API unavailable');
-  }
-  if (data1.page == null) return { notFound: true };
+  if (!hasCityPage(data1)) return { notFound: true };
 
   // если бэк говорит, что категории нет — уводим на главную города,
   // но НЕ для '' и не для 'menu'
@@ -113,5 +116,6 @@ export async function getServerSideProps({
   );
   data1.initialCatalog = initialCatalog(catalog, category);
 
+  cacheSuccess(footer, catalog);
   return { props: { data1 } };
 }

@@ -1,3 +1,7 @@
+import {
+  hasCityPage,
+  prepareCityResponse,
+} from '@/site/shared/api/cityPageResponse';
 import { loadCatalog, loadFooter } from '@/site/shared/api/publicCityData';
 import type { GetServerSidePropsContext } from 'next';
 import type { CityPageProps } from '@/site/features/city/model/useCityPage';
@@ -21,7 +25,7 @@ const DynamicHomePage = dynamic(
   () => import('@/site/pages/catalog/ui/CatalogPage')
 );
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { api } from '@/site/shared/api/client';
 
 const this_module = 'home';
@@ -59,10 +63,7 @@ export async function getServerSideProps({
   res,
   query,
 }: GetServerSidePropsContext) {
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  const cacheSuccess = prepareCityResponse(res);
 
   const cityFromPath = normalizeCity(query?.city);
   const savedCity = normalizeCity(getCookie(req, 'city'));
@@ -75,6 +76,7 @@ export async function getServerSideProps({
 
   const data = {
     type: 'get_page_info' as const,
+    catalog_mode: 'menu' as const,
     city_id: city,
     page: 'menu',
   };
@@ -85,10 +87,7 @@ export async function getServerSideProps({
     loadFooter(city),
   ]);
 
-  // если бэк не отдал страницу — тоже уводим в /{city}
-  if (!data1?.page) {
-    return { redirect: { destination: `/${city}`, permanent: false } }; // 307
-  }
+  if (!hasCityPage(data1)) return { notFound: true };
 
   data1.links = footer?.page || {};
   data1.city = city;
@@ -101,5 +100,6 @@ export async function getServerSideProps({
   );
   data1.initialCatalog = initialCatalog(headerCatalog);
 
+  cacheSuccess(footer, headerCatalog);
   return { props: { data1 } };
 }

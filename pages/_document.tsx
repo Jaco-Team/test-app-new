@@ -5,8 +5,11 @@ import {
   NextScript,
   type DocumentProps,
 } from 'next/document';
-import { isOnlyPayPagePath } from '@/site/shared/routing/paymentPage';
-import { roboto } from '@/site/shared/ui/Font';
+import {
+  isIsolatedSite,
+  isTrackingRestrictedPage,
+} from '@/site/shared/routing/tracking';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { earlyCategoryClickScript } from '@/site/shared/lib/earlyCategoryClick';
 import {
   UMAMI_BEFORE_SEND,
@@ -20,10 +23,16 @@ export default function Document({
   return (
     <Html lang="ru" data-scroll="0">
       <Head>
-        {isOnlyPayPagePath(__NEXT_DATA__.page) ? (
+        {isTrackingRestrictedPage(__NEXT_DATA__.page) ? (
           <meta name="referrer" content="no-referrer" />
         ) : (
-          <SiteScripts />
+          <>
+            <script
+              id="early-category-click-guard"
+              dangerouslySetInnerHTML={{ __html: earlyCategoryClickScript }}
+            />
+            {!isIsolatedSite() && <SiteScripts />}
+          </>
         )}
       </Head>
       <body className={roboto.variable}>
@@ -41,10 +50,6 @@ function SiteScripts() {
 
   return (
     <>
-      <script
-        id="early-category-click-guard"
-        dangerouslySetInnerHTML={{ __html: earlyCategoryClickScript }}
-      />
       {/* datalayer должен быть в head ДО ym-init */}
       <script
         dangerouslySetInnerHTML={{

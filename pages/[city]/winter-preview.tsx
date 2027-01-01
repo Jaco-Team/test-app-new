@@ -1,5 +1,5 @@
 import type { GetServerSidePropsContext } from 'next';
-import WinterPreview from '@/site/shared/ui/winter/WinterPreview';
+import WinterPreview from '@/storefront/shared/ui/winter/WinterPreview';
 import { isSupportedCity } from '@/site/shared/lib/cityCart';
 import Home, { getServerSideProps as getHomeProps } from './index';
 

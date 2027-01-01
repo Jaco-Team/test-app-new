@@ -1,3 +1,7 @@
+import {
+  hasCityPage,
+  prepareCityResponse,
+} from '@/site/shared/api/cityPageResponse';
 import { loadFooter } from '@/site/shared/api/publicCityData';
 import type { GetServerSidePropsContext } from 'next';
 import {
@@ -10,14 +14,14 @@ import React from 'react';
 import Footer from '@/site/widgets/footer/ui/Footer';
 import Meta from '@/site/shared/ui/Meta';
 import StructuredData from '@/site/shared/ui/StructuredData';
-import { AboutContent } from '@stories/pages/about/ui/AboutContent';
+import { AboutContent } from '@/storefront/pages/about/ui/AboutContent';
 import {
   breadcrumbSchema,
   schemaGraph,
   webPageSchema,
 } from '@/site/shared/seo/structuredData';
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { api } from '@/site/shared/api/client';
 
 const this_module = 'contacts';
@@ -50,10 +54,7 @@ export async function getServerSideProps({
   res,
   query,
 }: GetServerSidePropsContext) {
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  const cacheSuccess = prepareCityResponse(res);
 
   const cityFromPath = normalizeCity(query?.city);
   const savedCity = normalizeCity(getCookie(req, 'city'));
@@ -65,13 +66,12 @@ export async function getServerSideProps({
 
   const data1 = await api(this_module, {
     type: 'get_page_info',
+    catalog_mode: 'compact',
     city_id: city,
     page: 'about',
   });
 
-  if (!data1 || data1?.page == null) {
-    return { redirect: { destination: `/${city}`, permanent: false } };
-  }
+  if (!hasCityPage(data1)) return { notFound: true };
 
   const [footer, headerCategories] = await Promise.all([
     loadFooter(city),
@@ -89,6 +89,7 @@ export async function getServerSideProps({
   const { page_h = '', title = '', description = '', robots = '' } = data1.page;
   const page = { page_h, title, description, robots };
 
+  cacheSuccess(footer);
   return {
     props: {
       data1: {

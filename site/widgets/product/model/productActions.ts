@@ -1,4 +1,4 @@
-import type { Product } from '@/site/entities/session/model/contracts';
+import type { Product } from '@/site/entities/session/types';
 import { useCartStore, useCitiesStore } from '@/site/entities/session';
 import { getExtraCount } from '@/site/shared/lib/cartExtras';
 import { reachGoalSplit } from '@/site/shared/analytics/metrika';

@@ -1,6 +1,6 @@
-import type { Promotion } from '@stories/widgets/promotions/model/types';
-import type { PromotionActions } from '@stories/widgets/promotions/ui/promotion-detail/BannerFullPC';
-import type { Banner, Product } from '@/site/entities/session/model/contracts';
+import type { Promotion } from '@/storefront/widgets/promotions/model/types';
+import type { PromotionActions } from '@/storefront/widgets/promotions/ui/promotion-detail/BannerFullPC';
+import type { Banner, Product } from '@/site/entities/session/types';
 import type { SitePageProps } from '@/site/shared/model/siteTypes';
 import { useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/router';
@@ -12,11 +12,11 @@ import {
   useHeaderStoreNew,
   useHomeStore,
 } from '@/site/entities/session';
-import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
+import { useMediaQuery } from '@/storefront/shared/ui/PageMaterial';
 import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
 import { updateRouteQuery } from '@/site/shared/routing/routeQuery';
 import { getExtraItemId } from '@/site/shared/lib/cartExtras';
-import { PromotionsView } from '@stories/pages/promotions/ui/PromotionsView';
+import { PromotionsView } from '@/storefront/pages/promotions/ui/PromotionsView';
 import {
   applyPromotionCode,
   changePromotionQuantity,

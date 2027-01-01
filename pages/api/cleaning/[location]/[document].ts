@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { getCleaningSchedule } from '@/site/shared/lib/cleaningSchedules';
+import { getCleaningSchedule } from '@/storefront/shared/lib/cleaningSchedules';
 
 const PDF_FETCH_TIMEOUT_MS = 12000;
 const MAX_PDF_BYTES = 5 * 1024 * 1024;

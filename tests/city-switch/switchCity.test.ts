@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Product } from '@/site/entities/session/model/contracts';
+import type { Product } from '@/site/entities/session/types';
 import type { ActionRequest } from '@/site/shared/api/client';
 
 const api = vi.hoisted(() =>
@@ -42,7 +42,10 @@ import {
   useCitiesStore,
   useHeaderStoreNew,
 } from '../../site/entities/session';
-import { switchCity } from '../../site/features/city/model/switchCity';
+import {
+  isCitySwitchActive,
+  switchCity,
+} from '../../site/features/city/model/switchCity';
 
 const cities = {
   samara: { name: 'Самара', link: 'samara' },
@@ -128,6 +131,7 @@ beforeEach(() => {
     localStorage: storage(),
     sessionStorage: storage(),
   });
+  useCartStore.setState(useCartStore.getInitialState(), true);
   useHeaderStoreNew.setState({ setActiveModalAlert: alert, showLoad: loading });
   api.mockImplementation(async (_module, { city_id }) => {
     if (city_id !== 'samara' && city_id !== 'togliatti')
@@ -137,6 +141,65 @@ beforeEach(() => {
 });
 
 describe('смена города с корзиной', () => {
+  it.each([false, true])(
+    'не освобождает виджет до результата перехода, router.replace → %s',
+    async (success) => {
+      useCitiesStore.setState({
+        thisCity: 'samara',
+        thisCityRu: 'Самара',
+        thisCityList: Object.values(cities),
+      });
+      cookieJar.set('city', 'samara');
+      const widget = { destroy: vi.fn() };
+      useCartStore.setState({
+        global_checkout: widget,
+        items: [{ item_id: 10, count: 1, one_price: 200 }],
+        allItems: products.samara,
+        openPayForm: true,
+        cardPaymentState: 'ready',
+      });
+      useCartStore.getState().setCartLocalStorage();
+      const saved = window.localStorage.getItem('setCart');
+      const navigation = router();
+      let finish!: (success: boolean) => void;
+      navigation.replace.mockReturnValueOnce(
+        new Promise<boolean>((resolve) => {
+          finish = resolve;
+        })
+      );
+      const switching = switchCity(cities.togliatti, navigation);
+      await Promise.resolve();
+      expect(isCitySwitchActive('togliatti')).toBe(true);
+      expect(useCitiesStore.getState().thisCity).toBe('samara');
+      expect(cookieJar.get('city')).toBe('samara');
+      expect(window.localStorage.getItem('setCart')).toBe(saved);
+      expect(widget.destroy).not.toHaveBeenCalled();
+      finish(success);
+      expect(await switching).toBe(success);
+      expect(isCitySwitchActive()).toBe(false);
+      const state = useCartStore.getState();
+      expect(widget.destroy).toHaveBeenCalledTimes(success ? 1 : 0);
+      expect(state.global_checkout).toBe(success ? null : widget);
+      expect(state.openPayForm).toBe(!success);
+      expect(state.cardPaymentState).toBe(success ? 'idle' : 'ready');
+      expect(useCitiesStore.getState().thisCity).toBe(
+        success ? 'togliatti' : 'samara'
+      );
+    }
+  );
+
+  it('при отмене перехода сохраняет правки из другой вкладки', async () => {
+    seedCart('samara', [{ item_id: 10, count: 2, one_price: 200 }]);
+    const navigation = router();
+    const newer = JSON.stringify({ city: cities.samara, items: [] });
+    navigation.replace.mockImplementationOnce(async () => {
+      window.localStorage.setItem('setCart', newer);
+      return false;
+    });
+    expect(await switchCity(cities.togliatti, navigation)).toBe(false);
+    expect(window.localStorage.getItem('setCart')).toBe(newer);
+  });
+
   it.each<[City, City, number]>([
     ['samara', 'togliatti', 250],
     ['togliatti', 'samara', 200],

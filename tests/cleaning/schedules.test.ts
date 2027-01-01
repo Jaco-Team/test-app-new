@@ -5,7 +5,7 @@ import {
   CLEANING_SCHEDULES,
   getCleaningSchedule,
   getCleaningSchedulePaths,
-} from '../../site/shared/lib/cleaningSchedules';
+} from '../../storefront/shared/lib/cleaningSchedules';
 
 const locations = Object.keys(CLEANING_SCHEDULES);
 const locationSlugs = locations.flatMap((location) => [
@@ -134,13 +134,11 @@ describe('графики уборки', () => {
     'отдаёт PDF для %s с запретом кеширования',
     async (location) => {
       const bytes = new Uint8Array([37, 80, 68, 70, 45]);
-      const fetchMock = vi
-        .fn()
-        .mockResolvedValue(
-          new Response(bytes, {
-            headers: { 'Content-Type': 'application/pdf' },
-          })
-        );
+      const fetchMock = vi.fn().mockResolvedValue(
+        new Response(bytes, {
+          headers: { 'Content-Type': 'application/pdf' },
+        })
+      );
       vi.stubGlobal('fetch', fetchMock);
       const res = response();
 

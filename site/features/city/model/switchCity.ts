@@ -1,5 +1,6 @@
 import type { NextRouter } from 'next/router';
 import Cookies from 'js-cookie';
+import { commitCity } from './commitCity';
 
 import { api } from '@/site/shared/api/client';
 import {
@@ -7,11 +8,7 @@ import {
   useCitiesStore,
   useHeaderStoreNew,
 } from '@/site/entities/session';
-import {
-  getLocalStorageItem,
-  removeLocalStorageItem,
-  setLocalStorageItem,
-} from '@/site/shared/lib/browserStorage';
+import { setLocalStorageItem } from '@/site/shared/lib/browserStorage';
 import {
   buildCityDestination,
   hasCartCatalog,
@@ -19,16 +16,12 @@ import {
 } from '@/site/shared/lib/cityCart';
 
 let activeSwitch: Promise<boolean> | null = null;
+let navigatingTo: string | null = null;
 
-// Пока город переключается, кука уже новая, а страница ещё старая:
-// проверка сохранённого города в шапке в этот момент не должна вмешиваться.
-export function isCitySwitchActive() {
-  return activeSwitch !== null;
-}
-
-function restoreStorage(key: string, value: string | null) {
-  if (value == null) removeLocalStorageItem(key);
-  else setLocalStorageItem(key, value);
+// Эффект новой страницы может отработать до завершения router.replace.
+// В этом случае её каталог и город установит сам switchCity.
+export function isCitySwitchActive(city?: string) {
+  return city ? navigatingTo === city : activeSwitch !== null;
 }
 
 function unavailableMessage(
@@ -71,72 +64,42 @@ export function switchCity(
       }
 
       const target = buildCityDestination(router.asPath, link, catalog);
-      const previousCity = getLocalStorageItem('setCity');
-      const previousCart = getLocalStorageItem('setCart');
-      const previousCookie = Cookies.get('city');
-      const previousCityState = useCitiesStore.getState();
-      const previousCartState = useCartStore.getState();
-      let committed = false;
+      if (useCitiesStore.getState() !== cities) return false;
+      navigatingTo = link;
+      const navigated = await router.replace(target, undefined, {
+        shallow: false,
+      });
+      if (!navigated)
+        throw new Error('Переход в выбранный город не завершился');
 
-      try {
-        const cityList =
-          Array.isArray(catalog.cities) && catalog.cities.length
-            ? catalog.cities
-            : previousCityState.thisCityList;
-        useCitiesStore.setState({
-          thisCity: link,
-          thisCityRu: city.name,
-          thisCityList: cityList,
-        });
-        setLocalStorageItem('setCity', JSON.stringify(city));
-        Cookies.set('city', link, {
-          expires: 365,
-          path: '/',
-          sameSite: 'Lax',
-        });
-
-        const removed = useCartStore
+      // Сравниваем снимок, поскольку после перехода туда и обратно код города совпадёт.
+      if (useCitiesStore.getState() !== cities) return false;
+      const { checkoutReset } = commitCity(
+        link,
+        Array.isArray(catalog.cities) && catalog.cities.length
+          ? catalog.cities
+          : cities.thisCityList,
+        city.name
+      );
+      setLocalStorageItem('setCity', JSON.stringify(city));
+      Cookies.set('city', link, {
+        expires: 365,
+        path: '/',
+        sameSite: 'Lax',
+      });
+      const removed = useCartStore.getState().applyCityCatalog(catalog, {
+        checkoutReset,
+      });
+      if (removed.length) {
+        useHeaderStoreNew
           .getState()
-          .applyCityCatalog({ ...catalog, all_items: catalog.all_items });
-        const navigated = await router.replace(target, undefined, {
-          shallow: false,
-        });
-        if (!navigated)
-          throw new Error('Переход в выбранный город не завершился');
-        committed = true;
-
-        if (previousCartState.global_checkout) {
-          try {
-            previousCartState.global_checkout.destroy?.();
-          } catch {}
-        }
-
-        if (removed.length) {
-          useHeaderStoreNew
-            .getState()
-            .setActiveModalAlert(
-              true,
-              unavailableMessage(removed, city.name ?? link),
-              false
-            );
-        }
-
-        return true;
-      } finally {
-        if (!committed) {
-          restoreStorage('setCity', previousCity);
-          restoreStorage('setCart', previousCart);
-          if (previousCookie == null) Cookies.remove('city', { path: '/' });
-          else
-            Cookies.set('city', previousCookie, {
-              expires: 365,
-              path: '/',
-              sameSite: 'Lax',
-            });
-          useCitiesStore.setState(previousCityState);
-          useCartStore.setState(previousCartState);
-        }
+          .setActiveModalAlert(
+            true,
+            unavailableMessage(removed, city.name ?? link),
+            false
+          );
       }
+      return true;
     } catch {
       useHeaderStoreNew
         .getState()
@@ -147,6 +110,7 @@ export function switchCity(
         );
       return false;
     } finally {
+      navigatingTo = null;
       useHeaderStoreNew.getState().showLoad(false);
       activeSwitch = null;
     }

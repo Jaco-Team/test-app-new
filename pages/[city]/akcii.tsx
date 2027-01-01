@@ -1,3 +1,9 @@
+import {
+  cmsAvailable,
+  hasCityPage,
+  prepareCityResponse,
+  requireCmsData,
+} from '@/site/shared/api/cityPageResponse';
 import { loadFooter } from '@/site/shared/api/publicCityData';
 import type { GetServerSidePropsContext } from 'next';
 import {
@@ -5,7 +11,7 @@ import {
   type CityPageProps,
 } from '@/site/features/city/model/useCityPage';
 import { useHomeStore } from '@/site/entities/session';
-import type { Banner } from '@/site/entities/session/model/contracts';
+import type { Banner } from '@/site/entities/session/types';
 import { loadHeaderCategories } from '@/site/shared/api/serverHeaderCategories';
 import { useEffect } from 'react';
 
@@ -19,7 +25,7 @@ import {
   schemaGraph,
 } from '@/site/shared/seo/structuredData';
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { api } from '@/site/shared/api/client';
 
 import { normalizeCity } from '@/site/shared/routing/normalizeCity';
@@ -52,10 +58,7 @@ export async function getServerSideProps({
   res,
   query,
 }: GetServerSidePropsContext) {
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  const cacheSuccess = prepareCityResponse(res);
 
   const cityFromPath = normalizeCity(query?.city);
   const savedCity = normalizeCity(getCookie(req, 'city'));
@@ -71,9 +74,7 @@ export async function getServerSideProps({
     page: 'akcii',
   });
 
-  if (!data1 || data1?.page == null) {
-    return { redirect: { destination: `/${city}`, permanent: false } };
-  }
+  if (!hasCityPage(data1)) return { notFound: true };
 
   const [footer, bannerResponse, headerCategories] = await Promise.all([
     loadFooter(city),
@@ -81,15 +82,15 @@ export async function getServerSideProps({
     loadHeaderCategories(city, data1.cats),
   ]);
 
+  requireCmsData(
+    cmsAvailable(bannerResponse) && Array.isArray(bannerResponse.banners)
+  );
   data1.links = footer?.page || {};
   data1.city = city;
-  const banners = Array.isArray(bannerResponse?.banners)
-    ? bannerResponse.banners.filter(
-        (banner) =>
-          Number(banner?.is_active) === 1 &&
-          Number(banner?.is_active_actii) === 1
-      )
-    : [];
+  const banners = bannerResponse.banners.filter(
+    (banner) =>
+      Number(banner?.is_active) === 1 && Number(banner?.is_active_actii) === 1
+  );
   data1.schema = schemaGraph(
     promotionListSchema(city, banners),
     breadcrumbSchema(city, [{ name: 'Акции', path: '/akcii' }])
@@ -97,5 +98,6 @@ export async function getServerSideProps({
 
   data1.headerCategories = headerCategories;
 
+  cacheSuccess(footer);
   return { props: { data1, banners } };
 }

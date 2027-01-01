@@ -1,3 +1,7 @@
+import {
+  hasCityPage,
+  prepareCityResponse,
+} from '@/site/shared/api/cityPageResponse';
 import { loadFooter, loadLocations } from '@/site/shared/api/publicCityData';
 import type { GetServerSidePropsContext } from 'next';
 import {
@@ -7,7 +11,7 @@ import {
 import { loadHeaderCategories } from '@/site/shared/api/serverHeaderCategories';
 
 import ContactsPage from '@/site/pages/contacts/ui/ContactsPage';
-import { normalizeLocations } from '@stories/entities/contacts/model/normalizeLocations';
+import { normalizeLocations } from '@/storefront/entities/contacts/model/normalizeLocations';
 
 import Footer from '@/site/widgets/footer/ui/Footer';
 import StructuredData from '@/site/shared/ui/StructuredData';
@@ -19,7 +23,7 @@ import {
 } from '@/site/shared/seo/structuredData';
 
 import { api } from '@/site/shared/api/client';
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 
 const this_module = 'contacts';
 
@@ -52,10 +56,7 @@ export async function getServerSideProps({
   res,
   query,
 }: GetServerSidePropsContext) {
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  const cacheSuccess = prepareCityResponse(res);
 
   const cityFromPath = normalizeCity(query?.city);
   const savedCity = normalizeCity(getCookie(req, 'city'));
@@ -68,14 +69,12 @@ export async function getServerSideProps({
 
   const data1 = await api(this_module, {
     type: 'get_page_info',
+    catalog_mode: 'compact',
     city_id: city,
     page: 'contacts',
   });
 
-  // если бэк не дал страницу — тоже на /{city}
-  if (!data1?.page) {
-    return { redirect: { destination: `/${city}`, permanent: false } };
-  }
+  if (!hasCityPage(data1)) return { notFound: true };
 
   const [footer, locations, headerCategories] = await Promise.all([
     loadFooter(city),
@@ -84,7 +83,6 @@ export async function getServerSideProps({
   ]);
 
   const points = normalizeLocations(locations);
-  if (!points) res.setHeader('Cache-Control', 'no-store');
   const schema = schemaGraph(
     contactLocationsSchema(city, locations?.points || locations?.zones),
     webPageSchema(city, 'contacts', data1.page, 'ContactPage'),
@@ -93,6 +91,7 @@ export async function getServerSideProps({
     ])
   );
 
+  if (points) cacheSuccess(footer, locations);
   return {
     props: {
       data1: {

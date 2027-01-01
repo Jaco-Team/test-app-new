@@ -63,6 +63,7 @@ describe('граница URL каталога', () => {
     expect(result.redirect?.destination).toBe('/samara/menu/rolly');
     expect(api).toHaveBeenLastCalledWith('contacts', {
       type: 'get_page_info',
+      catalog_mode: 'compact',
       city_id: 'samara',
       page: 'rolly',
     });

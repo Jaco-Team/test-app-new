@@ -1,12 +1,13 @@
-import type { Category, Id } from '@/site/entities/session/model/contracts';
+import type { Category, Id } from '@/site/entities/session/types';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useHomeStore } from '@/site/entities/session';
-import { CategoryRow } from '@stories/widgets/home/ui/catalog-menu/CategoryRow';
-import { FilterButton } from '@stories/widgets/home/ui/catalog-menu/CatalogFilters';
+import { CategoryRow } from '@/storefront/widgets/home/ui/catalog-menu/CategoryRow';
+import { FilterButton } from '@/storefront/widgets/home/ui/catalog-menu/CatalogFilters';
 
 import useCheckCat from '../model/hooks';
+import { catalogTopOffset } from '../model/scrollToCatalogResults';
 import { useCategoryClickReady } from '@/site/shared/lib/useCategoryClickReady';
 import { isEarlyCategoryClick } from '@/site/shared/lib/earlyCategoryClick';
 
@@ -21,7 +22,6 @@ export default function MenuCatMobile({ city }: { city: string }) {
   const categoryClickReady = useCategoryClickReady();
   const [
     category,
-    cat_position,
     setActiveFilter,
     isOpenFilter,
     resetFilter,
@@ -29,7 +29,6 @@ export default function MenuCatMobile({ city }: { city: string }) {
     badge_filter,
   ] = useHomeStore((state) => [
     state.category,
-    state.cat_position,
     state.setActiveFilter,
     state.isOpenFilter,
     state.resetFilter,
@@ -170,12 +169,6 @@ export default function MenuCatMobile({ city }: { city: string }) {
       return;
     }
 
-    const header =
-      document.querySelector('.headerMobile')?.getBoundingClientRect?.()
-        .height || 0;
-    const menuElement = document.querySelector('.menuCatMobile');
-    const menu = menuElement?.getBoundingClientRect?.().height || 0;
-
     const target =
       document.getElementById('cat' + id) ||
       document.getElementsByName('cat' + id)?.[0];
@@ -184,7 +177,7 @@ export default function MenuCatMobile({ city }: { city: string }) {
       return;
     }
 
-    const desiredTop = header + menu;
+    const desiredTop = catalogTopOffset();
     const currentTop = target.getBoundingClientRect().top;
     const delta = currentTop - desiredTop;
 
@@ -265,7 +258,6 @@ export default function MenuCatMobile({ city }: { city: string }) {
       id="homeCatalogMenu"
       className="menuCatMobile"
       aria-label="Категории меню"
-      style={{ position: cat_position ? 'fixed' : 'sticky' }}
     >
       {row(category, true, resolvedActiveCatId)}
       {!!displayedSubcategories.length && (

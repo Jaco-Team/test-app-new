@@ -101,8 +101,7 @@ interface ErrorOptions {
   code?: string;
 }
 
-const DEFAULT_API_URL =
-  'https://api2.jacochef.ru/site/public/index.php/cafe_review';
+const DEFAULT_API_URL = 'http://localhost:8080/cafe_review';
 const BROWSER_ID_STORAGE_KEY = 'cafe-feedback.browser-id.v1';
 const BROWSER_ID_COOKIE_KEY = 'cafe-feedback.browser-id.v1';
 const BROWSER_ID_PATTERN = /^[a-f0-9]{32}$/;

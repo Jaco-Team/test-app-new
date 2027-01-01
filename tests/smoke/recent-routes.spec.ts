@@ -1,4 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { expandCartCatalog } from '../../site/shared/api/cartCatalog';
+
+async function readCatalog(page: Page) {
+  const snapshot = await page.evaluate(
+    () => window.__NEXT_DATA__.props.pageProps.data1
+  );
+  const items = snapshot.cart_catalog
+    ? expandCartCatalog(snapshot.cart_catalog).all_items
+    : snapshot.all_items;
+  return items as CatalogItem[];
+}
 
 test('выбор города сохраняет item, повторяющиеся UTM и hash', async ({
   page,
@@ -87,8 +98,8 @@ test('загрузка каталога не стирает более свеж�
   await page.goto('/samara');
   await page.clock.runFor(50);
 
-  const cart = await page.evaluate(() => {
-    const [item] = window.__NEXT_DATA__.props.pageProps.data1.all_items;
+  const [first] = await readCatalog(page);
+  const cart = await page.evaluate((item) => {
     const value = JSON.stringify({
       updatedAt: Date.now(),
       city: { name: 'Самара', link: 'samara' },
@@ -96,7 +107,7 @@ test('загрузка каталога не стирает более свеж�
     });
     localStorage.setItem('setCart', value);
     return value;
-  });
+  }, first);
 
   await page.clock.runFor(1000);
   expect(await page.evaluate(() => localStorage.getItem('setCart'))).toBe(cart);
@@ -112,9 +123,7 @@ async function readTogliattiCatalog(
   const catalogPage = await browser.newPage({ baseURL });
   try {
     await catalogPage.goto('/togliatti', { waitUntil: 'domcontentloaded' });
-    return await catalogPage.evaluate(
-      () => window.__NEXT_DATA__.props.pageProps.data1.all_items
-    );
+    return await readCatalog(catalogPage);
   } finally {
     await catalogPage.close();
   }
@@ -130,9 +139,7 @@ test('корзина переживает смену города без пол�
 
   const togliattiItems = await readTogliattiCatalog(browser, baseURL);
   await page.goto('/samara', { waitUntil: 'domcontentloaded' });
-  const samaraItems: CatalogItem[] = await page.evaluate(
-    () => window.__NEXT_DATA__.props.pageProps.data1.all_items
-  );
+  const samaraItems = await readCatalog(page);
   const product = samaraItems.find((item) =>
     togliattiItems.some(
       (other) =>
@@ -235,9 +242,7 @@ test('мобильное меню переключает город и сохр�
   await page.setViewportSize({ width: 375, height: 812 });
   const togliattiItems = await readTogliattiCatalog(browser, baseURL);
   await page.goto('/samara', { waitUntil: 'domcontentloaded' });
-  const samaraItems: CatalogItem[] = await page.evaluate(
-    () => window.__NEXT_DATA__.props.pageProps.data1.all_items
-  );
+  const samaraItems = await readCatalog(page);
   const product = samaraItems.find((item) =>
     togliattiItems.some(
       (other) =>

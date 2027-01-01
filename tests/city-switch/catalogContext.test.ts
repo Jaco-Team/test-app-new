@@ -5,8 +5,9 @@ import {
   useHomeStore,
   useProfileStore,
 } from '@/site/entities/session';
-import type { Banner } from '@/site/entities/session/model/contracts';
+import type { Banner } from '@/site/entities/session/types';
 import { getPromotionItems } from '@/site/features/promotion/model/promotionData';
+import { isHomeCatalogItemVisible } from '@/storefront/shared/lib/homeCatalogFilter';
 import { api } from '@/site/shared/api/client';
 import { siteApiMock } from '../shared/siteApiMock';
 
@@ -14,6 +15,10 @@ vi.mock('@/site/shared/api/client', () => ({
   api: vi.fn(),
   apiAddress: vi.fn(),
   endPaymentFlow: vi.fn(),
+}));
+vi.mock('@/site/shared/analytics/metrika', () => ({
+  reachGoal: vi.fn(),
+  reachGoalMain: vi.fn(),
 }));
 vi.mock('zustand/middleware', async (original) => ({
   ...(await original<typeof import('zustand/middleware')>()),
@@ -212,6 +217,40 @@ it('не принимает баннеры старого аккаунта и н
   request.mockResolvedValueOnce({ st: false });
   expect(await home().getBanners('home', samara)).toEqual([]);
   expect(home().bannerList).toEqual([]);
+});
+
+it('выбранные условия фильтра сразу меняют выдачу и сбрасываются повторным кликом', () => {
+  const items = [
+    { name: 'Пицца', tags: [7] },
+    { name: 'Ролл', is_hit: 1 },
+  ];
+  const visible = () =>
+    items
+      .filter((item) => isHomeCatalogItemVisible(item, home()))
+      .map((item) => item.name);
+  home().setAllTags([{ id: 7, name: 'Сыр' }]);
+  home().filterItems(7);
+  expect(visible()).toEqual(['Пицца']);
+  home().filterItemsBadge(1);
+  expect(visible()).toEqual(['Ролл']);
+  home().filterText({ target: { value: 'пиц' } });
+  expect(visible()).toEqual(['Пицца']);
+  home().filterItems(7);
+  home().filterItems(7);
+  expect(visible()).toEqual(['Пицца', 'Ролл']);
+  expect(request).not.toHaveBeenCalled();
+});
+
+it('состав обычной акции берётся из каталога текущего города без дополнительной загрузки', () => {
+  const banner = { item: [{ item_id: 11 }] };
+  const current = [{ id: 11, name: 'Пицца', price: 659 }];
+  useCartStore.setState({ allItems: [{ id: 11, price: 679 }] });
+  expect(getPromotionItems(banner, current, [])).toEqual(current);
+  useCartStore.setState({ allItems: current });
+  home().setActiveBanner(true, banner);
+  expect(home().openBannerItems).toEqual(current);
+  expect(banner.item).toEqual([{ item_id: 11 }]);
+  expect(request).not.toHaveBeenCalled();
 });
 
 describe('цена в баннере меню и на странице акции', () => {

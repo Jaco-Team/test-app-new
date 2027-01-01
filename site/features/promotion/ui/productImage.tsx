@@ -2,7 +2,7 @@ import CdnPicture from '@/site/shared/ui/CdnPicture';
 import {
   getItemImageSrcSet,
   getItemImageUrl,
-} from '@/site/shared/media/itemImage';
+} from '@/storefront/shared/media/itemImage';
 
 export default function productImage({ img_app }: { img_app?: string }) {
   const sizes = '(max-width: 667px) 23.9316vw, 10.108vw';

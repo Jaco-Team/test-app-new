@@ -1,7 +1,7 @@
-import type { ProductItem } from '@stories/entities/product/ui/product-card/model/types';
-import type { Banner as PromoBanner } from '@stories/widgets/home/ui/banner-list/model/types';
-import { dish } from '@/site/entities/session/model/productData';
-import type { Banner } from '@/site/entities/session/model/contracts';
+import type { ProductItem } from '@/storefront/entities/product';
+import type { Banner as PromoBanner } from '@/storefront/widgets/home/ui/banner-list/model/types';
+import { dish } from '@/site/entities/session/product';
+import type { Banner } from '@/site/entities/session/types';
 import { useMemo } from 'react';
 import { useCartStore, useHomeStore } from '@/site/entities/session';
 import {
@@ -15,7 +15,7 @@ import {
 import productImage from '@/site/features/promotion/ui/productImage';
 import { getExtraCount } from '@/site/shared/lib/cartExtras';
 import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
-import { PromoPanel } from '@stories/widgets/home/ui/banner-modal/PromoPanel';
+import { PromoPanel } from '@/storefront/widgets/home/ui/banner-modal/PromoPanel';
 
 export default function HomePromo({ city }: { city: string }) {
   const banner = useHomeStore((state) =>

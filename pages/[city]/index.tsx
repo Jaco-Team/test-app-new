@@ -1,4 +1,8 @@
 import {
+  hasCityPage,
+  prepareCityResponse,
+} from '@/site/shared/api/cityPageResponse';
+import {
   loadCatalog,
   loadFooter,
   loadLocations,
@@ -23,7 +27,7 @@ import StructuredData from '@/site/shared/ui/StructuredData';
 import { restaurantSchema } from '@/site/shared/seo/structuredData';
 import { initialCatalog } from '@/site/shared/lib/initialCatalog';
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { api } from '@/site/shared/api/client';
 
 const this_module = 'home';
@@ -73,10 +77,7 @@ export async function getServerSideProps({
   res,
   query,
 }: GetServerSidePropsContext) {
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  const cacheSuccess = prepareCityResponse(res);
 
   const cityFromPath = normalizeCity(query?.city);
   const savedCity = normalizeCity(getCookie(req, 'city'));
@@ -90,6 +91,7 @@ export async function getServerSideProps({
   const [data1, footer, locations, headerCatalog] = await Promise.all([
     api(this_module, {
       type: 'get_page_info',
+      catalog_mode: 'menu',
       city_id: city,
       page: '',
     }),
@@ -98,17 +100,7 @@ export async function getServerSideProps({
     loadCatalog(city),
   ]);
 
-  if (data1?.st === false) {
-    throw new Error('Unable to resolve city home page: CMS API unavailable');
-  }
-
-  // если бэк не отдал — фоллбек на дефолт, без лупа
-  if (!data1 || data1?.page == null) {
-    if (city !== 'togliatti') {
-      return { redirect: { destination: '/togliatti', permanent: false } };
-    }
-    return { notFound: true };
-  }
+  if (!hasCityPage(data1)) return { notFound: true };
 
   data1.links = footer?.page || {};
   data1.city = city;
@@ -122,5 +114,6 @@ export async function getServerSideProps({
   );
   data1.initialCatalog = initialCatalog(headerCatalog);
 
+  cacheSuccess(footer, locations, headerCatalog);
   return { props: { data1 } };
 }

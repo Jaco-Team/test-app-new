@@ -2,9 +2,9 @@ import { useRouter } from 'next/router';
 import { useEffect, useRef, useState } from 'react';
 
 import Meta from '@/site/shared/ui/Meta';
-import { CleaningSchedule } from '@/stories/pages/service/ui/CleaningSchedule';
-import type { getCleaningSchedule } from '@/site/shared/lib/cleaningSchedules';
-import { useHydrated } from '@/site/shared/lib/useHydrated';
+import { CleaningSchedule } from '@/storefront/pages/service/ui/CleaningSchedule';
+import type { getCleaningSchedule } from '@/storefront/shared/lib/cleaningSchedules';
+import { useHydrated } from '@/storefront/shared/lib/useHydrated';
 import { reachGoalAllCounters } from '@/site/shared/analytics/metrika';
 
 const CLEANING_SCHEDULE_GOAL = 'open_cleaning_schedule';

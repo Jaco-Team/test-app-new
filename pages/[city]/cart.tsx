@@ -12,7 +12,7 @@ import Footer from '@/site/widgets/footer/ui/Footer';
 const CartPage = dynamic(() => import('@/site/pages/cart/ui/CartPage'));
 const LoadMap = dynamic(() => import('@/site/features/address/model/loadMap'));
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 
 export default React.memo(function Cart(props: CityPageProps) {
   const { city, page, links } = props.data1;

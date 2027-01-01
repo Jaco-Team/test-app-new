@@ -14,7 +14,7 @@ import Contacts, {
 import About, { getServerSideProps as loadAbout } from '@/pages/[city]/about';
 import CartPage from '@/site/pages/cart/ui/CartPage';
 import { getServerSideProps as loadCart } from '@/pages/[city]/cart';
-import { normalizeLocations } from '@stories/entities/contacts/model/normalizeLocations';
+import { normalizeLocations } from '@/storefront/entities/contacts/model/normalizeLocations';
 
 const api = vi.hoisted(() => vi.fn<PageApi>());
 vi.mock('@/site/shared/api/client', () => ({ api }));
@@ -62,6 +62,7 @@ describe('страницы с общими компонентами Storybook', 
       assert.isDefined(props);
       expect(api).toHaveBeenNthCalledWith(1, 'contacts', {
         type: 'get_page_info',
+        catalog_mode: 'compact',
         city_id: city,
         page: 'cart',
       });

@@ -1,3 +1,9 @@
+import {
+  cmsAvailable,
+  hasCityPage,
+  prepareCityResponse,
+  requireCmsData,
+} from '@/site/shared/api/cityPageResponse';
 import { loadFooter } from '@/site/shared/api/publicCityData';
 import type { GetServerSidePropsContext } from 'next';
 import {
@@ -8,10 +14,10 @@ import { loadHeaderCategories } from '@/site/shared/api/serverHeaderCategories';
 import React from 'react';
 import Link from 'next/link';
 import Meta from '@/site/shared/ui/Meta';
-import { normalizeSitemap } from '@stories/pages/sitemap/model/normalizeSitemap';
-import { SitemapView } from '@stories/pages/sitemap/ui/SitemapView';
+import { normalizeSitemap } from '@/storefront/pages/sitemap/model/normalizeSitemap';
+import { SitemapView } from '@/storefront/pages/sitemap/ui/SitemapView';
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { api } from '@/site/shared/api/client';
 
 import Footer from '@/site/widgets/footer/ui/Footer';
@@ -50,10 +56,7 @@ export async function getServerSideProps({
   res,
   query,
 }: GetServerSidePropsContext) {
-  res.setHeader(
-    'Cache-Control',
-    'public, s-maxage=60, stale-while-revalidate=60'
-  );
+  const cacheSuccess = prepareCityResponse(res);
 
   const cityFromPath = normalizeCity(query?.city);
   const savedCity = normalizeCity(getCookie(req, 'city'));
@@ -65,13 +68,12 @@ export async function getServerSideProps({
 
   const data1 = await api('home', {
     type: 'get_page_info',
+    catalog_mode: 'compact',
     city_id: city,
     page: 'sitemap',
   });
 
-  if (!data1) {
-    return { redirect: { destination: `/${city}`, permanent: false } };
-  }
+  if (!hasCityPage(data1)) return { notFound: true };
 
   const [sitemap, promotions, footer, headerCategories] = await Promise.all([
     api('home', { type: 'get_sitemap', city_id: city }),
@@ -80,6 +82,13 @@ export async function getServerSideProps({
     loadHeaderCategories(city, data1.cats),
   ]);
 
+  requireCmsData(
+    cmsAvailable(sitemap) &&
+      (Array.isArray(sitemap.pages) || Array.isArray(sitemap.category)) &&
+      cmsAvailable(promotions) &&
+      'banners' in promotions
+  );
+
   // В клиентский HTML передаём только названия и ссылки, без содержимого баннеров.
   const tree = normalizeSitemap({
     pages: sitemap?.pages,
@@ -87,12 +96,13 @@ export async function getServerSideProps({
     promotions: promotions?.banners,
   });
 
+  cacheSuccess(footer);
   return {
     props: {
       data1: {
         ...data1,
         city,
-        page: data1.page ?? {},
+        page: data1.page,
         links: footer?.page ?? {},
         headerCategories,
         sitemap: tree,

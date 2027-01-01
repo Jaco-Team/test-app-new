@@ -1,4 +1,4 @@
-import type { Id, Product } from '@/site/entities/session/model/contracts';
+import type { Id, Product } from '@/site/entities/session/types';
 import {
   useCartStore,
   useCitiesStore,

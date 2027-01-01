@@ -154,3 +154,46 @@ describe('защита стора корзины и контактов при с
     expect(sentryMocks.captureMessage).not.toHaveBeenCalled();
   });
 });
+
+describe('раскладка карты контактов', () => {
+  it.each([320, 667, 668, 768, 800, 801, 990, 991, 1440])(
+    'первое кафе выбирается автоматически только на телефоне, ширина %i',
+    async (width) => {
+      vi.useFakeTimers();
+      const previous = useContactStore.getState();
+      const choosePointMap = vi.fn();
+      try {
+        useContactStore.setState({ choosePointMap });
+        Object.assign(window, { innerWidth: width });
+        api.mockResolvedValueOnce({
+          zones: [
+            { addr: 'Ленина', xy_center_map: { latitude: 53, longitude: 49 } },
+          ],
+        });
+        await useContactStore.getState().getMap('contacts', 'samara');
+        expect(useContactStore.getState().center_map?.zoom).toBe(
+          width <= 667 ? 10.6 : 11.5
+        );
+        await vi.advanceTimersByTimeAsync(320);
+        expect(choosePointMap).toHaveBeenCalledTimes(width <= 667 ? 1 : 0);
+        if (width <= 667) {
+          api.mockResolvedValueOnce({
+            zones: [
+              {
+                addr: 'Победы',
+                xy_center_map: { latitude: 53, longitude: 49 },
+              },
+            ],
+          });
+          await useContactStore.getState().getMap('contacts', 'samara');
+          Object.assign(window, { innerWidth: 668 });
+          await vi.advanceTimersByTimeAsync(320);
+          expect(choosePointMap).toHaveBeenCalledTimes(1);
+        }
+      } finally {
+        useContactStore.setState(previous, true);
+        vi.useRealTimers();
+      }
+    }
+  );
+});

@@ -14,7 +14,9 @@ vi.mock('@/site/shared/lib/initialCatalog', () => ({
   initialCatalog: () => [],
 }));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
-vi.mock('@/site/shared/ui/Font', () => ({ roboto: { variable: 'test' } }));
+vi.mock('@/storefront/shared/ui/Font', () => ({
+  roboto: { variable: 'test' },
+}));
 vi.mock('@/site/entities/session', () => ({
   useHomeStore: vi.fn(),
   useCitiesStore: vi.fn(),
@@ -59,6 +61,7 @@ describe('канонический маршрут каталога', () => {
       });
       expect(api).toHaveBeenCalledWith('home', {
         type: 'get_page_info',
+        catalog_mode: 'menu',
         city_id: city,
         page: 'firmennye-rolly',
       });

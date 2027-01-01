@@ -1,6 +1,5 @@
 import type { NextRouter } from 'next/router';
-import type { CatalogState } from '@/site/entities/session/model/catalog';
-import type { Id, Product } from '@/site/entities/session/model/contracts';
+import type { CatalogState, Id, Product } from '@/site/entities/session/types';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
