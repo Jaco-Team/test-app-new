@@ -141,10 +141,10 @@
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": "^24.0.0"
   },
   "lint-staged": {
-    "*.{js,jsx,ts,tsx,mjs,cjs,json,md,scss,css}": "prettier --write",
-    "*.{js,jsx,ts,tsx,mjs,cjs}": "eslint --fix"
+    "*.{js,jsx,ts,tsx,mts,mjs,cjs,json,md,scss,css}": "prettier --write",
+    "*.{js,jsx,ts,tsx,mts,mjs,cjs}": "eslint --fix"
   }
 }
