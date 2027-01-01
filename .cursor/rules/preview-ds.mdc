@@ -1,44 +1,30 @@
 ---
-description: New core preview + design system rebuild context and constraints
+description: Проверка дизайн-системы и общих компонентов в Storybook и на сайте
 alwaysApply: true
 ---
 
-# Preview DS rebuild
+# Предпросмотр дизайн-системы
 
-## Active work
+## Где менять интерфейс
 
-- **New core:** `src/` (FSD) + `app/preview/` (App Router at `/preview/{city}`).
-- **DS source of truth:** `src/shared/ui/**` with colocated `*.stories.tsx`.
-- **Legacy core** (`pages/`, `modules/`, `components/`, `styles/`) — production at `/samara`; do not refactor unless the task explicitly targets legacy.
-- **`stories/`** — archived failed Storybook-first attempt; reference only, no new DS work.
+- `storefront/` содержит компоненты и стили, общие для сайта и Storybook. Чистые правила, например расчёт цены, доступны обеим сборкам.
+- `stories/` содержит истории, демосценарии, локальные данные и каталог дизайн-системы. Точки входа для Vite и шаблоны историй заданы в `stories/.storybook/main.ts`.
+- `site/` подключает реальные данные и обработчики приложения. Маршруты Next.js задаёт корневой `pages/` (Pages Router).
+- Не импортировать истории и фикстуры в `storefront/` или `site/`. Если задача касается только демосценария, оставить поведение сайта без изменений.
 
-## Parity target
+## Адаптивность
 
-Design and UX must match legacy (`/samara`) and https://jacofood.ru/samara at **100%**. Read old code/styles for reference; implement in `src/`.
+| Вариант | Ширина |
+| --- | --- |
+| Телефон | 320–667 px |
+| Планшет | 668–990 px |
+| Компьютер | от 991 px |
 
-## Responsive (required for all components)
+Планшет имеет отдельную компоновку. При переносе использовать текущие общие стили, сверять размеры и поведение в одинаковом окне браузера. Проверять переходы 667/668 и 990/991 px.
 
-| Mode | Range |
-|------|-------|
-| compact (mobile) | 320–667 px |
-| regular (tablet) | 668–990 px |
-| expanded (desktop) | ≥ 991 px |
+## Как проверить
 
-Tablet is a separate design target, not stretched mobile.
-
-## Pixel-first → vw formulas
-
-Layout uses fluid SCSS (`ui-fluid-compact/regular/expanded` in `src/shared/ui/foundation/_formulas.scss`). Reference captures (Chrome MCP, Playwright) must use **fixed pixel viewports** (320, 668, 991); measure computed px, then derive formula arguments. See `docs/tablet-adaptation-guide.md`.
-
-## Visual verification
-
-- Preview: `http://localhost:3000/preview/samara`
-- Legacy: `http://localhost:3000/samara`
-- Use **cursor-ide-browser** MCP for localhost smoke/screenshots; Playwright for scripted snapshots.
-- Do not run lint/format/typecheck unless requested.
-
-## Docs
-
-- Master plan: `TODO-NEW.md`
-- Adaptive workflow: `docs/tablet-adaptation-guide.md`
-- New core map: `src/CORE.md`
+- В корне выполнить `npm run storybook` и открыть `http://localhost:6007`.
+- При изменениях общих компонентов проверить их на сайте, например на `http://localhost:3000/samara` при `npm run dev`. Использовать тестовый Laravel.
+- Импорты и расчёты проверяет `npm run test:architecture`. Истории в Chromium проверяет `npm run test:storybook -- --run`.
+- Границы ответственности описаны в `site/README.md`, `storefront/README.md` и `stories/README_FSD.md`.

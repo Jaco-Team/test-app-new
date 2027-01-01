@@ -45,8 +45,9 @@ Run these commands from the repository root.
 | `npm run build`                   | Build the Next.js site                                                 |
 
 For a site-only installation, use `npm ci --workspaces=false` as in Docker.
-Keep the source tree intact. Some site tests import fixtures and image helpers
-from `stories/`. Run `npm ci` again to restore the full development environment.
+Next.js and Storybook share TSX views and pricing functions from [storefront/](storefront/).
+The site builds independently of Storybook. Run `npm ci` again for the full test suite,
+including comparisons with the Storybook demo.
 
 ## Docker
 
@@ -57,6 +58,7 @@ Production-сборка использует Next.js standalone output и зап
 
 ```env
 NEXT_PUBLIC_SITE_API_BASE_URL=http://localhost:8080/
+NEXT_PUBLIC_CAFE_REVIEW_API_URL=http://localhost:8080/cafe_review
 SITE_API_INTERNAL_BASE_URL=http://host.docker.internal:8080/
 FRONTEND_PORT=3001
 ```
@@ -67,29 +69,24 @@ docker compose ps
 curl http://localhost:3001/api/health
 ```
 
-`NEXT_PUBLIC_SITE_API_BASE_URL` используется браузером и встраивается во frontend
-во время `docker compose build`. `SITE_API_INTERNAL_BASE_URL` используется только
-SSR-кодом внутри Node-контейнера. После смены публичного API образ нужно пересобрать.
+Для production-сборки обязательны оба публичных адреса API. Они встраиваются
+в клиентский код, поэтому после их изменения образ нужно пересобрать.
+`SITE_API_INTERNAL_BASE_URL` используется для SSR внутри Node-контейнера.
 
-Для legacy оба адреса указываются на старый API:
-
-```env
-NEXT_PUBLIC_SITE_API_BASE_URL=https://api2.jacochef.ru/site/public/index.php/
-SITE_API_INTERNAL_BASE_URL=https://api2.jacochef.ru/site/public/index.php/
-```
+В режиме разработки и в Compose по умолчанию включена изоляция аналитики.
+В ней отключены счётчики, отправка первого визита и запись показов рекомендаций.
+Для локальных проверок используйте тестовый Laravel. Порядок запуска проверок
+Docker-образа описан в [инструкции для pull request](docs/deployment-openbao.md#проверка-образа-в-pull-request).
 
 Если Laravel и frontend подключены к одной Docker network, внутренним адресом можно
 назначить имя backend-сервиса, например `http://laravel.test/`; браузеру это имя
 передавать нельзя.
 
-## Redesign Direction
+## Project structure
 
-- First transfer current design and behavior into Storybook.
-- Keep the base app unchanged during the Storybook transfer stage.
-- Use TypeScript and Feature-Sliced Design for both [the site](site/README.md) and [Storybook](stories/README_FSD.md).
-- Next.js and Storybook share [TSX views](stories/README_FSD.md#общие-компоненты-с-сайтом) for navigation, city selection, catalog, promotions, content and service pages, product details, recommendations, authentication, cart, checkout, payment and customer accounts.
-- Connect these views to real data in the site modules. Next.js handles routing, SSR, API calls, analytics, captcha and payment providers. Keep fixtures and simulated actions in Storybook wrappers.
-- Final stage: migrate backend behavior from the custom implementation to Laravel.
+- [Pages Router](pages/) defines Next.js routes, SSR and API handlers. [Site modules](site/README.md) connect screens, session state and actions to the Laravel API, analytics, captcha and payments.
+- [Shared components](storefront/README.md) provide the same TSX views, styles and pure rules such as cart pricing to both applications.
+- [Storybook](stories/README_FSD.md#общие-компоненты-с-сайтом) supplies local fixtures and simulated actions to these views. Run `npm run test:architecture` to check FSD imports and shared calculations.
 
 ## Storybook Breakpoints
 

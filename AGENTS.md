@@ -2,9 +2,9 @@
 
 ## Scope
 
-- Current redesign work is Storybook-first.
-- Do not change the base Next.js application while transferring design and behavior into Storybook.
-- Treat Storybook components as the future source for the app rewrite.
+- The production Next.js site and Storybook share components from `storefront/`.
+- Keep Storybook-only tasks in `stories/`. A shared component change affects the site and requires checks in both consumers.
+- The original scope limits for isolated features still apply. The following exceptions refer to paths at the time of approval.
 - User-approved exception: the production cafe feedback flow may change only
   `pages/feedback/**`, `modules/cafeFeedback/**`, `public/cafe-feedback/**`,
   its documentation, and its environment example. Do not change Storybook or
@@ -16,8 +16,10 @@
 
 ## Architecture Direction
 
-- Use FSD + TypeScript for new Storybook work.
-- Keep new stories and components inside `stories/{app,pages,widgets,features,entities,shared}`.
+- Use TypeScript and FSD. Root `pages/` defines Next.js Pages Router routes, SSR and API handlers.
+- Keep production screens, actions, session models and API adapters in `site/`. Import session state through its public entries, not `session/model`.
+- Put shared TSX views, styles, prop contracts and pure rules such as cart pricing in `storefront/`. Keep this tree independent of `site/`, Next.js routes and `stories/`.
+- Keep stories, fixtures, demo actions and Storybook-only components inside `stories/{app,pages,widgets,features,entities,shared}`.
 - Do not add new work to `stories/legacy`; migrate from it into FSD layers when needed.
 - Follow dependency direction: `app -> pages -> widgets -> features -> entities -> shared`.
 
@@ -30,9 +32,9 @@
 
 ## Workflow
 
-- First stage: move current design and behavior into Storybook.
-- Second stage: rebuild the base app from Storybook components.
-- Final stage: move backend behavior from the custom implementation to Laravel.
+- For UI work, cover the shared view in Storybook and wire real data and actions through the site when in scope. Never call live services from stories.
+- Coordinate server contracts with the Laravel API. Keep the two projects' synthetic response fixtures in sync when contracts change.
+- See [site](site/README.md), [shared views](storefront/README.md) and [Storybook](stories/README_FSD.md). The Storybook config is [main.ts](stories/.storybook/main.ts).
 
 ## Agent Roles
 
