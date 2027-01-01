@@ -13,8 +13,8 @@ Production `jacofood.ru` получает frontend только как неиз�
   (`projects/site/prod/frontend-build`), их SHA256, версию KV и идентификатор
   запроса. `.github/scripts/jaco-site/prepare-public-build.py` проверяет
   обязательные и разрешённые необязательные ключи, домены и отпечаток, после чего значения передаются
-  в Docker как build args. Repository variables/secrets для настроек
-  приложения не используются; Actions secret `SENTRY_SITE_AUTH_TOKEN` передаётся
+  в Docker как build args. Параметры production не хранятся в переменных
+  репозитория. Actions secret `SENTRY_SITE_AUTH_TOKEN` передаётся
   как BuildKit secret `SENTRY_AUTH_TOKEN` только для загрузки sourcemaps.
 - Образ: `ghcr.io/jaco-team/jaco-site-frontend:sha-<commit>` с меткой
   `io.jaco.site.public-config-sha256`. Артефакт `image-metadata` содержит
@@ -28,9 +28,52 @@ Production `jacofood.ru` получает frontend только как неиз�
 `.github/scripts/jaco-site/*` проверяются контроллером по SHA256: любое
 изменение требует обновления доверенных хешей на контроллере.
 
-Для выпуска P2 изменились `.github/workflows/production-image.yml` и
-`.github/scripts/jaco-site/prepare-public-build.py`. Перед публикацией требуется
-согласовать новые хеши обоих файлов. Снимки без параметров Telegram сохраняют
+## Проверка образа в pull request
+
+Для задачи `ui_checks` задайте переменную репозитория `SITE_API_TEST_BASE_URL`.
+Это публичный адрес тестового Laravel с непустыми каталогами Самары и Тольятти.
+Он должен быть доступен с GitHub-hosted runner и из контейнера. Используйте
+отдельный стенд без персональных данных. Проверка отклонит пропущенный адрес,
+учётные данные в URL, параметры, фрагмент и домены `jacofood.ru`, `jacochef.ru`
+вместе с их поддоменами.
+
+Для запуска на Docker Desktop с локальным Laravel нужны Node.js 24, зависимости
+обоих workspace и Chromium для Playwright. Из корня frontend выполните
+
+```bash
+CI=true SITE_API_TEST_BASE_URL=http://127.0.0.1:8080/ \
+  SITE_API_TEST_INTERNAL_URL=http://host.docker.internal:8080/ \
+  bash tests/contracts/check-runner.sh
+```
+
+Для SSR локально можно переопределить адрес через `SITE_API_TEST_INTERNAL_URL`.
+Скрипт проверяет контракт обоих городов, собирает слой `runner` с изоляцией
+аналитики и проверяет возвраты из банка при недоступном API в контейнере
+без сети. Проверяет отдельные лимиты JS и CSS по манифесту и по серверному HTML
+шести маршрутов. Затем запускает браузерные проверки доступности, смены города,
+холодного входа с сохранённой корзиной, QR-форм и оплаты. Образ PR не публикуется.
+
+Для проверки компактного каталога на стенде сначала обновите Laravel.
+Старые клиенты по-прежнему получают полный ответ без параметра `catalog_mode`.
+Контракт PR сравнивает его с ответами `compact` и `menu` для обоих городов.
+
+При изменении контрактов ответов синхронизируйте
+[примеры frontend](../tests/contracts/site-responses.json) с
+`laravel-api-site/tests/Fixtures/Site/site-responses.json` и запустите обе
+группы тестов. В примерах используются синтетические данные.
+
+## Перед публикацией
+
+При локальной сверке с `projects/site/vars/release.yml` контроллера выявлены
+три расхождения. Перед выпуском проверьте изменения каждого файла и согласуйте
+SHA256 по итоговым коммитам соответствующих репозиториев.
+
+| Репозиторий | Файлы для сверки                                                                              |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| Frontend    | `.github/workflows/production-image.yml`, `.github/scripts/jaco-site/prepare-public-build.py` |
+| Laravel     | `.github/workflows/production-image.yml`                                                      |
+
+Снимки без параметров Telegram сохраняют
 прежний отпечаток. Перед добавлением ключей `NEXT_PUBLIC_TELEGRAM_ADD_TO_CART_EVENT_ID`
 и `NEXT_PUBLIC_TELEGRAM_PURCHASE_EVENT_ID` нужно согласовать список разрешённых
 ключей на контроллере. Каждый ключ необязателен. Если указаны оба ID, они должны

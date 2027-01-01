@@ -3,6 +3,10 @@ import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import { createSentryBuildOptions } from './config/sentryBuild.mts';
 
+import { assertSiteEndpoints } from './config/siteEndpoints.mts';
+
+if (process.env.NODE_ENV === 'production') assertSiteEndpoints(process.env);
+
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,

@@ -70,6 +70,13 @@ jobs:
       - run: npm run test:storybook -- --run
       - run: npm run build-storybook
       - run: node tests/performance/storybook-assets.mts
+      - name: Check isolated runner against test Laravel without publishing
+        if: github.event_name == 'pull_request'
+        env:
+          SITE_API_TEST_BASE_URL: ${{ vars.SITE_API_TEST_BASE_URL }}
+        run: |
+          python3 .github/scripts/jaco-site/prepare-build-context.py --dockerfile Dockerfile
+          bash tests/contracts/check-runner.sh
   publish:
     name: Publish frontend image and metadata
     needs: [required_checks, ui_checks]
@@ -115,6 +122,7 @@ jobs:
           build-args: |
             SENTRY_RELEASE=jacofood-web@${{ github.sha }}
             SENTRY_UPLOAD_SOURCEMAPS=true
+            NEXT_PUBLIC_SITE_ISOLATED=false
             NEXT_PUBLIC_SITE_API_BASE_URL=${{ env.NEXT_PUBLIC_SITE_API_BASE_URL }}
             NEXT_PUBLIC_CAFE_REVIEW_API_URL=${{ env.NEXT_PUBLIC_CAFE_REVIEW_API_URL }}
             NEXT_PUBLIC_RECOMMENDATIONS_ENABLED=${{ env.NEXT_PUBLIC_RECOMMENDATIONS_ENABLED }}

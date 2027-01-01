@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        NEXT_PUBLIC_SITE_ISOLATED: 'true'
         NEXT_PUBLIC_SITE_API_BASE_URL: '${NEXT_PUBLIC_SITE_API_BASE_URL:-http://localhost:8080/}'
         NEXT_PUBLIC_CAFE_REVIEW_API_URL: '${NEXT_PUBLIC_CAFE_REVIEW_API_URL:-http://localhost:8080/cafe_review}'
         NEXT_PUBLIC_RECOMMENDATIONS_ENABLED: '${NEXT_PUBLIC_RECOMMENDATIONS_ENABLED:-false}'
@@ -27,15 +28,15 @@ services:
       NODE_ENV: production
       HOSTNAME: 0.0.0.0
       PORT: 3000
-      UMAMI_WEBSITE_ID: '${UMAMI_WEBSITE_ID:-}'
-      UMAMI_DOMAINS: '${UMAMI_DOMAINS:-}'
-      SITE_RECOMMENDATIONS_MODE_URL: '${SITE_RECOMMENDATIONS_MODE_URL:-https://apichef2.jacochef.ru/api/v1/recommendations/site-mode}'
+      UMAMI_WEBSITE_ID: ''
+      UMAMI_DOMAINS: ''
+      SITE_RECOMMENDATIONS_MODE_URL: ''
       SITE_RECOMMENDATIONS_EXPERIMENT: '${SITE_RECOMMENDATIONS_EXPERIMENT:-}'
       SITE_API_INTERNAL_BASE_URL: '${SITE_API_INTERNAL_BASE_URL:-http://host.docker.internal:8080/}'
       CAFE_FEEDBACK_PAGE_ENABLED: '${CAFE_FEEDBACK_PAGE_ENABLED:-false}'
-      SENTRY_DSN: '${SENTRY_DSN:-}'
-      TRACKING_API_ENDPOINT: '${TRACKING_API_ENDPOINT:-https://jacofood.ru/backend/api/first-visit}'
-      TRACKING_API_TOKEN: '${TRACKING_API_TOKEN:-}'
+      SENTRY_DSN: ''
+      TRACKING_API_ENDPOINT: ''
+      TRACKING_API_TOKEN: ''
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     healthcheck:
