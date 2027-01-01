@@ -1,4 +1,4 @@
-@use "../settings" as *;
+@use '../settings' as *;
 
 .tooltip_banner_mobile {
   position: absolute;
@@ -19,10 +19,9 @@
   & .tooltip_copy_mobile {
     @include font15_300();
     text-decoration: underline;
-    color: #DD1A32 !important;
+    color: #dd1a32 !important;
     text-decoration-thickness: $MyScale1_mobile;
   }
-
 }
 
 .erid_banner_mobile {
@@ -70,7 +69,6 @@
 }
 
 .BannerMobile {
-
   .swiper {
     margin-top: 0 !important;
   }
@@ -185,17 +183,18 @@
           display: flex;
           flex-direction: column;
 
-          
-
           & span {
             margin-bottom: $MyScale10_mobile;
           }
 
           & div {
-            & p, li, a, span {
+            & p,
+            li,
+            a,
+            span {
               @include font30_400();
-  
-              @media (max-width: 800px) {
+
+              @media (max-width: $bp-mobile-max) {
                 @include font40_400();
               }
             }
@@ -244,11 +243,9 @@
                 justify-content: flex-start;
                 flex-direction: column;
 
-                & .ItemName{
+                & .ItemName {
                   @include font40_400();
                 }
-
-                
 
                 & span {
                   height: $MyScale150_mobile;
@@ -258,7 +255,7 @@
                   align-items: center;
                 }
 
-                & .ItemDesk{
+                & .ItemDesk {
                   @include font35_400();
                   min-height: $MyScale150_mobile;
                   height: max-content;
@@ -268,9 +265,9 @@
             }
           }
 
-          .containerBTNitem{
+          .containerBTNitem {
             width: 100%;
-            
+
             & > button {
               margin-left: $MyScale30_mobile;
               width: $MyScale240_mobile;
@@ -278,13 +275,13 @@
               border: $MyScale3_mobile solid rgba(0, 0, 0, 0.2);
               color: rgba(0, 0, 0, 0.6) !important;
               height: $MyScale70_mobile;
-      
+
               @include font30_400();
               display: flex;
               align-items: center;
               justify-content: center;
               white-space: nowrap;
-      
+
               cursor: pointer;
 
               &:hover {
@@ -309,7 +306,7 @@
               justify-content: space-between;
               align-items: center;
               height: $MyScale70_mobile;
-              margin-bottom: 0!important;
+              margin-bottom: 0 !important;
 
               & > .minus {
                 padding: 0;
@@ -319,7 +316,7 @@
                 align-items: center;
                 border: none;
                 background-color: #e6e6e6;
-      
+
                 @include font50_300();
                 width: $MyScale60_mobile;
                 height: $MyScale60_mobile;
@@ -335,7 +332,7 @@
                 align-items: center;
                 border: none;
                 background-color: #e6e6e6;
-      
+
                 @include font50_300();
                 width: $MyScale60_mobile;
                 height: $MyScale60_mobile;
@@ -344,22 +341,22 @@
               }
               & > span {
                 display: flex;
-                align-items: center!important;
-                text-align: center!important;
-                margin-left: 0!important;
+                align-items: center !important;
+                text-align: center !important;
+                margin-left: 0 !important;
                 justify-content: center;
                 @include font40_400();
               }
             }
 
-            & > span{
+            & > span {
               margin-left: $MyScale30_mobile;
               //width: $MyScale240;
               //border-radius: 1.62455vw;
               //border: $MyScale3 solid rgba(0, 0, 0, 0.2);
               color: rgba(0, 0, 0, 0.6) !important;
               height: $MyScale70_mobile;
-      
+
               @include font30_400();
               display: flex;
               align-items: center;
@@ -372,9 +369,9 @@
             display: flex;
             align-items: center;
             justify-content: flex-start;
-            margin-bottom: 0!important;
-  
-            & > span{
+            margin-bottom: 0 !important;
+
+            & > span {
               @include font44_400();
             }
 
@@ -387,24 +384,24 @@
               border: none;
               padding: 0;
               @include font44_400();
-              color: rgba(0, 0, 0, 0.60) !important;
+              color: rgba(0, 0, 0, 0.6) !important;
               display: flex;
               align-items: center;
               justify-content: center;
               white-space: nowrap;
             }
-  
+
             & > div {
               width: $MyScale380_mobile;
               height: $MyScale110_mobile;
               border-radius: $MyScale55_mobile;
               margin-left: $MyScale30_mobile;
-              margin-bottom: 0!important;
+              margin-bottom: 0 !important;
               display: flex;
               justify-content: space-between;
               align-items: center;
               background-color: #ffff;
-  
+
               & > .minus {
                 padding: 0;
                 margin-left: $MyScale10_mobile;
@@ -436,7 +433,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                margin-left: 0!important;
+                margin-left: 0 !important;
                 @include font60_400();
               }
             }
@@ -451,17 +448,16 @@
               width: 100%;
               height: $MyScale110_mobile;
               border-radius: $MyScale55_mobile;
-              
+
               border: $MyScale3 solid rgba(0, 0, 0, 0.2);
               color: rgba(0, 0, 0, 0.6) !important;
-              
-      
+
               @include font40_400();
               display: flex;
               align-items: center;
               justify-content: center;
               white-space: nowrap;
-      
+
               cursor: pointer;
 
               &:hover {

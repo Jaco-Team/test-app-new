@@ -14,6 +14,21 @@
       flex-direction: column;
       align-items: center;
 
+      .pickupMapContent {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: 100%;
+        height: 80.34188vw;
+        text-align: center;
+      }
+
+      button:not(.Line, .CartButton) {
+        color: #b31b32;
+        text-transform: none;
+        min-height: 44px;
+      }
+
       & .Line {
         padding: 0;
         border: 0;

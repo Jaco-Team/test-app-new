@@ -1,5 +1,5 @@
-@use '../../stories/shared/styles/settings/colors';
-@use '../../stories/features/checkout/ui/home-fields/CheckoutControls';
+@use '../../storefront/shared/styles/settings/colors';
+@use '../../storefront/features/checkout/ui/home-fields/CheckoutControls';
 @use '../settings' as *;
 
 .modalBasketMainPC {

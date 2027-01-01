@@ -1,9 +1,9 @@
-@use "../settings" as *;
+@use '../settings' as *;
 
 .itemAutocomplited {
- @include font30_700();
-  @media (max-width: 800px) {
-   @include font40_400();
+  @include font30_700();
+  @media (max-width: $bp-mobile-max) {
+    @include font40_400();
   }
 }
 
@@ -203,9 +203,9 @@
           & textarea {
             height: $MyScale60_mobile;
             width: 95%;
-        //     // border: 0 none #FFF;
-        //     // overflow: hidden;
-        //     // outline: none;
+            //     // border: 0 none #FFF;
+            //     // overflow: hidden;
+            //     // outline: none;
             @include font50_500();
           }
 
@@ -214,7 +214,6 @@
             @include font40_400();
             color: rgba(0, 0, 0, 0.2) !important;
           }
-
         }
 
         & .address_dop {
@@ -390,7 +389,7 @@
           padding: 0;
           text-transform: lowercase;
           border: $MyScale3_mobile solid #dd1a32;
-  
+
           & span {
             display: flex;
             align-items: center;
@@ -440,7 +439,6 @@
         margin-bottom: $MyScale40_mobile;
 
         & .MuiAutocomplete-root {
-
           & input {
             max-width: $MyScale800_mobile;
           }
@@ -460,7 +458,6 @@
                 height: $MyScale50_mobile;
               }
             }
-
           }
         }
 
@@ -503,7 +500,6 @@
           }
         }
       }
-      
     }
   }
 }

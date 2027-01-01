@@ -1,28 +1,28 @@
 @charset "utf-8";
-@use "./settings" as *;
+@use './settings' as *;
 
 :root {
-    --inter-font: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .app-roboto-font {
-    --inter-font: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --inter-font: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
-body{
-    margin: 0px;
-    font-family: var(--inter-font), sans-serif;
-    //padding: 0px !important;
+body {
+  margin: 0px;
+  font-family: var(--inter-font), sans-serif;
+  //padding: 0px !important;
 }
-#__next > div{
-    display: flex;
-    flex-direction: column;
-    //min-height: 100vh;
+#__next > div {
+  display: flex;
+  flex-direction: column;
+  //min-height: 100vh;
 }
 
-.itemAutocomplited{
-    @include font30_700();
-    @media (max-width: 800px) {
-        @include font40_400();
-    }
+.itemAutocomplited {
+  @include font30_700();
+  @media (max-width: $bp-mobile-max) {
+    @include font40_400();
+  }
 }
