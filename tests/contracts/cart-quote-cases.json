@@ -1,0 +1,608 @@
+{
+  "catalog": [
+    { "id": 11, "name": "Ролл", "price": 300, "category_id": 10, "type": 1 },
+    { "id": 12, "name": "Пицца", "price": 400, "category_id": 14, "type": 1 }
+  ],
+  "request": {
+    "city_id": 1,
+    "point_id": 8,
+    "typeOrder": 1,
+    "typePay": "cash",
+    "time": "12:30",
+    "cart": [
+      { "item_id": 11, "count": 2 },
+      { "item_id": 12, "count": 1 }
+    ],
+    "promoName": "SALE",
+    "tomorrow": false
+  },
+  "zone": { "sum_div": 199, "free_drive": 0 },
+  "policy": { "sbp": true, "pickup_online": true, "preorder_online": false },
+  "promo": {
+    "point_id": 8,
+    "type_order": 1,
+    "free_drive": 1,
+    "promo_conditions": 2,
+    "promo_summ": 1000,
+    "promo_summ_to": 0,
+    "promo_count_cart": 3,
+    "promo_type_cat": 1,
+    "promo_conditions_cat": [10, 14],
+    "promo_con_count": 1,
+    "promo_con_summ": 400,
+    "time1": "0",
+    "time2": "0",
+    "promo_action": 1,
+    "promo_type_sale": 7,
+    "promo_type": 2,
+    "count_promo": 10,
+    "promo__items": [{ "item_id": 11, "count": 1, "price": 0 }],
+    "promo_items_1": [11],
+    "promo_cat_1": [14],
+    "add_items_on_price": [{ "id": 12, "price": 199 }]
+  },
+  "results": {
+    "sale": {},
+    "cashOnly": { "payment_methods": ["cash"] },
+    "noSbp": { "payment_methods": ["cash", "online"] },
+    "fixed": {
+      "new_all_price": 351,
+      "discount": 649,
+      "total": 351,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 1
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 350
+        }
+      ]
+    },
+    "perUnit": {
+      "new_all_price": 800,
+      "discount": 200,
+      "total": 800,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 400
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 400
+        }
+      ]
+    },
+    "rolls20": {
+      "new_all_price": 880,
+      "discount": 120,
+      "total": 880,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 480
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 400
+        }
+      ]
+    },
+    "mostExpensive": {
+      "new_all_price": 920,
+      "discount": 80,
+      "total": 920,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 600
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 320
+        }
+      ]
+    },
+    "minimum": {
+      "new_all_price": 2,
+      "discount": 998,
+      "total": 2,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 1
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 1
+        }
+      ]
+    },
+    "percentage": {
+      "new_all_price": 800,
+      "discount": 200,
+      "total": 800,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 480
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 320
+        }
+      ]
+    },
+    "byItem": {
+      "new_all_price": 950,
+      "discount": 50,
+      "total": 950,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 550
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 400
+        }
+      ]
+    },
+    "twoGroups": {
+      "new_all_price": 870,
+      "discount": 130,
+      "total": 870,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 550
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 320
+        }
+      ]
+    },
+    "byCategory": {
+      "new_all_price": 960,
+      "discount": 40,
+      "total": 960,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 600
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 360
+        }
+      ]
+    },
+    "specialPrice": {
+      "new_all_price": 799,
+      "discount": 201,
+      "total": 799,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 600
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 199
+        }
+      ]
+    },
+    "gift": {
+      "all_price": 1300,
+      "new_all_price": 1000,
+      "discount": 300,
+      "total": 1000,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 600
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 400
+        }
+      ],
+      "my_cart_promo": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 1,
+          "full_price": 300,
+          "new_full_price": 0
+        }
+      ]
+    },
+    "regular": {
+      "new_all_price": 1000,
+      "discount": 0,
+      "total": 1000,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 600
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 400
+        }
+      ]
+    },
+    "zero": {
+      "all_price": 300,
+      "new_all_price": 0,
+      "discount": 300,
+      "total": 0,
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 1,
+          "full_price": 300,
+          "new_full_price": 0
+        }
+      ]
+    }
+  },
+  "errors": {
+    "limits": "Не соблюдены условия промокода",
+    "point": "Промокод не найден",
+    "city": "Произошла ошибка совместимости точки и города",
+    "stop": "Временно недоступно: Ролл",
+    "hidden": "Один из товаров больше недоступен. Обновите корзину."
+  },
+  "cases": [
+    {
+      "name": "Свой ресторан, точный порог суммы и скидка 10%",
+      "result": "sale"
+    },
+    { "name": "Чужой ресторан", "promo": { "point_id": 99 }, "error": "point" },
+    {
+      "name": "До порога не хватает рубля",
+      "promo": { "promo_summ": 1001 },
+      "error": "limits"
+    },
+    {
+      "name": "Максимум превышен на рубль",
+      "promo": { "promo_summ_to": 999 },
+      "error": "limits"
+    },
+    {
+      "name": "Три блюда в двух строках",
+      "promo": { "promo_conditions": 4 },
+      "result": "sale"
+    },
+    {
+      "name": "Не хватает блюда",
+      "promo": { "promo_conditions": 4, "promo_count_cart": 4 },
+      "error": "limits"
+    },
+    {
+      "name": "Достаточная сумма по каждой категории",
+      "promo": { "promo_conditions": 3 },
+      "result": "sale"
+    },
+    {
+      "name": "Недостаточная сумма в одной категории",
+      "promo": { "promo_conditions": 3, "promo_con_summ": 401 },
+      "error": "limits"
+    },
+    {
+      "name": "Не выполнено количество в каждой категории",
+      "promo": { "promo_conditions": 5, "promo_con_count": 2 },
+      "error": "limits"
+    },
+    {
+      "name": "Количество в любой категории",
+      "promo": {
+        "promo_conditions": 5,
+        "promo_type_cat": 2,
+        "promo_con_count": 2
+      },
+      "result": "sale"
+    },
+    {
+      "name": "Общее количество по выбранным категориям",
+      "promo": {
+        "promo_conditions": 5,
+        "promo_type_cat": 3,
+        "promo_con_count": 3
+      },
+      "result": "sale"
+    },
+    {
+      "name": "Ночной интервал начинается",
+      "promo": { "time1": "23:00:00", "time2": "01:00:00" },
+      "request": { "time": "23:00" },
+      "result": "sale"
+    },
+    {
+      "name": "Ночной интервал в полночь",
+      "promo": { "time1": "23:00:00", "time2": "01:00:00" },
+      "request": { "time": "00:00" },
+      "result": "sale"
+    },
+    {
+      "name": "Последняя минута ночного интервала",
+      "promo": { "time1": "23:00:00", "time2": "01:00:00" },
+      "request": { "time": "01:00" },
+      "result": "sale"
+    },
+    {
+      "name": "Ночной интервал завершился",
+      "promo": { "time1": "23:00:00", "time2": "01:00:00" },
+      "request": { "time": "01:01" },
+      "error": "limits"
+    },
+    {
+      "name": "Код доставки на самовывоз",
+      "promo": { "type_order": 3 },
+      "error": "limits"
+    },
+    {
+      "name": "Код самовывоза на доставку",
+      "promo": { "type_order": 2 },
+      "request": { "typeOrder": 0 },
+      "error": "limits"
+    },
+    {
+      "name": "Фиксированная скидка с распределением на две строки",
+      "promo": { "promo_type": 1, "count_promo": 650 },
+      "result": "fixed"
+    },
+    {
+      "name": "Скидка 100 ₽ за каждую из двух порций",
+      "promo": { "promo_type": 1, "promo_type_sale": 1, "count_promo": 100 },
+      "result": "perUnit"
+    },
+    {
+      "name": "Скидка 20% на обе порции самого дешёвого блюда",
+      "promo": { "promo_type_sale": 4, "count_promo": 20 },
+      "result": "rolls20"
+    },
+    {
+      "name": "Скидка 20% на самое дорогое блюдо",
+      "promo": { "promo_type_sale": 5, "count_promo": 20 },
+      "result": "mostExpensive"
+    },
+    {
+      "name": "Устаревший тип скидки 444",
+      "promo": { "promo_type_sale": 444, "count_promo": 20 },
+      "error": "limits"
+    },
+    {
+      "name": "Скидка 650 ₽ на блюда с минимумом в рубль за строку",
+      "promo": { "promo_type": 1, "promo_type_sale": 3, "count_promo": 650 },
+      "result": "fixed"
+    },
+    {
+      "name": "Скидка 100% на весь заказ оставляет по рублю за строку",
+      "promo": { "promo_type_sale": 7, "count_promo": 100 },
+      "result": "minimum"
+    },
+    {
+      "name": "Скидка 20% на все блюда",
+      "promo": { "promo_type_sale": 3, "count_promo": 20 },
+      "result": "percentage"
+    },
+    {
+      "name": "Скидка 20% на категорию 10",
+      "promo": { "promo_type_sale": 2, "promo_cat_1": [10], "count_promo": 20 },
+      "result": "rolls20"
+    },
+    {
+      "name": "Вычет за каждый ролл",
+      "promo": { "promo_type": 1, "promo_type_sale": 1, "count_promo": 25 },
+      "result": "byItem"
+    },
+    {
+      "name": "Вторая группа товаров получает скидку только при сверке с сервером",
+      "promo": {
+        "promo_type": 1,
+        "promo_type_sale": 1,
+        "count_promo": 25,
+        "promo_items_2": [12],
+        "promo_type_2": 2,
+        "count_promo_2": 20
+      },
+      "preview": "byItem",
+      "result": "twoGroups"
+    },
+    {
+      "name": "Скидка только на категорию пиццы",
+      "promo": { "promo_type_sale": 2 },
+      "result": "byCategory"
+    },
+    {
+      "name": "Спеццена на товар",
+      "promo": { "promo_action": 3, "promo_type_sale": -1 },
+      "result": "specialPrice"
+    },
+    {
+      "name": "Подарок не объединяется с платной порцией",
+      "promo": { "promo_action": 2 },
+      "result": "gift"
+    },
+    {
+      "name": "Точка принадлежит другому городу",
+      "request": { "city_id": 2 },
+      "error": "city"
+    },
+    {
+      "name": "Остановлены продажи основного товара",
+      "stop": 11,
+      "error": "stop"
+    },
+    {
+      "name": "Остановлены продажи только подарка",
+      "request": { "cart": [{ "item_id": 12, "count": 1 }] },
+      "promo": { "promo_action": 2, "promo_summ": 0 },
+      "stop": 11,
+      "error": "stop"
+    },
+    {
+      "name": "Товар снят с витрины",
+      "request": { "promoName": "" },
+      "hidden": 12,
+      "error": "hidden"
+    },
+    {
+      "name": "Платная доставка без кода",
+      "request": { "typeOrder": 0, "promoName": "", "typePay": "online" },
+      "result": "regular",
+      "delivery": 199
+    },
+    {
+      "name": "Бесплатная доставка по зоне",
+      "request": { "typeOrder": 0, "promoName": "" },
+      "zone": { "free_drive": 1 },
+      "result": "regular"
+    },
+    {
+      "name": "Бесплатная доставка по коду",
+      "request": { "typeOrder": 0, "typePay": "online" },
+      "result": "sale"
+    },
+    {
+      "name": "Предзаказ доставки на завтра",
+      "request": { "typeOrder": 0, "tomorrow": true },
+      "result": "cashOnly"
+    },
+    {
+      "name": "Для предзаказа недоступен выбранный способ оплаты",
+      "request": { "typeOrder": 0, "tomorrow": true, "typePay": "online" },
+      "payment_error": "Онлайн оплата доступна только день в день",
+      "result": "cashOnly"
+    },
+    {
+      "name": "Предзаказ доставки с разрешением на онлайн-оплату",
+      "request": { "typeOrder": 0, "tomorrow": true, "typePay": "online" },
+      "policy": { "pickup_online": false, "preorder_online": true },
+      "result": "sale"
+    },
+    {
+      "name": "Предзаказ самовывоза с разрешением на онлайн-оплату",
+      "request": { "tomorrow": true },
+      "result": "sale"
+    },
+    { "name": "СБП отключена", "policy": { "sbp": false }, "result": "noSbp" },
+    {
+      "name": "Самовывоз без разрешения на онлайн-оплату",
+      "policy": { "pickup_online": false },
+      "result": "cashOnly"
+    },
+    {
+      "name": "Нулевой итог при самовывозе",
+      "request": { "cart": [{ "item_id": 11, "count": 1 }] },
+      "promo": { "promo_summ": 0, "promo_type_sale": 4, "count_promo": 100 },
+      "result": "zero"
+    },
+    {
+      "name": "Нулевой итог при доставке за наличные",
+      "request": { "typeOrder": 0, "cart": [{ "item_id": 11, "count": 1 }] },
+      "promo": { "promo_summ": 0, "promo_type_sale": 4, "count_promo": 100 },
+      "result": "zero"
+    },
+    {
+      "name": "Рубль при доставке с оплатой картой",
+      "request": {
+        "typeOrder": 0,
+        "typePay": "online",
+        "cart": [{ "item_id": 11, "count": 1 }]
+      },
+      "promo": { "promo_summ": 0, "promo_type_sale": 4, "count_promo": 100 },
+      "result": "zero",
+      "delivery": 1
+    },
+    {
+      "name": "Рубль при доставке с оплатой через СБП",
+      "request": {
+        "typeOrder": 0,
+        "typePay": "sbp",
+        "cart": [{ "item_id": 11, "count": 1 }]
+      },
+      "promo": { "promo_summ": 0, "promo_type_sale": 4, "count_promo": 100 },
+      "result": "zero",
+      "delivery": 1
+    }
+  ]
+}

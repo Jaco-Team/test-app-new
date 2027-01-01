@@ -15,16 +15,11 @@ const order = {
     items: [{ id: '1', count: '1', price: 250 }],
   },
 };
-const quote = {
-  ...samples.check_my_cart.quote,
-  cart_hash: 'a'.repeat(64),
-  payment_methods: ['cash'],
-};
+const { quote } = samples.check_my_cart;
 
 it('принимает примеры ответов из проверок HTTP-маршрутов Laravel', () => {
   for (const [type, response] of Object.entries(samples)) {
-    const data = type === 'check_my_cart' ? { ...response, quote } : response;
-    expect(decodeResponse({ type }, data).kind, type).toBe('success');
+    expect(decodeResponse({ type }, response).kind, type).toBe('success');
   }
 });
 

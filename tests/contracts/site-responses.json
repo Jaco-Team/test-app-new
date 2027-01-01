@@ -1,7 +1,10 @@
 {
   "check_my_cart": {
     "st": true,
+    "payment_error": "",
     "quote": {
+      "cart_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "payment_methods": ["cash", "sbp", "online"],
       "point_id": 8,
       "all_price": 1000,
       "new_all_price": 900,
