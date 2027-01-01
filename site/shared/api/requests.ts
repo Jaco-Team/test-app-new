@@ -31,6 +31,8 @@ type Checkout = City &
     vid?: string;
     sid?: string;
     checkout_guard?: 1;
+    cart_hash?: string;
+    order_attempt_id?: string;
     checkout_id?: string;
     payment_flow_id?: string;
     payment_confirmation?: 'redirect' | 'embedded';
@@ -61,7 +63,7 @@ type Endpoint<Module extends string, Fields> = {
 export interface RequestByAction {
   get_page_info: Endpoint<
     'home' | 'akcii' | 'contacts' | 'profile' | 'promokody' | 'zakazy',
-    City & { page: string }
+    City & { page: string; catalog_mode?: 'compact' | 'none' | 'menu' }
   >;
   get_sitemap: Endpoint<'home', City>;
   get_banners: Endpoint<'home', City & { token: string | null }>;
@@ -80,6 +82,11 @@ export interface RequestByAction {
   >;
   get_my_saved_addr: Endpoint<'cart', City & Session>;
   get_promo: Endpoint<'cart', City & { promo_name: string }>;
+  check_my_cart: Endpoint<'cart', Checkout>;
+  get_order_attempt: Endpoint<
+    'cart',
+    City & Session & { order_attempt_id: string }
+  >;
   create_order_pre: Endpoint<'cart', Checkout>;
   order_true: Endpoint<'cart', Order & Session>;
   confirm_paid_order: Endpoint<'cart', Order & Session>;

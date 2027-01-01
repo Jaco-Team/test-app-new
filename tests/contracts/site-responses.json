@@ -1,0 +1,43 @@
+{
+  "check_my_cart": {
+    "st": true,
+    "quote": {
+      "point_id": 8,
+      "all_price": 1000,
+      "new_all_price": 900,
+      "discount": 100,
+      "sum_div": 0,
+      "total": 900,
+      "my_cart_promo": [],
+      "my_cart": [
+        {
+          "id": 11,
+          "name": "Ролл",
+          "count": 2,
+          "full_price": 600,
+          "new_full_price": 540
+        },
+        {
+          "id": 12,
+          "name": "Пицца",
+          "count": 1,
+          "full_price": 400,
+          "new_full_price": 360
+        }
+      ]
+    }
+  },
+  "get_promo": {
+    "status_promo": true,
+    "promo_action": 1,
+    "limits": { "type_order": 1 },
+    "sale": { "count_sale": 20, "type_price": 2, "sale_action": [10, 20] },
+    "promo_text": { "true": "Скидка 20%", "false": "От 1000" }
+  },
+  "confirm_paid_order": { "st": true, "status": "confirmed" },
+  "check_recovery_code": {
+    "st": true,
+    "reset_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "set_recovery_pwd": { "st": true, "name": "", "token": "synthetic" }
+}

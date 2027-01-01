@@ -1,3 +1,12 @@
+import type {
+  CheckoutPolicy,
+  Promotion,
+} from '@/storefront/shared/model/checkout';
+export type {
+  CheckoutPolicy,
+  OrderTime,
+  Promotion,
+} from '@/storefront/shared/model/checkout';
 import type ymaps from 'yandex-maps';
 
 // Поля API с идентификатором могут приходить строкой или числом.
@@ -12,6 +21,7 @@ export interface Tag {
   name?: string;
 }
 export interface UserProfile {
+  checkout_policy?: CheckoutPolicy;
   date_bir_y?: string;
   date_bir?: string;
   id?: Id;
@@ -84,6 +94,21 @@ export interface Product {
   uuid?: string;
   rec_id?: string;
 }
+// В каталоге цена может быть строкой, в расчёте заказа суммы уже целые.
+export type CatalogProduct = Pick<Product, 'cat_id' | 'tags' | 'img_app'> & {
+  name: string;
+  id: Id;
+  price: number | string;
+};
+export type CartProduct = {
+  id: Id;
+  count: number | string;
+  price: number | string;
+};
+export type GiftProduct = ({ item_id: Id } | { id: Id }) & {
+  count: number | string;
+};
+
 export interface Category {
   main_name?: string;
   short_name?: string;
@@ -127,39 +152,6 @@ export interface Banner {
     items_add?: Product[];
     items_on_price?: Product[];
   };
-}
-interface PromotionLimits {
-  date?: { min?: string; max?: string };
-  time?: { min: Id; max: Id };
-  summ?: { min: Id; max: Id };
-  dows?: Record<number, Id>;
-  type_order?: Id;
-  only_site?: Id;
-  only_kassa?: Id;
-  items?: Id[];
-  free_drive?: Id;
-  point_id?: Id;
-}
-// В акциях цена приходит и строкой, даже когда в каталоге это число.
-type PromotionItem = Omit<Product, 'price' | 'count'> & {
-  price?: number | string;
-  count?: number | string;
-};
-export interface Promotion {
-  limits?: PromotionLimits;
-  sale?:
-    | { cat_sale?: Id; count_sale?: Id; type_price?: Id; sale_action?: Id[] }
-    | [];
-  items_add?: PromotionItem[];
-  items_on_price?: PromotionItem[];
-  st?: boolean;
-  id?: Id;
-  promo_name?: string;
-  promo_text?: { true?: string; false?: string };
-  text?: string;
-  status_promo?: boolean;
-  promo_action?: Id;
-  count_action?: Id;
 }
 export type ProfilePromotion = Omit<Promotion, 'promo_text'> & {
   city_id?: Id;
@@ -287,11 +279,3 @@ export interface DeliveryZone {
   addr?: string;
   options?: PolygonStyle;
 }
-export type OrderTime = {
-  dow?: Id;
-  name?: string;
-  date?: string;
-  time?: string;
-  text?: string;
-  id?: Id;
-};

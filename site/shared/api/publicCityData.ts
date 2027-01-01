@@ -16,6 +16,7 @@ function byCity<T>(load: (city: string) => Promise<T>) {
 export const loadFooter = byCity((city) =>
   api('contacts', {
     type: 'get_page_info',
+    catalog_mode: 'none',
     city_id: city,
     page: 'info',
   })

@@ -41,7 +41,8 @@ export type PageData = SitePage & {
 };
 export type CatalogCategory = Category;
 type PageResult = Partial<CatalogPayload> & {
-  page?: PageData;
+  page?: PageData | null;
+  cart_catalog?: import('./cartCatalog').CompactCatalog;
   links?: FooterLinks;
   cities?: SiteCity[];
   city?: string;
@@ -64,7 +65,27 @@ export type AuthResponse = ApiStatus &
     reset_token?: string;
     retry_after?: Id;
   };
-type Payment = {
+export type QuoteLine = {
+  id: number;
+  count: number;
+  name: string;
+  full_price: number;
+  new_full_price: number;
+};
+export type CartQuote = {
+  cart_hash: string;
+  my_cart: QuoteLine[];
+  my_cart_promo: QuoteLine[];
+  point_id: number;
+  all_price: number;
+  new_all_price: number;
+  discount: number;
+  sum_div: number;
+  total: number;
+  payment_methods: string[];
+};
+type QuoteResponse = { quote?: CartQuote; payment_error?: string };
+type Payment = QuoteResponse & {
   order_id?: Id;
   payment_order?: OrderRecord;
   check?: OrderDetails;
@@ -74,7 +95,9 @@ type Payment = {
     };
   };
   confirmation_url?: string;
-  checkout_attempt?: string;
+  checkout_attempt?: 'not_started' | 'started';
+  order_attempt_status?:
+    'pending' | 'missing' | 'complete' | 'conflict' | 'expired';
 };
 type Locations = {
   zones?: DeliveryZone[];
@@ -93,7 +116,7 @@ interface ResponseByAction {
   get_page_info: PageResult;
   get_sitemap: { pages?: PageData[]; category?: SitemapCategory[] };
   get_banners: { banners?: Banner[] };
-  get_banner_one: { banner?: Banner };
+  get_banner_one: { banner?: Banner | null };
   get_items_cat: { main_cat?: Category[]; items?: Category[] };
   get_item: Product;
   get_addr_zone_web: Locations;
@@ -102,10 +125,16 @@ interface ResponseByAction {
   get_times_pred: OrderTime[];
   get_my_saved_addr: Address[];
   get_promo: Promotion;
+  check_my_cart: QuoteResponse;
+  get_order_attempt: Payment;
   create_order_pre: Payment;
   order_true: Payment;
-  confirm_paid_order: Payment;
-  retry_sbp_payment: Payment;
+  confirm_paid_order: Payment & {
+    status?: 'pending' | 'confirmed' | 'canceled';
+  };
+  retry_sbp_payment: Payment & {
+    status?: 'pending' | 'succeeded' | 'processing' | 'canceled';
+  };
   check_profile: AuthResponse;
   site_login: AuthResponse;
   check_token: AuthResponse;

@@ -15,7 +15,10 @@ export function createRecommendationModeReader() {
       pending = (async () => {
         try {
           const response = await fetch(
-            process.env.SITE_RECOMMENDATIONS_MODE_URL || DEFAULT_URL,
+            process.env.SITE_RECOMMENDATIONS_MODE_URL ||
+              (process.env.NODE_ENV === 'production'
+                ? DEFAULT_URL
+                : 'http://localhost:8080/recommendations/site-mode'),
             {
               headers: { Accept: 'application/json' },
               signal: AbortSignal.timeout(500),

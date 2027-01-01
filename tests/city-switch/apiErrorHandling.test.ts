@@ -76,7 +76,7 @@ describe('ошибки API при оформлении и чтении данн�
         expect.objectContaining({
           attempt: 1,
           canRetry: false,
-          timeoutMs: 12000,
+          timeoutMs: 40000,
           durationMs: expect.any(Number),
         })
       );
@@ -88,6 +88,35 @@ describe('ошибки API при оформлении и чтении данн�
       );
     }
   );
+  it.each([
+    ['auth', { type: 'check_profile', number: '0', cod: '0000' }],
+    ['auth', { type: 'checkAuthYandex', code: 'test' }],
+    ['auth', { type: 'site_login', number: '0', pwd: 'test' }],
+    ['profile', { type: 'del_my_addr', token: 't', city_id: 1, addr_id: 2 }],
+    [
+      'zakazy',
+      {
+        type: 'close_order',
+        user_id: 't',
+        order_id: 1,
+        point_id: 2,
+        ans: 'test',
+      },
+    ],
+  ] as const)(
+    'не повторяет команду %s %o даже с forceRetry',
+    async (module, data) => {
+      vi.useFakeTimers();
+      mocks.post.mockRejectedValue(
+        Object.assign(new Error('timeout'), { code: 'ECONNABORTED' })
+      );
+      const response = api(module, { ...data, __forceRetry: true });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(await response).toMatchObject({ transport_error: true });
+      expect(mocks.post).toHaveBeenCalledTimes(1);
+    }
+  );
+
   it('повторяет безопасное чтение после временного сбоя без ложной ошибки Sentry при восстановлении', async () => {
     vi.useFakeTimers();
     mocks.post
@@ -276,4 +305,59 @@ describe('фоновый опрос истории заказов', () => {
     expect(state.orderListState).toBe('ready');
     expect(state.orderList).toHaveLength(1);
   });
+});
+
+it('не отправляет показы и действия тестового пользователя в API', async () => {
+  vi.stubEnv('NEXT_PUBLIC_SITE_ISOLATED', 'true');
+  try {
+    await api('profile', {
+      type: 'save_user_actions',
+      user_id: 5,
+      city_id: 1,
+      user_token: '',
+      event: 'visit',
+      data: '',
+    });
+    expect(
+      await api('profile', {
+        type: 'save_user_actions_rec',
+        action: 'get',
+        platform: 'site',
+        user_id: 5,
+        city_id: 1,
+        surface: 'cart_upsell',
+        point_id: 1,
+        item_id: 5,
+        limit: 3,
+        cart: '[]',
+      })
+    ).toMatchObject({ recommendations: [] });
+    expect(mocks.post).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it('не повторяет запрос при повреждённом подтверждении и не выдаёт его за оплату', async () => {
+  mocks.post.mockResolvedValue({
+    data: { st: true, status: ['confirmed'], detail: 'private-test-field' },
+  });
+  const result = await api('cart', {
+    type: 'confirm_paid_order',
+    order_id: 1,
+    point_id: 7,
+    token: 'test',
+  });
+  expect(result).toMatchObject({
+    st: false,
+    error_code: 'invalid_response',
+    transport_error: true,
+  });
+  expect(JSON.stringify(result)).not.toContain('private-test-field');
+  expect(
+    mocks.post.mock.calls.filter(
+      ([, body]) =>
+        new URLSearchParams(String(body)).get('type') === 'confirm_paid_order'
+    )
+  ).toHaveLength(1);
 });

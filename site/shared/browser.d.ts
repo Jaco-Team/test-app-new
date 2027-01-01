@@ -1,4 +1,3 @@
-import type ymaps from 'yandex-maps';
 import type { CheckoutWidgetConstructor } from '@/site/shared/lib/checkoutWidgetLoader';
 
 type Connection = {
@@ -22,7 +21,6 @@ declare global {
   }
 
   interface Window {
-    ymaps?: typeof ymaps;
     YooMoneyCheckoutWidget?: CheckoutWidgetConstructor;
     ym?: (id: number, event: string, ...args: unknown[]) => void;
     tgp?: (
@@ -43,7 +41,6 @@ declare global {
       type: string,
       payload: TrackingPayload
     ) => TrackingPayload | null;
-    __JACO_YMAPS_FAILED?: boolean;
     __JACO_YM_USER_ID_TIMER?: number;
     __JACO_SENTRY_HANDLERS_INSTALLED?: boolean;
     __JACO_CHUNK_SENTRY_CACHE?: Record<string, number>;
