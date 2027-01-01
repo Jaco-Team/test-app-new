@@ -56,17 +56,21 @@ describe('защита первого карточного запроса', () =
     );
     refreshed.clearCardCheckoutRequest('owner-secret');
   });
-  it('не разрешает hosted-запрос, если браузер не сохраняет маркер', () => {
-    window.sessionStorage.setItem = () => {
-      throw new Error('blocked');
-    };
-    expect(
-      saveCardCheckoutRequest('owner-secret', marker, {
-        requirePersistence: true,
-      })
-    ).toBeNull();
-    expect(readCardCheckoutRequest('owner-secret')).toBeNull();
-  });
+  it.each(['getItem', 'setItem'] as const)(
+    'не открывает страницу банка, если невозможно восстановить маркер — %s',
+    (operation) => {
+      window.sessionStorage[operation] = () => {
+        throw new Error('blocked');
+      };
+      expect(
+        saveCardCheckoutRequest('owner-secret', marker, {
+          requirePersistence: true,
+        })
+      ).toBeNull();
+      expect(readCardCheckoutRequest('owner-secret')).toBeNull();
+      expect(window.sessionStorage.values.size).toBe(0);
+    }
+  );
   it('сохраняет известный order ref в памяти, если после POST место в storage закончилось', () => {
     saveCardCheckoutRequest('owner-secret', marker);
     window.sessionStorage.setItem = () => {

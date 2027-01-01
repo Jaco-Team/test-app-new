@@ -5,8 +5,8 @@ import {
   useHeaderStoreNew,
   useProfileStore,
 } from '@/site/entities/session';
-import type { CartState } from '@/site/entities/session/model/cart';
-import { checkoutAmounts } from '@/site/entities/session/model/cartTotals';
+import type { CartState } from '@/site/entities/session/types';
+import { checkoutAmounts } from '@/storefront/entities/cart';
 import { trackCheckoutStep } from '@/site/shared/analytics/checkoutSteps';
 import {
   Button,
@@ -14,7 +14,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-} from '@/site/shared/ui/PageMaterial';
+} from '@/storefront/shared/ui/PageMaterial';
 
 // Пересчёт промокода заменяет строки и цены. Проверяем исходный выбор покупателя.
 function selection(cart: CartState) {

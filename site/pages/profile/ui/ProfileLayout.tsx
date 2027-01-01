@@ -1,12 +1,12 @@
 import { useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/router';
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { SiteStyles } from '@/site/shared/ui/SiteStyles';
 import Footer from '@/site/widgets/footer/ui/Footer';
-import { SiteButton } from '@stories/shared/ui/button/SiteButton';
+import { SiteButton } from '@/storefront/shared/ui/button/SiteButton';
 import { useHeaderStoreNew } from '@/site/entities/session';
 import Meta from '@/site/shared/ui/Meta';
-import { readSbpReturn } from '@/site/shared/lib/sbpReturn';
+import { readSbpReturn } from '@/storefront/shared/lib/sbpReturn';
 import {
   useCityPage,
   type CityData,

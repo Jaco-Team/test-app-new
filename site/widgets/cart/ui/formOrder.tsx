@@ -1,18 +1,19 @@
-import { checkoutAmounts } from '@/site/entities/session/model/cartTotals';
-import { CheckoutFormFields } from '@stories/features/checkout/ui/home-fields/CheckoutFormFields';
+import { checkoutAmounts } from '@/storefront/entities/cart';
+import { CheckoutFormFields } from '@/storefront/features/checkout/ui/home-fields/CheckoutFormFields';
 import {
   CheckoutLayout,
   CheckoutTotals,
-} from '@stories/widgets/cart/ui/basket/BasketView';
+} from '@/storefront/widgets/cart/ui/basket/BasketView';
 import CartItems from '@/site/widgets/cart/ui/CartItems';
-import { PromoField } from '@stories/widgets/cart/ui/basket/PromoField';
+import CartCatalogRetry from './CartCatalogRetry';
+import { PromoField } from '@/storefront/widgets/cart/ui/basket/PromoField';
 import {
   checkoutFields,
   checkoutOption,
   isPickupPoint,
   type CheckoutChoice,
 } from '@/site/widgets/cart/model/checkoutOptions';
-import { CheckoutMenu } from '@stories/features/checkout/ui/home-fields/CheckoutMenu';
+import { CheckoutMenu } from '@/storefront/features/checkout/ui/home-fields/CheckoutMenu';
 import { useState, useEffect, useEffectEvent, useRef } from 'react';
 import { preloadYooMoneyCheckoutWidget } from '@/site/shared/lib/checkoutWidgetLoader';
 
@@ -25,10 +26,10 @@ import {
 import { useRouter } from 'next/router';
 import useMediaQuery from '@mui/material/useMediaQuery';
 
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 
 import { orderCityTime } from '@/site/shared/lib/orderCityTime';
-import { isValidEmail } from '@/site/shared/lib/email';
+import { isValidEmail } from '@/storefront/shared/lib/email';
 
 import { useCheckedOrder } from './useCheckedOrder';
 import { usePromoInput } from '../model/usePromoInput';
@@ -36,7 +37,10 @@ import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
 import { hasDeliveryCoordinates } from '@/site/shared/lib/streetAddress';
 
 import { switchCity } from '@/site/features/city/model/switchCity';
-import { cartPaymentOptions } from '@/site/shared/lib/cartPaymentOptions';
+import {
+  cartPaymentOptions,
+  scheduleError,
+} from '@/site/shared/lib/cartPaymentOptions';
 import { useSbpDefaultPayment } from '@/site/shared/lib/sbpDefaultPayment';
 import { trackCheckoutStep } from '@/site/shared/analytics/checkoutSteps';
 
@@ -46,6 +50,34 @@ export default function FormOrder({
 }: {
   cityName: string;
   isCartPage?: boolean;
+}) {
+  const pending = useCartStore((state) => state.pendingCatalogItems);
+  const mobile = useMediaQuery(
+    `screen and (max-width: ${BREAKPOINTS.mobileMax}px)`
+  );
+  if (pending)
+    return (
+      <CheckoutLayout mobile={mobile} asPage={isCartPage}>
+        <CartCatalogRetry />
+      </CheckoutLayout>
+    );
+  return (
+    <OrderFields
+      cityName={cityName}
+      isCartPage={isCartPage}
+      isMobileOrder={mobile}
+    />
+  );
+}
+
+function OrderFields({
+  cityName,
+  isCartPage,
+  isMobileOrder,
+}: {
+  cityName: string;
+  isCartPage: boolean;
+  isMobileOrder: boolean;
 }) {
   // Скрипт формы оплаты начинаем загружать при открытии оформления, а не после «Оплатить».
   useEffect(() => {
@@ -91,10 +123,6 @@ export default function FormOrder({
     state?.isAuth,
     state?.setActiveModalAuth,
   ]);
-  const isMobileOrder = useMediaQuery(
-    `screen and (max-width: ${BREAKPOINTS.mobileMax}px)`
-  );
-
   const [thisCityList, thisCity, thisCityRu] = useCitiesStore((state) => [
     state.thisCityList,
     state.thisCity,
@@ -176,6 +204,8 @@ export default function FormOrder({
   const { paymentOptions, paymentLabel } = cartPaymentOptions({
     typeOrder,
     userId: userInfo?.id,
+    policy: userInfo?.checkout_policy,
+    schedule: dateTimeOrder,
   });
   useSbpDefaultPayment({
     typeOrder,
@@ -183,6 +213,7 @@ export default function FormOrder({
     setTypePay,
     userId: userInfo?.id,
     email: userInfo?.mail,
+    available: paymentOptions.some((option) => option.id === 'sbp'),
     token,
     pointId: orderAddr?.point_id,
   });
@@ -227,12 +258,6 @@ export default function FormOrder({
   useEffect(() => {
     check_need_dops();
   }, [check_need_dops]);
-
-  useEffect(() => {
-    if (dateTimeOrder?.date && orderCityTime().date > dateTimeOrder.date) {
-      setDataTimeOrder({ name: 'В ближайшее время', id: -1 });
-    }
-  }, [dateTimeOrder, setDataTimeOrder]);
 
   useEffect(() => {
     if (token && thisCity) {
@@ -409,7 +434,15 @@ export default function FormOrder({
       }
     }
 
-    if (!typePay) {
+    // Вкладка могла оставаться открытой до следующего дня без перерисовки.
+    const error = scheduleError(dateTimeOrder);
+    if (error) {
+      trackStep('stopped', 'time');
+      setActiveModalAlert(true, error, false);
+      return;
+    }
+
+    if (!typePay || !paymentOptions.some((item) => item.id === typePay.id)) {
       trackStep('stopped', 'payment');
       setActiveModalAlert(true, 'Необходимо выбрать способ оплаты', false);
       return;
@@ -468,7 +501,8 @@ export default function FormOrder({
     orderAddr,
   });
 
-  const { hours } = orderCityTime();
+  const now = orderCityTime();
+  const timeError = scheduleError(dateTimeOrder, now);
 
   let text_dev =
     'Уважаемые клиенты, на сайте указано приблизительное время готовности заказа и доставки. В зависимости от ситуации на дорогах время доставки может быть увеличено. Благодарим за понимание!';
@@ -516,8 +550,9 @@ export default function FormOrder({
           addressName={orderAddr?.addr_name}
           cafe={orderPic ? orderPic.name : undefined}
           comment={comment || ''}
-          time={time}
-          payment={typePay?.name}
+          time={timeError ? 'Выберите время' : time}
+          timeError={timeError}
+          payment={paymentOptions.find((item) => item.id === typePay?.id)?.name}
           cash={typePay?.id === 'cash'}
           change={String(sdacha ?? '')}
           active={field}
@@ -567,7 +602,7 @@ export default function FormOrder({
           }
           notice={
             pickup
-              ? hours >= 21
+              ? now.hours >= 21
                 ? 'Заказы на самовывоз выдаются до 22:00'
                 : ''
               : text_dev

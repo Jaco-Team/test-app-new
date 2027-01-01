@@ -1,5 +1,5 @@
 import { required } from '../shared/required';
-import type { CartState } from '@/site/entities/session/model/cart';
+import type { CartState } from '@/site/entities/session/types';
 import { act, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getByRole } from '@testing-library/dom';
@@ -24,7 +24,6 @@ vi.mock('@/site/entities/session', () => {
   useCartStore.getState = () => fixture.state;
   return { useCartStore };
 });
-vi.mock('@/site/shared/ui/Icons', () => ({ IconClose: () => null }));
 import DataTimePicker from '../../site/widgets/cart/ui/dataTimePicker';
 
 const dates = [

@@ -2,7 +2,7 @@ import type {
   Address,
   DeliveryZone,
   MapCenter,
-} from '@/site/entities/session/model/contracts';
+} from '@/site/entities/session/types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useCitiesStore,
@@ -12,8 +12,8 @@ import {
 import { getDeliveryCoordinates } from '@/site/shared/lib/streetAddress';
 import { ensureYMapsLoaded } from '@/site/shared/lib/yandexMapsLoader';
 import useAddressInput from '@/site/features/address/model/useAddressInput';
-import { AddressEditor } from '@stories/features/profile/ui/AddressEditor';
-import { DeliveryMap } from '@stories/features/profile/ui/DeliveryMap';
+import { AddressEditor } from '@/storefront/features/profile/ui/AddressEditor';
+import { DeliveryMap } from '@/storefront/features/profile/ui/DeliveryMap';
 import { AddressInput } from './AddressLookup';
 
 function fields(address: Address | null) {

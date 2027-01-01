@@ -1,4 +1,4 @@
-import { CheckoutMenu } from '@stories/features/checkout/ui/home-fields/CheckoutMenu';
+import { CheckoutMenu } from '@/storefront/features/checkout/ui/home-fields/CheckoutMenu';
 import { lazy, useEffect } from 'react';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
@@ -19,7 +19,7 @@ import {
   isPickupPoint,
   type CheckoutChoice,
 } from '../model/checkoutOptions';
-import { roboto } from '@/site/shared/ui/Font';
+import { roboto } from '@/storefront/shared/ui/Font';
 
 const type_pred = [
   { name: 'В ближайшее время', id: -1 },
@@ -98,6 +98,8 @@ export default function CartMenuMobile({ cityName }: { cityName: string }) {
   const { paymentOptions, paymentLabel } = cartPaymentOptions({
     typeOrder,
     userId: userInfo?.id,
+    policy: userInfo?.checkout_policy,
+    schedule: useCartStore((state) => state.dateTimeOrder),
   });
   const typePay = useCartStore((state) => state.typePay);
 
@@ -106,10 +108,6 @@ export default function CartMenuMobile({ cityName }: { cityName: string }) {
       setActiveMenuCart(false, null);
     }
   }, [mobile, openMenuCart, nameList, setActiveMenuCart]);
-
-  useEffect(() => {
-    if (openMenuCart && nameList === 'point') getMapCart('contacts', cityName);
-  }, [openMenuCart, nameList, cityName, getMapCart]);
 
   const chooseMenuItem = (item: CheckoutChoice) => {
     if (
@@ -122,6 +120,7 @@ export default function CartMenuMobile({ cityName }: { cityName: string }) {
     }
 
     if (nameList === 'point' && item.name === 'Выбрать на карте') {
+      void getMapCart('contacts', cityName);
       setActiveCartMap(true);
       setActiveMenuCart(false, null);
     }

@@ -1,13 +1,13 @@
-import type { UserProfile } from '@/site/entities/session/model/contracts';
+import type { UserProfile } from '@/site/entities/session/types';
 import type { SitePageProps } from '@/site/shared/model/siteTypes';
-import { BirthdayPicker } from '@stories/features/profile/ui/BirthdayPicker';
+import { BirthdayPicker } from '@/storefront/features/profile/ui/BirthdayPicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { MobileDatePicker } from '@mui/x-date-pickers/MobileDatePicker';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFnsV3';
 import { ruRU } from '@mui/x-date-pickers/locales';
 import { format, isValid, parseISO } from 'date-fns';
 import { ru } from 'date-fns/locale';
-import { PersonalDataView } from '@stories/features/profile/ui/PersonalDataView';
+import { PersonalDataView } from '@/storefront/features/profile/ui/PersonalDataView';
 import { useHeaderStoreNew, useProfileStore } from '@/site/entities/session';
 import ProfilePage, { type ProfileContext } from './ProfileShell';
 import AddressBook from '@/site/features/address/ui/AddressBook';

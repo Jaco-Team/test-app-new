@@ -30,7 +30,7 @@ vi.mock('@sentry/nextjs', () => ({
   ErrorBoundary: ({ children }: PropsWithChildren) => children,
 }));
 vi.mock('yandex-metrica-ab-react', () => ({
-  MetricaExperimentsProvider: fixture.metrica,
+  useExperiments: fixture.metrica,
 }));
 vi.mock('@/site/app/layout/Header', () => ({ default: () => null }));
 vi.mock('@/site/entities/session', () => ({ useProfileStore: {} }));
@@ -95,6 +95,35 @@ afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
 });
+
+it.each([375, 768, 1440])(
+  'не загружает счётчики при открытии и смене формы отзыва и ошибке, ширина %s',
+  async (width) => {
+    await page.viewport(width, 900);
+    for (const form of ['stars', 'emoji']) {
+      const asPath = `/feedback/${form}/SYNTHETIC_TOKEN`;
+      for (const pathname of [`/feedback/${form}/[token]`, '/_error']) {
+        await act(async () =>
+          root.render(
+            <MyApp
+              Component={() => <main>{pathname}</main>}
+              pageProps={{}}
+              router={{ pathname, asPath } as AppProps['router']}
+            />
+          )
+        );
+        expect(host.textContent).toBe(pathname);
+        expect(fixture.script).not.toHaveBeenCalled();
+        expect(fixture.metrica).not.toHaveBeenCalled();
+        expect(fixture.hit).not.toHaveBeenCalled();
+        expect(fixture.events.on).not.toHaveBeenCalledWith(
+          'routeChangeComplete',
+          expect.any(Function)
+        );
+      }
+    }
+  }
+);
 
 it.each([375, 768, 1440])(
   'без токена не загружает виджет и аналитику, ширина %s',

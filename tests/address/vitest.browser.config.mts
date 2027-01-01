@@ -8,7 +8,7 @@ export default defineConfig({
   optimizeDeps: {
     noDiscovery: true,
     include: [
-      '@/site/shared/ui/PageMaterial',
+      '@/storefront/shared/ui/PageMaterial',
       'react',
       'react-dom/client',
       'react/jsx-runtime',

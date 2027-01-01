@@ -1,4 +1,4 @@
-import type { ProfileState } from '@/site/entities/session/model/profile';
+import type { ProfileState } from '@/site/entities/session/types';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,20 +26,12 @@ vi.mock('@pbe/react-yandex-maps', () => ({
   Placemark: () => null,
   Polygon: () => null,
 }));
-vi.mock('@/site/shared/ui/Font', () => ({ roboto: { variable: '' } }));
-vi.mock('@/site/shared/ui/Icons', () => ({
-  IconClose: () => null,
-  PencilModalAddrIcon: () => null,
-  HomeModalAddrIcon: () => null,
-  EditPencilMobile: () => null,
-  HomeCartMobile: () => null,
-  VectorRightMobile: () => null,
-}));
-vi.mock('@/site/shared/ui/Switch', () => ({ default: () => null }));
-vi.mock('@/site/shared/ui/MySwitch', () => ({
+vi.mock('@/storefront/shared/ui/Font', () => ({ roboto: { variable: '' } }));
+vi.mock('@/storefront/shared/ui/Switch', () => ({ default: () => null }));
+vi.mock('@/storefront/shared/ui/MySwitch', () => ({
   SwitchContactsMobile: () => null,
 }));
-vi.mock('@stories/shared/ui/text-input/MyAutocomplete', () => ({
+vi.mock('@/storefront/shared/ui/text-input/MyAutocomplete', () => ({
   default: ({ inputValue }: { inputValue: string }) =>
     React.createElement('input', {
       'aria-label': 'Адрес',

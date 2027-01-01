@@ -6,7 +6,7 @@ import CartMenuMobile from '@/site/widgets/cart/ui/cartMenuMobile';
 import dynamic from 'next/dynamic';
 import { useCartStore } from '@/site/entities/session';
 import { SiteStyles } from '@/site/shared/ui/SiteStyles';
-import { useHydrated } from '@/site/shared/lib/useHydrated';
+import { useHydrated } from '@/storefront/shared/lib/useHydrated';
 import CheckoutDialogs from '@/site/widgets/cart/ui/CheckoutDialogs';
 
 const CartMapPoints = dynamic(

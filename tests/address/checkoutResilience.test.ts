@@ -214,6 +214,33 @@ describe('неполные данные карты корзины', () => {
       points: [],
     });
   });
+  it.each([320, 667, 668, 768, 800, 801, 990, 991, 1440])(
+    'на ширине %i повтор возвращает карту самовывоза без сброса кафе',
+    async (width) => {
+      Object.assign(window, { innerWidth: width });
+      const orderPic = { id: 2, name: 'Мира', name_ru: 'Тольятти' };
+      useCartStore.setState({ orderPic, comment: 'Без приборов' });
+      const { getMapCart } = useCartStore.getState();
+      api.mockRejectedValueOnce(new Error('offline'));
+      expect(await getMapCart('contacts', 'togliatti')).toBe(false);
+      expect(useCartStore.getState().cartMapLoadState).toBe('error');
+      const coords = { latitude: 53, longitude: 49 };
+      api.mockResolvedValueOnce({
+        zones: [
+          { addr: orderPic.name, xy_center_map: coords, xy_point: coords },
+        ],
+        points: [orderPic],
+      });
+      expect(await getMapCart('contacts', 'togliatti')).toBe(true);
+      expect(useCartStore.getState()).toMatchObject({
+        orderPic,
+        comment: 'Без приборов',
+        cartMapLoadState: 'ready',
+        center_map: { zoom: width <= 667 ? 10.6 : 11.5 },
+      });
+    }
+  );
+
   it('игнорирует ответ карты после смены города', async () => {
     const pending = deferred();
     api.mockReturnValueOnce(pending.promise);

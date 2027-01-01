@@ -1,9 +1,9 @@
-import type { Id } from '@/site/entities/session/model/contracts';
+import type { Id } from '@/site/entities/session/types';
 import { useEffect, useRef, useState } from 'react';
 import { useCartStore } from '@/site/entities/session';
 import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
-import { ScheduleView } from '@stories/features/checkout/ui/home-fields/ScheduleView';
-import { roboto } from '@/site/shared/ui/Font';
+import { ScheduleView } from '@/storefront/features/checkout/ui/home-fields/ScheduleView';
+import { roboto } from '@/storefront/shared/ui/Font';
 
 export default function DataTimePicker() {
   const open = useCartStore((state) => state.openDataTimePicker);

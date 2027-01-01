@@ -1,13 +1,13 @@
 import { useCartStore } from '@/site/entities/session';
 import useMediaQuery from '@mui/material/useMediaQuery';
 
-import { PaymentDialog } from '@stories/features/checkout/ui/payment/PaymentDialog';
-import { PaymentWidgetTarget } from '@stories/features/checkout/ui/payment/PaymentWidgetTarget';
+import { PaymentDialog } from '@/storefront/features/checkout/ui/payment/PaymentDialog';
+import { PaymentWidgetTarget } from '@/storefront/features/checkout/ui/payment/PaymentWidgetTarget';
 import DialogContent from '@mui/material/DialogContent';
 import IconButton from '@mui/material/IconButton';
 
-import { IconClose } from '@/site/shared/ui/Icons';
-import { roboto } from '@/site/shared/ui/Font';
+import { IconClose } from '@/storefront/shared/ui/icons/navigation';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
 
 export default function PayForm() {

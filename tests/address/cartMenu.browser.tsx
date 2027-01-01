@@ -1,9 +1,9 @@
-import type { CartState } from '@/site/entities/session/model/cart';
+import type { CartState } from '@/site/entities/session/types';
 import { required } from '../shared/required';
 import { act, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getByRole, queryByText } from '@testing-library/dom';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 type MenuState = Partial<Omit<CartState, 'setActiveMenuCart'>> & {
   buyer?: number;
@@ -16,7 +16,9 @@ const fixture = vi.hoisted(() => ({
   log: vi.fn(),
 }));
 vi.mock('@/site/shared/api/client', () => ({ api: fixture.log }));
-vi.mock('@/site/shared/lib/sbpPayment', () => ({ isSbpEnabled: () => true }));
+vi.mock('@/storefront/shared/lib/sbpEnabled', () => ({
+  isSbpEnabled: () => true,
+}));
 function update(values: MenuState) {
   fixture.state = { ...fixture.state, ...values };
   fixture.listeners.forEach((listener) => listener());
@@ -54,9 +56,21 @@ vi.mock('@/site/features/address/ui/modalAddressMobile', () => ({
 vi.mock('@/site/features/address/ui/modalGetAddressMobile', () => ({
   default: () => null,
 }));
-vi.mock('@/site/shared/ui/Font', () => ({ roboto: { variable: '' } }));
-vi.mock('@/site/shared/ui/Icons', () => ({ HomeCartMobile: () => null }));
-vi.mock('@/site/shared/ui/PageMaterial', async (importOriginal) => ({
+vi.mock('@/storefront/shared/ui/Font', () => ({ roboto: { variable: '' } }));
+vi.mock('@/site/shared/lib/yandexMapsLoader', () => ({
+  ensureYMapsLoaded: vi.fn(async () => true),
+}));
+vi.mock('@/storefront/shared/lib/waitForYMapsReady', () => ({
+  waitForYMapsReady: vi.fn(async () => true),
+}));
+vi.mock('@pbe/react-yandex-maps', () => ({
+  YMaps: ({ children }: React.PropsWithChildren) => <>{children}</>,
+  Map: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  Placemark: ({ onClick }: { onClick: () => void }) => (
+    <button onClick={onClick}>Метка кафе</button>
+  ),
+}));
+vi.mock('@/storefront/shared/ui/PageMaterial', async (importOriginal) => ({
   ...(await importOriginal()),
   SwipeableDrawer: ({
     children,
@@ -64,6 +78,8 @@ vi.mock('@/site/shared/ui/PageMaterial', async (importOriginal) => ({
   }: React.PropsWithChildren<{ open: boolean }>) =>
     open ? <section>{children}</section> : null,
 }));
+import CartMapPoints from '../../site/widgets/cart/ui/cartMapPoints';
+import { waitForYMapsReady } from '@/storefront/shared/lib/waitForYMapsReady';
 import CartMenuMobile from '../../site/widgets/cart/ui/cartMenuMobile';
 let root: ReturnType<typeof createRoot>;
 let host: HTMLDivElement;
@@ -172,7 +188,7 @@ describe.each([
         item.textContent.includes('СБП')
       );
       if (sbp) {
-        await act(async () => sbp.click());
+        await act(async () => getByRole(sbp, 'button').click());
         expect(select).toHaveBeenCalledWith({
           id: 'sbp',
           name: 'СБП на сайте',
@@ -208,4 +224,95 @@ it('закрывает мобильный список при повороте �
   await act(async () => required(fixture.state.setActiveMenuCart)(true, 'pay'));
   expect(queryByText(host, 'СБП · через приложение банка')).not.toBeNull();
   expect(fixture.log).not.toHaveBeenCalled();
+});
+
+describe.each([320, 375, 667])('карта самовывоза при %i px', (width) => {
+  const cafe = { id: 2, name: 'Кафе на Ленина', name_ru: 'Тольятти' };
+  const geometry: MenuState = {
+    cartMapLoadState: 'ready',
+    zones: [{ addr: cafe.name, xy_point: { latitude: 53, longitude: 49 } }],
+    center_map: { center: [53, 49], zoom: 11, controls: [] },
+  };
+  beforeEach(async () => {
+    await page.viewport(width, 900);
+    update({
+      openMenuCart: false,
+      openMapPoints: true,
+      pointList: [cafe],
+      pointListLoadState: 'ready',
+      orderPic: {},
+      cartMapLoadState: 'error',
+      zones: [],
+      center_map: null,
+      getMapCart: vi.fn(async () => {
+        update(geometry);
+        return true;
+      }),
+      setActiveCartMap: (openMapPoints) => update({ openMapPoints }),
+      setActiveMenuCart: (openMenuCart, nameList) =>
+        update({ openMenuCart, nameList }),
+      setPoint: vi.fn(),
+      changePointClick: vi.fn(),
+    });
+  });
+  const render = () =>
+    act(async () =>
+      root.render(
+        <>
+          <CartMenuMobile cityName="togliatti" />
+          <CartMapPoints />
+        </>
+      )
+    );
+  const click = (name: string) =>
+    act(async () => getByRole(host, 'button', { name }).click());
+
+  it('после ошибки геоданных повторяет запрос и даёт выбрать метку', async () => {
+    await render();
+    expect(getByRole(host, 'alert').textContent).toContain(
+      'Не удалось загрузить карту'
+    );
+    await click('Повторить загрузку карты');
+    expect(fixture.state.getMapCart).toHaveBeenCalledExactlyOnceWith(
+      'contacts',
+      'togliatti'
+    );
+    expect(fixture.state.changePointClick).not.toHaveBeenCalled();
+    await click('Метка кафе');
+    expect(fixture.state.changePointClick).toHaveBeenCalledExactlyOnceWith(
+      cafe.name
+    );
+  });
+
+  it('при ошибке SDK сохраняет кафе и повторяет загрузку без запроса геоданных', async () => {
+    update({ ...geometry, orderPic: cafe });
+    vi.mocked(waitForYMapsReady).mockResolvedValueOnce(false);
+    await render();
+    expect(getByRole(host, 'alert')).toBeTruthy();
+    expect(
+      getByRole<HTMLButtonElement>(host, 'button', { name: 'Заберу здесь' })
+        .disabled
+    ).toBe(true);
+    await click('Повторить загрузку карты');
+    expect(fixture.state.getMapCart).not.toHaveBeenCalled();
+    expect(fixture.state.changePointClick).toHaveBeenCalledExactlyOnceWith(
+      cafe.name,
+      { touch: false }
+    );
+    await click('Заберу здесь');
+    expect(fixture.state.openMapPoints).toBe(false);
+  });
+
+  it('без подходящих меток возвращает к списку и позволяет выбрать кафе с клавиатуры', async () => {
+    update({ ...geometry, zones: [] });
+    await render();
+    expect(getByRole(host, 'alert')).toBeTruthy();
+    await click('Выбрать кафе из списка');
+    expect(fixture.state.openMapPoints).toBe(false);
+    await act(async () => {
+      getByRole(host, 'button', { name: cafe.name }).focus();
+      await userEvent.keyboard('{Enter}');
+    });
+    expect(fixture.state.setPoint).toHaveBeenCalledExactlyOnceWith(cafe);
+  });
 });

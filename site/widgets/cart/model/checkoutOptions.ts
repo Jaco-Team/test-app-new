@@ -3,8 +3,8 @@ import type {
   City,
   LocationPoint,
   OrderTime,
-} from '@/site/entities/session/model/contracts';
-import type { MenuField } from '@stories/features/checkout/ui/home-fields/CheckoutMenu';
+} from '@/site/entities/session/types';
+import type { MenuField } from '@/storefront/features/checkout/ui/home-fields/CheckoutMenu';
 
 // В меню ключом служит индекс, адреса с одинаковыми названиями могут иметь разные квартиры.
 export const checkoutFields: Readonly<Record<string, MenuField>> = {

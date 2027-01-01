@@ -1,5 +1,5 @@
-import type { UserProfile } from '@/site/entities/session/model/contracts';
-import type { ProfileSection } from '@stories/entities/profile/model/profile';
+import type { UserProfile } from '@/site/entities/session/types';
+import type { ProfileSection } from '@/storefront/entities/profile/model/profile';
 import type { SitePageProps } from '@/site/shared/model/siteTypes';
 import { useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
@@ -8,7 +8,7 @@ import { useHomeMobileLayout } from '@/site/shared/lib/useHomeMobileLayout';
 import Meta from '@/site/shared/ui/Meta';
 import { useHeaderStoreNew, useProfileStore } from '@/site/entities/session';
 import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
-import { ProfileView } from '@stories/widgets/profile/ui/ProfileView';
+import { ProfileView } from '@/storefront/widgets/profile/ui/ProfileView';
 
 export interface ProfileContext {
   mobile: boolean;

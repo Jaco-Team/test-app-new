@@ -1,4 +1,4 @@
-import type { ProfileState } from '@/site/entities/session/model/profile';
+import type { ProfileState } from '@/site/entities/session/types';
 import { required } from '../shared/required';
 import { act, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -63,20 +63,12 @@ vi.mock('@pbe/react-yandex-maps', () => ({
   Placemark: () => null,
   Polygon: () => null,
 }));
-vi.mock('@/site/shared/ui/Font', () => ({ roboto: { variable: '' } }));
-vi.mock('@/site/shared/ui/Icons', () => ({
-  IconClose: () => null,
-  PencilModalAddrIcon: () => null,
-  HomeModalAddrIcon: () => null,
-  EditPencilMobile: () => null,
-  HomeCartMobile: () => null,
-  VectorRightMobile: () => null,
-}));
+vi.mock('@/storefront/shared/ui/Font', () => ({ roboto: { variable: '' } }));
 vi.mock('@/site/shared/lib/yandexMapsLoader', () => ({
   ensureYMapsLoaded: async () => {},
 }));
-vi.mock('@/site/shared/ui/Switch', () => ({ default: () => null }));
-vi.mock('@/site/shared/ui/MySwitch', () => ({
+vi.mock('@/storefront/shared/ui/Switch', () => ({ default: () => null }));
+vi.mock('@/storefront/shared/ui/MySwitch', () => ({
   SwitchContactsMobile: () => null,
 }));
 import ModalAddr from '../../site/features/address/ui/AddressForm';

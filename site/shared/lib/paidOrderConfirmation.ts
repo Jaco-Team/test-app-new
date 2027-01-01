@@ -15,6 +15,7 @@ type PendingPaymentInput = {
   createdAt?: number;
   startedAt?: number;
   cartKey?: string;
+  cartVersion?: string;
   ownerKey?: string;
   trackPurchase?: boolean;
   recommendationExperiment?: unknown;
@@ -104,6 +105,11 @@ export function savePendingPaidOrder(value: PendingPaymentInput) {
     cartKey:
       typeof value?.cartKey === 'string' && /^[a-f0-9]{64}$/.test(value.cartKey)
         ? value.cartKey
+        : '',
+    cartVersion:
+      typeof value?.cartVersion === 'string' &&
+      /^[a-f0-9]{64}$/.test(value.cartVersion)
+        ? value.cartVersion
         : '',
     ownerKey:
       typeof value?.ownerKey === 'string' &&

@@ -1,4 +1,5 @@
 import type { ApiRequest } from '@/site/shared/api/client';
+import type { GetServerSidePropsContext } from 'next';
 import { act, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getByRole } from '@testing-library/dom';
@@ -64,10 +65,10 @@ vi.mock('next/dynamic', () => ({
   default: () => () => null,
 }));
 vi.mock('@/site/widgets/footer/ui/Footer', () => ({ default: () => null }));
-vi.mock('@/site/shared/ui/Font', () => ({ roboto: { variable: '' } }));
+vi.mock('@/storefront/shared/ui/Font', () => ({ roboto: { variable: '' } }));
 
 import SbpReturnHandler from '../../site/widgets/cart/ui/sbpReturnHandler';
-import Zakazy from '../../pages/[city]/zakazy';
+import Zakazy, { getServerSideProps } from '../../pages/[city]/zakazy';
 import {
   useCartStore,
   useCitiesStore,
@@ -166,6 +167,54 @@ afterEach(async () => {
 });
 
 describe.each([375, 768, 1440])('старые платежи на ширине %s', (width) => {
+  it.each(['confirmed', 'canceled'])(
+    'ссылка СБП без номера восстанавливает только сохранённый заказ при статусе %s',
+    async (status) => {
+      await page.viewport(width, 900);
+      fixture.state = status;
+      const saved = {
+        pointId: 5,
+        orderId: 321,
+        city: 'samara',
+        createdAt: Date.now(),
+      };
+      localStorage.setItem(
+        'jaco_pending_sbp_order',
+        JSON.stringify({ ...saved, retryToken: 'unused' })
+      );
+      route('/samara/zakazy?sbp_return=1&utm_source=bank#details');
+      await render();
+      await flush();
+      const cartCalls = fixture.request.mock.calls.filter(
+        ([module]) => module === 'cart'
+      );
+      expect(cartCalls).toEqual([
+        [
+          'cart',
+          expect.objectContaining({
+            type: 'confirm_paid_order',
+            order_id: 321,
+            point_id: 5,
+            token: 'browser-test-owner',
+          }),
+        ],
+      ]);
+      expect(useCartStore.getState().paidConfirmationState).toBe(status);
+      expect(useCartStore.getState().items).toEqual([
+        { item_id: 999, count: 1 },
+      ]);
+      expect(trackPurchase).not.toHaveBeenCalled();
+      expect(fixture.router.asPath).toBe(
+        '/samara/zakazy?utm_source=bank#details'
+      );
+      expect(localStorage.getItem('jaco_pending_sbp_order')).toBeNull();
+      const session = sessionStorage.getItem('jaco_pending_sbp_order');
+      expect(session && JSON.parse(session)).toEqual(
+        status === 'confirmed' ? null : saved
+      );
+    }
+  );
+
   it.each(['/samara', '/samara/cart', '/samara/zakazy'])(
     'не показывает плашку на %s',
     async (path) => {
@@ -235,6 +284,58 @@ it('позднее подтверждение старого заказа не �
   expect(host.textContent).toBe('');
   expect(useCartStore.getState().items).toEqual([{ item_id: 999, count: 1 }]);
 });
+
+describe.each(['togliatti', 'samara'])(
+  'возврат при отказе CMS в %s',
+  (city) => {
+    describe.each(['payment_return', 'sbp_return'])('%s', (flag) => {
+      it.each([375, 768, 1440])(
+        'в новой вкладке проверяет оплату после восстановления API, ширина %s',
+        async (width) => {
+          await page.viewport(width, 900);
+          const path = `/${city}/zakazy?${flag}=1&point_id=8&order_id=180351&utm_source=bank`;
+          route(path);
+          const query = { city, ...fixture.router.query };
+          const cmsError = { st: false, transport_error: true };
+          fixture.request
+            .mockResolvedValueOnce(cmsError)
+            .mockResolvedValueOnce(cmsError);
+          const result = await getServerSideProps({
+            req: {} as GetServerSidePropsContext['req'],
+            res: {
+              setHeader: vi.fn(),
+            } as unknown as GetServerSidePropsContext['res'],
+            query,
+            resolvedUrl: path,
+          });
+          if (!result.props) throw new Error('Потерян экран проверки заказа');
+          expect(useCartStore.getState().pendingPaidOrder).toBeNull();
+          expect(fixture.router.asPath).toBe(path);
+          await act(async () =>
+            root.render(
+              <>
+                <Zakazy {...result.props} />
+                <SbpReturnHandler city={result.props.data1.city} />
+              </>
+            )
+          );
+          await flush();
+          expect(fixture.request).toHaveBeenCalledWith(
+            'cart',
+            expect.objectContaining({
+              type: 'confirm_paid_order',
+              point_id: 8,
+              order_id: 180351,
+              token: 'browser-test-owner',
+            })
+          );
+          expect(fixture.router.asPath).toBe(`/${city}/zakazy?utm_source=bank`);
+          expect(trackPurchase).not.toHaveBeenCalled();
+        }
+      );
+    });
+  }
+);
 
 describe.each(['togliatti', 'samara'])('возврат СБП в городе %s', (city) => {
   it.each([375, 768, 1440])(
@@ -414,6 +515,32 @@ it('повторный возврат в той же вкладке очищае
     )
   ).toHaveLength(calls);
   expect(trackPurchase).not.toHaveBeenCalled();
+});
+
+it('старая ссылка СБП не загружает заказ другого города в корзину', async () => {
+  localStorage.setItem(
+    'jaco_pending_sbp_order',
+    JSON.stringify({
+      pointId: 5,
+      orderId: 321,
+      city: 'togliatti',
+      createdAt: Date.now(),
+    })
+  );
+  route('/samara/zakazy?sbp_return=1');
+  await render();
+  await flush();
+  expect(useCartStore.getState().pendingSbpOrder).toBeNull();
+  expect(useCartStore.getState().pendingPaidOrder).toBeNull();
+  expect(
+    fixture.request.mock.calls.some(
+      ([, data]) => data.type === 'confirm_paid_order'
+    )
+  ).toBe(false);
+  expect(fixture.router.asPath).toBe('/samara/zakazy');
+  expect(
+    useCartStore.getState().restorePendingSbpOrder('togliatti')?.orderId
+  ).toBe(321);
 });
 
 it('старый generic URL с контекстом другого города не зависает и не переключает заказ', async () => {

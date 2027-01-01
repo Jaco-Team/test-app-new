@@ -1,7 +1,7 @@
 import { getAddressLabel } from '@/site/shared/lib/streetAddress';
 import { useProfileStore } from '@/site/entities/session';
-import { AddressList } from '@stories/features/profile/ui/AddressList';
-import { newAddress } from '@stories/entities/profile/model/profile';
+import { AddressList } from '@/storefront/features/profile/ui/AddressList';
+import { newAddress } from '@/storefront/entities/profile/model/profile';
 
 export default function AddressBook({
   mobile = false,

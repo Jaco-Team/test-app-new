@@ -5,7 +5,7 @@ import {
   useHeaderStoreNew,
   useProfileStore,
 } from '@/site/entities/session';
-import { PromoList } from '@stories/widgets/profile/ui/PromoList';
+import { PromoList } from '@/storefront/widgets/profile/ui/PromoList';
 import ProfilePage from './ProfileShell';
 
 export default function PromokodyPage({

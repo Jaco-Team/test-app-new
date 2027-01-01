@@ -1,5 +1,6 @@
 import {
   getLocalStorageJson,
+  getSessionStorageItem,
   getSessionStorageJson,
   removeLocalStorageItem,
   removeSessionStorageItem,
@@ -9,37 +10,19 @@ import {
 const STORAGE_KEY = 'jaco_pending_sbp_order';
 const MAX_AGE_MS = 15 * 60 * 1000;
 
-export function isSbpEnabled() {
-  return process.env.NEXT_PUBLIC_SBP_ENABLED === 'true';
+export { isSbpEnabled } from '@/storefront/shared/lib/sbpEnabled';
+
+// Не затрагиваем маркер уже созданного заказа при проверке перед переходом в банк.
+export function canRestoreSbpPayment() {
+  const key = 'jaco_sbp_storage_probe';
+  const value = String(Date.now());
+  if (!setSessionStorageItem(key, value)) return false;
+  const readable = getSessionStorageItem(key) === value;
+  removeSessionStorageItem(key);
+  return readable;
 }
 
-export function sbpConfirmationUrl(value: unknown) {
-  if (typeof value !== 'string') return null;
-  try {
-    const url = new URL(value);
-    const host = url.hostname.toLowerCase();
-    if (
-      url.protocol !== 'https:' ||
-      !(
-        host === 'yoomoney.ru' ||
-        host.endsWith('.yoomoney.ru') ||
-        host === 'yookassa.ru' ||
-        host.endsWith('.yookassa.ru')
-      )
-    )
-      return null;
-    return url.href;
-  } catch {
-    return null;
-  }
-}
-
-export function isSbpPaymentConfirmed(response: {
-  st?: boolean;
-  status?: string;
-}) {
-  return response?.st === true && response?.status === 'succeeded';
-}
+export { paymentConfirmationUrl as sbpConfirmationUrl } from './paymentConfirmationUrl';
 
 export function savePendingSbpOrder(order: {
   orderId?: string | number;
@@ -52,28 +35,42 @@ export function savePendingSbpOrder(order: {
     city: String(order?.city || ''),
     createdAt: Date.now(),
   };
-  if (!pending.orderId || !pending.pointId) {
-    return null;
-  }
+  if (!isCurrent(pending)) return null;
   removeLocalStorageItem(STORAGE_KEY);
   setSessionStorageItem(STORAGE_KEY, JSON.stringify(pending));
   return pending;
 }
 
-type PendingSbpOrder = NonNullable<ReturnType<typeof savePendingSbpOrder>>;
+interface PendingSbpOrder {
+  orderId: number;
+  pointId: number;
+  city: string;
+  createdAt: number;
+}
+
+function isCurrent(
+  pending: PendingSbpOrder | null | undefined
+): pending is PendingSbpOrder {
+  if (!pending || !Number.isFinite(pending.createdAt)) return false;
+  const age = Date.now() - pending.createdAt;
+  return (
+    Number.isSafeInteger(pending.orderId) &&
+    pending.orderId > 0 &&
+    Number.isSafeInteger(pending.pointId) &&
+    pending.pointId > 0 &&
+    ['samara', 'togliatti'].includes(pending.city) &&
+    age >= 0 &&
+    age <= MAX_AGE_MS
+  );
+}
 
 export function getPendingSbpOrder() {
-  const pending =
-    getLocalStorageJson<PendingSbpOrder>(STORAGE_KEY) ||
-    getSessionStorageJson<PendingSbpOrder>(STORAGE_KEY);
-  if (
-    !pending ||
-    !Number.isSafeInteger(pending.orderId) ||
-    !Number.isSafeInteger(pending.pointId) ||
-    !['samara', 'togliatti'].includes(pending.city) ||
-    !Number.isFinite(pending.createdAt) ||
-    Date.now() - pending.createdAt > MAX_AGE_MS
-  ) {
+  // В старом формате заказ хранился сразу для всех вкладок.
+  const current = getSessionStorageJson<PendingSbpOrder>(STORAGE_KEY);
+  const pending = isCurrent(current)
+    ? current
+    : getLocalStorageJson<PendingSbpOrder>(STORAGE_KEY);
+  if (!isCurrent(pending)) {
     removeLocalStorageItem(STORAGE_KEY);
     removeSessionStorageItem(STORAGE_KEY);
     return null;

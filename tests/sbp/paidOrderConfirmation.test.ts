@@ -78,6 +78,22 @@ describe('подтверждение оплаты на сервере', () => {
       readPendingPaidOrder(h.session.token)?.recommendationExperiment
     ).toEqual(experiment);
   });
+  it.each([
+    { st: true, status: 'processing' },
+    { st: true, status: 'succeeded' },
+    { st: false, status: 'confirmed' },
+  ])(
+    'не подтверждает СБП без окончательного ответа сервера %j',
+    async (response) => {
+      const h = harness();
+      h.actions.registerPaidOrder({ ...order, method: 'sbp' }, h.session.token);
+      h.request.mockResolvedValue(response);
+      expect(await h.actions.startPaidConfirmation()).toBe('unavailable');
+      expect(h.get().paidConfirmationState).toBe('checking');
+      expect(h.confirmed).not.toHaveBeenCalled();
+    }
+  );
+
   it('не считает success виджета подтверждением, опрашивает раз в 3 секунды', async () => {
     const h = harness();
     h.actions.registerPaidOrder(order, h.session.token, {

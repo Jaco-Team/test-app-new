@@ -6,8 +6,8 @@ import {
 } from '@/site/entities/session';
 
 import useMediaQuery from '@mui/material/useMediaQuery';
-import { ReceiptEmailView } from '@stories/features/checkout/ui/home-fields/ReceiptEmailView';
-import { roboto } from '@/site/shared/ui/Font';
+import { ReceiptEmailView } from '@/storefront/features/checkout/ui/home-fields/ReceiptEmailView';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
 
 export default function MailForm({ cityName }: { cityName: string }) {

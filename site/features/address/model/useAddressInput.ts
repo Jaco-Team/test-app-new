@@ -2,7 +2,7 @@ import type {
   Id,
   StreetSuggestion,
   TextChange,
-} from '@/site/entities/session/model/contracts';
+} from '@/site/entities/session/types';
 import { useEffect, useRef } from 'react';
 import { useProfileStore } from '@/site/entities/session';
 

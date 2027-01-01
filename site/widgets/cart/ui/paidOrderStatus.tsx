@@ -1,4 +1,4 @@
-import { PaidOrderStatusView } from '@stories/features/checkout/ui/payment/PaymentConfirmation';
+import { PaidOrderStatusView } from '@/storefront/features/checkout/ui/payment/PaymentConfirmation';
 import { useCartStore } from '@/site/entities/session';
 
 export default function PaidOrderStatus() {

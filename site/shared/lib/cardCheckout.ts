@@ -1,6 +1,7 @@
 import { sha256Hex } from './requestDigest';
 import {
   getSessionStorageJson,
+  getSessionStorageItem,
   setSessionStorageItem,
   removeSessionStorageItem,
 } from '@/site/shared/lib/browserStorage';
@@ -107,11 +108,16 @@ export function saveCardCheckoutRequest(
         }
       : {}),
   };
-  const persisted = setSessionStorageItem(
-    REQUEST_KEY + owner,
-    JSON.stringify(request)
-  );
-  if (requirePersistence && !persisted) return null;
+  const key = REQUEST_KEY + owner;
+  const valueJson = JSON.stringify(request);
+  const persisted = setSessionStorageItem(key, valueJson);
+  if (
+    requirePersistence &&
+    (!persisted || getSessionStorageItem(key) !== valueJson)
+  ) {
+    if (persisted) removeSessionStorageItem(key);
+    return null;
+  }
   requests.set(owner, request);
   return request;
 }
@@ -123,23 +129,4 @@ export function clearCardCheckoutRequest(token: string) {
   removeSessionStorageItem(REQUEST_KEY + owner);
 }
 
-export function hostedCardConfirmationUrl(value: unknown) {
-  if (typeof value !== 'string') return null;
-  try {
-    const url = new URL(value);
-    const host = url.hostname.toLowerCase();
-    if (
-      url.protocol !== 'https:' ||
-      url.username ||
-      url.password ||
-      (url.port && url.port !== '443') ||
-      !['yookassa.ru', 'yoomoney.ru'].some(
-        (allowed) => host === allowed || host.endsWith('.' + allowed)
-      )
-    )
-      return null;
-    return url.href;
-  } catch {
-    return null;
-  }
-}
+export { paymentConfirmationUrl as hostedCardConfirmationUrl } from './paymentConfirmationUrl';

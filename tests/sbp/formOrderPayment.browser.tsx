@@ -1,5 +1,5 @@
 import { textContrast } from '@stories/shared/lib/storybook/textContrast';
-import type { CartState } from '@/site/entities/session/model/cart';
+import type { CartState } from '@/site/entities/session/types';
 import { required } from '../shared/required';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -87,14 +87,16 @@ vi.mock('@/site/shared/analytics/metrika', () => ({
   reachGoal: vi.fn(),
   reachGoalSplit: vi.fn(),
 }));
-vi.mock('@/site/shared/media/itemImage', () => ({
+vi.mock('@/storefront/shared/media/itemImage', () => ({
   getItemImageUrl: () => '',
   DEFAULT_ITEM_IMAGE_SRC: '',
 }));
 vi.mock('@/site/shared/ui/CdnPicture', () => ({
   CdnImage: ({ alt }: { alt: string }) => <span role="img" aria-label={alt} />,
 }));
-vi.mock('@/site/shared/lib/sbpPayment', () => ({ isSbpEnabled: () => true }));
+vi.mock('@/storefront/shared/lib/sbpEnabled', () => ({
+  isSbpEnabled: () => true,
+}));
 vi.mock('@/site/shared/lib/checkoutWidgetLoader', () => ({
   preloadYooMoneyCheckoutWidget: vi.fn(),
 }));
@@ -113,21 +115,10 @@ vi.mock('@/site/features/address/ui/modalAddressMobile', () => ({
 vi.mock('@/site/features/address/ui/modalGetAddressMobile', () => ({
   default: () => null,
 }));
-vi.mock('@/site/shared/ui/Font', () => ({ roboto: { variable: '' } }));
-vi.mock('@/site/shared/ui/MySwitch', () => ({
+vi.mock('@/storefront/shared/ui/Font', () => ({ roboto: { variable: '' } }));
+vi.mock('@/storefront/shared/ui/MySwitch', () => ({
   SwitchBasketPC: () => null,
   SwitchBasketMobile: () => null,
-}));
-vi.mock('@/site/shared/ui/Icons', () => ({
-  ArrowDownBasketModalPC: () => null,
-  ArrowDownCartMobile: () => null,
-  CityBasketModalPC: () => null,
-  HomeBasketModalPC: () => null,
-  PointBasketModalPC: () => null,
-  TimeBasketModalPC: () => null,
-  CardBasketModalPC: () => null,
-  IconClose: () => null,
-  MessageBasketModalPC: () => null,
 }));
 
 let host: HTMLDivElement;
@@ -197,6 +188,36 @@ it.each([320, 667, 668, 768, 990, 991, 1280])(
     expect(
       host.querySelector('h1, [role="heading"][aria-level="1"]')
     ).toBeNull();
+  }
+);
+
+it.each([375, 768, 1440])(
+  'не показывает старые цены и даёт повторить загрузку меню на ширине %s',
+  async (width) => {
+    await page.viewport(width, 900);
+    fillBasket();
+    fixture.city = 'togliatti';
+    const retry = vi.fn().mockResolvedValue(undefined);
+    Object.assign(fixture.cart, {
+      pendingCatalogItems: fixture.cart.items,
+      getNewPriceItems: retry,
+    });
+    await act(async () =>
+      root.render(<FormOrder cityName="togliatti" isCartPage />)
+    );
+    expect(getByRole(host, 'alert').textContent).toContain('обновить цены');
+    expect(queryByRole(host, 'button', { name: 'Проверить заказ' })).toBeNull();
+    expect(within(host).queryByLabelText('Сумма заказа')).toBeNull();
+    expect(fixture.cart.getMySavedAddr).not.toHaveBeenCalled();
+    await act(async () =>
+      getByRole(host, 'button', { name: 'Обновить меню' }).click()
+    );
+    expect(retry).toHaveBeenCalledWith('togliatti');
+    fixture.cart.pendingCatalogItems = null;
+    await act(async () =>
+      root.render(<FormOrder cityName="togliatti" isCartPage />)
+    );
+    expect(getByRole(host, 'button', { name: 'Проверить заказ' })).toBeTruthy();
   }
 );
 
@@ -558,6 +579,28 @@ it.each([320, 667, 668, 990, 991, 1440])(
     await act(async () => enterValue(coupon, 'СЕТ'));
     await act(async () => coupon.blur());
     expect(fixture.cart.getInfoPromo).toHaveBeenCalledWith('СЕТ', 'samara');
+  }
+);
+
+it.each([768, 1440])(
+  'не даёт оформить заказ из боковой корзины без каталога города на ширине %s',
+  async (width) => {
+    await page.viewport(width, 900);
+    fillBasket();
+    fixture.cart.pendingCatalogItems = fixture.cart.items ?? [];
+    fixture.cart.getNewPriceItems = vi.fn().mockResolvedValue(undefined);
+    await act(async () => root.render(<BasketPC />));
+    const dialog = getByRole(document.body, 'dialog', { name: 'Корзина' });
+    expect(dialog.textContent).not.toContain('Пепперони');
+    expect(within(dialog).queryByPlaceholderText('Есть промокод')).toBeNull();
+    const checkout = getByRole<HTMLButtonElement>(dialog, 'button', {
+      name: 'Оформить заказ',
+    });
+    expect(checkout.disabled).toBe(true);
+    await act(async () =>
+      getByRole(dialog, 'button', { name: 'Обновить меню' }).click()
+    );
+    expect(fixture.cart.getNewPriceItems).toHaveBeenCalledWith('samara');
   }
 );
 
@@ -960,7 +1003,7 @@ it.each([
   ['2026-12-31T20:01:00Z', '2026-12-31', false, true],
 ] as const)(
   'самовывоз и устаревшие даты в UTC+4 — %s',
-  async (utc, date, warning, reset) => {
+  async (utc, date, warning, expired) => {
     const setDataTimeOrder = vi.fn();
     Object.assign(fixture.cart, {
       typeOrder: 'pic',
@@ -976,7 +1019,65 @@ it.each([
       expect(
         host.textContent?.includes('Заказы на самовывоз выдаются до 22:00')
       ).toBe(warning);
-      expect(setDataTimeOrder).toHaveBeenCalledTimes(Number(reset));
+      expect(setDataTimeOrder).not.toHaveBeenCalled();
+      expect(host.textContent?.includes('Дата заказа уже прошла')).toBe(
+        expired
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+);
+
+it.each([320, 768, 1440])(
+  'после полуночи UTC+4 требует новый выбор даты и сохраняет ввод на ширине %i',
+  async (width) => {
+    await page.viewport(width, 900);
+    const createOrder = prepareCheckout();
+    const old = {
+      id: '17:00',
+      date: '2026-12-31',
+      name: '17:00',
+      text: 'Сегодня',
+    };
+    const setDataTimeOrder = vi.fn();
+    Object.assign(fixture.cart, {
+      dateTimeOrder: old,
+      comment: 'У подъезда',
+      setDataTimeOrder,
+    });
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-31T20:01:00Z'));
+      const render = () =>
+        act(async () =>
+          root.render(<FormOrder cityName="samara" isCartPage />)
+        );
+      await render();
+      const button = getByRole(host, 'button', { name: 'Выберите время' });
+      expect(button.getAttribute('aria-invalid')).toBe('true');
+      expect(getByRole(host, 'alert').textContent).toContain(
+        'Выберите новую дату'
+      );
+      await act(async () => checkOrder());
+      expect(createOrder).not.toHaveBeenCalled();
+      expect(setDataTimeOrder).not.toHaveBeenCalled();
+      expect(fixture.alert).toHaveBeenCalledWith(
+        true,
+        expect.stringContaining('Дата заказа уже прошла'),
+        false
+      );
+      expect(fixture.cart).toMatchObject({
+        dateTimeOrder: old,
+        comment: 'У подъезда',
+        orderAddr: { point_id: 7 },
+        typePay: { id: 'sbp' },
+      });
+      fixture.cart.dateTimeOrder = { ...old, date: '2027-01-01' };
+      await render();
+      expect(queryByRole(host, 'alert')).toBeNull();
+      await act(async () => checkOrder());
+      expect(createOrder).toHaveBeenCalledOnce();
     } finally {
       vi.useRealTimers();
     }

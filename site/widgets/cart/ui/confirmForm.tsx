@@ -1,8 +1,8 @@
-import { checkoutAmounts } from '@/site/entities/session/model/cartTotals';
+import { checkoutAmounts } from '@/storefront/entities/cart';
 import {
   CardPayment,
   SbpPayment,
-} from '@stories/features/checkout/ui/payment/PaymentConfirmation';
+} from '@/storefront/features/checkout/ui/payment/PaymentConfirmation';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 
@@ -13,12 +13,12 @@ import {
   useProfileStore,
 } from '@/site/entities/session';
 
-import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
+import { useMediaQuery } from '@/storefront/shared/ui/PageMaterial';
 import {
   OrderReview,
   ReviewDialog,
-} from '@stories/features/checkout/ui/home-confirm/OrderReview';
-import { roboto } from '@/site/shared/ui/Font';
+} from '@/storefront/features/checkout/ui/home-confirm/OrderReview';
+import { roboto } from '@/storefront/shared/ui/Font';
 
 import dynamic from 'next/dynamic';
 import PaidOrderStatus from './paidOrderStatus';
@@ -29,6 +29,7 @@ import {
   reachGoal,
   trackPurchase,
 } from '@/site/shared/analytics/metrika';
+import { withOrderEventLock } from '@/site/shared/analytics/orderEvent';
 import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
 import {
   isOrderCutoffReached,
@@ -108,6 +109,7 @@ export default function ConfirmForm({ isCartPage = false }) {
     typePay,
     typeOrder,
     clearCartData,
+    checkoutCart,
     setPayForm,
     setActiveModalBasket,
     checkNewOrder,
@@ -127,6 +129,7 @@ export default function ConfirmForm({ isCartPage = false }) {
       state.typePay,
       state.typeOrder,
       state.clearCartData,
+      state.checkoutCart,
       state.setPayForm,
       state.setActiveModalBasket,
       state.checkNewOrder,
@@ -194,25 +197,29 @@ export default function ConfirmForm({ isCartPage = false }) {
         position: index,
       }));
 
-      const first = trackPurchase(
-        buildPurchasePayload({
-          order: checkNewOrder?.order,
-          items,
-          goalParams: ym_data,
-        })
-      );
-
-      if (first) {
-        reachGoal('pay_order', ym_data, city);
-        reachGoal(`pay_order_${typeOrder}_${paymentId}`, ym_data, city);
-      }
+      const payload = buildPurchasePayload({
+        order: checkNewOrder?.order,
+        items,
+        goalParams: ym_data,
+      });
+      void withOrderEventLock(
+        checkNewOrder?.order?.point_id,
+        checkNewOrder?.order?.order_id,
+        () => {
+          if (!currentSession() || !trackPurchase(payload)) return false;
+          reachGoal('pay_order', ym_data, city);
+          reachGoal(`pay_order_${typeOrder}_${paymentId}`, ym_data, city);
+          return true;
+        }
+      ).catch(() => {});
     } catch (e) {
       console.log(e);
     }
 
     setTimeout(() => {
       if (!currentSession()) return;
-      clearCartData();
+      if (useCartStore.getState().checkNewOrder !== checkNewOrder) return;
+      clearCartData(checkoutCart ?? null);
       setConfirmForm(false);
       setPayForm(false);
       push(`/${city}/zakazy`);
@@ -335,7 +342,11 @@ export default function ConfirmForm({ isCartPage = false }) {
     orderAddr,
   });
 
-  if (typePay?.id === 'online' && cardPreflightState !== 'idle') {
+  if (
+    cardPreflightState === 'checking_order' ||
+    cardPreflightState === 'uncertain' ||
+    (typePay?.id === 'online' && cardPreflightState !== 'idle')
+  ) {
     return (
       <CardPaymentPreflight
         open={openConfirmForm}
@@ -389,7 +400,7 @@ export default function ConfirmForm({ isCartPage = false }) {
         }))}
         count={itemsCount}
         total={Number(order?.sum_order)}
-        delivery={delivery}
+        delivery={Number(order?.sum_div ?? delivery)}
         promo={order?.promo_name}
         cash={Number(order?.sdacha)}
         payment={typePay?.name}

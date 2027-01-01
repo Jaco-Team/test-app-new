@@ -1,4 +1,4 @@
-import type { CartState } from '@/site/entities/session/model/cart';
+import type { CartState } from '@/site/entities/session/types';
 import { required } from '../shared/required';
 import { act, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -125,6 +125,42 @@ afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
 });
+
+it.each([
+  [375, 'cash'],
+  [768, 'sbp'],
+  [1440, 'online'],
+] as const)(
+  'проверяет статус после потери ответа и открывает историю, %i px, %s',
+  async (width, method) => {
+    await page.viewport(width, 900);
+    update({
+      typePay: { id: method, name: method },
+      cardPreflightState: 'checking_order',
+      checkNewOrder: null,
+    });
+    await act(async () => root.render(<ConfirmForm />));
+    expect(getByRole(document.body, 'status').textContent).toContain(
+      'Проверяем заказ'
+    );
+    await act(async () =>
+      update({
+        cardPreflightState: 'uncertain',
+        orderAttemptRetry: fixture.retry,
+      })
+    );
+    await act(async () =>
+      getByRole(document.body, 'button', { name: 'Проверить заказ' }).click()
+    );
+    expect(fixture.retry).toHaveBeenCalledOnce();
+    await act(async () =>
+      getByRole(document.body, 'button', {
+        name: 'Проверить историю заказов',
+      }).click()
+    );
+    expect(fixture.push).toHaveBeenCalledWith('/togliatti/zakazy');
+  }
+);
 
 describe('закрытие подтверждения по времени города', () => {
   afterEach(() => vi.useRealTimers());
@@ -316,6 +352,48 @@ it('при смене пользователя после подтвержден
   }
 });
 
+it.each([375, 768, 1440])(
+  'передаёт в отложенную очистку снимок оплаченной корзины на ширине %s',
+  async (width) => {
+    await page.viewport(width, 900);
+    const checkoutCart = {
+      cartKey: 'исходные товары',
+      cartVersion: 'до оформления',
+      ownerKey: 'пользователь',
+      city: 'togliatti',
+    };
+    const clearCartData = vi.fn();
+    update({
+      typePay: { id: 'cash', name: 'Наличными курьеру' },
+      itemsCount: 2,
+      trueOrderCash: vi.fn().mockResolvedValue(true),
+      setPayForm: vi.fn(),
+      clearCartData,
+      checkoutCart,
+    });
+    await act(async () => root.render(<ConfirmForm />));
+    vi.useFakeTimers();
+    try {
+      await act(async () =>
+        getByRole(document.body, 'button', {
+          name: 'Подтвердить заказ',
+        }).click()
+      );
+      await act(async () =>
+        update({
+          checkoutCart: { ...checkoutCart, cartVersion: 'после оформления' },
+        })
+      );
+      expect(clearCartData).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(trackPurchase).toHaveBeenCalledOnce());
+      await act(async () => vi.advanceTimersByTimeAsync(2100));
+      expect(clearCartData).toHaveBeenCalledWith(checkoutCart);
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+);
+
 it.each([true, false])(
   'после подтверждения наличными очищает корзину и открывает заказы, первая отправка аналитики %s',
   async (first) => {
@@ -347,7 +425,8 @@ it.each([true, false])(
       await act(async () => button.click());
       expect(confirm).toHaveBeenCalledTimes(2);
       expect(confirm).toHaveBeenLastCalledWith('user-token', 3, 890427);
-      expect(trackPurchase).toHaveBeenCalledOnce();
+      // Web Locks передаёт управление вкладке асинхронно, отдельно от таймеров формы.
+      await vi.waitFor(() => expect(trackPurchase).toHaveBeenCalledOnce());
       expect(vi.mocked(reachGoal).mock.calls.map(([goal]) => goal)).toEqual(
         first ? ['pay_order', 'pay_order_dev_cash'] : []
       );

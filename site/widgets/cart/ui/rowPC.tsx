@@ -1,12 +1,8 @@
-import type {
-  Category,
-  Product,
-  Id,
-} from '@/site/entities/session/model/contracts';
+import type { Category, Product, Id } from '@/site/entities/session/types';
 import { memo } from 'react';
 import { CdnImage } from '@/site/shared/ui/CdnPicture';
 
-import { BasketRow } from '@stories/widgets/cart/ui/basket/BasketContents';
+import { BasketRow } from '@/storefront/widgets/cart/ui/basket/BasketContents';
 
 import {
   useCartStore,
@@ -16,7 +12,7 @@ import {
 
 import { reachGoalSplit } from '@/site/shared/analytics/metrika';
 import { getExtraCount } from '@/site/shared/lib/cartExtras';
-import { getItemImageUrl } from '@/site/shared/media/itemImage';
+import { getItemImageUrl } from '@/storefront/shared/media/itemImage';
 
 function findById(array: Category[], targetId: Id): string {
   for (const item of array) {

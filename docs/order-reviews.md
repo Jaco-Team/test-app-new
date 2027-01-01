@@ -21,10 +21,7 @@
 - Tablet `668–990`: центрированный MUI `Dialog`.
 - Desktop `991+`: центрированный MUI `Dialog`.
 
-Production presentation-слой находится в
-`site/features/order-review`, Storybook stories и fixtures — в
-`stories/features/order-review`. Production controller не импортирует код из
-Storybook и находится в `site/features/order-review/ui/OrderReviewController.tsx`.
+Общая форма и проверка доступности отзыва находятся в [storefront](../storefront/features/order-review/). [Контроллер сайта](../site/features/order-review/ui/OrderReviewController.tsx) получает анкету и отправляет ответы. [Истории и примеры анкет](../stories/features/order-review/) воспроизводят состояния формы локально.
 
 Поддерживаются состояния loading, empty, recoverable load error, ready,
 submitting, submit error, submitted и already submitted. Пока отправка идёт,

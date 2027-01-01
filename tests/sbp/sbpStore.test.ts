@@ -351,22 +351,25 @@ describe('оплата СБП с переходом на страницу ЮKass
     useCartStore.getState().restorePendingSbpOrder('samara');
     expect(useCartStore.getState().typePay?.id).toBe('cash');
     expect(useCartStore.getState().checkNewOrder).toBe(currentOrder);
-    const onSuccess = vi.fn();
+    const restored = required(useCartStore.getState().pendingSbpOrder);
+    useCartStore
+      .getState()
+      .registerPaidOrder(
+        { ...restored, method: 'sbp', trackPurchase: false },
+        'user-token'
+      );
     api
       .mockResolvedValueOnce({ st: true, status: 'pending' })
       .mockResolvedValueOnce({ st: true, status: 'confirmed' });
-    expect(
-      await useCartStore
-        .getState()
-        .checkSbpPaymentStatus('user-token', onSuccess)
-    ).toBe('pending');
-    expect(onSuccess).not.toHaveBeenCalled();
-    expect(
-      await useCartStore
-        .getState()
-        .checkSbpPaymentStatus('user-token', onSuccess)
-    ).toBe('succeeded');
-    expect(onSuccess).toHaveBeenCalledTimes(1);
+    expect(await useCartStore.getState().startPaidConfirmation()).toBe(
+      'pending'
+    );
+    expect(useCartStore.getState().pendingSbpOrder).toBe(restored);
+    expect(endPaymentFlow).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(useCartStore.getState().paidConfirmationState).toBe('confirmed');
+    expect(useCartStore.getState().sbpPaymentState).toBe('succeeded');
+    expect(endPaymentFlow).toHaveBeenCalledTimes(1);
     expect(useCartStore.getState().pendingSbpOrder).toBeNull();
     expect(useCartStore.getState().typePay?.id).toBe('cash');
     expect(useCartStore.getState().checkNewOrder).toBe(currentOrder);
@@ -412,12 +415,20 @@ describe('оплата СБП с переходом на страницу ЮKass
   it('при отказе банка сохраняет заказ для проверки статуса', async () => {
     savePendingSbpOrder(pending);
     useCartStore.getState().restorePendingSbpOrder();
+    const restored = required(useCartStore.getState().pendingSbpOrder);
+    useCartStore
+      .getState()
+      .registerPaidOrder(
+        { ...restored, method: 'sbp', trackPurchase: false },
+        'user-token'
+      );
     api.mockResolvedValue({ st: true, status: 'canceled' });
-    expect(
-      await useCartStore.getState().checkSbpPaymentStatus('user-token')
-    ).toBe('canceled');
-    expect(useCartStore.getState().pendingSbpOrder?.orderId).toBe(123);
-    expect(useCartStore.getState().sbpPaymentState).toBe('canceled');
+    expect(await useCartStore.getState().startPaidConfirmation()).toBe(
+      'canceled'
+    );
+    expect(useCartStore.getState().pendingSbpOrder).toBe(restored);
+    expect(useCartStore.getState().paidConfirmationState).toBe('canceled');
+    expect(endPaymentFlow).not.toHaveBeenCalled();
   });
 
   it('закрытие формы после возврата сохраняет исходный заказ', () => {
@@ -469,6 +480,168 @@ describe('проверка формы до создания карточного
       pay: { pay: { confirmation } },
     };
   }
+
+  it.each(['cash', 'online', 'sbp'])(
+    'потерянный ответ %s восстанавливает заказ после обновления или из другой вкладки',
+    async (method) => {
+      checkout();
+      useCartStore.setState({ typePay: { id: method, name: method } });
+      const result = {
+        ...successResponse(
+          method === 'sbp'
+            ? {
+                type: 'redirect',
+                confirmation_url:
+                  'https://yoomoney.ru/payments/external/confirmation?orderId=123',
+              }
+            : undefined
+        ),
+        order_attempt_status: 'complete',
+      };
+      api
+        .mockResolvedValueOnce({ st: false, transport_error: true })
+        .mockResolvedValueOnce({ st: false, order_attempt_status: 'pending' })
+        .mockResolvedValueOnce(result);
+      const submit = () =>
+        useCartStore.getState().createOrder('user-token', 'samara');
+      expect(await submit()).toBe('wait_payment');
+      expect(useCartStore.getState().cardPreflightState).toBe('uncertain');
+      const first = api.mock.calls[0][1];
+      if (first.type !== 'create_order_pre')
+        throw new Error('Ожидалось создание заказа');
+      expect(first.order_attempt_id).toMatch(/^[a-f0-9]{64}$/);
+      // Вторая вкладка получает только общий localStorage, без данных первой вкладки в памяти.
+      const shared = window.localStorage;
+      const snapshot = useCartStore
+        .getState()
+        .captureCheckoutCart('user-token', 'samara');
+      useCartStore.setState({ cartRevision: 'another-version' });
+      vi.stubGlobal('window', {
+        ...window,
+        localStorage: shared,
+        sessionStorage: storage(),
+      });
+      clearCardCheckoutRequest('user-token');
+      useCartStore.getState().setConfirmForm(false);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(await submit()).toBe(
+        method === 'cash' ? 'to_cart' : 'wait_payment'
+      );
+      expect(api.mock.calls.map(([, data]) => data.type)).toEqual([
+        'create_order_pre',
+        'get_order_attempt',
+        'get_order_attempt',
+      ]);
+      for (const [, data] of api.mock.calls) {
+        expect(data).toMatchObject({
+          order_attempt_id: first.order_attempt_id,
+        });
+      }
+      expect(useCartStore.getState().checkNewOrder?.order?.order_id).toBe(123);
+      expect(useCartStore.getState().checkoutCart).toEqual(snapshot);
+      expect(widgets).toHaveLength(method === 'online' ? 1 : 0);
+      if (method === 'sbp')
+        expect(useCartStore.getState().sbpPaymentState).toBe('ready');
+      expect(useProfileStore.getState().saveUserActions).toHaveBeenCalledTimes(
+        1
+      );
+    }
+  );
+
+  it('кнопка проверки заказа запрашивает только статус и не создаёт заказ', async () => {
+    checkout();
+    let finish!: (result: unknown) => void;
+    api
+      .mockResolvedValueOnce({ st: false, transport_error: true })
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve;
+        })
+      )
+      .mockResolvedValueOnce({
+        ...successResponse(),
+        order_attempt_status: 'complete',
+      });
+    const first = useCartStore.getState().createOrder('user-token', 'samara');
+    await vi.advanceTimersByTimeAsync(5);
+    expect(useCartStore.getState()).toMatchObject({
+      openConfirmForm: true,
+      cardPreflightState: 'checking_order',
+    });
+    finish({ st: false, order_attempt_status: 'pending' });
+    await first;
+    await required(useCartStore.getState().orderAttemptRetry)();
+    expect(api.mock.calls.map(([, data]) => data.type)).toEqual([
+      'create_order_pre',
+      'get_order_attempt',
+      'get_order_attempt',
+    ]);
+    expect(widgets).toHaveLength(1);
+  });
+
+  it.each(['cash', 'sbp'])(
+    'после отказа при проверке заказа %s закрывает диалог и не предлагает подтвердить старый заказ',
+    async (method) => {
+      checkout();
+      useCartStore.setState({
+        typePay: { id: method, name: method },
+        checkNewOrder: pending.check,
+      });
+      api
+        .mockResolvedValueOnce({ st: false, transport_error: true })
+        .mockResolvedValueOnce({
+          st: false,
+          order_attempt_status: 'complete',
+          text: 'Заказ отклонён',
+        });
+      expect(
+        await useCartStore.getState().createOrder('user-token', 'samara')
+      ).toBe('nothing');
+      expect(api.mock.calls.map(([, data]) => data.type)).toEqual([
+        'create_order_pre',
+        'get_order_attempt',
+      ]);
+      expect(useCartStore.getState()).toMatchObject({
+        openConfirmForm: false,
+        cardPreflightState: 'idle',
+        orderAttemptRetry: null,
+      });
+      expect(
+        useHeaderStoreNew.getState().setActiveModalAlert
+      ).toHaveBeenCalledWith(true, 'Заказ отклонён', false);
+    }
+  );
+
+  it.each(['conflict', 'expired'])(
+    'при статусе %s предлагает свериться с историей',
+    async (status) => {
+      checkout();
+      api.mockResolvedValueOnce({ st: false, order_attempt_status: status });
+      await useCartStore.getState().createOrder('user-token', 'samara');
+      expect(useCartStore.getState()).toMatchObject({
+        cardPreflightState: 'uncertain',
+        orderAttemptRetry: null,
+      });
+      expect(widgets).toHaveLength(0);
+      expect(api).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it('подтверждённое изменение состава получает новый ключ попытки', async () => {
+    checkout();
+    api
+      .mockResolvedValueOnce({ st: false, transport_error: true })
+      .mockResolvedValueOnce({ st: false, order_attempt_status: 'pending' })
+      .mockResolvedValueOnce(successResponse());
+    await useCartStore.getState().createOrder('user-token', 'samara');
+    useCartStore.getState().setConfirmForm(false);
+    useCartStore.setState({ items: [{ item_id: 1, count: 2 }], allPrice: 200 });
+    await useCartStore.getState().createOrder('user-token', 'samara');
+    const attempts = api.mock.calls.flatMap(([, data]) =>
+      data.type === 'create_order_pre' ? [data.order_attempt_id] : []
+    );
+    expect(new Set(attempts).size).toBe(2);
+  });
 
   it('две ошибки загрузки не создают заказ и разрешают переход на страницу провайдера', async () => {
     checkout();
@@ -663,7 +836,14 @@ describe('проверка формы до создания карточного
           st: false,
           text: 'Сервис временно недоступен',
         });
-      else api.mockRejectedValueOnce(new Error('network response lost'));
+      else
+        api
+          .mockRejectedValueOnce(new Error('network response lost'))
+          .mockResolvedValueOnce({ st: false, order_attempt_status: 'pending' })
+          .mockResolvedValueOnce({
+            st: false,
+            order_attempt_status: 'pending',
+          });
       expect(
         await useCartStore.getState().createOrder('user-token', 'samara')
       ).toBe('wait_payment');
@@ -674,7 +854,13 @@ describe('проверка формы до создания карточного
       expect(
         await useCartStore.getState().createOrder('user-token', 'samara')
       ).toBe('wait_payment');
-      expect(api).toHaveBeenCalledTimes(1);
+      const actions = api.mock.calls.map(([, data]) => data.type);
+      expect(
+        actions.filter((action) => action === 'create_order_pre')
+      ).toHaveLength(1);
+      expect(
+        actions.filter((action) => action === 'get_order_attempt')
+      ).toHaveLength(kind === 'отказ' ? 0 : 2);
     }
   );
 
@@ -919,17 +1105,20 @@ describe('проверка формы до создания карточного
         closeOrder: vi.fn(),
         saveUserActions: vi.fn(async () => {}),
       });
-      useHeaderStoreNew.setState({ matches: mobile, setActiveBasket: vi.fn() });
+      useHeaderStoreNew.setState({ setActiveBasket: vi.fn() });
       try {
-        useCartStore.getState().repeatOrder({
-          order: {
-            order_id: 123,
-            point_id: 5,
-            type_order_: 2,
-            pic_info: { id: 5 },
+        useCartStore.getState().repeatOrder(
+          {
+            order: {
+              order_id: 123,
+              point_id: 5,
+              type_order_: 2,
+              pic_info: { id: 5 },
+            },
+            order_items: [{ item_id: 1, count: 1 }],
           },
-          order_items: [{ item_id: 1, count: 1 }],
-        });
+          mobile
+        );
         expect(useCartStore.getState().cardCheckoutAttemptActive).toBe(false);
         expect(useCartStore.getState().pendingPaidOrder).toBeNull();
         expect(readCardCheckoutRequest('user-token')).toBeNull();
@@ -955,7 +1144,6 @@ describe('проверка формы до создания карточного
           saveUserActions: profile.saveUserActions,
         });
         useHeaderStoreNew.setState({
-          matches: header.matches,
           setActiveBasket: header.setActiveBasket,
         });
       }

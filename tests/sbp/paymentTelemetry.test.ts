@@ -79,9 +79,32 @@ describe('начало онлайн-оплаты в Umami', () => {
     window.umami = { track: vi.fn() };
   });
 
+  function created(order_id: number, method: string) {
+    return {
+      st: true,
+      order_id,
+      $myCart: method,
+      check: {
+        order: { order_id, point_id: 7 },
+        items: [{ id: 11, count: 1, price: 250 }],
+      },
+      pay:
+        method === 'cash'
+          ? null
+          : {
+              pay: {
+                confirmation: {
+                  confirmation_url: 'https://yoomoney.ru/test-payment',
+                },
+              },
+            },
+    };
+  }
+
   async function send(
     request: import('@/site/shared/api/client').ApiRequest,
-    response: unknown
+    response: unknown,
+    malformed = false
   ) {
     vi.mocked(axios.post).mockImplementation(async (_url, body) => ({
       data:
@@ -89,7 +112,13 @@ describe('начало онлайн-оплаты в Umami', () => {
           ? response
           : {},
     }));
-    expect(await api('cart', request)).toEqual(response);
+    const result = await api('cart', request);
+    if (malformed)
+      expect(result).toMatchObject({
+        st: false,
+        error_code: 'invalid_response',
+      });
+    else expect(result).toEqual(response);
     return window.umami?.track;
   }
 
@@ -100,7 +129,7 @@ describe('начало онлайн-оплаты в Umami', () => {
       const order_id = 666;
       const track = await send(
         { ...create, checkout_id, typePay },
-        { st: true, order_id }
+        created(order_id, typePay)
       );
       expect(orderCheckoutData(7, order_id)).toEqual({ checkout_id });
       expect(checkoutIdFor('samara')).not.toBe(checkout_id);
@@ -139,22 +168,18 @@ describe('начало онлайн-оплаты в Umami', () => {
   });
 
   it.each([
-    [
-      { ...create, typePay: 'online' },
-      { st: true, check: { order: { point_id: 7, order_id: 240 } } },
-      'card',
-    ],
+    [{ ...create, typePay: 'online' }, created(240, 'online'), 'card'],
     [
       {
         ...create,
         typePay: 'online',
         payment_confirmation: 'redirect' as const,
       },
-      { st: true, order_id: 240 },
+      created(240, 'online'),
       'card',
     ],
-    [{ ...create, typePay: 'pay_page' }, { st: true, order_id: 240 }, 'card'],
-    [{ ...create, typePay: 'sbp' }, { st: true, order_id: 240 }, 'sbp'],
+    [{ ...create, typePay: 'pay_page' }, created(240, 'pay_page'), 'card'],
+    [{ ...create, typePay: 'sbp' }, created(240, 'sbp'), 'sbp'],
     [
       retry,
       {
@@ -184,15 +209,13 @@ describe('начало онлайн-оплаты в Umami', () => {
   );
 
   it.each([
-    [
-      { ...create, typePay: 'cash' },
-      { st: true, order_id: 240 },
-    ],
+    [{ ...create, typePay: 'cash' }, created(240, 'cash')],
     [{ ...create, typePay: 'sbp' }, { st: false }],
-    [{ ...create, typePay: 'online', order_id: 240 }, { st: true }],
+    [{ ...create, typePay: 'online', order_id: 240 }, { st: true }, true],
     [
       { ...create, typePay: 'sbp', point_id: 0 },
       { st: true, order_id: 240 },
+      true,
     ],
     [
       {
@@ -206,10 +229,13 @@ describe('начало онлайн-оплаты в Umami', () => {
     ],
     [retry, { st: true, status: 'processing' }],
     [retry, { st: true, status: 'succeeded' }],
-    [retry, { st: true, status: 'pending' }],
-  ])('не отправляет старт для %j при ответе %j', async (request, response) => {
-    expect(await send(request, response)).not.toHaveBeenCalled();
-  });
+    [retry, { st: true, status: 'pending' }, true],
+  ])(
+    'не отправляет старт для %j при ответе %j',
+    async (request, response, malformed = false) => {
+      expect(await send(request, response, malformed)).not.toHaveBeenCalled();
+    }
+  );
 
   it('при поздней загрузке трекера записывает каждый старт один раз для своей попытки и заказа', async () => {
     const script = new EventTarget();
@@ -217,7 +243,7 @@ describe('начало онлайн-оплаты в Umami', () => {
     const track = required(window.umami).track;
     delete window.umami;
     const card = { ...create, typePay: 'online' };
-    const order = { st: true, order_id: 240 };
+    const order = created(240, 'online');
     await send(card, order);
     await send(card, order);
     expect(track).not.toHaveBeenCalled();
@@ -225,7 +251,7 @@ describe('начало онлайн-оплаты в Umami', () => {
     script.dispatchEvent(new Event('load'));
     await send(card, order);
     expect(track).toHaveBeenCalledTimes(1);
-    await send(card, { st: true, order_id: 241 });
+    await send(card, created(241, 'online'));
     await send(
       { ...card, payment_flow_id: 'fcce7fe8-fb6b-473e-a63a-32f10cd6a57d' },
       order

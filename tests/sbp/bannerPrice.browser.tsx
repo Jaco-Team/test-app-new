@@ -20,11 +20,13 @@ vi.mock('@/site/shared/analytics/metrika', () => ({
   reachGoal: vi.fn(),
   reachGoalSplit: vi.fn(),
 }));
-vi.mock('@/site/shared/lib/sanitizeHtml', () => ({ sanitizeHtml: vi.fn() }));
+vi.mock('@/storefront/shared/lib/sanitizeHtml', () => ({
+  sanitizeHtml: vi.fn(),
+}));
 vi.mock('@/site/features/promotion/ui/productImage', () => ({
   default: () => null,
 }));
-vi.mock('@stories/widgets/home/ui/banner-list/BannerMedia', () => ({
+vi.mock('@/storefront/widgets/home/ui/banner-list/BannerMedia', () => ({
   BannerMedia: () => null,
 }));
 

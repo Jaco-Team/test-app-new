@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { isValidEmail } from '@/site/shared/lib/email';
+import { isValidEmail } from '@/storefront/shared/lib/email';
 import { isSbpEnabled } from '@/site/shared/lib/sbpPayment';
 import { sbpPayment } from '@/site/shared/lib/cartPaymentOptions';
 
@@ -13,6 +13,7 @@ export function useSbpDefaultPayment({
   email,
   token,
   pointId,
+  available = true,
 }: {
   typeOrder: string;
   typePay: { id: string; name: string } | null;
@@ -21,9 +22,11 @@ export function useSbpDefaultPayment({
   email?: string;
   token?: string;
   pointId?: string | number;
+  available?: boolean;
 }) {
   const id = Number(userId);
   const preselect =
+    available &&
     typeOrder === 'dev' &&
     !typePay &&
     Number(pointId) > 0 &&

@@ -2,7 +2,7 @@ import { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { fireEvent, getByRole } from '@testing-library/dom';
 import { expect, it, vi } from 'vitest';
-import { PromoField } from '@stories/widgets/cart/ui/basket/PromoField';
+import { PromoField } from '@/storefront/widgets/cart/ui/basket/PromoField';
 
 it.each([false, true])(
   'применяет промокод один раз после Enter и ухода из поля, mobile=%s',

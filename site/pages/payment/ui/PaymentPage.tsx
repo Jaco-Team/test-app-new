@@ -1,7 +1,7 @@
-import { PaymentStatusView } from '@stories/pages/service/ui/PaymentStatusView';
+import { PaymentStatusView } from '@/storefront/pages/service/ui/PaymentStatusView';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useHydrated } from '@/site/shared/lib/useHydrated';
+import { useHydrated } from '@/storefront/shared/lib/useHydrated';
 import {
   type CheckoutWidgetConstructor,
   CARD_SCRIPT_TIMEOUT_MS,

@@ -1,4 +1,4 @@
-import type { Product } from '@/site/entities/session/model/contracts';
+import type { Product } from '@/site/entities/session/types';
 import { useMemo } from 'react';
 
 import {
@@ -12,7 +12,7 @@ import RowPC from '@/site/widgets/cart/ui/rowPC';
 import {
   BasketContents,
   EmptyBasket,
-} from '@stories/widgets/cart/ui/basket/BasketContents';
+} from '@/storefront/widgets/cart/ui/basket/BasketContents';
 import RecommendationMobileList from '@/site/features/recommendations/ui/recommendationMobileList';
 import CartRecommendations from '@/site/features/recommendations/ui/cartRecommendations';
 import { notifyRecommendationAdded } from '@/site/shared/lib/recommendationFeedback';

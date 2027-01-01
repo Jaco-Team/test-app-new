@@ -1,4 +1,4 @@
-import type { CartState } from '@/site/entities/session/model/cart';
+import type { CartState } from '@/site/entities/session/types';
 import { act, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getByRole, queryByRole } from '@testing-library/dom';

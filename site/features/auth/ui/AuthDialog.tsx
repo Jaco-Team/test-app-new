@@ -13,8 +13,8 @@ import { importWithRetry } from '@/site/shared/lib/importWithRetry';
 import { getClientNetworkContext } from '@/site/shared/monitoring/clientMonitoring';
 import { trackUmami } from '@/site/shared/analytics/umami';
 
-import { AuthBoundary } from '@stories/features/auth/ui/auth-modal/AuthFallback';
-import { Dialog, useMediaQuery } from '@/site/shared/ui/PageMaterial';
+import { AuthBoundary } from '@/storefront/features/auth/ui/auth-modal/AuthFallback';
+import { Dialog, useMediaQuery } from '@/storefront/shared/ui/PageMaterial';
 import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
 import { SiteStyles } from '@/site/shared/ui/SiteStyles';
 

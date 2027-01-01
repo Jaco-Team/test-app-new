@@ -1,7 +1,7 @@
 import { useProfileStore } from '@/site/entities/session';
-import MyAutocomplete from '@stories/shared/ui/text-input/MyAutocomplete';
+import MyAutocomplete from '@/storefront/shared/ui/text-input/MyAutocomplete';
 import useAddressInput from '@/site/features/address/model/useAddressInput';
-import { AddressSearchView } from '@stories/features/profile/ui/AddressSearchView';
+import { AddressSearchView } from '@/storefront/features/profile/ui/AddressSearchView';
 
 export function AddressInput({
   input,

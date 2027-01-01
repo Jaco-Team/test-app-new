@@ -3,8 +3,8 @@ import CheckoutDialogs from './CheckoutDialogs';
 
 import { useCartStore } from '@/site/entities/session';
 
-import { CheckoutDialog } from '@stories/widgets/cart/ui/basket/BasketView';
-import { roboto } from '@/site/shared/ui/Font';
+import { CheckoutDialog } from '@/storefront/widgets/cart/ui/basket/BasketView';
+import { roboto } from '@/storefront/shared/ui/Font';
 
 export default function BasketModalPC({
   cityName,

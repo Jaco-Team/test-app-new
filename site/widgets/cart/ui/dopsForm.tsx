@@ -3,9 +3,9 @@ import {
   useHeaderStoreNew,
   useCitiesStore,
 } from '@/site/entities/session';
-import { BasketExtras } from '@stories/widgets/cart/ui/basket/BasketView';
-import { useMediaQuery } from '@/site/shared/ui/PageMaterial';
-import { roboto } from '@/site/shared/ui/Font';
+import { BasketExtras } from '@/storefront/widgets/cart/ui/basket/BasketView';
+import { useMediaQuery } from '@/storefront/shared/ui/PageMaterial';
+import { roboto } from '@/storefront/shared/ui/Font';
 import { BREAKPOINTS } from '@/site/shared/lib/breakpoints';
 import RowPC from './rowPC';
 import { useCheckedOrder } from './useCheckedOrder';

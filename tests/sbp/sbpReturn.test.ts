@@ -3,7 +3,7 @@ import {
   readSbpReturn,
   samePaidOrder,
   sbpOrdersPath,
-} from '@/site/shared/lib/sbpReturn';
+} from '@/storefront/shared/lib/sbpReturn';
 
 const query = { sbp_return: '1', point_id: '8', order_id: '180351' };
 const path = '/samara/zakazy?sbp_return=1&point_id=8&order_id=180351';

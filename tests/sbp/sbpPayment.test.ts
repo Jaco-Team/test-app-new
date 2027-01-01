@@ -3,7 +3,6 @@ import {
   clearPendingSbpOrder,
   getPendingSbpOrder,
   isSbpEnabled,
-  isSbpPaymentConfirmed,
   savePendingSbpOrder,
   sbpConfirmationUrl,
 } from '@/site/shared/lib/sbpPayment';
@@ -54,17 +53,6 @@ describe('СБП на фронтенде', () => {
     expect(sbpConfirmationUrl('javascript:alert(1)')).toBeNull();
   });
 
-  it('не признаёт заказ оплаченным до ответа сервера', () => {
-    expect(isSbpPaymentConfirmed({ st: true, status: 'pending' })).toBe(false);
-    expect(isSbpPaymentConfirmed({ st: true, status: 'processing' })).toBe(
-      false
-    );
-    expect(isSbpPaymentConfirmed({ st: false, status: 'succeeded' })).toBe(
-      false
-    );
-    expect(isSbpPaymentConfirmed({ st: true, status: 'succeeded' })).toBe(true);
-  });
-
   it('сохраняет тот же заказ для оплаты после закрытия или перезагрузки', () => {
     savePendingSbpOrder({
       orderId: 123,
@@ -95,6 +83,39 @@ describe('СБП на фронтенде', () => {
     vi.advanceTimersByTime(16 * 60 * 1000);
     expect(getPendingSbpOrder()).toBeNull();
     window.localStorage.setItem('jaco_pending_sbp_order', '{broken');
+    expect(getPendingSbpOrder()).toBeNull();
+  });
+
+  it('при возврате выбирает заказ своей вкладки раньше старой общей записи', () => {
+    const saved = savePendingSbpOrder({
+      orderId: 123,
+      pointId: 5,
+      city: 'samara',
+    });
+    expect(saved).not.toBeNull();
+    window.localStorage.setItem(
+      'jaco_pending_sbp_order',
+      JSON.stringify({ ...saved, orderId: 456, ...legacyPayment })
+    );
+    expect(getPendingSbpOrder()).toEqual(saved);
+    expect(window.localStorage.getItem('jaco_pending_sbp_order')).toBeNull();
+  });
+
+  it.each([
+    { orderId: -1 },
+    { pointId: 0 },
+    { createdAt: Number.MAX_SAFE_INTEGER },
+  ])('не восстанавливает повреждённую старую запись %j', (invalid) => {
+    window.localStorage.setItem(
+      'jaco_pending_sbp_order',
+      JSON.stringify({
+        orderId: 123,
+        pointId: 5,
+        city: 'samara',
+        createdAt: Date.now(),
+        ...invalid,
+      })
+    );
     expect(getPendingSbpOrder()).toBeNull();
   });
 

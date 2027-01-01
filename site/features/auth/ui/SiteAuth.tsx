@@ -9,13 +9,13 @@ import { importWithRetry } from '@/site/shared/lib/importWithRetry';
 import {
   AuthView,
   type AuthModel,
-} from '@stories/features/auth/ui/auth-modal/AuthView';
+} from '@/storefront/features/auth/ui/auth-modal/AuthView';
 import {
   authValidity,
   type AuthIntent,
   type AuthStage,
   type DeliveryChannel,
-} from '@stories/features/auth/model/authForm';
+} from '@/storefront/features/auth/model/authForm';
 
 const InvisibleSmartCaptcha = dynamic<InvisibleSmartCaptchaProps>(
   () =>
