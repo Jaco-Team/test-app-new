@@ -21,7 +21,7 @@ export function isValidOrderComment(comment: string) {
   return comment.length <= 80 && comment.split(/\r?\n|\r/).length <= 2;
 }
 
-export function createCartForm({ set, get }: CartContext) {
+export function createCartForm({ set, get }: Pick<CartContext, 'get' | 'set'>) {
   return {
     // очистить только данные оформления (чтобы не заказать на старый адрес)
     // товары НЕ трогаем
@@ -31,6 +31,7 @@ export function createCartForm({ set, get }: CartContext) {
       get().resetCardPreflight();
       set({
         cartMapRevision: get().cartMapRevision + 1,
+        checkoutCart: null,
         orderAddr: null,
         orderPic: 0,
         ...clearedSchedule,
@@ -51,13 +52,6 @@ export function createCartForm({ set, get }: CartContext) {
         openMapPoints: false,
         openDataTimePicker: false,
       });
-
-      if (get().global_checkout !== null) {
-        try {
-          get().global_checkout?.destroy?.();
-        } catch {}
-        set({ global_checkout: null });
-      }
 
       if (opts.persist !== false)
         get().setCartLocalStorage({ touch: opts.touch });
@@ -106,14 +100,6 @@ export function createCartForm({ set, get }: CartContext) {
             reason: 'user_closed',
           });
           endPaymentFlow();
-        }
-
-        if (get().global_checkout !== null) {
-          get().global_checkout?.destroy?.();
-
-          set({
-            global_checkout: null,
-          });
         }
       }
 

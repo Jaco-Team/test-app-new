@@ -63,6 +63,84 @@ afterEach(() => {
 });
 
 describe('данные личного кабинета', () => {
+  it.each(['обрыв', 'отказ', 'нет заказа'])(
+    'ошибка деталей (%s) сохраняет историю, повтор открывает выбранный заказ',
+    async (failure) => {
+      const history = [{ order_id: 8, point_id: 1 }];
+      useProfileStore.setState({ orderList: history });
+      if (failure === 'обрыв')
+        request.mockRejectedValueOnce(new Error('offline'));
+      else request.mockResolvedValueOnce({ st: failure !== 'отказ' });
+      await open(8);
+      expect(profile()).toMatchObject({
+        openModal: false,
+        orderDetailsError: { city: 'samara', order_id: 8, point_id: 1 },
+        orderList: history,
+      });
+      request.mockResolvedValueOnce({ st: true, order: { order_id: 8 } });
+      await open(8);
+      expect(profile()).toMatchObject({
+        openModal: true,
+        orderDetailsError: null,
+        modalOrder: { order: { order_id: 8, point_id: 1 } },
+      });
+    }
+  );
+
+  it('поздняя ошибка другого заказа не перекрывает уже открытый заказ', async () => {
+    const reject = pending();
+    const first = open(4);
+    request.mockResolvedValueOnce({ st: true, order: { order_id: 8 } });
+    await open(8);
+    reject({ st: false });
+    await first;
+    expect(profile().orderDetailsError).toBeNull();
+    expect(profile().modalOrder.order?.order_id).toBe(8);
+  });
+
+  it.each([1, 0])(
+    'потерянный ответ отмены сверяется с заказом, is_delete=%i',
+    async (is_delete) => {
+      useProfileStore.setState({
+        openModal: true,
+        dataOrder: { order_id: 7, point_id: 1 },
+        getOrderList: vi.fn(),
+      });
+      request
+        .mockResolvedValueOnce({ st: false, transport_error: true })
+        .mockResolvedValueOnce({ order: { is_delete } });
+      await profile().orderDel('zakazy', 'token', 'Изменились планы');
+      expect(request.mock.calls.map(([, data]) => data.type)).toEqual([
+        'close_order',
+        'get_order',
+      ]);
+      expect(profile().openModal).toBe(!is_delete);
+      expect(alert).toHaveBeenCalledTimes(is_delete ? 0 : 1);
+    }
+  );
+
+  it.each([true, false])(
+    'после таймаута удаления проверяет список адресов, удалён=%s',
+    async (deleted) => {
+      useProfileStore.setState({ streets: [{ id: 8 }] });
+      useCartStore.setState({ addrList: [{ id: 8 }], getMySavedAddr: vi.fn() });
+      request
+        .mockResolvedValueOnce({ st: false, transport_error: true })
+        .mockResolvedValueOnce({
+          user: { id: 4 },
+          streets: deleted ? [] : [{ id: 8 }],
+        });
+      await profile().delAddr(8, 'token');
+      expect(request.mock.calls.map(([, data]) => data.type)).toEqual([
+        'del_my_addr',
+        'get_my_info',
+      ]);
+      expect(profile().streets).toHaveLength(deleted ? 0 : 1);
+      expect(useCartStore.getState().addrList).toHaveLength(deleted ? 0 : 1);
+      expect(alert).toHaveBeenCalledTimes(deleted ? 0 : 1);
+    }
+  );
+
   it('шапка и кабинет ждут один запрос, сохранение запускает новый', async () => {
     const stale = pending();
     const first = load();

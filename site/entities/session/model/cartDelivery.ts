@@ -1,8 +1,10 @@
+import type { DeliveryPorts } from './ports';
 import { freeDeliveryFlag } from './cartTotals';
 import { calculateCart } from './cartCalculation';
 import { clearedSchedule, isValidOrderComment } from './cartForm';
 import dayjs from 'dayjs';
 import { orderCityTime } from '@/site/shared/lib/orderCityTime';
+import { getDeviceMode } from '@/site/shared/lib/breakpoints';
 import { api, type ApiStatus } from '@/site/shared/api/client';
 import {
   captureMapStateIssue,
@@ -30,7 +32,11 @@ function scheduleCart(items: CartState['items']) {
   );
 }
 
-export function createCartDelivery({ set, get, stores }: CartContext) {
+export function createCartDelivery({
+  set,
+  get,
+  stores,
+}: CartContext<DeliveryPorts>) {
   let dateRequestId = 0;
   let timesPredRequestId = 0;
   let timesPredPending: {
@@ -85,6 +91,14 @@ export function createCartDelivery({ set, get, stores }: CartContext) {
   }
 
   return {
+    removeDeliveryAddress: (id) => {
+      const { addrList, orderAddr } = get();
+      set({
+        addrList: addrList.filter((item) => String(item.id) !== String(id)),
+      });
+      if (orderAddr && String(orderAddr.id) === String(id))
+        get().setAddrDiv(null);
+    },
     // выбрать адрес доставки
     setAddrDiv: (orderAddr) => chooseAddress(orderAddr, true),
 
@@ -435,7 +449,8 @@ export function createCartDelivery({ set, get, stores }: CartContext) {
         center_map: {
           center,
           zoom:
-            typeof window !== 'undefined' && window.innerWidth < 601
+            typeof window !== 'undefined' &&
+            getDeviceMode(window.innerWidth) === 'mobile'
               ? 10.6
               : 11.5,
           controls: [],
@@ -444,12 +459,6 @@ export function createCartDelivery({ set, get, stores }: CartContext) {
         points: validObjects(json.points),
       });
 
-      setTimeout(() => {
-        if (current())
-          get().changePointClick((get().orderPic || null)?.name ?? '', {
-            touch: false,
-          });
-      }, 100);
       return true;
     },
 
@@ -457,12 +466,16 @@ export function createCartDelivery({ set, get, stores }: CartContext) {
     changePointClick: (addr, opts = { touch: true }) => {
       let zones = get().zones;
       const pointList = get().pointList;
+      const revision = get().cartMapRevision;
 
       const orderPic = pointList?.find((point) => point.name === addr);
+      if (!orderPic) return;
 
       if (
         !withYMapsReady(
           () => {
+            if (get().cartMapRevision !== revision || !get().openMapPoints)
+              return;
             const img = window.ymaps.templateLayoutFactory.createClass(
               "<div class='my-img'>" +
                 "<img alt='' src='/Favikon.png' />" +
@@ -479,7 +492,7 @@ export function createCartDelivery({ set, get, stores }: CartContext) {
             });
 
             set({ zones });
-            choosePoint(orderPic ?? null, opts.touch ?? true);
+            if (opts.touch !== false) choosePoint(orderPic, true);
           },
           {
             source: 'useCartStore.changePointClick',

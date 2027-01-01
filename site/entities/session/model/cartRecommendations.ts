@@ -1,3 +1,4 @@
+import type { RecommendationPorts } from './ports';
 import { getVisitIds } from '@/site/shared/analytics/umami';
 import {
   CART_RECOMMENDATION_EXPERIMENT,
@@ -13,7 +14,10 @@ import {
 } from './recommendations';
 import type { CartContext, CartState } from './cart';
 
-export function createCartRecommendations({ get, stores }: CartContext) {
+export function createCartRecommendations({
+  get,
+  stores,
+}: CartContext<RecommendationPorts>) {
   const {
     getCartJsonForRecommendations,
     getEmptyRecommendationsResponse,

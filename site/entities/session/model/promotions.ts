@@ -1,11 +1,5 @@
-import type { StateCreator } from 'zustand';
-import type { Banner, Product, PromotionDetails, Stores } from './contracts';
+import type { Banner, Product, PromotionDetails } from './contracts';
 import { readInteger } from './numbers';
-
-export interface PromotionsState {
-  actii: Banner[];
-  getAktia(bannerList: Banner[]): void;
-}
 
 // В каталоге и на страницах акций используются одни и те же баннеры.
 // Не меняем входные данные, в том числе вложенные массивы в кэше.
@@ -54,20 +48,4 @@ export function promotionResolver(products: Product[]) {
     banner.info = { ...info, [field]: openBannerItems };
     return { banner, typePromo, openBannerItems };
   };
-}
-
-export function createPromotionsModel(
-  stores: Stores
-): StateCreator<PromotionsState> {
-  return (set) => ({
-    actii: [],
-    getAktia: (bannerList) => {
-      const resolve = promotionResolver(stores.cart.getState().allItems);
-      const actii = bannerList.map((source) => {
-        const { banner, typePromo, openBannerItems } = resolve(source);
-        return { ...banner, typePromo, actiItems: openBannerItems };
-      });
-      set({ actii });
-    },
-  });
 }

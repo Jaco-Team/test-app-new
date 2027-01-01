@@ -133,6 +133,39 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
+describe('Потерянный ответ входа', () => {
+  it.each(['checkCode', 'yandexAuthCheck', 'logIn'] as const)(
+    '%s проверяет сохранённый токен без повторной отправки команды',
+    async (method) => {
+      reload();
+      request
+        .mockResolvedValueOnce({ st: false, transport_error: true })
+        .mockResolvedValueOnce(success);
+      await header()[method]('test');
+      expect(request).toHaveBeenCalledTimes(2);
+      expect(request).toHaveBeenLastCalledWith('auth', {
+        type: 'check_token',
+        token,
+      });
+      expect(header()).toMatchObject({
+        isAuth: 'auth',
+        token,
+        openModalAlert: false,
+      });
+    }
+  );
+
+  it('без токена предлагает новый код и не повторяет обмен', async () => {
+    reload();
+    cookies.clear();
+    window.localStorage.removeItem('token');
+    request.mockResolvedValueOnce({ st: false, transport_error: true });
+    expect(await header().checkCode('test')).toBe(false);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(header().textAlert).toContain('новый код');
+  });
+});
+
 describe('Общая корзина на одном устройстве', () => {
   it('после выхода А и входа Б остаются только товары, в том числе после перезагрузки', async () => {
     populate();

@@ -1,8 +1,8 @@
+import type { CatalogPorts } from './ports';
 import Router from 'next/router';
 import { readInteger } from './numbers';
 import { api } from '@/site/shared/api/client';
 import { reachGoal, reachGoalMain } from '@/site/shared/analytics/metrika';
-import { getHolidayHoursHeight } from '@/site/shared/lib/holidayHours';
 import {
   getRecommendationLimit,
   isRecommendationsEnabled,
@@ -18,7 +18,6 @@ import type { StateCreator } from 'zustand';
 import { promotionResolver } from './promotions';
 import { createRecommendations } from './recommendations';
 import type {
-  Stores,
   Id,
   Tag,
   TextChange,
@@ -56,7 +55,6 @@ export interface CatalogState {
   swiper: Carousel | null;
   openBannerItems: Product[];
   typePromo: number;
-  cat_position: boolean;
   isOpenFilter: boolean;
   filterActive: boolean;
   transition_menu_mobile: string;
@@ -68,17 +66,14 @@ export interface CatalogState {
   pageBanner: Banner | null;
   openItemCard: boolean;
   item_card: Product | null;
-  applyCurrentFilters(): void;
   resetProductDialogs(): void;
   closeItemModal(): void;
   resetFilter(): void;
   setAllTags(tags: Tag[]): void;
   filterText(event?: TextChange): void;
-  filterItemsBadge(res?: Id, skipScroll?: boolean): void;
-  filterItems(res?: Id, skipScroll?: boolean): void;
-  scrollToTargetAdjusted(): void;
+  filterItemsBadge(res?: Id): void;
+  filterItems(res?: Id): void;
   setActiveFilter(value: boolean): void;
-  setMenuCatPosition(value: boolean): void;
   setActiveModalCardItemMobile(active: boolean, type?: string): void;
   getBanners(this_module: 'home', city: string): Promise<Banner[]>;
   getOneBanner(this_module: 'home', city: string, link: string): Promise<void>;
@@ -225,7 +220,9 @@ function setProductRoute(product: Product | null, parent?: Product | null) {
 // Запоздалый ответ не должен открывать карточку поверх другой страницы или блюда.
 let productRequest = 0;
 
-export function createCatalogModel(stores: Stores): StateCreator<CatalogState> {
+export function createCatalogModel(
+  stores: CatalogPorts
+): StateCreator<CatalogState> {
   const {
     getCartItemIdsForRecommendations,
     normalizeProductRecommendations,
@@ -267,14 +264,11 @@ export function createCatalogModel(stores: Stores): StateCreator<CatalogState> {
     typePromo: 0,
 
     // стили для меню категории в мобилке, в зависимости от скролла
-    cat_position: false,
 
     isOpenFilter: false,
     filterActive: false,
-    //transition_menu_pc: '1.1552346570397vw',
     transition_menu_mobile: '0',
     CatsItemsCopy: [],
-    // tag_filter: [],
     tag_filter: '',
     badge_filter: '',
     text_filter: '',
@@ -284,9 +278,6 @@ export function createCatalogModel(stores: Stores): StateCreator<CatalogState> {
 
     openItemCard: false,
     item_card: null,
-
-    // Состояние фильтра применяется при рендере каталога (cardItems.js).
-    applyCurrentFilters: () => {},
 
     resetProductDialogs: () => {
       productRequest++;
@@ -346,14 +337,13 @@ export function createCatalogModel(stores: Stores): StateCreator<CatalogState> {
           .saveUserActions('choose_tag_text', text_filter);
 
         set({ text_filter, badge_filter: '', tag_filter: '' });
-        get().scrollToTargetAdjusted();
       } else {
         get().resetFilter();
       }
     },
 
     // фильтр товаров по badges на главной странице
-    filterItemsBadge: (res, skipScroll = false) => {
+    filterItemsBadge: (res) => {
       const badge_filter = get().badge_filter;
 
       set({ tag_filter: '', text_filter: '' });
@@ -372,9 +362,6 @@ export function createCatalogModel(stores: Stores): StateCreator<CatalogState> {
           reachGoalMain('click_tag_hit');
         }
 
-        if (!skipScroll) {
-          get().scrollToTargetAdjusted();
-        }
         set({ badge_filter: res, tag_filter: '', text_filter: '' });
       } else {
         get().resetFilter();
@@ -382,7 +369,7 @@ export function createCatalogModel(stores: Stores): StateCreator<CatalogState> {
     },
 
     // фильтр товаров по тэгам на главной странице
-    filterItems: (res, skipScroll = false) => {
+    filterItems: (res) => {
       const tag_filter = get().tag_filter;
 
       if (readInteger(res) !== readInteger(tag_filter)) {
@@ -403,74 +390,22 @@ export function createCatalogModel(stores: Stores): StateCreator<CatalogState> {
 
         stores.profile.getState().saveUserActions('choose_tag', find_tag?.name);
 
-        if (!skipScroll) {
-          get().scrollToTargetAdjusted();
-        }
         set({ tag_filter: res, badge_filter: '', text_filter: '' });
       } else {
         get().resetFilter();
       }
     },
 
-    // скролл к списку товаров на главной при выборе тега или баджа в фильтре
-    scrollToTargetAdjusted: () => {
-      const height = (selector: string) =>
-        document.querySelector(selector)?.getBoundingClientRect().height ?? 0;
-      const offsetPosition = stores.header.getState().matches
-        ? height('.BannerMobile') -
-          height('.headerMobile') -
-          height('.menuCatMobile') * 0.75
-        : height('.BannerPC') + height('.headerNew') / 2;
-
-      window.scrollTo({
-        top: offsetPosition + getHolidayHoursHeight(),
-        //top: 0,
-        behavior: 'smooth',
-      });
-    },
-
     // открыть/закрыть фильтр на главной странице
     setActiveFilter: (value) => {
-      //const matches = stores.header.getState().matches;
-
       if (value) {
-        // if(matches) {
-        //const filter = document.querySelector('.filterMobile')?.getBoundingClientRect().height;
-
-        //const width = document.querySelector('.headerMobile')?.getBoundingClientRect().width;
-
-        //const transition_menu_mobile = (100 * ((filter) / width)) + 3.4188034188034 + 'vw';
-
-        //set({transition_menu_mobile})
-
-        // } else {
-        //   const filter = document.querySelector('.filterPC')?.getBoundingClientRect().height;
-
-        //   const width = document.getElementById('headerNew')?.getBoundingClientRect().width;
-
-        //   const transition_menu_pc = (100 * ((filter) / width)) + 2.3104693140794 + 'vw';
-
-        //   set({transition_menu_pc})
-        // }
-
         setTimeout(() => {
-          set({ filterActive: value });
+          if (get().isOpenFilter) set({ filterActive: true });
         }, 500);
       } else {
-        set({ filterActive: value });
-        // set({ filterActive: value, transition_menu_mobile: '0', transition_menu_pc: '1.1552346570397vw' })
+        set({ filterActive: false });
       }
-
       set({ isOpenFilter: value });
-
-      if (!value) {
-        //get().resetFilter();
-      }
-    },
-
-    // установить стили для меню категории в мобилке, в зависимости от скролла
-    setMenuCatPosition: (value) => {
-      set({ cat_position: value });
     },
 
     setActiveModalCardItemMobile: (active, type) => {
@@ -501,38 +436,6 @@ export function createCatalogModel(stores: Stores): StateCreator<CatalogState> {
         set({ isOpenModal: active });
       }
     },
-
-    // getBanners: async (this_module, city) => {
-    //   let token = '';
-
-    //   if (typeof window !== 'undefined') {
-    //     token = localStorage.getItem('token');
-    //   }
-
-    //   let data = {
-    //     type: 'get_banners',
-    //     city_id: city,
-    //     token: token
-    //   };
-
-    //   let activePage = stores.header.getState().activePage;
-
-    //   const json = await api(this_module, data);
-
-    //   let bannerList = [];
-
-    //   if( activePage == 'akcii' ){
-    //     bannerList = json?.banners?.filter( (item) => readInteger(item.is_active_actii) == 1 );
-    //   }
-
-    //   if( activePage == 'home' || activePage == 'category' ){
-    //     bannerList = json?.banners?.filter( (item) => readInteger(item.is_active_home) == 1 );
-    //   }
-
-    //   set({
-    //     bannerList,
-    //   });
-    // },
 
     getBanners: async (this_module, city) => {
       if (!city) {

@@ -18,13 +18,39 @@ export function quantitiesChanged(
   );
 }
 
+type CalculationMode = 'confirmed' | 'local' | 'restoringPromo';
+export type CartInput = Pick<
+  CartState,
+  | 'items'
+  | 'allItems'
+  | 'typeOrder'
+  | 'orderAddr'
+  | 'orderPic'
+  | 'promoInfo'
+  | 'freeItems'
+  | 'checkPromo'
+  | 'cityExtras'
+  | 'needDops'
+>;
+
+export function calculateCart(
+  state: CartInput & Pick<CartState, 'resolvePreorderBase' | 'dateTimeOrder'>,
+  mode: CalculationMode = 'confirmed'
+) {
+  return calculateCartAt(
+    state,
+    state.resolvePreorderBase(state.dateTimeOrder),
+    mode
+  );
+}
+
 // Сначала определяем подарки. Лимиты приборов зависят от итогового числа блюд,
 // поэтому прежние строки отображения и счётчики здесь не используются.
-export function calculateCart(
-  state: CartState,
-  mode: 'confirmed' | 'local' | 'restoringPromo' = 'confirmed'
+export function calculateCartAt(
+  state: CartInput,
+  base: Parameters<typeof priceCart>[2],
+  mode: CalculationMode = 'confirmed'
 ) {
-  const base = state.resolvePreorderBase(state.dateTimeOrder);
   let prices = priceCart(state, state.promoInfo, base);
   // Пока восстанавливаем код, заказ заблокирован promoRequest. Сокращаем
   // приборы только после ответа, когда известно число подарочных порций.

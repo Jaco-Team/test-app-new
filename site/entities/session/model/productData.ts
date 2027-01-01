@@ -1,9 +1,6 @@
-import type {
-  ProductItem,
-  RollItem,
-} from '@stories/entities/product/ui/product-card/model/types';
+import type { ProductItem, RollItem } from '@/storefront/entities/product';
 
-import type { Product, Id } from '@/site/entities/session/model/contracts';
+import type { Product, Id } from './contracts';
 
 type ApiNumber = Id | null;
 type ProductDto = Omit<Product, 'price' | 'weight' | 'items'> & {

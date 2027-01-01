@@ -5,7 +5,7 @@ import {
   useHeaderStoreNew,
   useProfileStore,
 } from '@/site/entities/session';
-import type { Promotion } from '@/site/entities/session/model/contracts';
+import type { Promotion } from '@/site/entities/session/types';
 
 const { request, cookies } = vi.hoisted(() => ({
   request: vi.fn<(module: string, data: unknown) => Promise<unknown>>(),

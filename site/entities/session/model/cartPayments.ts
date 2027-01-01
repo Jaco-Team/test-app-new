@@ -1,3 +1,4 @@
+import type { PaymentPorts } from './ports';
 import {
   api,
   endPaymentFlow,
@@ -8,11 +9,8 @@ import {
   buildPurchasePayload,
   trackPurchase,
 } from '@/site/shared/analytics/metrika';
-import {
-  createPaidOrderConfirmation,
-  paidCartKey,
-} from '@/site/shared/lib/paidOrderConfirmation';
-import { getLocalStorageJson } from '@/site/shared/lib/browserStorage';
+import { withOrderEventLock } from '@/site/shared/analytics/orderEvent';
+import { createPaidOrderConfirmation } from '@/site/shared/lib/paidOrderConfirmation';
 import {
   clearPendingSbpOrder,
   getPendingSbpOrder,
@@ -28,7 +26,7 @@ import {
   readCardCheckoutRequest,
   hostedCardConfirmationUrl,
 } from '@/site/shared/lib/cardCheckout';
-import type { CartContext, CartState, StoredCart } from './cart';
+import type { CartContext, CartState } from './cart';
 
 function getPaymentWidgetErrorText(input: unknown) {
   const error = input as {
@@ -48,7 +46,11 @@ function getPaymentWidgetErrorText(input: unknown) {
   return 'Не удалось открыть форму оплаты. Попробуйте ещё раз или выберите другой способ оплаты.';
 }
 
-export function createCartPayments({ set, get, stores }: CartContext) {
+export function createCartPayments({
+  set,
+  get,
+  stores,
+}: CartContext<PaymentPorts>) {
   return {
     ...createPaidOrderConfirmation({
       set,
@@ -75,17 +77,12 @@ export function createCartPayments({ set, get, stores }: CartContext) {
           Number(checkoutOrder?.point_id) === pending.pointId;
         const ownsOpenCheckout = matchesOrder && get().openConfirmForm;
         set({ paidConfirmationNavigate: Boolean(ownsOpenCheckout) });
-        const savedCart = getLocalStorageJson<StoredCart>('setCart');
-        const cartItems = get().items.length
-          ? get().items
-          : savedCart?.city?.link === pending.city
-            ? savedCart.items
-            : get().items;
-        const matchingCheckout =
+        if (
           pending.cartKey &&
-          paidCartKey(cartItems ?? []) === pending.cartKey &&
-          (!checkoutOrder || matchesOrder);
-        if (matchingCheckout) get().clearCartData();
+          pending.cartVersion &&
+          (!checkoutOrder || matchesOrder)
+        )
+          get().clearCartData(pending);
         if (ownsOpenCheckout)
           set({
             openConfirmForm: false,
@@ -130,25 +127,28 @@ export function createCartPayments({ set, get, stores }: CartContext) {
             typeOrder: typeOrder === 'pic' ? 'Самовывоз' : 'Доставка',
           };
           try {
-            const first = trackPurchase(
-              buildPurchasePayload({
-                order: {
-                  ...details.order,
-                  point_id: pending.pointId,
-                  order_id: pending.orderId,
-                  recommendationExperiment: pending.recommendationExperiment,
-                },
-                items: (details.items || []).map((item) => ({
-                  id: item.item_id ?? item.id,
-                  name: item.name,
-                  price: item.price,
-                  category: item.cat_name,
-                  quantity: item.count,
-                })),
-                goalParams: params,
-              })
+            const payload = buildPurchasePayload({
+              order: {
+                ...details.order,
+                point_id: pending.pointId,
+                order_id: pending.orderId,
+                recommendationExperiment: pending.recommendationExperiment,
+              },
+              items: (details.items || []).map((item) => ({
+                id: item.item_id ?? item.id,
+                name: item.name,
+                price: item.price,
+                category: item.cat_name,
+                quantity: item.count,
+              })),
+              goalParams: params,
+            });
+            const first = await withOrderEventLock(
+              pending.pointId,
+              pending.orderId,
+              () => stillCurrent() && trackPurchase(payload)
             );
-            if (!first) return;
+            if (!first || !stillCurrent()) return;
             reachGoal('pay_order', params, pending.city);
             reachGoal(
               `pay_order_${typeOrder}_${pending.method}`,
@@ -178,6 +178,7 @@ export function createCartPayments({ set, get, stores }: CartContext) {
         cardPreflightState: 'idle',
         cardScriptFailures: 0,
         cardCheckoutAttemptActive: false,
+        orderAttemptRetry: null,
         cardPreflightRetry: null,
         cardPreflightHosted: null,
         cardHostedUrl: null,
@@ -270,32 +271,11 @@ export function createCartPayments({ set, get, stores }: CartContext) {
       return result;
     },
 
-    check_pay_sbp: async (order_id, point_id) => {
-      const data = { order_id, point_id };
-
-      const json = await api('cart', data);
-
-      return json;
-    },
-
-    restorePendingSbpOrder: () => {
+    restorePendingSbpOrder: (city) => {
       const pending = getPendingSbpOrder();
+      if (pending && city && pending.city !== city) return null;
       set({ pendingSbpOrder: pending });
       return pending;
-    },
-
-    // Старый интерфейс фронта сохранён; подтверждение использует общий серверный метод.
-    checkSbpPaymentStatus: async (token, onSuccess) => {
-      const sbp = get().pendingSbpOrder || getPendingSbpOrder();
-      if (!get().pendingPaidOrder && sbp)
-        get().registerPaidOrder({ ...sbp, method: 'sbp' }, token);
-      if (!get().pendingPaidOrder || !token) return 'missing';
-      const wasConfirmed = get().paidConfirmationState === 'confirmed';
-      const status = await get().checkPaidOrder();
-      if (status === 'confirmed' && !wasConfirmed) onSuccess?.();
-      if (status === 'canceled')
-        set({ sbpPaymentState: 'canceled', sbpPaymentUrl: null });
-      return status === 'confirmed' ? 'succeeded' : status;
     },
 
     startSbpRedirect: (confirmationUrl) => {

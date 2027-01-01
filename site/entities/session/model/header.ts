@@ -1,3 +1,4 @@
+import type { HeaderPorts } from './ports';
 import { readInteger } from './numbers';
 import { api } from '@/site/shared/api/client';
 import {
@@ -10,7 +11,6 @@ import Cookies from 'js-cookie';
 import type { StateCreator } from 'zustand';
 import { syncSentryUser } from './status';
 import type {
-  Stores,
   Id,
   TextChange,
   AuthResult,
@@ -42,7 +42,6 @@ export interface HeaderState {
   authIntent: 'register' | 'recovery';
   setAuthIntent(authIntent: 'register' | 'recovery'): void;
   loginLogin: string;
-  matches: boolean | null;
   openCityModalList: boolean;
   openModalAlert: boolean;
   textAlert: string;
@@ -72,8 +71,6 @@ export interface HeaderState {
     textAlert?: string,
     statusAlert?: boolean
   ): void;
-  setMatches(matches: boolean): void;
-  setMatches11(matches: boolean): void;
   setActivePage(page: string): void;
   setActiveModalCityList(active: boolean): void;
   setActiveModalCity(active: boolean): void;
@@ -110,7 +107,26 @@ const signedIn = {
   sessionRequest: null,
 } as const;
 
-export function createHeaderModel(stores: Stores): StateCreator<HeaderState> {
+// Код и OAuth нельзя обменивать второй раз. Проверяем только уже сохранённую сессию.
+async function reconcileLogin(
+  get: () => HeaderState,
+  session: number,
+  message: string
+) {
+  const previous = get().token;
+  await get().checkToken();
+  if (get().authSession !== session) return false;
+  if (!previous && get().token && get().isAuth === 'auth') {
+    get().closeModalAuth();
+    return true;
+  }
+  get().setActiveModalAlert(true, message, false);
+  return false;
+}
+
+export function createHeaderModel(
+  stores: HeaderPorts
+): StateCreator<HeaderState> {
   return (set, get) => ({
     activePage: '',
     openCityModal: false,
@@ -138,8 +154,6 @@ export function createHeaderModel(stores: Stores): StateCreator<HeaderState> {
     setAuthIntent: (authIntent) => set({ authIntent }),
 
     loginLogin: '',
-
-    matches: null,
 
     openCityModalList: false,
 
@@ -192,15 +206,6 @@ export function createHeaderModel(stores: Stores): StateCreator<HeaderState> {
     // открытие/закрытие модалки вывода сообщения на клиенте
     setActiveModalAlert: (active, textAlert, statusAlert) => {
       set({ openModalAlert: active, textAlert, statusAlert });
-    },
-
-    // установить шиирну экрана устройства, при открытии приложения
-    setMatches: (matches) => {
-      set({ matches });
-    },
-
-    setMatches11: (matches) => {
-      set({ matches });
     },
 
     setActivePage: (page) => {
@@ -299,6 +304,13 @@ export function createHeaderModel(stores: Stores): StateCreator<HeaderState> {
         ...(Cookies.get('isSpecialUser') ? { isSpecialUser: true } : {}),
       });
       if (get().authSession !== authSession) return false;
+      if (result?.transport_error) {
+        return reconcileLogin(
+          get,
+          authSession,
+          'Не удалось подтвердить вход. Запросите новый код.'
+        );
+      }
       if (result?.st === false || !result?.token) {
         const message = result?.text || 'Код не подходит. Попробуйте ещё раз.';
         set({ errTextAuth: message });
@@ -338,6 +350,14 @@ export function createHeaderModel(stores: Stores): StateCreator<HeaderState> {
         pwd: password,
       });
       if (get().authSession !== authSession) return;
+      if (result?.transport_error) {
+        await reconcileLogin(
+          get,
+          authSession,
+          'Не удалось подтвердить вход. Попробуйте войти ещё раз.'
+        );
+        return;
+      }
       if (result?.st === false || !result?.token) {
         const message = result?.text || 'Не удалось войти в аккаунт.';
         set({ errTextAuth: message });
@@ -420,8 +440,7 @@ export function createHeaderModel(stores: Stores): StateCreator<HeaderState> {
           syncSentryUser(null, stores.cities.getState().thisCity);
           if (!get().token) {
             // При первом открытии страницы токен ещё не был записан в хранилище приложения.
-            stores.cart.getState().resetCheckoutSession(token);
-            stores.profile.getState().resetProfileSession();
+            stores.expireAccount(token);
           }
           set({
             isAuth: 'none',
@@ -640,6 +659,14 @@ export function createHeaderModel(stores: Stores): StateCreator<HeaderState> {
       const json = await api('auth', data);
       if (get().authSession !== authSession || get().token !== token) return;
 
+      if (json?.transport_error) {
+        await reconcileLogin(
+          get,
+          authSession,
+          'Не удалось подтвердить вход. Войдите через Яндекс заново.'
+        );
+        return;
+      }
       if (json?.st === false) {
         get().setActiveModalAlert(true, json?.text, false);
       } else {

@@ -1,3 +1,4 @@
+import type { CompactCatalog } from '@/site/shared/api/cartCatalog';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   useCartStore,
@@ -8,10 +9,7 @@ import {
 import { getViewportFlags } from '@/site/shared/lib/breakpoints';
 import { syncPageCart } from '@/site/features/city/model/useCityPage';
 import { normalizeCounts } from '@stories/widgets/cart/model/summary';
-import {
-  cartTotal,
-  checkoutAmounts,
-} from '@/site/entities/session/model/cartTotals';
+import { cartTotal, checkoutAmounts } from '@/storefront/entities/cart';
 import { checkoutOwnerKey } from '@/site/shared/lib/cardCheckout';
 
 const { request, push, cookies } = vi.hoisted(() => ({
@@ -91,7 +89,6 @@ beforeEach(() => {
     token: 'user',
     setActiveBasket: setBasket,
     setActiveModalAlert: alert,
-    matches: false,
   });
   useCartStore.setState(useCartStore.getInitialState(), true);
   cart().setAllItems(catalog);
@@ -296,6 +293,55 @@ describe('Пересчёт сохранённой корзины', () => {
     );
   };
 
+  it('холодный вход с компактным каталогом сохраняет приборы, цену и введённые данные', () => {
+    save([...paid, { item_id: 17, count: 2 }]);
+    useCartStore.setState({ allItems: [], freeItems: [] });
+    const data: CompactCatalog = {
+      version: 'a'.repeat(64),
+      items: [
+        [11, 'Ролл', null, '310', 1, 4, 'roll', 1, 0, 0, [1, 3]],
+        [17, 'Палочки', '', 0, 3, 7, null, null, 0, 0, []],
+      ],
+      limits: [[11, '17', '1']],
+      extras: { rolls: [], pizza: [] },
+    };
+    syncPageCart({ city: 'samara', cart_catalog: data }, true);
+    expect(cart()).toMatchObject({
+      itemsCount: 4,
+      allPrice: 620,
+      dateTimeOrder: slot,
+      orderAddr: { id: 8 },
+    });
+    expect(cart().allItems[0]).toMatchObject({
+      price: 310,
+      tags: [1, 3],
+      is_new: 1,
+    });
+    const snapshot = cart().allItems;
+    syncPageCart(
+      { city: 'samara', cart_catalog: structuredClone(data) },
+      false
+    );
+    expect(cart().allItems).toBe(snapshot);
+    expect(cartTotal(cart())).toBe(620);
+    const changed = structuredClone(data);
+    changed.version = 'b'.repeat(64);
+    changed.items[0][3] = 270;
+    changed.limits[0][2] = 0;
+    syncPageCart({ city: 'samara', cart_catalog: changed }, false);
+    expect(cart().allItems).not.toBe(snapshot);
+    expect(cart()).toMatchObject({ itemsCount: 2, allPrice: 540 });
+    expect(JSON.parse(saved() ?? '{}').items[0].one_price).toBe(270);
+
+    // Даже при совпадении версии нельзя использовать цены предыдущего города.
+    useCitiesStore.setState({ thisCity: 'togliatti' });
+    changed.items[0][3] = 250;
+    syncPageCart({ city: 'togliatti', cart_catalog: changed }, true);
+    expect(cartTotal(cart())).toBe(500);
+    expect(JSON.parse(saved() ?? '{}').city.link).toBe('togliatti');
+    expect(request).not.toHaveBeenCalled();
+  });
+
   it('обновляет цену в том же городе только по полному ответу и сохраняет приборы при частичном', () => {
     save([...paid, { item_id: 17, count: 2 }]);
     syncPageCart({ all_items: [catalog[1]] }, false);
@@ -331,6 +377,64 @@ describe('Пересчёт сохранённой корзины', () => {
     expect(cart().allItems).toEqual([]);
     expect(saved()).toBe(snapshot);
   });
+
+  it.each([true, false])(
+    'ожидает полный каталог при переходе и возврате, запись доступна — %s',
+    async (writable) => {
+      if (!writable)
+        window.localStorage.setItem = () => {
+          throw new Error('quota');
+        };
+      cart().plus(11);
+      expect(cartTotal(cart())).toBe(200);
+      const original = saved();
+      useCartStore.setState({
+        promoInfo: { promo_name: 'ПОДАРОК' },
+        checkPromo: { st: true, text: '' },
+        itemsWithPromo: [{ item_id: 12, count: 1 }],
+      });
+      useCitiesStore.getState().setThisCity('togliatti');
+      syncPageCart({ all_items: [] }, true);
+      syncPageCart({}, false);
+      expect(cart()).toMatchObject({
+        items: [],
+        itemsCount: 0,
+        allPrice: 0,
+        promoInfo: null,
+        checkPromo: null,
+        itemsWithPromo: [],
+        pendingCatalogItems: [{ item_id: 11, count: 1 }],
+      });
+      expect(cartTotal(cart())).toBe(0);
+      const calls = request.mock.calls.length;
+      expect(await cart().createOrder('user', 'togliatti')).toBe('nothing');
+      expect(request).toHaveBeenCalledTimes(calls);
+      expect(alert).toHaveBeenCalledWith(
+        true,
+        expect.stringContaining('меню'),
+        false
+      );
+      cart().setCartLocalStorage();
+      expect(saved()).toBe(original);
+      request.mockResolvedValueOnce({ all_items: [] });
+      await cart().getNewPriceItems('togliatti');
+      expect(cart().pendingCatalogItems).toHaveLength(1);
+      request.mockResolvedValueOnce({
+        all_items: [{ ...catalog[0], price: 250 }],
+        free_items: rules,
+        need_dop: {},
+      });
+      await cart().getNewPriceItems('togliatti');
+      expect(cart().pendingCatalogItems).toBeNull();
+      expect(cartTotal(cart())).toBe(250);
+      useCitiesStore.getState().setThisCity('samara');
+      syncPageCart(
+        { all_items: catalog, free_items: rules, need_dop: {} },
+        true
+      );
+      expect(cartTotal(cart())).toBe(200);
+    }
+  );
 
   it('отбрасывает повреждённые значения в хранилище, сохраняя числовые строки', () => {
     save([
@@ -516,8 +620,7 @@ describe('Повтор заказа', () => {
   it.each([320, 667, 668, 800, 801, 990, 991, 1440])(
     'открывает корзину по варианту интерфейса при ширине %i',
     (width) => {
-      const { legacyMobile, isMobile } = getViewportFlags(width);
-      useHeaderStoreNew.setState({ matches: legacyMobile });
+      const { isMobile } = getViewportFlags(width);
       cart().repeatOrder({ order: delivery, order_items: paid }, isMobile);
       if (width <= 667) expect(push).toHaveBeenCalledWith('/samara/cart');
       else expect(setBasket).toHaveBeenCalledWith(true);

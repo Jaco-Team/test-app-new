@@ -1,3 +1,4 @@
+import type { CartItemPorts } from './ports';
 import { clearCheckoutId } from '@/site/shared/lib/checkoutIdentity';
 import {
   getCartDisplayRows,
@@ -13,7 +14,11 @@ import { calculateCart } from './cartCalculation';
 import type { Product } from './contracts';
 import type { CartContext, CartState } from './cart';
 
-export function createCartItems({ set, get, stores }: CartContext) {
+export function createCartItems({
+  set,
+  get,
+  stores,
+}: CartContext<CartItemPorts>) {
   function commit(items: Product[]) {
     const state = get();
     // Доступность времени зависит от состава заказа.

@@ -1,3 +1,4 @@
+import type { CartPromoPorts } from './ports';
 import Cookies from 'js-cookie';
 import { api } from '@/site/shared/api/client';
 import {
@@ -23,7 +24,11 @@ function forgetCode() {
   Cookies.remove('promo_name');
 }
 
-export function createCartPromotions({ set, get, stores }: CartContext) {
+export function createCartPromotions({
+  set,
+  get,
+  stores,
+}: CartContext<CartPromoPorts>) {
   function recalculate(promoInfo: Promotion | null, local = false) {
     const state = get();
     const prices = calculateCart(

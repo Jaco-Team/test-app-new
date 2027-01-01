@@ -124,6 +124,235 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('новая и оформленная корзины на одном устройстве', () => {
+  const saved = () => window.localStorage.getItem('setCart');
+  const snapshot = () => cart().captureCheckoutCart(token, 'samara');
+  const register = () => {
+    cart().registerPaidOrder(
+      {
+        ...snapshot(),
+        orderId: 10,
+        pointId: 7,
+        method: 'online',
+        trackPurchase: false,
+      },
+      token
+    );
+    request.mockResolvedValueOnce({ st: true, status: 'confirmed' });
+  };
+
+  it.each([
+    ['новый состав', { items: [{ item_id: 999, count: 5 }] }],
+    ['новая версия того же состава', { cartRevision: 'другая вкладка' }],
+    ['другое время записи', { updatedAt: 12345 }],
+    ['новый владелец', { checkoutOwner: 'другой покупатель' }],
+    ['новый город', { city: { link: 'togliatti' } }],
+  ])(
+    'поздняя оплата при изменениях в другой вкладке — %s',
+    async (_, patch) => {
+      register();
+      const confirming = cart().startPaidConfirmation();
+      const newer = JSON.stringify({
+        ...JSON.parse(saved() ?? '{}'),
+        ...patch,
+      });
+      window.localStorage.setItem('setCart', newer);
+      await confirming;
+      expect(cart().paidConfirmationState).toBe('confirmed');
+      expect(saved()).toBe(newer);
+    }
+  );
+
+  it('очищает неизменившиеся товары после возврата из банка и загрузки каталога', async () => {
+    const original = snapshot();
+    register();
+    useCartStore.setState(useCartStore.getInitialState(), true);
+    cart().setAllItems([{ id: 2, price: 450 }]);
+    cart().getCartLocalStorage();
+    expect(snapshot()).toEqual(original);
+    expect(cart().restorePaidOrder('samara')).toMatchObject(original);
+    await cart().startPaidConfirmation();
+    expect(cart().paidConfirmationState).toBe('confirmed');
+    expect(cart().items).toEqual([]);
+    expect(JSON.parse(saved() ?? '{}').items).toEqual([]);
+  });
+
+  it('подтверждает оплату при неполном каталоге до восстановления корзины', async () => {
+    register();
+    useCartStore.setState(useCartStore.getInitialState(), true);
+    cart().suspendCartCatalog();
+    cart().restorePaidOrder('samara');
+    await cart().startPaidConfirmation();
+    expect(cart().paidConfirmationState).toBe('confirmed');
+    expect(JSON.parse(saved() ?? '{}').items).toEqual([]);
+    expect(cart().pendingCatalogItems).toEqual([]);
+    cart().setAllItems([{ id: 2, price: 450 }]);
+    cart().getCartLocalStorage();
+    expect(cart().items).toEqual([]);
+  });
+
+  it('одинаковые товары, собранные заново в ту же миллисекунду, имеют другую версию', async () => {
+    const original = snapshot();
+    register();
+    cart().setCartLocalStorage();
+    const newer = saved();
+    expect(snapshot().cartVersion).not.toBe(original.cartVersion);
+    expect(snapshot().cartKey).toBe(original.cartKey);
+    await cart().startPaidConfirmation();
+    expect(cart().items).toHaveLength(1);
+    expect(saved()).toBe(newer);
+  });
+
+  it('за наличные запоминает корзину до запроса и не очищает поздние изменения', async () => {
+    const original = snapshot();
+    request.mockResolvedValueOnce({
+      st: true,
+      order_id: 10,
+      check: { order: { order_id: 10, point_id: 7 } },
+    });
+    const creating = cart().createOrder(token, 'samara');
+    useCartStore.setState({ items: [{ item_id: 3, count: 2 }] });
+    cart().setCartLocalStorage();
+    const newer = saved();
+    await creating;
+    expect(cart().checkoutCart).toEqual(original);
+    cart().clearCartData(cart().checkoutCart);
+    expect(saved()).toBe(newer);
+    expect(cart().items[0].item_id).toBe(3);
+  });
+
+  it('после потери ответа использует версию первой попытки, даже если набор товаров тот же', async () => {
+    const original = snapshot();
+    request
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ st: false, order_attempt_status: 'pending' })
+      .mockResolvedValueOnce({
+        st: true,
+        order_id: 10,
+        order_attempt_status: 'complete',
+        check: { order: { order_id: 10, point_id: 7 } },
+      });
+    expect(await cart().createOrder(token, 'samara')).toBe('wait_payment');
+    cart().setCartLocalStorage();
+    const newer = saved();
+    expect(snapshot().cartVersion).not.toBe(original.cartVersion);
+    await cart().orderAttemptRetry?.();
+    expect(orders()).toHaveLength(1);
+    expect(cart().checkoutCart).toEqual(original);
+    cart().clearCartData(cart().checkoutCart);
+    expect(saved()).toBe(newer);
+  });
+
+  it('повторно проверяет сохранённый заказ перед записью пустой корзины', () => {
+    const original = snapshot();
+    const newer = JSON.stringify({
+      ...JSON.parse(saved() ?? '{}'),
+      cartRevision: 'новая',
+    });
+    const unsubscribe = useCartStore.subscribe((state) => {
+      if (!state.items.length) window.localStorage.setItem('setCart', newer);
+    });
+    try {
+      cart().clearCartData(original);
+      expect(saved()).toBe(newer);
+    } finally {
+      unsubscribe();
+    }
+  });
+});
+
+describe('недоступное хранилище и срок оформления', () => {
+  const blocked = () => {
+    throw new Error('storage blocked');
+  };
+
+  it.each(['отказ чтения', 'квота', 'нет ключа', 'повреждённый JSON'])(
+    'не теряет свежие реквизиты при оплате наличными — %s',
+    async (failure) => {
+      if (failure === 'отказ чтения') window.localStorage.getItem = blocked;
+      if (failure === 'квота') {
+        window.localStorage.removeItem('setCart');
+        window.localStorage.setItem = blocked;
+        cart().setCartLocalStorage();
+        expect(cart().cartStorageFailed).toBe(true);
+      }
+      if (failure === 'нет ключа') window.localStorage.removeItem('setCart');
+      if (failure === 'повреждённый JSON')
+        window.localStorage.setItem('setCart', '{');
+      await cart().createOrder(token, 'samara');
+      expect(orders()).toHaveLength(1);
+      expect(cart()).toMatchObject({
+        orderAddr: address,
+        typePay: cash,
+        dateTimeOrder: slot,
+        comment: address.comment,
+      });
+    }
+  );
+
+  it('после отказа записи не возвращает устаревшие реквизиты с диска', () => {
+    window.localStorage.setItem = blocked;
+    cart().changeComment('Введите код домофона');
+    cart().setAllItems([{ id: 2, price: 450 }]);
+    cart().getCartLocalStorage();
+    cart().restoreOwnedCheckout();
+    expect(cart().comment).toBe('Введите код домофона');
+  });
+
+  it('после 72 часов не отправляет заказ на старый адрес и объясняет причину', async () => {
+    vi.setSystemTime(Date.now() + 72 * 60 * 60 * 1000 + 1);
+    await cart().createOrder(token, 'samara');
+    expect(orders()).toHaveLength(0);
+    expect(cart()).toMatchObject({
+      orderAddr: null,
+      typePay: null,
+      DBClick: false,
+    });
+    expect(cart().items).toHaveLength(1);
+    expect(alert).toHaveBeenCalledWith(
+      true,
+      expect.stringContaining('истёк'),
+      false
+    );
+  });
+
+  it('без времени и без сохранённой копии просит перепроверить оплату и сохраняет адрес', async () => {
+    window.localStorage.removeItem('setCart');
+    useCartStore.setState({ cartUpdatedAt: 0 });
+    await cart().createOrder(token, 'samara');
+    expect(orders()).toHaveLength(0);
+    expect(cart()).toMatchObject({ orderAddr: address, typePay: cash });
+    expect(alert).toHaveBeenCalledWith(
+      true,
+      expect.stringContaining('Выберите способ оплаты ещё раз'),
+      false
+    );
+    cart().setTypePay(cash);
+    await cart().createOrder(token, 'samara');
+    expect(orders()).toHaveLength(1);
+  });
+
+  it.each(['getItem', 'setItem'] as const)(
+    'до создания СБП проверяет возможность возврата, недоступен %s',
+    async (operation) => {
+      window.sessionStorage[operation] = blocked;
+      useCartStore.setState({ typePay: sbp, dateTimeOrder: null });
+      await cart().createOrder(token, 'samara');
+      expect(orders()).toHaveLength(0);
+      expect(cart()).toMatchObject({
+        orderAddr: address,
+        typePay: sbp,
+        DBClick: false,
+      });
+      expect(alert).toHaveBeenCalledWith(
+        true,
+        expect.stringContaining('из банка'),
+        false
+      );
+    }
+  );
+});
+
 describe('адрес, кафе и выбранное время', () => {
   it('сохраняет только итоговые параметры типа, даты и адреса с учётом промокода', async () => {
     const save = vi.fn(cart().setCartLocalStorage);
@@ -307,6 +536,24 @@ describe('ограничения при создании нового заказ
     );
   });
 
+  it('проверяет прошедший слот текущего дня повторно перед созданием заказа', async () => {
+    vi.setSystemTime(new Date('2027-01-02T08:31:00Z')); // 12:31 в Самаре
+    await cart().createOrder(token, 'samara');
+    expect(orders()).toHaveLength(0);
+    expect(alert).toHaveBeenCalledWith(
+      true,
+      expect.stringMatching(/время заказа уже прошло/i),
+      false
+    );
+    expect(cart()).toMatchObject({
+      dateTimeOrder: slot,
+      comment: address.comment,
+    });
+    cart().setDataTimeOrder({ id: -1, name: 'В ближайшее время' });
+    await cart().createOrder(token, 'samara');
+    expect(orders()).toHaveLength(1);
+  });
+
   it('просит выбрать время заново после смены даты по местному времени', async () => {
     useCartStore.setState({ dateTimeOrder: { ...slot, date: '2026-12-31' } });
     await cart().createOrder(token, 'samara');
@@ -462,5 +709,153 @@ describe('ограничения при создании нового заказ
     expect(await cart().createOrder(token, 'samara')).toBe('wait_payment');
     expect(orders()).toHaveLength(0);
     expect(cart().pendingPaidOrder).toMatchObject({ orderId: 891 });
+  });
+});
+
+describe('серверная сверка корзины', () => {
+  const policy = { pickup_online: false, preorder_online: false, sbp: true };
+  const quote = {
+    cart_hash: 'a'.repeat(64),
+    point_id: 7,
+    my_cart: [
+      { id: 2, count: 1, name: 'Ролл', full_price: 450, new_full_price: 450 },
+    ],
+    my_cart_promo: [],
+    all_price: 450,
+    new_all_price: 450,
+    discount: 0,
+    sum_div: 120,
+    total: 570,
+    payment_methods: ['cash'],
+  };
+  beforeEach(() => {
+    useProfileStore.setState({
+      userInfo: { id: 9, mail: 'user@example.test', checkout_policy: policy },
+    });
+  });
+
+  it('передаёт подтверждённую версию в единственный запрос создания', async () => {
+    request.mockResolvedValueOnce({ st: true, quote });
+    await cart().createOrder(token, 'samara');
+    expect(request.mock.calls[0][1]).toMatchObject({
+      type: 'check_my_cart',
+      typeOrder: 0,
+      point_id: 7,
+      city_id: 'samara',
+      dateTimeOrder: JSON.stringify(slot),
+      typePay: 'cash',
+    });
+    expect(orders()).toHaveLength(1);
+    expect(orders()[0][1]).toMatchObject({ cart_hash: quote.cart_hash });
+  });
+
+  it.each([true, false])(
+    'изменение стоимости требует подтверждения, выбор %s',
+    async (accepted) => {
+      request.mockResolvedValueOnce({
+        st: true,
+        quote: { ...quote, sum_div: 190, total: 640 },
+      });
+      const creation = cart().createOrder(token, 'samara');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(orders()).toHaveLength(0);
+      expect(cart().quoteReview?.changes).toContain('Доставка — 120 ₽ → 190 ₽');
+      cart().quoteReview?.finish(accepted);
+      await creation;
+      expect(orders()).toHaveLength(accepted ? 1 : 0);
+      expect(cart().quoteReview).toBeNull();
+    }
+  );
+
+  it('сверяет подарок даже при том же итоге и не применяет согласие к другой корзине', async () => {
+    request.mockResolvedValueOnce({
+      st: true,
+      quote: {
+        ...quote,
+        my_cart_promo: [
+          { id: 2, count: 1, name: 'Ролл', full_price: 450, new_full_price: 0 },
+        ],
+        all_price: 900,
+        discount: 450,
+      },
+    });
+    const creation = cart().createOrder(token, 'samara');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(cart().quoteReview?.changes[0]).toMatch(/Подарок/);
+    setPrice(990);
+    cart().quoteReview?.finish(true);
+    await creation;
+    expect(orders()).toHaveLength(0);
+    expect(cart().DBClick).toBe(false);
+  });
+
+  it.each([
+    { st: false, text: 'Товар больше недоступен' },
+    { st: true, quote: { ...quote, payment_methods: [] } },
+    { st: true, quote: { ...quote, total: 0 } },
+    { st: true, quote: { ...quote, cart_hash: '' } },
+    { st: true, quote: { ...quote, point_id: 99 } },
+    { st: false, transport_error: true },
+  ])(
+    'не отправляет заказ без действительного расчёта или оплаты %j',
+    async (result) => {
+      request.mockResolvedValueOnce(result);
+      await cart().createOrder(token, 'samara');
+      expect(orders()).toHaveLength(0);
+      expect(alert).toHaveBeenCalledOnce();
+      expect(cart().DBClick).toBe(false);
+    }
+  );
+
+  it('игнорирует расчёт для предыдущего города', async () => {
+    request.mockResolvedValueOnce({ st: true, quote });
+    const creation = cart().createOrder(token, 'samara');
+    useCitiesStore.setState({ thisCity: 'togliatti' });
+    await creation;
+    expect(orders()).toHaveLength(0);
+    expect(cart().quoteReview).toBeNull();
+  });
+
+  it('права на самовывоз и предзаказ берёт из профиля API', () => {
+    const allowed = (typeOrder: string, rules: typeof policy, userId: number) =>
+      isCartPaymentAvailable({
+        typeOrder,
+        paymentId: 'online',
+        policy: rules,
+        userId,
+        schedule: slot,
+      });
+    expect(allowed('pic', policy, 103162)).toBe(false);
+    expect(allowed('pic', { ...policy, pickup_online: true }, 9)).toBe(true);
+    expect(allowed('dev', policy, 17622)).toBe(false);
+    expect(allowed('dev', { ...policy, preorder_online: true }, 9)).toBe(true);
+    expect(
+      isCartPaymentAvailable({
+        typeOrder: 'dev',
+        paymentId: 'sbp',
+        policy: { ...policy, sbp: false },
+      })
+    ).toBe(false);
+  });
+
+  it('после отказа нового API без загруженного профиля получает расчёт до следующей отправки', async () => {
+    useProfileStore.setState({ userInfo: {} });
+    request.mockResolvedValueOnce({
+      st: false,
+      text: 'Подтвердите новый расчёт.',
+      checkout_attempt: 'not_started',
+      quote,
+    });
+    await cart().createOrder(token, 'samara');
+    expect(orders()).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(310);
+    request.mockResolvedValueOnce({ st: true, quote });
+    await cart().createOrder(token, 'samara');
+    expect(request.mock.calls.map(([, data]) => data.type)).toEqual([
+      'create_order_pre',
+      'check_my_cart',
+      'create_order_pre',
+    ]);
+    expect(orders()[1][1]).toMatchObject({ cart_hash: quote.cart_hash });
   });
 });

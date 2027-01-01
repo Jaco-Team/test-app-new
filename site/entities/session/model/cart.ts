@@ -1,9 +1,11 @@
+import type { CartPorts } from './ports';
 import dayjs from 'dayjs';
-import isoWeek from 'dayjs/plugin/isoWeek';
-import type { createPaidOrderConfirmation } from '@/site/shared/lib/paidOrderConfirmation';
+import type {
+  createPaidOrderConfirmation,
+  PendingPayment,
+} from '@/site/shared/lib/paidOrderConfirmation';
 import type { StateCreator, StoreApi } from 'zustand';
 import type {
-  Stores,
   Id,
   TextChange,
   Product,
@@ -22,7 +24,6 @@ import type {
   PaymentMethod,
   PaymentAttempt,
   PaymentContext,
-  PaymentResult,
   PendingSbp,
   CheckoutWidget,
   OrderOptions,
@@ -32,20 +33,40 @@ import { createCartPayments } from './cartPayments';
 import { createCartCheckout } from './cartCheckout';
 import { createCartPromotions } from './cartPromotions';
 import { createCartDelivery } from './cartDelivery';
+import { createCartCatalog } from './cartCatalog';
+import { createCartReorder } from './cartReorder';
 import { createCartStorage } from './cartStorage';
 import { createCartItems } from './cartItems';
 import { createCartRecommendations } from './cartRecommendations';
 import { createCartForm } from './cartForm';
 import 'dayjs/locale/ru';
 
-dayjs.extend(isoWeek);
 dayjs.locale('ru');
 
-export type StoredCart = Partial<CartState> & {
+export type StoredCart = Partial<
+  Pick<
+    CartState,
+    | 'items'
+    | 'cartRevision'
+    | 'sdacha'
+    | 'summDiv'
+    | 'comment'
+    | 'typePay'
+    | 'orderPic'
+    | 'orderAddr'
+    | 'typeOrder'
+    | 'dateTimeOrder'
+  >
+> & {
   checkoutOwner?: string;
   city?: { link?: string };
   updatedAt?: number;
 };
+
+export type CheckoutCart = Pick<
+  PendingPayment,
+  'cartVersion' | 'cartKey' | 'ownerKey' | 'city'
+>;
 
 export type PromoLookup = PromoResult & {
   reason?: 'unavailable' | 'stale';
@@ -99,6 +120,11 @@ export interface CartState extends ReturnType<
   summDiv: number;
   sdacha: Id;
   openPayForm: boolean;
+  quoteReview: {
+    changes: string[];
+    total: number;
+    finish(approve: boolean): void;
+  } | null;
   openConfirmForm: boolean;
   dopListConfirm: Product[];
   DBClick: boolean;
@@ -127,6 +153,7 @@ export interface CartState extends ReturnType<
     | 'loading'
     | 'error'
     | 'uncertain'
+    | 'checking_order'
     | 'existing'
     | 'storage_error'
     | 'creating'
@@ -134,6 +161,7 @@ export interface CartState extends ReturnType<
     | 'idle'
     | 'hosted';
   cardScriptFailures: number;
+  orderAttemptRetry: (() => void) | null;
   cardPreflightRetry: (() => void) | null;
   cardPreflightHosted: (() => void) | null;
   cardHostedUrl: string | null;
@@ -148,6 +176,13 @@ export interface CartState extends ReturnType<
   continueCheckoutAfterEmail: boolean;
   openDopsForm: boolean;
   cartUpdatedAt: number;
+  cartRevision: string;
+  cartStorageFailed: boolean;
+  checkoutCart: CheckoutCart | null;
+  pendingCatalogItems: Product[] | null;
+  pendingCatalogCheckoutReset: boolean;
+  suspendCartCatalog(options?: { checkoutReset: boolean }): void;
+  captureCheckoutCart(token: string, city: string): CheckoutCart;
   cancelCardPayment(): void;
   payCardOnHostedPage(): Promise<CreationResult>;
   clearCheckoutData(opts?: { touch?: boolean; persist?: boolean }): void;
@@ -166,13 +201,20 @@ export interface CartState extends ReturnType<
   setSdacha(value: string): void;
   setSummDiv(summDiv: number): void;
   setTypeOrder(typeOrder: boolean): void;
-  getCartLocalStorage(): void;
-  applyCityCatalog(catalog: CatalogPayload): Product[];
-  setCartLocalStorage(opts?: { touch?: boolean }): void;
+  getCartLocalStorage(options?: { checkoutReset: boolean }): void;
+  applyCityCatalog(
+    catalog: CatalogPayload,
+    options?: { checkoutReset: boolean }
+  ): Product[];
+  setCartLocalStorage(opts?: {
+    touch?: boolean;
+    expected?: CheckoutCart;
+  }): void;
   changeComment(event: string | TextChange): void;
   getInfoPromo(promoName: string, city: Id | null): Promise<PromoLookup>;
   setTypePay(typePay: PaymentMethod | null): void;
   setDataTimeOrder(dateTimeOrder: OrderTime): void;
+  removeDeliveryAddress(id: Id): void;
   setAddrDiv(orderAddr: Address | null): void;
   setPoint(orderPic: LocationPoint): void;
   setAllItems(allItems: Product[]): void;
@@ -191,9 +233,7 @@ export interface CartState extends ReturnType<
     cart?: unknown
   ): Promise<void | 'error'>;
   getMySavedAddr(city_id: Id, address?: Address): Promise<void>;
-  check_pay_sbp(order_id: Id, point_id: Id): Promise<PaymentResult>;
   restorePendingSbpOrder(city?: string): PendingSbp | null;
-  checkSbpPaymentStatus(token: string, onSuccess?: () => void): Promise<string>;
   startSbpRedirect(confirmationUrl?: string): 'pending' | 'error';
   showCardPayment(
     confirmationToken: string | undefined,
@@ -207,7 +247,7 @@ export interface CartState extends ReturnType<
     options?: OrderOptions
   ): Promise<CreationResult>;
   trueOrderCash(token: string, point_id: Id, order_id: Id): Promise<boolean>;
-  clearCartData(): void;
+  clearCartData(expected?: CheckoutCart | null): void;
   getItems(): void;
   setDataPromoBasket(): void;
   setNeedDops(needDops: Extras): void;
@@ -228,13 +268,13 @@ export interface CartState extends ReturnType<
   repeatOrder(order: OrderDetails, mobile?: boolean): void;
 }
 
-export interface CartContext {
-  stores: Stores;
+export interface CartContext<Ports = never> {
+  stores: Ports;
   set: StoreApi<CartState>['setState'];
   get: StoreApi<CartState>['getState'];
 }
 
-export function createCartModel(stores: Stores): StateCreator<CartState> {
+export function createCartModel(stores: CartPorts): StateCreator<CartState> {
   return (set, get) => ({
     items: [],
     //itemsOnDops: [],
@@ -328,6 +368,7 @@ export function createCartModel(stores: Stores): StateCreator<CartState> {
     sdacha: '',
 
     openPayForm: false,
+    quoteReview: null,
 
     openConfirmForm: false,
     dopListConfirm: [],
@@ -360,6 +401,7 @@ export function createCartModel(stores: Stores): StateCreator<CartState> {
     cardFormAttempt: null,
     cardPreflightState: 'idle',
     cardScriptFailures: 0,
+    orderAttemptRetry: null,
     cardPreflightRetry: null,
     cardPreflightHosted: null,
     cardHostedUrl: null,
@@ -377,14 +419,21 @@ export function createCartModel(stores: Stores): StateCreator<CartState> {
 
     // timestamp последнего обновления корзины
     cartUpdatedAt: 0,
+    cartRevision: '',
+    cartStorageFailed: false,
+    checkoutCart: null,
+    pendingCatalogItems: null,
+    pendingCatalogCheckoutReset: false,
 
     ...createCartPayments({ set, get, stores }),
     ...createCartCheckout({ set, get, stores }),
     ...createCartPromotions({ set, get, stores }),
     ...createCartDelivery({ set, get, stores }),
     ...createCartStorage({ set, get, stores }),
+    ...createCartCatalog({ set, get, stores }),
+    ...createCartReorder({ set, get, stores }),
     ...createCartItems({ set, get, stores }),
     ...createCartRecommendations({ set, get, stores }),
-    ...createCartForm({ set, get, stores }),
+    ...createCartForm({ set, get }),
   });
 }

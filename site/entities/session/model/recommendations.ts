@@ -1,3 +1,4 @@
+import type { RecommendationPorts } from './ports';
 import { api } from '@/site/shared/api/client';
 import { trackUmami } from '@/site/shared/analytics/umami';
 import {
@@ -8,7 +9,6 @@ import {
 import { isCartProductAvailable } from '@/site/shared/lib/cartLimits';
 import { getExtraItemId } from '@/site/shared/lib/cartExtras';
 import type {
-  Stores,
   Category,
   Id,
   Product,
@@ -37,7 +37,7 @@ export function isRecommendationProduct(product: Product) {
   );
 }
 
-export function createRecommendations(stores: Stores) {
+export function createRecommendations(stores: RecommendationPorts) {
   function getCartItemIdsForRecommendations() {
     const items = stores.cart.getState().items;
     const cartItems = Array.isArray(items) ? items : [];

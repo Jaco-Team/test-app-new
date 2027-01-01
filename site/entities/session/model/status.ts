@@ -1,9 +1,10 @@
+import type { AlertPort } from './ports';
 import * as Sentry from '@sentry/nextjs';
 import type { ApiStatus } from '@/site/shared/api/client';
-import type { Stores, UserProfile } from './contracts';
+import type { UserProfile } from './contracts';
 
 export function showCheckoutApiError(
-  stores: Stores,
+  stores: AlertPort,
   response: ApiStatus | null,
   fallbackText: string
 ) {

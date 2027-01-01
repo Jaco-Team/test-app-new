@@ -1,3 +1,4 @@
+import type { CheckoutPorts } from './ports';
 import {
   api,
   type ActionRequest,
@@ -8,18 +9,24 @@ import {
 } from '@/site/shared/api/client';
 import { getDeliveryCoordinates } from '@/site/shared/lib/streetAddress';
 import { newOrderPaymentError } from '@/site/shared/lib/cartPaymentOptions';
+import { orderAttempt } from './orderAttempt';
 import { cartTotal } from './cartTotals';
-import { paidCartKey } from '@/site/shared/lib/paidOrderConfirmation';
+import { quoteChanges, validQuote } from './cartQuote';
+import { expiredCheckout, readStoredCart } from './cartPersistence';
 import { getVisitIds } from '@/site/shared/analytics/umami';
 import { trackCheckoutStep } from '@/site/shared/analytics/checkoutSteps';
-import { claimOrderEvent } from '@/site/shared/analytics/orderEvent';
-import { checkoutIdFor } from '@/site/shared/lib/checkoutIdentity';
+import {
+  claimOrderEvent,
+  withOrderEventLock,
+} from '@/site/shared/analytics/orderEvent';
+import {
+  bindCheckoutToOrder,
+  checkoutIdFor,
+} from '@/site/shared/lib/checkoutIdentity';
 import { getRecommendationExperiment } from '@/site/shared/lib/recommendations';
+import { removeLocalStorageItem } from '@/site/shared/lib/browserStorage';
 import {
-  getLocalStorageJson,
-  removeLocalStorageItem,
-} from '@/site/shared/lib/browserStorage';
-import {
+  canRestoreSbpPayment,
   clearPendingSbpOrder,
   savePendingSbpOrder,
   sbpConfirmationUrl,
@@ -37,9 +44,15 @@ import {
   hostedCardConfirmationUrl,
 } from '@/site/shared/lib/cardCheckout';
 import type { PaymentContext } from './contracts';
-import type { CartContext, CartState, StoredCart } from './cart';
+import type { CartContext, CartState } from './cart';
 
-export function createCartCheckout({ set, get, stores }: CartContext) {
+export function createCartCheckout({
+  set,
+  get,
+  stores,
+}: CartContext<CheckoutPorts>) {
+  // Сервер может потребовать расчёт раньше, чем загрузился профиль.
+  let quoteRequired = false;
   return {
     // создание заказа
     createOrder: async (token, city_id, funcClose, options = {}) => {
@@ -59,36 +72,46 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
       )
         return 'nothing';
 
-      // =========================================================
-      // NEW (Шаг 4): страховка от “старого оформления”
-      // Если корзина НЕ обновлялась > 3 дней (или updatedAt отсутствует),
-      // то сбрасываем оформление и НЕ создаём заказ.
-      // =========================================================
-      try {
-        if (typeof window !== 'undefined') {
-          const TTL_MS = 3 * 24 * 60 * 60 * 1000;
-
-          const cartLs = getLocalStorageJson<StoredCart>('setCart');
-          const updatedAt = Number(cartLs?.updatedAt || 0);
-
-          const expired = !updatedAt || Date.now() - updatedAt > TTL_MS;
-
-          if (expired) {
-            get().clearCheckoutData({ touch: true });
-
-            // чтобы после сброса можно было сразу повторно нажать
-            set({ DBClick: false });
-
-            return 'nothing';
-          }
-        }
-      } catch {}
-
-      if (get().DBClick === true) {
-        return;
-      } else {
-        set({ DBClick: true });
+      if (get().DBClick) return;
+      if (get().pendingCatalogItems) {
+        stores.header
+          .getState()
+          .setActiveModalAlert(
+            true,
+            'Не удалось обновить меню города. Обновите страницу и проверьте корзину.',
+            false
+          );
+        return 'nothing';
       }
+      // Свежесть ввода в этой вкладке не зависит от квоты localStorage.
+      const updatedAt =
+        get().cartUpdatedAt || Number(readStoredCart()?.updatedAt);
+      if (typeof window !== 'undefined' && expiredCheckout(updatedAt)) {
+        const expired = Number.isFinite(updatedAt) && updatedAt > 0;
+        if (expired) get().clearCheckoutData({ persist: false });
+        stores.header
+          .getState()
+          .setActiveModalAlert(
+            true,
+            expired
+              ? 'Срок сохранённого оформления истёк. Выберите адрес, время и способ оплаты заново.'
+              : 'Не удалось проверить сохранённые данные. Выберите способ оплаты ещё раз.',
+            false
+          );
+        return 'nothing';
+      }
+      if (get().typePay?.id === 'sbp' && !canRestoreSbpPayment()) {
+        stores.header
+          .getState()
+          .setActiveModalAlert(
+            true,
+            'Для возврата из банка разрешите сайту сохранять данные в браузере или выберите другой способ оплаты.',
+            false
+          );
+        return 'nothing';
+      }
+      const currentCart = get().captureCheckoutCart(token, city_id);
+      set({ DBClick: true });
       get().cancelCardPayment();
       const checkoutRevision = get().cardPaymentRevision;
       const checkoutCity = stores.cities.getState().thisCity;
@@ -185,18 +208,24 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
       }
 
       const paymentMethod = String(get().typePay?.id || '').toLowerCase();
-      const cardConfirmation =
-        options.confirmation === 'redirect' ? 'redirect' : 'embedded';
+      const attempt = orderAttempt(
+        currentCart,
+        data,
+        options.confirmation === 'redirect' ? 'redirect' : 'embedded'
+      );
+      const recoveringOrder = attempt.recovering || !!options.verifyAttempt;
+      const cardConfirmation = attempt.confirmation;
       // Причина сбоя встроенной формы, после которого клиент выбрал страницу ЮKassa.
       const formFailure =
         cardConfirmation === 'redirect' &&
         typeof options.formFailure === 'string'
           ? options.formFailure
           : '';
-      const checkoutFingerprint =
-        paymentMethod === 'online'
-          ? cardCheckoutFingerprint(get(), token, city_id)
-          : '';
+      const checkoutFingerprint = cardCheckoutFingerprint(
+        get(),
+        token,
+        city_id
+      );
       const savedRequest =
         paymentMethod === 'online' ? readCardCheckoutRequest(token) : null;
       const sameAttempt =
@@ -237,7 +266,7 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
         }
         return 'nothing' as const;
       };
-      if (!sameAttempt) {
+      if (!sameAttempt && !recoveringOrder) {
         // Повторная загрузка и переход к ЮKassa могут создавать новый заказ
         // в обход формы оформления. Восстановление уже созданного заказа не трогаем.
         if (typeOrder === 'pic' && !(Number(data.point_id) > 0)) {
@@ -278,6 +307,7 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
           city: city_id,
           paymentId: typePay.id,
           userId: stores.profile.getState().userInfo?.id,
+          policy: stores.profile.getState().userInfo?.checkout_policy,
           amount: cartTotal(state),
           deliveryFee: orderAddr?.sum_div,
           schedule: state.dateTimeOrder,
@@ -320,7 +350,7 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
       if (paymentMethod === 'online') {
         const existing = readCardCheckoutRequest(token);
         const pending = get().pendingPaidOrder;
-        if (sameAttempt && existing) {
+        if (!recoveringOrder && sameAttempt && existing) {
           if (existing?.reference && !pending)
             get().registerPaidOrder(
               {
@@ -389,6 +419,7 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
           },
         });
         if (
+          !recoveringOrder &&
           cardConfirmation === 'redirect' &&
           !formFailure &&
           get().cardScriptFailures < 1
@@ -416,7 +447,7 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
         });
       }
 
-      if (paymentMethod === 'online') {
+      if (paymentMethod === 'online' && !recoveringOrder) {
         const preflightBase = {
           payment_flow_id: paymentFlowId,
           payment_action: 'widget',
@@ -485,6 +516,59 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
           set({ DBClick: false, cardPreflightState: 'idle' });
           return 'nothing';
         }
+      }
+
+      if (
+        !recoveringOrder &&
+        (quoteRequired || stores.profile.getState().userInfo?.checkout_policy)
+      ) {
+        const stop = (message?: string) => {
+          if (currentAttempt()) {
+            set({ DBClick: false, cardPreflightState: 'idle' });
+            if (message)
+              stores.header
+                .getState()
+                .setActiveModalAlert(true, message, false);
+          }
+          return 'nothing' as const;
+        };
+        const result = await api('cart', {
+          ...data,
+          type: 'check_my_cart',
+        }).catch(() => null);
+        if (!currentPreparation() || unverifiedPromo()) return stop();
+        const quote = result?.quote;
+        if (result?.st !== true || !validQuote(quote)) {
+          return stop(
+            result?.text ||
+              'Не удалось проверить стоимость заказа. Попробуйте ещё раз.'
+          );
+        }
+        if (data.point_id && Number(data.point_id) !== quote.point_id) {
+          return stop('Изменилось кафе. Проверьте адрес получения заказа.');
+        }
+        if (!quote.payment_methods.includes(paymentMethod)) {
+          return stop(result.payment_error || 'Выберите другой способ оплаты.');
+        }
+        const changes = quoteChanges(get(), quote);
+        if (changes.length) {
+          const loading = stores.header.getState().isShowLoad;
+          if (loading) stores.header.getState().showLoad(false);
+          const approved = await new Promise<boolean>((resolve) => {
+            const finish = (accepted: boolean) => {
+              if (get().quoteReview?.finish !== finish) return;
+              set({ quoteReview: null });
+              resolve(accepted);
+            };
+            set({ quoteReview: { changes, total: quote.total, finish } });
+          });
+          if (!approved || !currentPreparation() || unverifiedPromo())
+            return stop();
+          if (loading) stores.header.getState().showLoad(true);
+        }
+        data.cart_hash = quote.cart_hash;
+      }
+      if (paymentMethod === 'online') {
         const marker = saveCardCheckoutRequest(
           token,
           {
@@ -513,21 +597,89 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
         typeOrder,
         payment: paymentMethod,
       };
-      void trackCheckoutStep('submitted', checkoutStep);
-      let json;
+      const { id: attemptId, cartVersion } = options.verifyAttempt ?? attempt;
+      // После перезагрузки пользователь мог собрать такую же корзину заново.
+      const checkoutCart = { ...currentCart, cartVersion };
       const creation = { token };
       set({ orderCreationInFlight: creation });
+      let checkingOrder = false;
+      const verify = async () => {
+        checkingOrder = true;
+        if (currentAttempt()) {
+          if (stores.header.getState().isShowLoad)
+            stores.header.getState().showLoad(false);
+          set({ cardPreflightState: 'checking_order' });
+          get().setConfirmForm(true);
+        }
+        return api('cart', {
+          type: 'get_order_attempt',
+          token,
+          city_id,
+          order_attempt_id: attemptId,
+          __background: true,
+        }).catch(() => null);
+      };
+      let json;
       try {
-        json = await api('cart', data);
-      } catch (error) {
-        if (paymentMethod !== 'online') throw error;
-        json = {
-          st: false,
-          text: 'Не удалось получить ответ о создании заказа. Проверьте историю заказов.',
-        };
+        if (recoveringOrder) {
+          json = await verify();
+        } else {
+          data.order_attempt_id = attemptId;
+          attempt.mark(checkoutId);
+          void trackCheckoutStep('submitted', checkoutStep);
+          json = await api('cart', data).catch(() => null);
+          if (!json || json.transport_error || typeof json.st !== 'boolean') {
+            if (!currentAttempt()) return 'nothing';
+            json = await verify();
+          }
+        }
       } finally {
         if (get().orderCreationInFlight === creation)
           set({ orderCreationInFlight: null });
+      }
+      const uncertain =
+        !json ||
+        json.transport_error ||
+        typeof json.st !== 'boolean' ||
+        ((checkingOrder || !!json.order_attempt_status) &&
+          json.order_attempt_status !== 'complete');
+      if (uncertain) {
+        if (!currentAttempt()) return 'nothing';
+        const status = json?.order_attempt_status;
+        const missing = recoveringOrder && status === 'missing';
+        const historyOnly =
+          missing || status === 'expired' || status === 'conflict';
+        if (historyOnly) {
+          attempt.finish();
+          if (paymentMethod === 'online') clearCardCheckoutRequest(token);
+        }
+        set({
+          DBClick: false,
+          cardPreflightState: 'uncertain',
+          cardPreflightMessage: historyOnly
+            ? 'Не удалось восстановить заказ. Проверьте историю перед повторным оформлением.'
+            : 'Пока нет подтверждения. Проверьте заказ ещё раз или откройте историю заказов.',
+          orderAttemptRetry: historyOnly
+            ? null
+            : () => {
+                if (!currentPreparation()) return;
+                return get().createOrder(token, city_id, funcClose, {
+                  ...options,
+                  confirmation: cardConfirmation,
+                  verifyAttempt: { id: attemptId, cartVersion },
+                });
+              },
+        });
+        return 'wait_payment';
+      }
+      attempt.finish();
+      if (currentAttempt() && checkingOrder) {
+        set({ cardPreflightState: 'idle', orderAttemptRetry: null });
+      }
+      if (json?.st === false && validQuote(json.quote)) {
+        quoteRequired = true;
+        const changes = quoteChanges(get(), json.quote);
+        json.text = [json.text, ...changes].filter(Boolean).join(' ');
       }
       if (json?.st !== true)
         void trackCheckoutStep('rejected', {
@@ -647,18 +799,27 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
 
         // wait_payment возвращается и при восстановлении оплаты или ошибке виджета.
         // Подтверждение корзины относится только к созданному заказу.
-        if (
-          claimOrderEvent(
-            'cart_confirm',
-            paymentEventBase.point_id,
-            paymentEventBase.order_id
+        const { point_id: pointId, order_id: orderId } = paymentEventBase;
+        if (checkingOrder && pointId && orderId) {
+          bindCheckoutToOrder(
+            attempt.checkoutId || checkoutId,
+            pointId,
+            orderId
+          );
+        }
+        const total = get().allPrice;
+        void withOrderEventLock(pointId, orderId, () => {
+          if (
+            stores.header.getState().token !== token ||
+            !claimOrderEvent('cart_confirm', pointId, orderId)
           )
-        ) {
+            return false;
           void stores.profile
             .getState()
-            .saveUserActions('cart_confirm', '', get().allPrice)
+            .saveUserActions('cart_confirm', '', total)
             .catch(() => {});
-        }
+          return true;
+        }).catch(() => {});
 
         if (paymentFlowId) {
           trackPaymentClientEvent('order_created', {
@@ -670,6 +831,7 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
 
         set({
           checkNewOrder: json?.check,
+          checkoutCart,
         });
 
         if (paymentMethod === 'online' || paymentMethod === 'sbp') {
@@ -679,7 +841,8 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
               pointId: json?.check?.order?.point_id ?? data.point_id,
               city: city_id,
               method: paymentMethod,
-              cartKey: paidCartKey(get().items),
+              cartKey: checkoutCart.cartKey,
+              cartVersion: checkoutCart.cartVersion,
               recommendationExperiment,
             },
             token,
@@ -774,7 +937,9 @@ export function createCartCheckout({ set, get, stores }: CartContext) {
         if (paymentFlowId) {
           endPaymentFlow();
         }
-        //показать ошибку
+        // Проверка открыла диалог до получения результата. При отказе сервера
+        // не показываем за ним форму подтверждения предыдущего заказа.
+        if (checkingOrder) set({ openConfirmForm: false });
         stores.header.getState().setActiveModalAlert(true, json?.text, false);
 
         return 'nothing';

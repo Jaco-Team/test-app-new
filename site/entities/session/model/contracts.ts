@@ -7,27 +7,6 @@ import type {
   OrderDetails,
 } from '@/site/shared/api/models';
 import type ymaps from 'yandex-maps';
-import type { StoreApi } from 'zustand';
-
-import type { HeaderState } from './header';
-import type { CartState } from './cart';
-import type { ContactsState } from './contacts';
-import type { PromotionsState } from './promotions';
-import type { ProfileState } from './profile';
-import type { FooterState } from './footer';
-import type { CitiesState } from './cities';
-import type { CatalogState } from './catalog';
-
-export interface Stores {
-  readonly header: StoreApi<HeaderState>;
-  readonly cart: StoreApi<CartState>;
-  readonly contacts: StoreApi<ContactsState>;
-  readonly promotions: StoreApi<PromotionsState>;
-  readonly profile: StoreApi<ProfileState>;
-  readonly footer: StoreApi<FooterState>;
-  readonly cities: StoreApi<CitiesState>;
-  readonly catalog: StoreApi<CatalogState>;
-}
 
 export type * from '@/site/shared/api/models';
 
@@ -98,10 +77,6 @@ export interface PaymentContext extends OrderRef {
   payment_method?: string;
   payment_confirmation?: string;
 }
-export interface PaymentResult {
-  st?: boolean;
-  status?: string;
-}
 export type PendingSbp = {
   method?: 'sbp';
   pointId: number;
@@ -110,6 +85,7 @@ export type PendingSbp = {
 };
 export type CheckoutWidget = { destroy?: () => void };
 export type OrderOptions = {
+  verifyAttempt?: { id: string; cartVersion: string };
   confirmation?: string;
   formFailure?: string;
   formAttempt?: PaymentAttempt;

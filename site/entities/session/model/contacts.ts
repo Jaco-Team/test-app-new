@@ -1,9 +1,10 @@
+import { getDeviceMode } from '@/site/shared/lib/breakpoints';
+import type { AlertPort } from './ports';
 import { api } from '@/site/shared/api/client';
 import { reachGoal } from '@/site/shared/analytics/metrika';
 import type { StateCreator } from 'zustand';
 import { captureMapStateIssue, withYMapsReady } from './maps';
 import type {
-  Stores,
   LocationPoint,
   PolygonStyle,
   DeliveryZone,
@@ -37,7 +38,7 @@ export interface ContactsState {
 }
 
 export function createContactsModel(
-  stores: Stores
+  stores: AlertPort
 ): StateCreator<ContactsState> {
   return (set, get) => ({
     myAddr: [],
@@ -167,13 +168,7 @@ export function createContactsModel(
         }
       });
 
-      let zoomSize;
-
-      if (window.innerWidth < 601) {
-        zoomSize = 10.6;
-      } else {
-        zoomSize = 11.5;
-      }
+      const mobile = getDeviceMode(window.innerWidth) === 'mobile';
 
       json?.zones?.forEach((point) => (point.image = 'default#image'));
 
@@ -183,7 +178,7 @@ export function createContactsModel(
             json?.zones[0].xy_center_map.latitude,
             json?.zones[0].xy_center_map.longitude,
           ],
-          zoom: zoomSize,
+          zoom: mobile ? 10.6 : 11.5,
           controls: [],
           behaviors: [
             'drag',
@@ -201,10 +196,14 @@ export function createContactsModel(
         ),
       });
 
-      const matches = stores.header.getState().matches;
-
-      if (matches) {
+      if (mobile) {
+        const points = get().myAddr;
         setTimeout(() => {
+          if (
+            get().myAddr !== points ||
+            getDeviceMode(window.innerWidth) !== 'mobile'
+          )
+            return;
           get().choosePointMap(false);
         }, 300);
       }
@@ -281,14 +280,6 @@ export function createContactsModel(
               color: item.addr === addr ? '#DD1A32' : null,
             }));
 
-            let zoomSize;
-
-            if (window.innerWidth < 601) {
-              zoomSize = 11;
-            } else {
-              zoomSize = 12;
-            }
-
             set({
               points_zone,
               zones,
@@ -296,7 +287,7 @@ export function createContactsModel(
               point: addr,
               center_map: {
                 center,
-                zoom: zoomSize,
+                zoom: getDeviceMode(window.innerWidth) === 'mobile' ? 11 : 12,
                 controls: [],
                 behaviors: [
                   'drag',
